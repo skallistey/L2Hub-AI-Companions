@@ -1,6 +1,6 @@
 --- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.java
 +++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.java
-@@ -195,5 +195,63 @@
+@@ -195,6 +195,77 @@
  		return false;
  	}
  
