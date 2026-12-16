@@ -224,7 +224,7 @@ jobs:
           Copy-Item "dist/L2Hub-AI-Companions-Installer.exe" "release/"
           Copy-Item "incoming/L2Hub-AI-Companions-HighFive-0.2.0-alpha.zip" "release/"
           @'
-          L2Hub AI Companions — High Five Alpha 0.1.0
+          L2Hub AI Companions — High Five Alpha 0.2.0
 
           1. Stop the High Five server completely.
           2. Run L2Hub-AI-Companions-Installer.exe.
