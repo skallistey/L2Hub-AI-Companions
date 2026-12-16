@@ -19,7 +19,7 @@ class InstallerTests(unittest.TestCase):
         source = (
             b"package org.l2jmobius.gameserver.managers.phantom;\n"
             b"class PhantomSupport {\n"
-            b"\tfinal WorldObject target = monster.getTarget();\n"
+            b"\t\t\tfinal WorldObject target = monster.getTarget();\n"
             b"}\n"
         )
         (root / INSTALLER.SOURCE_RELATIVE).parent.mkdir(parents=True, exist_ok=True)
