@@ -92,6 +92,60 @@ jobs:
           echo "Original PhantomSupport API matches compiled overlay: YES" >> dist/BUILD-INFO.txt
           echo "Experimental patched GameServer.jar created; not yet runtime-tested." >> dist/BUILD-INFO.txt
 
+      - name: Create reversible High Five installation package
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import zipfile
+          from pathlib import Path
+
+          original = Path("libs/GameServer.jar").read_bytes()
+          patched_path = Path("dist/GameServer-patched-experimental.jar")
+          patched = patched_path.read_bytes()
+          item = {
+              "path": "game/GameServer.jar",
+              "size": len(patched),
+              "sha256": hashlib.sha256(patched).hexdigest(),
+              "expected_original_sha256": hashlib.sha256(original).hexdigest(),
+          }
+          manifest = {
+              "product": "L2Hub AI Companions",
+              "target": "ct26_highfive",
+              "version": "0.1.0-alpha",
+              "files": [item],
+          }
+          package = Path("dist/L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip")
+          readme = """L2Hub AI Companions — High Five Alpha 0.1.0
+
+          This package replaces only game/GameServer.jar.
+          It contains the focused PhantomSupport.inDanger() correction.
+          It was compiled against the exact GameServer.jar uploaded to this repository.
+          The installer verifies the original SHA-256 before making any change and
+          creates a backup. The game server must be stopped before installation.
+
+          IMPORTANT: compilation and bytecode verification passed, but live-server
+          startup and in-game runtime behavior have not yet been tested. Test on a
+          separate server copy before using it on a production server.
+          """
+          with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED) as z:
+              z.writestr("manifest.json", json.dumps(manifest, indent=2) + "\\n")
+              z.write(patched_path, "game/GameServer.jar")
+              z.writestr("README.txt", readme)
+          # Validate the exact package structure and both hashes before publishing.
+          with zipfile.ZipFile(package) as z:
+              data = json.loads(z.read("manifest.json"))
+              assert data["product"] == "L2Hub AI Companions"
+              assert data["target"] == "ct26_highfive"
+              assert hashlib.sha256(z.read("game/GameServer.jar")).hexdigest() == item["sha256"]
+              assert item["expected_original_sha256"] == hashlib.sha256(original).hexdigest()
+          print(f"Created {package} ({package.stat().st_size} bytes)")
+          print(f"Expected original GameServer.jar SHA-256: {item['expected_original_sha256']}")
+          print(f"Package GameServer.jar SHA-256: {item['sha256']}")
+          PY
+
       - name: Upload experimental overlay and build report
         uses: actions/upload-artifact@v4
         with:
@@ -101,4 +155,5 @@ jobs:
             dist/GameServer-patched-experimental.jar
             dist/BUILD-INFO.txt
             dist/COMPILED-API.txt
+            dist/L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip
           if-no-files-found: error
