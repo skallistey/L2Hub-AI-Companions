@@ -71,6 +71,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          javap -classpath "libs/GameServer.jar" -p org.l2jmobius.gameserver.managers.phantom.PhantomSupport > build/original-api.txt
           javac -proc:none -encoding UTF-8 \
             -classpath "libs/*" \
             -d build/classes \
@@ -82,7 +83,14 @@ jobs:
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
           javap -classpath "dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar:libs/GameServer.jar" \
             -p org.l2jmobius.gameserver.managers.phantom.PhantomSupport > dist/COMPILED-API.txt
+          diff -u build/original-api.txt dist/COMPILED-API.txt
+          cp libs/GameServer.jar dist/GameServer-patched-experimental.jar
+          jar --update --file dist/GameServer-patched-experimental.jar \
+            -C build/classes org/l2jmobius/gameserver/managers/phantom
+          jar tf dist/GameServer-patched-experimental.jar >/dev/null
           echo "Compilation against the uploaded GameServer.jar: SUCCESS" >> dist/BUILD-INFO.txt
+          echo "Original PhantomSupport API matches compiled overlay: YES" >> dist/BUILD-INFO.txt
+          echo "Experimental patched GameServer.jar created; not yet runtime-tested." >> dist/BUILD-INFO.txt
 
       - name: Upload experimental overlay and build report
         uses: actions/upload-artifact@v4
@@ -90,6 +98,7 @@ jobs:
           name: highfive-phantom-support-overlay-experimental
           path: |
             dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
+            dist/GameServer-patched-experimental.jar
             dist/BUILD-INFO.txt
             dist/COMPILED-API.txt
           if-no-files-found: error
