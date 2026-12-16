@@ -1,0 +1,80 @@
+--- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.java
++++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.java
+@@ -195,5 +195,63 @@
+ 		return false;
+ 	}
+ 
++	/**
++	 * Adds only verified, learned, self-targeted class enhancements to the personal
++	 * companion's native AutoUse buff queue. Conditional skill requirements remain
++	 * enforced by the server's normal skill-condition checks.
++	 */
++	static void configureCompanionClassBuffs(Player player, PhantomTemplate template)
++	{
++		if ((player == null) || (template == null) || template.isHunter() || template.isReaper() || PhantomSupport.isSupport(template))
++		{
++			return;
++		}
++
++		final int classId = player.getPlayerClass().getId();
++		switch (classId)
++		{
++			case 88: // Duelist: class attack-speed buff and general PvE attack buff.
++				addCompanionAutoBuff(player, 297); // Duelist Spirit
++				addCompanionAutoBuff(player, 360); // Eye of Slayer
++				break;
++			case 89: // Dreadnought: attack enhancement; hate skills are handled by taunt().
++				addCompanionAutoBuff(player, 360); // Eye of Slayer
++				break;
++			case 113: // Titan: conditional offensive/defensive buffs; never enable Zealot's heal penalty automatically.
++				addCompanionAutoBuff(player, 536); // Over the Body (CP condition is checked by the skill).
++				addCompanionAutoBuff(player, 139); // Guts (HP condition is checked by the skill).
++				addCompanionAutoBuff(player, 176); // Frenzy (HP condition is checked by the skill).
++				break;
++			case 114: // Grand Khavatari: choose one best learned fist totem, not all mutually exclusive totems.
++				addFirstCompanionAutoBuff(player, 425, 282, 109, 76, 298); // Hawk, Puma, Ogre, Bear, Rabbit
++				break;
++			case 94: // Archmage
++			case 95: // Soultaker
++			case 103: // Mystic Muse
++			case 110: // Storm Screamer
++				addCompanionAutoBuff(player, 1532); // Enlightenment (wizard version).
++				if (classId == 95)
++				{
++					addCompanionAutoBuff(player, 434); // Necromancy
++				}
++				break;
++			default:
++				break;
++		}
++	}
++
++	private static void addFirstCompanionAutoBuff(Player player, int... skillIds)
++	{
++		for (int skillId : skillIds)
++		{
++			if (player.getKnownSkill(skillId) != null)
++			{
++				addCompanionAutoBuff(player, skillId);
++				return;
++			}
++		}
++	}
++
++	private static void addCompanionAutoBuff(Player player, int skillId)
++	{
++		final Skill skill = player.getKnownSkill(skillId);
++		if ((skill == null) || !skill.isActive() || skill.isToggle() || !"SELF".equals(skill.getTargetType().name()))
++		{
++			return;
++		}
++		final var autoBuffs = player.getAutoUseSettings().getAutoBuffs();
++		if (!autoBuffs.contains(skillId))
++		{
++			autoBuffs.add(skillId);
++		}
++	}
++
+ 	/**
+ 	 * Лучник или маг: моб бьёт вплотную, а сам быстрее — отбежать от него и бить с расстояния.
+ 	 */
