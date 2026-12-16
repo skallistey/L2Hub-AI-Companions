@@ -47,7 +47,7 @@ jobs:
           SOURCE_COMMIT="ddadfcafcb86967faf83b7c487e2fc681543f81a"
           SOURCE_ROOT="phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
           mkdir -p "build/source/${SOURCE_ROOT}" build/classes dist
-          for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java; do
+          for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java; do
             curl --fail --silent --show-error --location \
               "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/${SOURCE_ROOT}/${SOURCE_FILE}" \
               -o "build/source/${SOURCE_ROOT}/${SOURCE_FILE}"
@@ -73,10 +73,12 @@ jobs:
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0004-companion-threat-integration.patch
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0005-class-specific-auto-buffs.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0005-class-specific-auto-buffs.patch
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0006-personal-companion-class-combos.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0006-personal-companion-class-combos.patch
           echo "Source commit: ${SOURCE_COMMIT}" > dist/BUILD-INFO.txt
           echo "Target: L2J Mobius CT 2.6 High Five" >> dist/BUILD-INFO.txt
           echo "Input: repository libs/GameServer.jar" >> dist/BUILD-INFO.txt
-          echo "Changes: support danger correction; class-aware Dreadnought/Titan threat guard; mage threat handoff; verified class-specific auto-buffs." >> dist/BUILD-INFO.txt
+          echo "Changes: support danger correction; Dreadnought threat guard; mage threat handoff; class self-buffs; full class attack combos for personal DD companions." >> dist/BUILD-INFO.txt
 
       - name: Compile companion tactical integration against uploaded server JAR
         shell: bash
@@ -84,7 +86,7 @@ jobs:
           set -euo pipefail
           SOURCE_ROOT="build/source/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
           PACKAGE="org.l2jmobius.gameserver.managers.phantom"
-          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager; do
+          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos; do
             javap -classpath "libs/GameServer.jar" -public "${PACKAGE}.${CLASS}" > "build/original-${CLASS}-api.txt"
           done
           javac -proc:none -encoding UTF-8 \
@@ -92,11 +94,13 @@ jobs:
             -d build/classes \
             "${SOURCE_ROOT}/PhantomSupport.java" \
             "${SOURCE_ROOT}/PhantomTactics.java" \
-            "${SOURCE_ROOT}/PhantomCompanionManager.java"
+            "${SOURCE_ROOT}/PhantomCompanionManager.java" \
+            "${SOURCE_ROOT}/PhantomClassCombos.java"
           find build/classes -type f -name '*.class' -print | sort
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomClassCombos.class
           jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
             -C build/classes org/l2jmobius/gameserver/managers/phantom
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
@@ -134,11 +138,12 @@ jobs:
           javac -encoding UTF-8 -classpath "dist/GameServer-patched-experimental.jar:libs/*" -d build/verify build/VerifyOverlayClass.java
           java -Xverify:all -classpath "build/verify:dist/GameServer-patched-experimental.jar:libs/*" VerifyOverlayClass
           echo "Compilation against uploaded GameServer.jar: SUCCESS" >> dist/BUILD-INFO.txt
-          echo "Public binary APIs of PhantomSupport, PhantomTactics and PhantomCompanionManager match: YES" >> dist/BUILD-INFO.txt
+          echo "Public binary APIs of PhantomSupport, PhantomTactics, PhantomCompanionManager and PhantomClassCombos match: YES" >> dist/BUILD-INFO.txt
           echo "JVM -Xverify:all class loading: SUCCESS" >> dist/BUILD-INFO.txt
           echo "Class-aware party threat guard: Dreadnought/Titan checked by class ID in ASSIST/FOLLOW/HUNT: YES" >> dist/BUILD-INFO.txt
           echo "Mage yields a monster targeting it when a ready party tank can intercept: YES" >> dist/BUILD-INFO.txt
           echo "Verified class-specific self-buffs are registered only when learned: YES" >> dist/BUILD-INFO.txt
+          echo "Personal DD companions use full class attack-combo order: YES" >> dist/BUILD-INFO.txt
           echo "Experimental patched GameServer.jar created; live runtime test still required." >> dist/BUILD-INFO.txt
 
       - name: Create reversible High Five installation package
