@@ -23,7 +23,7 @@
 
 ## Windows
 
-Откройте PowerShell в папке репозитория дополнения:
+Самый простой вариант: запустите installer/install_windows.bat двойным щелчком. Он попросит путь к исходникам L2Hub, выполнит проверку и запросит подтверждение установки. Для ручного запуска откройте PowerShell в папке репозитория дополнения:
 
 ```powershell
 py -3 installer/install.py check --l2hub "D:\путь\к\L2Hub"
@@ -43,7 +43,7 @@ python3 installer/install.py install --l2hub "/path/to/L2Hub"
 
 ## Откат
 
-Windows:
+Windows: можно запустить installer/uninstall_windows.bat двойным щелчком либо выполнить команды вручную:
 
 ```powershell
 py -3 installer/install.py uninstall --l2hub "D:\путь\к\L2Hub" --dry-run
