@@ -1,0 +1,35 @@
+--- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.java
++++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.java
+@@ -1020,6 +1020,12 @@
+ 				}
+ 
++				// Маг не продолжает быстрые повторные касты по мобу, который сейчас бьёт его,
++				// если в пати есть готовый танк-перехватчик.
++				if (PhantomTactics.yieldMageForTank(phantom, now))
++				{
++					continue;
++				}
++
+ 				// Моб бьёт вплотную — сперва отойти, а не следующий каст под ударами.
+ 				if (PhantomTactics.peel(phantom, now))
+ 				{
+@@ -1304,11 +1310,16 @@
+ 				return;
+ 			}
+ 
+-			// Личный танк защищает владельца и пати в ASSIST/FOLLOW/HUNT.
+-			// STAY и LEAD сохраняют исходную семантику; охотники используют свой отдельный цикл.
+-			if (!companion.hunter && (template.getRole() == PhantomTemplate.Role.TANK)
+-				&& ((companion.mode == Mode.ASSIST) || (companion.mode == Mode.FOLLOW) || (companion.mode == Mode.HUNT))
+-				&& PhantomTactics.guardCompanion(phantom, now))
++			// Dreadnought/Titan распознаются по реальному классу, даже если в XML их роль DAMAGE.
++			// STAY и LEAD сохраняют исходную семантику; охотники используют свой отдельный цикл.
++			final boolean partyCombatMode = (companion.mode == Mode.ASSIST) || (companion.mode == Mode.FOLLOW) || (companion.mode == Mode.HUNT);
++			if (!companion.hunter && partyCombatMode && PhantomTactics.guardCompanion(phantom, template, now))
++			{
++				return;
++			}
++			if (!companion.hunter && partyCombatMode && PhantomTactics.yieldMageForTank(phantom, now))
+ 			{
+ 				return;
+ 			}
