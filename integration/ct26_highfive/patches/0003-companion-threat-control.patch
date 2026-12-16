@@ -22,7 +22,12 @@
 +	 */
 +	static boolean yieldMageForTank(Player mage, long now)
 +	{
-+		if (mage.isDead() || mage.isCastingNow() || mage.isSitting() || !mage.isMageClass() || !mage.isInParty())
++		if (mage.isDead() || mage.isCastingNow() || mage.isSitting() || !mage.isMageClass() || !mage.isInParty() || !PhantomManager.getInstance().isPhantom(mage))
++		{
++			return false;
++		}
++		final PhantomTemplate mageTemplate = PhantomData.getInstance().getTemplate(mage.getName());
++		if ((mageTemplate == null) || mageTemplate.isHunter() || mageTemplate.isReaper() || PhantomSupport.isSupport(mageTemplate))
 +		{
 +			return false;
 +		}
