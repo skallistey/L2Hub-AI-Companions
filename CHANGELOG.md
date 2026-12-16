@@ -23,5 +23,13 @@ All notable changes to **L2Hub AI Companions** are documented here.
 
 ## Unreleased
 
-### Notes
-- Original L2Hub remains an external dependency and is not forked or replaced.
+### Added
+- Initial safe installer for prebuilt High Five JAR packages, with manifest and SHA-256 validation.
+- JAR package builder that extracts only `libs/*.jar` from a completed L2Hub High Five build archive.
+- Automatic backup and hash-guarded rollback for replaced or newly added JAR files.
+- Windows double-click launcher for the JAR installer.
+
+### Limitations
+- The installer workflow is implemented, but a verified High Five JAR package has not yet been built or runtime-tested.
+- The JAR installer requires the existing L2Hub data directory (HOME) and the `ct26_highfive` profile. The server must be stopped before installation.
+
