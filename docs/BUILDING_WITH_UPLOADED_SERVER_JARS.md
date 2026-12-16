@@ -29,10 +29,12 @@
 `L2Hub-AI-Companions → Actions → Compile High Five Companion Overlay → последний успешный запуск → Artifacts`.
 
 Артефакт содержит:
-- `L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip` — пакет для существующего JAR-установщика;
+- `L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip` — проверенный пакет для установщика;
 - `GameServer-patched-experimental.jar` — собранный полный JAR;
 - `L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar` — только класс-накладка и его вложенные классы;
 - отчёты сборки и API.
+
+Дополнительно Windows job собирает автономный установщик `L2Hub-AI-Companions-Installer.exe` и объединяет его с серверным ZIP в один артефакт `highfive-ready-to-download-windows`. Python на компьютере пользователя не требуется.
 
 ## Статус и ограничения
 
