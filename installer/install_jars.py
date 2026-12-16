@@ -111,7 +111,7 @@ def install(home: Path, package: Path, confirm: bool = False) -> str:
         )
     # A newer build may introduce an additional library JAR. New files are tracked too,
     # so rollback can remove them only if they still match the installed hash.
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     backup = server / STATE_DIR / "backups" / stamp
     state_data = {
         "product": PROJECT, "target": CHRONICLE, "version": meta["version"],
@@ -139,7 +139,9 @@ def install(home: Path, package: Path, confirm: bool = False) -> str:
         for item in state_data["files"]:
             name = item["path"]
             if item["existed"]:
-                shutil.copy2(server / name, backup / name)
+                saved = backup / name
+                saved.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(server / name, saved)
         for name, data in payload.items():
             target = server / name
             temp = target.with_name(target.name + ".ai-companions.tmp")
