@@ -52,6 +52,9 @@ def validate(root: Path) -> tuple[bytes, dict]:
     missing = [str(p.relative_to(root)) for p in required if not p.exists()]
     if missing:
         raise InstallError("Это не корень поддерживаемого L2Hub checkout. Не найдены: " + ", ".join(missing))
+    override_path = root / "phantoms" / "ct26_highfive" / SOURCE_RELATIVE.relative_to(Path("phantoms") / "core")
+    if override_path.exists():
+        raise InstallError("Найден отдельный High Five override PhantomSupport.java. Текущая альфа не будет патчить неоднозначный исходник.")
     source_path = root / SOURCE_RELATIVE
     if not source_path.is_file():
         raise InstallError(f"Не найден исходник модуля: {SOURCE_RELATIVE.as_posix()}")
