@@ -18,11 +18,11 @@ jobs:
       - name: Check out companion repository
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Set up Java 27
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "25"
+          java-version: "27"
 
       - name: Inspect uploaded server libraries
         shell: bash
@@ -32,6 +32,7 @@ jobs:
           {
             echo "L2Hub AI Companions — High Five JAR inspection"
             echo "Commit: $GITHUB_SHA"
+            java -version 2>&1
             echo
             for jarfile in libs/*.jar; do
               [ -f "$jarfile" ] || continue
@@ -73,7 +74,7 @@ jobs:
               org.l2jmobius.gameserver.managers.phantom.PhantomHunterOutfit \
               org.l2jmobius.gameserver.managers.phantom.PhantomSupport; do
               echo "--- $class"
-              javap -classpath "libs/*" -p "$class" 2>&1 || true
+              javap -classpath "libs/*" -p "$class"
             done
           } | tee build/jar-inspection.txt
 
