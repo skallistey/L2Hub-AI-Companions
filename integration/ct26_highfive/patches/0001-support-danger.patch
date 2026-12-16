@@ -1,0 +1,5 @@
+--- a/java/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.java
++++ b/java/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.java
+@@ -1438,1 +1438,1 @@
+-			final WorldObject target = monster.getTarget();
++			final WorldObject target = PhantomHunterOutfit.victimOf(monster);
