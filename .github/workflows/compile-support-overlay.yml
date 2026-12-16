@@ -131,7 +131,7 @@ jobs:
           separate server copy before using it on a production server.
           """
           with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED) as z:
-              z.writestr("manifest.json", json.dumps(manifest, indent=2) + "\\n")
+              z.writestr("manifest.json", json.dumps(manifest, indent=2) + "\n")
               z.write(patched_path, "game/GameServer.jar")
               z.writestr("README.txt", readme)
           # Validate the exact package structure and both hashes before publishing.
