@@ -1,0 +1,72 @@
+--- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.java
++++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.java
+@@ -119,7 +119,64 @@
+-	static boolean guardCompanion(Player tank, long now)
++	static boolean guardCompanion(Player tank, PhantomTemplate template, long now)
+ 	{
++		final int classId = tank.getPlayerClass().getId();
++		// В личной пачке роль в XML пока DAMAGE у всех бойцов. Dreadnought (89) и
++		// Titan (113) допускаются к защитной проверке по реальному классу.
++		if ((template == null) || ((template.getRole() != PhantomTemplate.Role.TANK) && (classId != 89) && (classId != 113)))
++		{
++			return false;
++		}
+ 		return taunt(tank, now);
+ 	}
+ 
++	/**
++	 * Маг-ДД временно прекращает атаковать моба, который бьёт его, если рядом есть
++	 * готовый Dreadnought/Titan из этой же пати. Это даёт танку окно на перехват
++	 * агрессии и не заставляет мага самому выбирать себя в качестве танка.
++	 * @return маг уступил угрозу танку
++	 */
++	static boolean yieldMageForTank(Player mage, long now)
++	{
++		if (mage.isDead() || mage.isCastingNow() || mage.isSitting() || !mage.isMageClass() || !mage.isInParty())
++		{
++			return false;
++		}
++
++		for (Monster monster : World.getVisibleObjectsInRange(mage, Monster.class, THREAT_RANGE))
++		{
++			if (monster.isAlikeDead() || !monster.isInCombat() || (PhantomHunterOutfit.victimOf(monster) != mage))
++			{
++				continue;
++			}
++
++			boolean tankReady = false;
++			for (Player member : mage.getParty().getMembers())
++			{
++				if ((member == mage) || member.isDead() || (member.calculateDistance2D(mage) > GUARD_RANGE))
++				{
++					continue;
++				}
++				final int classId = member.getPlayerClass().getId();
++				if ((classId != 89) && (classId != 113) && (PhantomManager.getInstance().isPhantom(member) && (PhantomData.getInstance().getTemplate(member.getName()) != null) && (PhantomData.getInstance().getTemplate(member.getName()).getRole() == PhantomTemplate.Role.TANK)))
++				{
++					continue;
++				}
++				final Skill aura = usable(member, AURA_OF_HATE);
++				final Skill single = usable(member, AGGRESSION);
++				if (((aura != null) && (member.calculateDistance2D(monster) <= AURA_RANGE)) || (single != null))
++				{
++					tankReady = true;
++					break;
++				}
++			}
++			if (!tankReady)
++			{
++				continue;
++			}
++
++			mage.abortAttack();
++			mage.setTarget(null);
++			mage.getAI().setIntentionActive();
++			away(mage, monster, now);
++			note(mage, "yields " + monster.getName() + " to the party tank", now);
++			return true;
++		}
++		return false;
++	}
++
+*** End Patch
