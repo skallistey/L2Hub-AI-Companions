@@ -241,11 +241,13 @@ jobs:
           but this new tank behavior has not yet been validated in combat.
           Use a separate test copy, not your only/production server.
           '@ | Set-Content -Encoding UTF8 "release/README-FIRST.txt"
-          Compress-Archive -Path "release/*" -DestinationPath "dist/L2Hub-AI-Companions-HighFive-0.2.0-alpha-Windows.zip" -CompressionLevel Optimal
 
       - name: Upload ready-to-download Windows package
         uses: actions/upload-artifact@v4
         with:
           name: highfive-ready-to-download-windows
-          path: dist/L2Hub-AI-Companions-HighFive-0.2.0-alpha-Windows.zip
+          path: |
+            release/L2Hub-AI-Companions-Installer.exe
+            release/L2Hub-AI-Companions-HighFive-0.2.0-alpha.zip
+            release/README-FIRST.txt
           if-no-files-found: error
