@@ -57,6 +57,23 @@ class InstallerTests(unittest.TestCase):
                 INSTALLER.uninstall(root)
             self.assertTrue(target.exists())
 
+    def test_crlf_source_is_supported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_l2hub(root)
+            source_path = root / INSTALLER.SOURCE_RELATIVE
+            source_path.write_bytes(source_path.read_bytes().replace(b"\\n", b"\\r\\n"))
+            self.assertIn("Проверка пройдена", INSTALLER.install(root, dry_run=True))
+            self.assertFalse((root / INSTALLER.PATCH_RELATIVE).exists())
+
+    def test_dry_run_does_not_write_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_l2hub(root)
+            self.assertIn("Проверка пройдена", INSTALLER.install(root, dry_run=True))
+            self.assertFalse((root / INSTALLER.PATCH_RELATIVE).exists())
+            self.assertFalse((root / INSTALLER.MANIFEST_RELATIVE).exists())
+
     def test_incompatible_source_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
