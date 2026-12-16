@@ -1,0 +1,95 @@
+name: Compile High Five Companion Overlay
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "libs/**"
+      - "integration/ct26_highfive/patches/0001-support-danger.patch"
+      - ".github/workflows/compile-support-overlay.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile-support-overlay:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out companion repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 27
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "27"
+
+      - name: Verify uploaded High Five JARs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s libs/GameServer.jar
+          for dependency in libs/HikariCP-7.0.2.jar libs/mysql-connector-j-9.5.0.jar libs/slf4j-api-2.0.17.jar libs/slf4j-simple-2.0.17.jar; do
+            test -s "$dependency"
+            jar tf "$dependency" >/dev/null
+          done
+          jar tf libs/GameServer.jar >/dev/null
+          javap -classpath "libs/*" -p org.l2jmobius.gameserver.managers.phantom.PhantomHunterOutfit > build-phantom-api.txt
+          grep -F "victimOf(org.l2jmobius.gameserver.entity.actor.instance.Monster)" build-phantom-api.txt
+          echo "GameServer.jar and required companion API verified."
+
+      - name: Fetch exact L2Hub source and apply the single approved change
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE_COMMIT="ddadfcafcb86967faf83b7c487e2fc681543f81a"
+          SOURCE_PATH="phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.java"
+          mkdir -p build/source/org/l2jmobius/gameserver/managers/phantom build/classes dist
+          curl --fail --silent --show-error --location \
+            "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/${SOURCE_PATH}" \
+            -o "build/source/${SOURCE_PATH}"
+          python3 - "build/source/${SOURCE_PATH}" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          old = "final WorldObject target = monster.getTarget();"
+          new = "final WorldObject target = PhantomHunterOutfit.victimOf(monster);"
+          count = source.count(old)
+          if count != 1:
+              raise SystemExit(f"Expected exactly one target lookup to patch, found {count}.")
+          path.write_text(source.replace(old, new, 1), encoding="utf-8")
+          print("Applied exactly one change in PhantomSupport.inDanger().")
+          PY
+          echo "Source commit: ${SOURCE_COMMIT}" > dist/BUILD-INFO.txt
+          echo "Target: L2J Mobius CT 2.6 High Five" >> dist/BUILD-INFO.txt
+          echo "Input: repository libs/GameServer.jar" >> dist/BUILD-INFO.txt
+          echo "Change: use PhantomHunterOutfit.victimOf(monster) in inDanger()" >> dist/BUILD-INFO.txt
+
+      - name: Compile only PhantomSupport against the uploaded server JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          javac -proc:none -encoding UTF-8 \
+            -classpath "libs/*" \
+            -d build/classes \
+            build/source/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.java
+          find build/classes -type f -name 'PhantomSupport*.class' -print | sort
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.class
+          jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
+            -C build/classes org/l2jmobius/gameserver/managers/phantom
+          jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
+          javap -classpath "dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar:libs/GameServer.jar" \
+            -p org.l2jmobius.gameserver.managers.phantom.PhantomSupport > dist/COMPILED-API.txt
+          echo "Compilation against the uploaded GameServer.jar: SUCCESS" >> dist/BUILD-INFO.txt
+
+      - name: Upload experimental overlay and build report
+        uses: actions/upload-artifact@v4
+        with:
+          name: highfive-phantom-support-overlay-experimental
+          path: |
+            dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
+            dist/BUILD-INFO.txt
+            dist/COMPILED-API.txt
+          if-no-files-found: error
