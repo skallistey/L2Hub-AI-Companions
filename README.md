@@ -61,12 +61,12 @@ The layout will evolve as implementation progresses. The intended separation is:
 
 A source-patch alpha is available for L2Hub High Five. It adds one focused correction to personal support companions: threat detection uses the actual attack-victim helper instead of a potentially stale monster target.
 
-A separate **prebuilt-JAR installation path is now being prepared**:
-- Installer design and scripts: [installer/JAR_INSTALLER.md](installer/JAR_INSTALLER.md)
+A **prebuilt-JAR build and installation path** is now implemented:
+- Installer and rollback: [installer/JAR_INSTALLER.md](installer/JAR_INSTALLER.md)
 - Windows launcher: [installer/install_jars_windows.bat](installer/install_jars_windows.bat)
-- JAR package builder: [installer/package_jars.py](installer/package_jars.py)
+- Isolated build using the uploaded server libraries: [docs/BUILDING_WITH_UPLOADED_SERVER_JARS.md](docs/BUILDING_WITH_UPLOADED_SERVER_JARS.md)
 
-Important: the JAR installer is infrastructure only at this stage. No verified High Five JAR package has been built yet, so there is not yet a ready-to-install binary ZIP. The existing 0.1.0 source-patch alpha still requires a source checkout and rebuild; users who do not want to touch source files should wait for the verified JAR package.
+The CI compiles only the changed `PhantomSupport.java` against the already uploaded `libs/GameServer.jar` and dependencies. It does not clone or rebuild a second L2Hub. It also checks that the compiled class keeps the original binary API and creates a hash-guarded experimental ZIP package. Compilation has passed; live-server startup and in-game behavior have not yet been tested, so the package is not approved for a production server.
 
 ## Development principles
 
