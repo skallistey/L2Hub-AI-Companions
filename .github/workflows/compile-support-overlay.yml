@@ -7,6 +7,8 @@ on:
       - "libs/**"
       - "integration/ct26_highfive/patches/0001-support-danger.patch"
       - "integration/ct26_highfive/patches/0002-personal-tank-guard.patch"
+      - "integration/ct26_highfive/patches/0003-companion-threat-control.patch"
+      - "integration/ct26_highfive/patches/0004-companion-threat-integration.patch"
       - "installer/install_jars.py"
       - ".github/workflows/compile-support-overlay.yml"
   workflow_dispatch:
@@ -68,10 +70,14 @@ jobs:
           PY
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0002-personal-tank-guard.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0002-personal-tank-guard.patch
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0003-companion-threat-control.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0003-companion-threat-control.patch
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0004-companion-threat-integration.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0004-companion-threat-integration.patch
           echo "Source commit: ${SOURCE_COMMIT}" > dist/BUILD-INFO.txt
           echo "Target: L2J Mobius CT 2.6 High Five" >> dist/BUILD-INFO.txt
           echo "Input: repository libs/GameServer.jar" >> dist/BUILD-INFO.txt
-          echo "Changes: support danger target correction; personal TANK aggro guard in ASSIST/FOLLOW/HUNT." >> dist/BUILD-INFO.txt
+          echo "Changes: support danger correction; class-aware Dreadnought/Titan threat guard; mage threat handoff in ASSIST/FOLLOW/HUNT." >> dist/BUILD-INFO.txt
 
       - name: Compile companion tactical integration against uploaded server JAR
         shell: bash
@@ -131,7 +137,8 @@ jobs:
           echo "Compilation against uploaded GameServer.jar: SUCCESS" >> dist/BUILD-INFO.txt
           echo "Public binary APIs of PhantomSupport, PhantomTactics and PhantomCompanionManager match: YES" >> dist/BUILD-INFO.txt
           echo "JVM -Xverify:all class loading: SUCCESS" >> dist/BUILD-INFO.txt
-          echo "Personal tank guard is active only for .buddy TANK in ASSIST/FOLLOW/HUNT: YES" >> dist/BUILD-INFO.txt
+          echo "Class-aware party threat guard: Dreadnought/Titan checked by class ID in ASSIST/FOLLOW/HUNT: YES" >> dist/BUILD-INFO.txt
+          echo "Mage yields a monster targeting it when a ready party tank can intercept: YES" >> dist/BUILD-INFO.txt
           echo "Experimental patched GameServer.jar created; live runtime test still required." >> dist/BUILD-INFO.txt
 
       - name: Create reversible High Five installation package
