@@ -31,7 +31,7 @@ All notable changes to **L2Hub AI Companions** are documented here.
 - In-game test plan for tank protection and regression coverage for other companion roles.
 
 ### Changed
-- Pinned the build to the inspected L2Hub source revision 5cefc308e6bd5c12da7de592b28a1811c807e257.
+- Pinned the build to the inspected L2Hub source revision ddadfcafcb86967faf83b7c487e2fc681543f81a.
 - The Windows installer package now identifies itself as Alpha 0.2.0.
 
 ### Limitations
