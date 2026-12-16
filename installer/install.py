@@ -15,6 +15,7 @@ PATCH_RELATIVE = Path("patches") / "ct26_highfive" / PATCH_NAME
 SOURCE_RELATIVE = Path("phantoms") / "core" / "java" / "org" / "l2jmobius" / "gameserver" / "managers" / "phantom" / "PhantomSupport.java"
 OLD_LINE = b"final WorldObject target = monster.getTarget();"
 NEW_LINE = b"final WorldObject target = PhantomHunterOutfit.victimOf(monster);"
+PATCH_TARGET = Path("java") / "org" / "l2jmobius" / "gameserver" / "managers" / "phantom" / "PhantomSupport.java"
 MANIFEST_RELATIVE = Path(".l2hub-ai-companions") / "install-manifest.json"
 
 
@@ -62,7 +63,7 @@ def validate(root: Path) -> tuple[bytes, dict]:
     patch = patch_bytes_for_source(source)
     engine = load_engine(root)
     parsed = engine.parse_patch(patch)
-    if len(parsed) != 1 or parsed[0].path != SOURCE_RELATIVE.as_posix():
+    if len(parsed) != 1 or parsed[0].path != PATCH_TARGET.as_posix():
         raise InstallError("Патч имеет неожиданный состав файлов.")
     try:
         changed = engine.apply_file(source, parsed[0])
