@@ -25,11 +25,13 @@ All notable changes to **L2Hub AI Companions** are documented here.
 
 ### Added
 - Initial safe installer for prebuilt High Five JAR packages, with manifest and SHA-256 validation.
-- JAR package builder that extracts only `libs/*.jar` from a completed L2Hub High Five build archive.
+- Isolated High Five overlay compiler that uses the uploaded `libs/GameServer.jar` and dependencies; no second L2Hub checkout or full server rebuild is required.
+- Experimental patched `GameServer.jar` and SHA-256-guarded ZIP package generation.
+- Binary API comparison between the original and compiled `PhantomSupport` class.
 - Automatic backup and hash-guarded rollback for replaced or newly added JAR files.
 - Windows double-click launcher for the JAR installer.
 
 ### Limitations
-- The installer workflow is implemented, but a verified High Five JAR package has not yet been built or runtime-tested.
+- The focused Java overlay compiles against the uploaded High Five JAR and passes binary API comparison; the package is still experimental because live-server startup and in-game behavior have not yet been tested.
 - The JAR installer requires the existing L2Hub data directory (HOME) and the `ct26_highfive` profile. The server must be stopped before installation.
 
