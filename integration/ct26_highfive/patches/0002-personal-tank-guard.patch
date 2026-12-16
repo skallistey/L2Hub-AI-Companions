@@ -1,6 +1,6 @@
 --- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.java
 +++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.java
-@@ -115,6 +115,14 @@
+@@ -115,6 +115,16 @@
  		return false;
  	}
  
@@ -19,7 +19,7 @@
  	 */
 --- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.java
 +++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.java
-@@ -1302,6 +1302,14 @@
+@@ -1303,6 +1303,15 @@
  			{
  				return;
  			}
