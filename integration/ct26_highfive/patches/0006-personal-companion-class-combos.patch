@@ -1,0 +1,18 @@
+--- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomClassCombos.java
++++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomClassCombos.java
+@@ -127,6 +127,14 @@
+ 	static Mastery mastery(Player player)
+ 	{
++		// Личный боевой .buddy не должен считаться «залётным новичком» жизненного цикла:
++		// иначе его готовая классовая связка вообще не применяется и остаётся сортировка по силе.
++		if (PhantomManager.getInstance().isPhantom(player))
++		{
++			final PhantomTemplate template = PhantomData.getInstance().getTemplate(player.getName());
++			if ((template != null) && !template.isHunter() && !template.isReaper() && !PhantomSupport.isSupport(template))
++			{
++				return Mastery.VETERAN;
++			}
++		}
+ 		final Kind kind = PhantomLifecycleModel.create(player.getName(), player.getLevel(), 0, ExperienceData.getInstance().getMaxLevel() - 1, false).kind();
+ 		return kind == Kind.TOURIST ? Mastery.NOVICE : kind == Kind.CASUAL ? Mastery.LEARNING : Mastery.VETERAN;
+ 	}
