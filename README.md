@@ -55,9 +55,17 @@ The layout will evolve as implementation progresses. The intended separation is:
 - `tests/` — automated and compatibility tests.
 - `docs/` — architecture, installation, compatibility, and development notes.
 
-## Installation status
+## Alpha release 0.1.0
 
-**Not yet ready for installation.** The repository is being initialized. A working package will be published only after the integration is implemented and tested against the High Five server build.
+<badge>Alpha</badge>
+
+An installable source-patch alpha is available for L2Hub High Five (ct26_highfive). It adds one focused correction to personal support companions: threat detection uses the actual attack victim helper instead of a potentially stale monster target.
+
+- Installer: [installer/README.md](installer/README.md)
+- Release notes: [docs/ALPHA_0.1.0.md](docs/ALPHA_0.1.0.md)
+- Installer and compatibility checks: [tests/](tests/)
+
+This is a source integration, not a prebuilt JAR. It must be installed into an L2Hub source checkout and rebuilt with the normal L2Hub builder. No live-server runtime test is claimed. The experimental tank observer is not part of this alpha.
 
 ## Development principles
 
