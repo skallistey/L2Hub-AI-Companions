@@ -175,3 +175,53 @@ jobs:
             dist/COMPILED-API.txt
             dist/L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip
           if-no-files-found: error
+
+  windows-ready-package:
+    needs: compile-support-overlay
+    runs-on: windows-latest
+    steps:
+      - name: Check out installer source
+        uses: actions/checkout@v4
+
+      - name: Download verified High Five server package
+        uses: actions/download-artifact@v4
+        with:
+          name: highfive-phantom-support-overlay-experimental
+          path: incoming
+
+      - name: Build standalone Windows installer
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pyinstaller
+          python -m PyInstaller --onefile --noconsole --clean --name L2Hub-AI-Companions-Installer installer/install_jars.py
+          if (!(Test-Path "dist/L2Hub-AI-Companions-Installer.exe")) { throw "Installer EXE was not created." }
+          if (!(Test-Path "incoming/L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip")) { throw "Verified High Five package is missing." }
+          New-Item -ItemType Directory -Force release | Out-Null
+          Copy-Item "dist/L2Hub-AI-Companions-Installer.exe" "release/"
+          Copy-Item "incoming/L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip" "release/"
+          @'
+          L2Hub AI Companions — High Five Alpha 0.1.0
+
+          1. Stop the High Five server completely.
+          2. Run L2Hub-AI-Companions-Installer.exe.
+          3. Choose Yes to install, or No to roll back.
+          4. Select the L2Hub HOME folder (the folder containing profiles and servers).
+          5. For installation, select L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip.
+          6. Read the preview and confirm only if it names the intended High Five server.
+
+          The installer changes only servers/ct26_highfive/server/libs/GameServer.jar.
+          It verifies the original SHA-256 and creates a backup before writing.
+          It does not touch databases, configs, geodata, or player data.
+
+          This is an experimental alpha. Compilation and JVM bytecode checks pass,
+          but live-server startup and in-game behavior have not yet been validated.
+          Use a separate test copy, not your only/production server.
+          '@ | Set-Content -Encoding UTF8 "release/README-FIRST.txt"
+          Compress-Archive -Path "release/*" -DestinationPath "dist/L2Hub-AI-Companions-HighFive-0.1.0-alpha-Windows.zip" -CompressionLevel Optimal
+
+      - name: Upload ready-to-download Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: highfive-ready-to-download-windows
+          path: dist/L2Hub-AI-Companions-HighFive-0.1.0-alpha-Windows.zip
+          if-no-files-found: error
