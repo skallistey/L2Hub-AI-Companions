@@ -45,7 +45,7 @@ jobs:
           set -euo pipefail
           SOURCE_COMMIT="ddadfcafcb86967faf83b7c487e2fc681543f81a"
           SOURCE_PATH="phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.java"
-          mkdir -p build/source/org/l2jmobius/gameserver/managers/phantom build/classes dist
+          mkdir -p "build/source/$(dirname "$SOURCE_PATH")" build/classes dist
           curl --fail --silent --show-error --location \
             "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/${SOURCE_PATH}" \
             -o "build/source/${SOURCE_PATH}"
