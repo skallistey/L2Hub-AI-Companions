@@ -17,7 +17,7 @@
 Workflow: `.github/workflows/compile-support-overlay.yml`.
 
 1. Берёт исходные JAR из `libs/` и проверяет необходимые классы/API.
-2. Скачивает только три исходных файла из закреплённого коммита оригинального L2Hub `5cefc308e6bd5c12da7de592b28a1811c807e257`: `PhantomSupport.java`, `PhantomTactics.java`, `PhantomCompanionManager.java`.
+2. Скачивает только три исходных файла из закреплённого коммита оригинального L2Hub `ddadfcafcb86967faf83b7c487e2fc681543f81a`: `PhantomSupport.java`, `PhantomTactics.java`, `PhantomCompanionManager.java`.
 3. Исправляет проверку опасности саппорта: вместо потенциально устаревшего `monster.getTarget()` используется `PhantomHunterOutfit.victimOf(monster)`.
 4. Добавляет узкий вызов существующей танковой логики в цикл личного напарника. Личный TANK использует Aggression/Aura of Hate в режимах ASSIST/FOLLOW/HUNT. STAY, LEAD и автономные охотники исключены.
 5. Компилирует только три затронутых Java-класса против загруженного `GameServer.jar` и внешних библиотек.
