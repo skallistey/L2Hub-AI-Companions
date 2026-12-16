@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-PATCH_SOURCE = PROJECT_ROOT / "integration" / "ct26_highfive" / "patches" / "0001-shadow-observer-and-support-danger.patch"
+PATCH_SOURCE = PROJECT_ROOT / "integration" / "ct26_highfive" / "patches" / "0001-support-danger.patch"
 PATCH_NAME = "AICompanions-0001-support-danger.patch"
 PATCH_RELATIVE = Path("patches") / "ct26_highfive" / PATCH_NAME
 SOURCE_RELATIVE = Path("phantoms") / "core" / "java" / "org" / "l2jmobius" / "gameserver" / "managers" / "phantom" / "PhantomSupport.java"
