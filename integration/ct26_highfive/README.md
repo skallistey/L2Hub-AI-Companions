@@ -1,28 +1,41 @@
 # High Five integration
 
-Status: **Alpha 0.1.0 source patch available; shadow observer remains experimental.**
+Status: **Alpha 0.2.0 build in progress.** This release extends the first runtime-tested correction with active protection behavior for personal tank companions.
 
-Target: public L2Hub High Five profile, ct26_highfive.
+Target: public L2Hub High Five profile, `ct26_highfive`.
 
-L2Hub copies files from phantoms/core/java/ into the build tree under java/. Therefore the patch target is java/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.java, not the add-on module path.
+## Included in Alpha 0.2.0
 
-## Installable alpha
+1. Support danger detection uses `PhantomHunterOutfit.victimOf(monster)`, avoiding a stale `monster.getTarget()`.
+2. Personal `.buddy` characters with role `TANK` now call the existing L2Hub tank taunt routine from their own companion think cycle.
+3. The guard is restricted to personal companions in `ASSIST`, `FOLLOW`, and `HUNT`. It does not run for `STAY`, `LEAD`, or autonomous hunters.
+4. It reuses the original `Aggression (28)` / `Aura of Hate (18)` selection, skill availability, MP, cooldown and cast path. It does not create a parallel combat engine.
 
-The release installer adds one patch to the normal L2Hub source directory:
+## Integration points
 
-- Target: patches/ct26_highfive/AICompanions-0001-support-danger.patch
-- Build-tree target: java/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.java
-- Source changed at build time: phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.java
-- Change: use PhantomHunterOutfit.victimOf(monster) rather than Monster.getTarget() when deciding whether a support companion is in danger.
+- `PhantomTactics.guardCompanion(Player, long)` exposes the existing taunt routine within the phantom package.
+- `PhantomCompanionManager.think()` invokes it after movement/casting barriers and before normal target selection.
+- The High Five build uses the exact source revision pinned in `.github/workflows/compile-support-overlay.yml`.
 
-The patch uses a helper already present in the same Java package. It does not add a new Java class or introduce new server API dependencies.
+## Expected in-game behavior
 
-Use the instructions in ../../installer/README.md. The installer validates the patch with the exact patch engine shipped by the selected L2Hub checkout, then adds the patch to the normal chronicle patch stack. The normal L2Hub builder applies it after copying the phantom module sources.
+When a monster is attacking the owner or another nearby party member, a personal TANK buddy should attempt to pull that monster's aggro using its learned and available hate skill. If the skill is unavailable, on cooldown, or lacks MP, the normal companion behavior continues without an attempted cast.
 
-## Experimental shadow observer — not installed
+## Safety boundaries
 
-CompanionTacticalOverlay.java is retained as research material only. Its Java API calls have not been verified by a High Five compilation and it is intentionally excluded from Alpha 0.1.0. Do not copy it into the L2Hub module or apply the earlier observer hook.
+- No LLM or network request is made from the combat tick.
+- No changes to hunter strategy, AutoPlay, healer/BUFFER logic, target selection, or player data.
+- `STAY` and `LEAD` retain their existing behavior.
+- Only the existing party and visible-monster threat checks are reused.
 
 ## Validation still required
 
-After installation, rebuild ct26_highfive through L2Hub and run the scenarios in ../../tests/SHADOW_MODE_TEST_PLAN.md. A successful installer check confirms source compatibility and patch-engine acceptance; it does not prove Java compilation or live-server behavior.
+The Java build and bytecode verification must pass first. Then test on a separate High Five server copy:
+- tank buddy protects owner;
+- tank buddy protects a second party member;
+- tank does not taunt for a non-party player;
+- STAY and LEAD do not intervene;
+- no taunt without a usable skill or with insufficient MP;
+- existing healer, mage, archer, and non-tank companions behave as before.
+
+Do not install this alpha over the only production server until these combat scenarios pass.
