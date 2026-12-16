@@ -1,0 +1,27 @@
+--- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.java
++++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.java
+@@ -1224,6 +1224,12 @@
+ 			if (companion.hunter && PhantomHuntersConfig.HUNTER_PARTY_LIFE && PhantomTactics.tick(phantom, template, now))
+ 			{
+ 				return;
+ 			}
++			// Add-on shadow hook: observe personal TANK threats only.
++			// This call is intentionally read-only and does not alter the combat loop.
++			if (!companion.hunter)
++			{
++				CompanionTacticalOverlay.observe(phantom, owner, template, companion.mode.name(), now);
++			}
+ 			final Creature enemy = chooseEnemy(companion, phantom, owner);
+ 			if (enemy != null)
+ 			{
+--- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.java
++++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.java
+@@ -1343,7 +1343,7 @@
+ 			{
+ 				continue;
+ 			}
+-			final WorldObject target = monster.getTarget();
++			final WorldObject target = PhantomHunterOutfit.victimOf(monster);
+ 			if ((target == phantom) || ((target instanceof Player) && phantom.isInParty() && phantom.getParty().containsPlayer((Player) target) && monster.isInCombat()))
+ 			{
+ 				return true;
