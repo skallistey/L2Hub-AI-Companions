@@ -124,7 +124,7 @@ jobs:
           patched_path = Path("dist/GameServer-patched-experimental.jar")
           patched = patched_path.read_bytes()
           item = {
-              "path": "game/GameServer.jar",
+              "path": "libs/GameServer.jar",
               "size": len(patched),
               "sha256": hashlib.sha256(patched).hexdigest(),
               "expected_original_sha256": hashlib.sha256(original).hexdigest(),
@@ -138,7 +138,7 @@ jobs:
           package = Path("dist/L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip")
           readme = """L2Hub AI Companions — High Five Alpha 0.1.0
 
-          This package replaces only game/GameServer.jar.
+          This package replaces only libs/GameServer.jar.
           It contains the focused PhantomSupport.inDanger() correction.
           It was compiled against the exact GameServer.jar uploaded to this repository.
           The installer verifies the original SHA-256 before making any change and
@@ -150,14 +150,14 @@ jobs:
           """
           with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED) as z:
               z.writestr("manifest.json", json.dumps(manifest, indent=2) + "\n")
-              z.write(patched_path, "game/GameServer.jar")
+              z.write(patched_path, "libs/GameServer.jar")
               z.writestr("README.txt", readme)
           # Validate the exact package structure and both hashes before publishing.
           with zipfile.ZipFile(package) as z:
               data = json.loads(z.read("manifest.json"))
               assert data["product"] == "L2Hub AI Companions"
               assert data["target"] == "ct26_highfive"
-              assert hashlib.sha256(z.read("game/GameServer.jar")).hexdigest() == item["sha256"]
+              assert hashlib.sha256(z.read("libs/GameServer.jar")).hexdigest() == item["sha256"]
               assert item["expected_original_sha256"] == hashlib.sha256(original).hexdigest()
           print(f"Created {package} ({package.stat().st_size} bytes)")
           print(f"Expected original GameServer.jar SHA-256: {item['expected_original_sha256']}")
