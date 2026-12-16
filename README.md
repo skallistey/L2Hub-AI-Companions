@@ -59,13 +59,14 @@ The layout will evolve as implementation progresses. The intended separation is:
 
 **Alpha release**
 
-An installable source-patch alpha is available for L2Hub High Five (ct26_highfive). It adds one focused correction to personal support companions: threat detection uses the actual attack victim helper instead of a potentially stale monster target.
+A source-patch alpha is available for L2Hub High Five. It adds one focused correction to personal support companions: threat detection uses the actual attack-victim helper instead of a potentially stale monster target.
 
-- Installer: [installer/README.md](installer/README.md)
-- Release notes: [docs/ALPHA_0.1.0.md](docs/ALPHA_0.1.0.md)
-- Installer and compatibility checks: [tests/](tests/)
+A separate **prebuilt-JAR installation path is now being prepared**:
+- Installer design and scripts: [installer/JAR_INSTALLER.md](installer/JAR_INSTALLER.md)
+- Windows launcher: [installer/install_jars_windows.bat](installer/install_jars_windows.bat)
+- JAR package builder: [installer/package_jars.py](installer/package_jars.py)
 
-This is a source integration, not a prebuilt JAR. It must be installed into an L2Hub source checkout and rebuilt with the normal L2Hub builder. No live-server runtime test is claimed. The experimental tank observer is not part of this alpha.
+Important: the JAR installer is infrastructure only at this stage. No verified High Five JAR package has been built yet, so there is not yet a ready-to-install binary ZIP. The existing 0.1.0 source-patch alpha still requires a source checkout and rebuild; users who do not want to touch source files should wait for the verified JAR package.
 
 ## Development principles
 
