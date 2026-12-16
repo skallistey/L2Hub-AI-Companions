@@ -13,7 +13,7 @@
  				// Моб бьёт вплотную — сперва отойти, а не следующий каст под ударами.
  				if (PhantomTactics.peel(phantom, now))
  				{
-@@ -1304,11 +1310,14 @@
+@@ -1304,11 +1310,18 @@
  				return;
  			}
  
@@ -25,6 +25,10 @@
 +			// Dreadnought/Titan распознаются по реальному классу, даже если в XML их роль DAMAGE.
 +			// STAY и LEAD сохраняют исходную семантику; охотники используют свой отдельный цикл.
 +			final boolean partyCombatMode = (companion.mode == Mode.ASSIST) || (companion.mode == Mode.FOLLOW) || (companion.mode == Mode.HUNT);
++			if (!companion.hunter && partyCombatMode)
++			{
++				PhantomTactics.configureCompanionClassBuffs(phantom, template);
++			}
 +			if (!companion.hunter && partyCombatMode && PhantomTactics.guardCompanion(phantom, template, now))
 +			{
 +				return;
