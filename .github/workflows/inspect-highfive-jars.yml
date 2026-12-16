@@ -1,0 +1,85 @@
+name: Inspect High Five server JARs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "libs/**"
+      - ".github/workflows/inspect-highfive-jars.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out companion repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Inspect uploaded server libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          {
+            echo "L2Hub AI Companions — High Five JAR inspection"
+            echo "Commit: $GITHUB_SHA"
+            echo
+            for jarfile in libs/*.jar; do
+              [ -f "$jarfile" ] || continue
+              echo "============================================================"
+              echo "FILE: $jarfile"
+              ls -lh "$jarfile"
+              jar tf "$jarfile" >/dev/null
+              echo "ZIP/JAR integrity: OK"
+              python3 - "$jarfile" <<'PY'
+          import sys, zipfile, collections
+          path = sys.argv[1]
+          with zipfile.ZipFile(path) as z:
+              names = z.namelist()
+              classes = [n for n in names if n.endswith(".class")]
+              versions = collections.Counter()
+              for name in classes:
+                  with z.open(name) as f:
+                      head = f.read(8)
+                  if len(head) == 8 and head[:4] == b"\\xca\\xfe\\xba\\xbe":
+                      versions[int.from_bytes(head[6:8], "big")] += 1
+              print(f"Class files: {len(classes)}")
+              print("Class-file major versions:", dict(sorted(versions.items())))
+              for wanted in (
+                  "org/l2jmobius/gameserver/managers/phantom/PhantomSupport.class",
+                  "org/l2jmobius/gameserver/managers/phantom/PhantomHunterOutfit.class",
+                  "org/l2jmobius/gameserver/managers/phantom/PhantomCompat.class",
+              ):
+                  print(f"{wanted}: {'FOUND' if wanted in names else 'not in this JAR'}")
+              manifest = next((n for n in names if n.upper() == "META-INF/MANIFEST.MF"), None)
+              if manifest:
+                  print("Manifest:")
+                  print(z.read(manifest).decode("utf-8", "replace").strip())
+          PY
+            done
+            echo
+            echo "============================================================"
+            echo "PHANTOM CLASS API"
+            for class in \
+              org.l2jmobius.gameserver.managers.phantom.PhantomHunterOutfit \
+              org.l2jmobius.gameserver.managers.phantom.PhantomSupport; do
+              echo "--- $class"
+              javap -classpath "libs/*" -p "$class" 2>&1 || true
+            done
+          } | tee build/jar-inspection.txt
+
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: highfive-jar-inspection
+          path: build/jar-inspection.txt
+          if-no-files-found: error
