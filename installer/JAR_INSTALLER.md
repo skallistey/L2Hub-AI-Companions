@@ -4,12 +4,13 @@
 
 ## Как выглядит установка
 
-1. Скачать единый Windows ZIP из GitHub Actions artifact `highfive-ready-to-download-windows`.
-2. Распаковать его в любую папку и запустить `L2Hub-AI-Companions-Installer.exe` — Python отдельно устанавливать не нужно.
-3. В первом окне выбрать установку (Да) или откат (Нет).
-4. Выбрать папку данных L2Hub (HOME), в которой лежат `profiles` и `servers`.
-5. Для установки выбрать `L2Hub-AI-Companions-HighFive-0.2.0-alpha.zip`.
-6. Проверить предварительный отчёт и подтвердить операцию.
+1. Скачать GitHub Actions artifact `highfive-ready-to-download-windows` со страницы успешной сборки и распаковать его один раз.
+2. В распакованной папке будут `L2Hub-AI-Companions-Installer.exe`, ZIP серверного пакета и `README-FIRST.txt`.
+3. Запустить EXE — Python отдельно устанавливать не нужно.
+4. В первом окне выбрать установку (Да) или откат (Нет).
+5. Выбрать папку данных L2Hub (HOME), в которой лежат `profiles` и `servers`.
+6. Для установки выбрать `L2Hub-AI-Companions-HighFive-0.2.0-alpha.zip`.
+7. Проверить предварительный отчёт и подтвердить операцию.
 
 Сервер High Five должен быть остановлен до установки. Установщик читает `profiles/ct26_highfive.json` и использует заданный там путь `server`. Он не ищет папки сервера по случайным совпадениям.
 
@@ -48,7 +49,7 @@ py -3 install_jars.py rollback --home "C:\путь\к\L2Hub_HOME" --yes
 
 ## Сборка Windows-пакета
 
-После успешной компиляции отдельный Windows job собирает автономный EXE через PyInstaller и объединяет его с проверенным ZIP сервера. Пользователю не нужен установленный Python. В одном архиве находятся EXE, серверный ZIP и `README-FIRST.txt`.
+После успешной компиляции отдельный Windows job собирает автономный EXE через PyInstaller и объединяет его с проверенным ZIP сервера. Пользователю не нужен установленный Python. В GitHub Actions artifact находятся EXE, серверный ZIP и `README-FIRST.txt` напрямую; скачанный artifact достаточно распаковать один раз.
 
 ## Ограничения альфы
 
