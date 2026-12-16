@@ -74,11 +74,66 @@ class JarInstallerTests(unittest.TestCase):
         MOD.rollback(self.home, confirm=True)
         self.assertFalse((self.server / "libs/added.jar").exists())
 
-    def test_only_libs_jar_allowed(self):
+    def test_only_approved_jar_paths_allowed(self):
+        self.assertEqual(MOD.safe_rel("game/GameServer.jar").as_posix(), "game/GameServer.jar")
+        self.assertEqual(MOD.safe_rel("libs/example.jar").as_posix(), "libs/example.jar")
         with self.assertRaises(MOD.InstallError):
             MOD.safe_rel("../config/server.ini")
         with self.assertRaises(MOD.InstallError):
-            MOD.safe_rel("game/GameServer.jar")
+            MOD.safe_rel("game/LoginServer.jar")
+        with self.assertRaises(MOD.InstallError):
+            MOD.safe_rel("game/data/server.ini")
+
+    def test_game_server_core_install_requires_matching_original_and_rolls_back(self):
+        original = b"original GameServer.jar"
+        patched = b"patched GameServer.jar"
+        target = self.server / "game/GameServer.jar"
+        target.write_bytes(original)
+        package = self.home / "core-package.zip"
+        manifest = {
+            "product": MOD.PROJECT,
+            "target": MOD.CHRONICLE,
+            "version": "core-test",
+            "files": [{
+                "path": "game/GameServer.jar",
+                "size": len(patched),
+                "sha256": hashlib.sha256(patched).hexdigest(),
+                "expected_original_sha256": hashlib.sha256(original).hexdigest()
+            }]
+        }
+        with zipfile.ZipFile(package, "w") as z:
+            z.writestr("manifest.json", json.dumps(manifest))
+            z.writestr("game/GameServer.jar", patched)
+
+        self.assertIn("Проверка пройдена", MOD.install(self.home, package))
+        self.assertEqual(target.read_bytes(), original)
+        self.assertIn("Установлено", MOD.install(self.home, package, confirm=True))
+        self.assertEqual(target.read_bytes(), patched)
+        self.assertIn("Откат выполнен", MOD.rollback(self.home, confirm=True))
+        self.assertEqual(target.read_bytes(), original)
+
+    def test_game_server_core_rejects_wrong_base_build(self):
+        original = b"some other GameServer.jar"
+        patched = b"patched GameServer.jar"
+        (self.server / "game/GameServer.jar").write_bytes(original)
+        package = self.home / "wrong-base.zip"
+        manifest = {
+            "product": MOD.PROJECT,
+            "target": MOD.CHRONICLE,
+            "version": "core-test",
+            "files": [{
+                "path": "game/GameServer.jar",
+                "size": len(patched),
+                "sha256": hashlib.sha256(patched).hexdigest(),
+                "expected_original_sha256": hashlib.sha256(b"expected original").hexdigest()
+            }]
+        }
+        with zipfile.ZipFile(package, "w") as z:
+            z.writestr("manifest.json", json.dumps(manifest))
+            z.writestr("game/GameServer.jar", patched)
+        with self.assertRaises(MOD.InstallError):
+            MOD.install(self.home, package, confirm=True)
+        self.assertEqual((self.server / "game/GameServer.jar").read_bytes(), original)
 
 
 if __name__ == "__main__":
