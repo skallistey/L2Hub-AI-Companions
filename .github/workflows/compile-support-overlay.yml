@@ -104,7 +104,7 @@ jobs:
           jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
             -C build/classes org/l2jmobius/gameserver/managers/phantom
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
-          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager; do
+          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos; do
             javap -classpath "dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar:libs/GameServer.jar" \
               -public "${PACKAGE}.${CLASS}" > "dist/COMPILED-${CLASS}-API.txt"
             diff -u "build/original-${CLASS}-api.txt" "dist/COMPILED-${CLASS}-API.txt"
