@@ -109,9 +109,8 @@ def install(home: Path, package: Path, confirm: bool = False) -> str:
             "Уже есть запись предыдущей установки. Сначала выполните откат предыдущего пакета; "
             "автоматическое наложение версий запрещено."
         )
-    missing = [name for name in payload if not (server / name).is_file()]
-    if missing:
-        raise InstallError("В сервере отсутствуют ожидаемые JAR-файлы: " + ", ".join(missing[:8]))
+    # A newer build may introduce an additional library JAR. New files are tracked too,
+    # so rollback can remove them only if they still match the installed hash.
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     backup = server / STATE_DIR / "backups" / stamp
     state_data = {
@@ -121,9 +120,11 @@ def install(home: Path, package: Path, confirm: bool = False) -> str:
     }
     for name, new_data in payload.items():
         target = server / name
-        old_data = target.read_bytes()
+        existed = target.is_file()
+        old_data = target.read_bytes() if existed else None
         state_data["files"].append({
-            "path": name, "existed": True, "old_sha256": digest(old_data),
+            "path": name, "existed": existed,
+            "old_sha256": digest(old_data) if old_data is not None else None,
             "new_sha256": digest(new_data)
         })
     if not confirm:
@@ -137,7 +138,8 @@ def install(home: Path, package: Path, confirm: bool = False) -> str:
     try:
         for item in state_data["files"]:
             name = item["path"]
-            shutil.copy2(server / name, backup / name)
+            if item["existed"]:
+                shutil.copy2(server / name, backup / name)
         for name, data in payload.items():
             target = server / name
             temp = target.with_name(target.name + ".ai-companions.tmp")
@@ -152,8 +154,10 @@ def install(home: Path, package: Path, confirm: bool = False) -> str:
         for item in state_data["files"]:
             name = item["path"]
             saved = backup / name
-            if saved.is_file():
+            if item["existed"] and saved.is_file():
                 shutil.copy2(saved, server / name)
+            elif not item["existed"]:
+                (server / name).unlink(missing_ok=True)
         raise
     return f"Установлено: {meta['version']} ({len(payload)} JAR-файлов). Резервная копия: {backup}"
 
@@ -177,15 +181,19 @@ def rollback(home: Path, confirm: bool = False) -> str:
         rel = safe_rel(item["path"])
         current = server / rel
         saved = backup / rel
-        if not saved.is_file() or digest(saved.read_bytes()) != item.get("old_sha256"):
-            raise InstallError(f"Резервная копия повреждена: {rel.as_posix()}")
+        if item.get("existed"):
+            if not saved.is_file() or digest(saved.read_bytes()) != item.get("old_sha256"):
+                raise InstallError(f"Резервная копия повреждена: {rel.as_posix()}")
         if not current.is_file() or digest(current.read_bytes()) != item.get("new_sha256"):
             raise InstallError(f"Файл изменён после установки; он не будет перезаписан: {rel.as_posix()}")
     if not confirm:
         return f"Проверка отката пройдена. Будут восстановлены {len(data['files'])} JAR-файлов из {backup}."
     for item in data["files"]:
         rel = safe_rel(item["path"])
-        shutil.copy2(backup / rel, server / rel)
+        if item.get("existed"):
+            shutil.copy2(backup / rel, server / rel)
+        else:
+            (server / rel).unlink()
     state.unlink()
     return "Откат выполнен. Исходные JAR-файлы восстановлены."
 
