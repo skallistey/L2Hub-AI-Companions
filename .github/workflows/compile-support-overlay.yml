@@ -6,6 +6,7 @@ on:
     paths:
       - "libs/**"
       - "integration/ct26_highfive/patches/0001-support-danger.patch"
+      - "installer/install_jars.py"
       - ".github/workflows/compile-support-overlay.yml"
   workflow_dispatch:
 
