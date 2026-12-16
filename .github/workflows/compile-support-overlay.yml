@@ -45,7 +45,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          SOURCE_COMMIT="5cefc308e6bd5c12da7de592b28a1811c807e257"
+          SOURCE_COMMIT="ddadfcafcb86967faf83b7c487e2fc681543f81a"
           SOURCE_ROOT="phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
           mkdir -p "build/source/${SOURCE_ROOT}" build/classes dist
           for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java; do
