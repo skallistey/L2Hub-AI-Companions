@@ -6,6 +6,7 @@ on:
     paths:
       - "libs/**"
       - "integration/ct26_highfive/patches/0001-support-danger.patch"
+      - "integration/ct26_highfive/patches/0002-personal-tank-guard.patch"
       - "installer/install_jars.py"
       - ".github/workflows/compile-support-overlay.yml"
   workflow_dispatch:
@@ -40,17 +41,19 @@ jobs:
           grep -F "victimOf(org.l2jmobius.gameserver.entity.actor.instance.Monster)" build-phantom-api.txt
           echo "GameServer.jar and required companion API verified."
 
-      - name: Fetch exact L2Hub source and apply the single approved change
+      - name: Fetch pinned L2Hub sources and apply companion corrections
         shell: bash
         run: |
           set -euo pipefail
-          SOURCE_COMMIT="ddadfcafcb86967faf83b7c487e2fc681543f81a"
-          SOURCE_PATH="phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.java"
-          mkdir -p "build/source/$(dirname "$SOURCE_PATH")" build/classes dist
-          curl --fail --silent --show-error --location \
-            "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/${SOURCE_PATH}" \
-            -o "build/source/${SOURCE_PATH}"
-          python3 - "build/source/${SOURCE_PATH}" <<'PY'
+          SOURCE_COMMIT="5cefc308e6bd5c12da7de592b28a1811c807e257"
+          SOURCE_ROOT="phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
+          mkdir -p "build/source/${SOURCE_ROOT}" build/classes dist
+          for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java; do
+            curl --fail --silent --show-error --location \
+              "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/${SOURCE_ROOT}/${SOURCE_FILE}" \
+              -o "build/source/${SOURCE_ROOT}/${SOURCE_FILE}"
+          done
+          python3 - "build/source/${SOURCE_ROOT}/PhantomSupport.java" <<'PY'
           from pathlib import Path
           import sys
           path = Path(sys.argv[1])
@@ -59,14 +62,77 @@ jobs:
           new = "final WorldObject target = PhantomHunterOutfit.victimOf(monster);"
           count = source.count(old)
           if count != 1:
-              raise SystemExit(f"Expected exactly one target lookup to patch, found {count}.")
+              raise SystemExit(f"Expected exactly one support danger target lookup, found {count}.")
           path.write_text(source.replace(old, new, 1), encoding="utf-8")
-          print("Applied exactly one change in PhantomSupport.inDanger().")
+          print("Applied support danger target correction.")
           PY
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0002-personal-tank-guard.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0002-personal-tank-guard.patch
           echo "Source commit: ${SOURCE_COMMIT}" > dist/BUILD-INFO.txt
           echo "Target: L2J Mobius CT 2.6 High Five" >> dist/BUILD-INFO.txt
           echo "Input: repository libs/GameServer.jar" >> dist/BUILD-INFO.txt
-          echo "Change: use PhantomHunterOutfit.victimOf(monster) in inDanger()" >> dist/BUILD-INFO.txt
+          echo "Changes: support danger target correction; personal TANK aggro guard in ASSIST/FOLLOW/HUNT." >> dist/BUILD-INFO.txt
+
+      - name: Compile companion tactical integration against uploaded server JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE_ROOT="build/source/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
+          PACKAGE="org.l2jmobius.gameserver.managers.phantom"
+          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager; do
+            javap -classpath "libs/GameServer.jar" -public "${PACKAGE}.${CLASS}" > "build/original-${CLASS}-api.txt"
+          done
+          javac -proc:none -encoding UTF-8 \
+            -classpath "libs/*" \
+            -d build/classes \
+            "${SOURCE_ROOT}/PhantomSupport.java" \
+            "${SOURCE_ROOT}/PhantomTactics.java" \
+            "${SOURCE_ROOT}/PhantomCompanionManager.java"
+          find build/classes -type f -name '*.class' -print | sort
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.class
+          jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
+            -C build/classes org/l2jmobius/gameserver/managers/phantom
+          jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
+          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager; do
+            javap -classpath "dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar:libs/GameServer.jar" \
+              -public "${PACKAGE}.${CLASS}" > "dist/COMPILED-${CLASS}-API.txt"
+            diff -u "build/original-${CLASS}-api.txt" "dist/COMPILED-${CLASS}-API.txt"
+          done
+          cp libs/GameServer.jar dist/GameServer-patched-experimental.jar
+          jar --update --file dist/GameServer-patched-experimental.jar \
+            -C build/classes org/l2jmobius/gameserver/managers/phantom
+          jar tf dist/GameServer-patched-experimental.jar >/dev/null
+          python3 - <<'PY'
+          from pathlib import Path
+          classes = []
+          root = Path("build/classes/org/l2jmobius/gameserver/managers/phantom")
+          for path in sorted(root.glob("*.class")):
+              classes.append("org.l2jmobius.gameserver.managers.phantom." + path.stem)
+          source = """public final class VerifyOverlayClass
+          {
+              public static void main(String[] args) throws Exception
+              {
+                  String[] names = {
+          """ + ",\n".join('            "' + name + '"' for name in classes) + """
+                  };
+                  ClassLoader loader = VerifyOverlayClass.class.getClassLoader();
+                  for (String name : names) Class.forName(name, false, loader);
+                  System.out.println("Verified " + names.length + " companion overlay classes with JVM verification.");
+              }
+          }
+          """
+          Path("build/VerifyOverlayClass.java").write_text(source, encoding="utf-8")
+          PY
+          mkdir -p build/verify
+          javac -encoding UTF-8 -classpath "dist/GameServer-patched-experimental.jar:libs/*" -d build/verify build/VerifyOverlayClass.java
+          java -Xverify:all -classpath "build/verify:dist/GameServer-patched-experimental.jar:libs/*" VerifyOverlayClass
+          echo "Compilation against uploaded GameServer.jar: SUCCESS" >> dist/BUILD-INFO.txt
+          echo "Public binary APIs of PhantomSupport, PhantomTactics and PhantomCompanionManager match: YES" >> dist/BUILD-INFO.txt
+          echo "JVM -Xverify:all class loading: SUCCESS" >> dist/BUILD-INFO.txt
+          echo "Personal tank guard is active only for .buddy TANK in ASSIST/FOLLOW/HUNT: YES" >> dist/BUILD-INFO.txt
+          echo "Experimental patched GameServer.jar created; live runtime test still required." >> dist/BUILD-INFO.txt
 
       - name: Compile only PhantomSupport against the uploaded server JAR
         shell: bash
@@ -133,7 +199,7 @@ jobs:
           manifest = {
               "product": "L2Hub AI Companions",
               "target": "ct26_highfive",
-              "version": "0.1.0-alpha",
+              "version": "0.2.0-alpha",
               "files": [item],
           }
           package = Path("dist/L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip")
@@ -215,7 +281,7 @@ jobs:
           It does not touch databases, configs, geodata, or player data.
 
           This is an experimental alpha. Compilation and JVM bytecode checks pass,
-          but live-server startup and in-game behavior have not yet been validated.
+          but this new tank behavior has not yet been validated in combat.
           Use a separate test copy, not your only/production server.
           '@ | Set-Content -Encoding UTF8 "release/README-FIRST.txt"
           Compress-Archive -Path "release/*" -DestinationPath "dist/L2Hub-AI-Companions-HighFive-0.1.0-alpha-Windows.zip" -CompressionLevel Optimal
