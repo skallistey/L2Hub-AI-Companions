@@ -50,7 +50,7 @@ jobs:
               for name in classes:
                   with z.open(name) as f:
                       head = f.read(8)
-                  if len(head) == 8 and head[:4] == b"\\xca\\xfe\\xba\\xbe":
+                  if len(head) == 8 and head[:4] == b"\xca\xfe\xba\xbe":
                       versions[int.from_bytes(head[6:8], "big")] += 1
               print(f"Class files: {len(classes)}")
               print("Class-file major versions:", dict(sorted(versions.items())))
