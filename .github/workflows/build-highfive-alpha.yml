@@ -90,7 +90,7 @@ jobs:
               "java_class_major_version": int.from_bytes(data[6:8], "big"),
               "installation_note": "This is a replacement GameServer.jar. Back up the existing server JAR before replacing it. Do not install while the server is running."
           }
-          pathlib.Path("dist/manifest.json").write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+          pathlib.Path("dist/manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(manifest, indent=2))
           PY
 
