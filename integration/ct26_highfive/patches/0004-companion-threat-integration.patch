@@ -1,6 +1,6 @@
 --- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.java
 +++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.java
-@@ -1020,6 +1020,12 @@
+@@ -1020,5 +1020,12 @@
  				}
  
 +				// Маг не продолжает быстрые повторные касты по мобу, который сейчас бьёт его,
@@ -13,7 +13,7 @@
  				// Моб бьёт вплотную — сперва отойти, а не следующий каст под ударами.
  				if (PhantomTactics.peel(phantom, now))
  				{
-@@ -1304,11 +1310,16 @@
+@@ -1304,11 +1310,14 @@
  				return;
  			}
  
