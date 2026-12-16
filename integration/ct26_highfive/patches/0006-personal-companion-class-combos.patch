@@ -1,6 +1,6 @@
 --- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomClassCombos.java
 +++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomClassCombos.java
-@@ -127,6 +127,14 @@
+@@ -127,5 +127,15 @@
  	static Mastery mastery(Player player)
  	{
 +		// Личный боевой .buddy не должен считаться «залётным новичком» жизненного цикла:
