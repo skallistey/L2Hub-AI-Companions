@@ -226,30 +226,51 @@ def gui() -> int:
 
     root = tk.Tk()
     root.withdraw()
-    messagebox.showinfo(
-        "L2Hub AI Companions — установка готовых JAR",
-        "Сначала выберите папку данных L2Hub (HOME), где находятся profiles и servers.\n"
-        "Сервер High Five должен быть остановлен. Исходники открывать и пересобирать не нужно."
-    )
-    home = filedialog.askdirectory(title="Выберите папку данных L2Hub (HOME)")
-    if not home:
-        return 0
-    package = filedialog.askopenfilename(
-        title="Выберите готовый пакет High Five",
-        filetypes=[("Пакет JAR для High Five", "*.zip"), ("Все файлы", "*.*")]
-    )
-    if not package:
-        return 0
     try:
-        preview = install(Path(home), Path(package), confirm=False)
-        if not messagebox.askyesno("Проверка пакета", preview + "\n\nПродолжить установку?"):
+        install_mode = messagebox.askyesnocancel(
+            "L2Hub AI Companions",
+            "Да — установить или обновить пакет High Five.\n"
+            "Нет — откатить установленный пакет.\n"
+            "Отмена — выйти."
+        )
+        if install_mode is None:
             return 0
-        result = install(Path(home), Path(package), confirm=True)
-        messagebox.showinfo("Готово", result)
+
+        home = filedialog.askdirectory(title="Выберите папку данных L2Hub (HOME)")
+        if not home:
+            return 0
+
+        if install_mode:
+            messagebox.showinfo(
+                "Перед установкой",
+                "Сервер High Five должен быть полностью остановлен.\n"
+                "Будет изменён только libs/GameServer.jar.\n"
+                "Исходники и второй L2Hub не нужны."
+            )
+            package = filedialog.askopenfilename(
+                title="Выберите готовый пакет High Five",
+                filetypes=[("Пакет JAR для High Five", "*.zip"), ("Все файлы", "*.*")]
+            )
+            if not package:
+                return 0
+            preview = install(Path(home), Path(package), confirm=False)
+            if not messagebox.askyesno("Проверка пакета", preview + "\n\nПродолжить установку?"):
+                return 0
+            result = install(Path(home), Path(package), confirm=True)
+            messagebox.showinfo("Готово", result)
+            return 0
+
+        preview = rollback(Path(home), confirm=False)
+        if not messagebox.askyesno("Проверка отката", preview + "\n\nВосстановить исходный JAR?"):
+            return 0
+        result = rollback(Path(home), confirm=True)
+        messagebox.showinfo("Откат выполнен", result)
         return 0
     except Exception as exc:
-        messagebox.showerror("Установка остановлена", str(exc))
+        messagebox.showerror("Операция остановлена", str(exc))
         return 2
+    finally:
+        root.destroy()
 
 
 def main() -> int:
