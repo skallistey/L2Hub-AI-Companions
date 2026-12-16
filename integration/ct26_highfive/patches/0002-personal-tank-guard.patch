@@ -1,0 +1,38 @@
+--- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.java
++++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.java
+@@ -115,6 +115,14 @@
+ 		return false;
+ 	}
+ 
++	/**
++	 * Тактика личного напарника-танка: использует тот же проверенный перехват агрессии,
++	 * что и охотник, но вызывается только из цикла .buddy.
++	 * @return начал каст перехвата агрессии
++	 */
++	static boolean guardCompanion(Player tank, long now)
++	{
++		return taunt(tank, now);
++	}
++
+ 	/**
+ 	 * Лучник или маг: моб бьёт вплотную, а сам быстрее — отбежать от него и бить с расстояния.
+ 	 */
+--- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.java
++++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.java
+@@ -1302,6 +1302,14 @@
+ 			{
+ 				return;
+ 			}
+ 
++			// Личный танк защищает владельца и пати в ASSIST/FOLLOW/HUNT.
++			// STAY и LEAD сохраняют исходную семантику; охотники используют свой отдельный цикл.
++			if (!companion.hunter && (template.getRole() == PhantomTemplate.Role.TANK)
++				&& ((companion.mode == Mode.ASSIST) || (companion.mode == Mode.FOLLOW) || (companion.mode == Mode.HUNT))
++				&& PhantomTactics.guardCompanion(phantom, now))
++			{
++				return;
++			}
++
+ 			// Охотник в пати живого — тактика, как на споте: спойл и свип у гнома, агро танка на мобов, что бьют пати, отход мага и лучника (раздел 4.146).
+ 			if (companion.hunter && PhantomHuntersConfig.HUNTER_PARTY_LIFE && PhantomTactics.tick(phantom, template, now))
+ 			{
