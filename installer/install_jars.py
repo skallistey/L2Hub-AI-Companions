@@ -30,8 +30,10 @@ def safe_rel(value: str) -> Path:
     p = PurePosixPath(value)
     if p.is_absolute() or not p.parts or any(x in ("", ".", "..") for x in p.parts):
         raise InstallError(f"Недопустимый путь в пакете: {value!r}")
-    if p.suffix.lower() != ".jar" or p.parts[0] != "libs":
-        raise InstallError(f"Разрешены только JAR-файлы внутри libs/: {value}")
+    allowed_library = p.parts[0] == "libs" and p.suffix.lower() == ".jar"
+    allowed_game_core = p.as_posix() == "game/GameServer.jar"
+    if not (allowed_library or allowed_game_core):
+        raise InstallError(f"Разрешены только JAR внутри libs/ и точный путь game/GameServer.jar: {value}")
     return Path(*p.parts)
 
 
@@ -67,6 +69,13 @@ def load_package(package: Path) -> tuple[dict, dict[str, bytes]]:
                     raise InstallError(f"Контрольная сумма не совпала: {key}")
                 if item.get("size") != len(data):
                     raise InstallError(f"Размер не совпал: {key}")
+                expected_original = item.get("expected_original_sha256")
+                if expected_original is not None and (
+                    not isinstance(expected_original, str)
+                    or len(expected_original) != 64
+                    or any(c not in "0123456789abcdef" for c in expected_original.lower())
+                ):
+                    raise InstallError(f"Некорректная исходная контрольная сумма: {key}")
                 payload[key] = data
             return meta, payload
     except zipfile.BadZipFile as exc:
@@ -122,6 +131,17 @@ def install(home: Path, package: Path, confirm: bool = False) -> str:
         target = server / name
         existed = target.is_file()
         old_data = target.read_bytes() if existed else None
+        expected_original = next(
+            item.get("expected_original_sha256")
+            for item in meta["files"] if item["path"] == name
+        )
+        if expected_original is not None and (
+            not existed or digest(old_data) != expected_original
+        ):
+            raise InstallError(
+                f"Исходный файл {name} не совпадает с версией, для которой собран пакет. "
+                "Ничего не заменено."
+            )
         state_data["files"].append({
             "path": name, "existed": existed,
             "old_sha256": digest(old_data) if old_data is not None else None,
