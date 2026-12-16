@@ -57,7 +57,7 @@ The layout will evolve as implementation progresses. The intended separation is:
 
 ## Alpha release 0.1.0
 
-<badge>Alpha</badge>
+**Alpha release**
 
 An installable source-patch alpha is available for L2Hub High Five (ct26_highfive). It adds one focused correction to personal support companions: threat detection uses the actual attack victim helper instead of a potentially stale monster target.
 
