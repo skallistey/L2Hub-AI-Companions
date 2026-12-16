@@ -30,9 +30,12 @@ All notable changes to **L2Hub AI Companions** are documented here.
 - Binary API comparison between the original and compiled `PhantomSupport` class, plus JVM `-Xverify:all` class-loading verification.
 - Experimental High Five ZIP package with SHA-256 guard against the exact uploaded original `GameServer.jar`.
 - Automatic backup and hash-guarded rollback for replaced or newly added JAR files.
-- Windows double-click launcher for the JAR installer.
+- Standalone Windows installer executable, packaged together with the verified High Five server ZIP (no separate Python installation required).
+- Guided Windows GUI for both installation and hash-guarded rollback.
+- Correct deployment target: `servers/ct26_highfive/server/libs/GameServer.jar`, matching L2Hub's actual Mobius JAR layout.
 
 ### Limitations
 - The focused Java overlay compiles against the uploaded High Five JAR and passes binary API comparison; the package is still experimental because live-server startup and in-game behavior have not yet been tested.
 - The JAR installer requires the existing L2Hub data directory (HOME) and the `ct26_highfive` profile. The server must be stopped before installation.
+- The experimental alpha still requires a separate-copy server startup and in-game smoke test before production use.
 
