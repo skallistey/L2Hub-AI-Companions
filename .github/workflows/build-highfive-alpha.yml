@@ -7,6 +7,7 @@ on:
     paths:
       - "libs/**"
       - "integration/ct26_highfive/patches/**"
+      - "installer/install_jars.py"
       - ".github/workflows/build-highfive-alpha.yml"
 
 permissions:
@@ -51,7 +52,7 @@ jobs:
           print("Applied exactly one reviewed source change.")
           PY
 
-          mkdir -p build/classes dist
+          mkdir -p build/classes build/verify dist
           echo "Compiler:"
           javac -version
           echo "Compiling PhantomSupport.java against the uploaded GameServer.jar and dependency JARs..."
@@ -59,7 +60,6 @@ jobs:
 
           CLASS="org/l2jmobius/gameserver/managers/phantom/PhantomSupport.class"
           test -s "build/classes/$CLASS"
-          echo "Compiled class:"
           javap -classpath "build/classes:libs/*" -p org.l2jmobius.gameserver.managers.phantom.PhantomSupport > build/compiled-api.txt
           grep -F "private static boolean inDanger" build/compiled-api.txt
 
@@ -67,8 +67,22 @@ jobs:
           jar --update --file dist/GameServer-patched.jar -C build/classes "$CLASS"
           jar tf dist/GameServer-patched.jar | grep -Fx "$CLASS"
 
+          cat > build/VerifyClass.java <<'JAVA'
+          public final class VerifyClass
+          {
+              public static void main(String[] args) throws Exception
+              {
+                  Class.forName("org.l2jmobius.gameserver.managers.phantom.PhantomSupport", false,
+                      VerifyClass.class.getClassLoader());
+                  System.out.println("JVM verification/load check: PASS");
+              }
+          }
+          JAVA
+          javac -d build/verify build/VerifyClass.java
+          java -Xverify:all -cp "dist/GameServer-patched.jar:libs/*:build/verify" VerifyClass
+
           python3 - <<'PY'
-          import hashlib, json, pathlib, zipfile
+          import hashlib, json, pathlib, shutil, zipfile
           original = pathlib.Path("libs/GameServer.jar")
           patched = pathlib.Path("dist/GameServer-patched.jar")
           class_file = pathlib.Path("build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.class")
@@ -78,41 +92,66 @@ jobs:
                   raise SystemExit("Patched class was not written correctly into output JAR.")
           def sha(path):
               return hashlib.sha256(path.read_bytes()).hexdigest()
+          patched_sha = sha(patched)
+          original_sha = sha(original)
           manifest = {
               "product": "L2Hub AI Companions",
               "version": "0.1.0-alpha",
               "target": "ct26_highfive",
               "artifact": "GameServer-patched.jar",
               "change": "PhantomSupport.inDanger uses PhantomHunterOutfit.victimOf(monster)",
-              "original_game_server_sha256": sha(original),
-              "patched_game_server_sha256": sha(patched),
+              "original_game_server_sha256": original_sha,
+              "patched_game_server_sha256": patched_sha,
               "compiled_class_sha256": sha(class_file),
               "java_class_major_version": int.from_bytes(data[6:8], "big"),
-              "installation_note": "This is a replacement GameServer.jar. Back up the existing server JAR before replacing it. Do not install while the server is running."
+              "installation_note": "The install package replaces only game/GameServer.jar. The server must be stopped first."
           }
           pathlib.Path("dist/manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+          release = pathlib.Path("build/release")
+          (release / "game").mkdir(parents=True, exist_ok=True)
+          shutil.copy2(patched, release / "game/GameServer.jar")
+          install_manifest = {
+              "product": "L2Hub AI Companions",
+              "version": "0.1.0-alpha",
+              "target": "ct26_highfive",
+              "change": manifest["change"],
+              "files": [{
+                  "path": "game/GameServer.jar",
+                  "size": (release / "game/GameServer.jar").stat().st_size,
+                  "sha256": patched_sha,
+                  "expected_original_sha256": original_sha
+              }]
+          }
+          (release / "manifest.json").write_text(json.dumps(install_manifest, indent=2) + "\n", encoding="utf-8")
+          readme = """L2Hub AI Companions — High Five Alpha 0.1.0
+
+          This package replaces exactly one file: game/GameServer.jar.
+          The installer checks the original file's SHA-256 against the exact
+          server JAR used for compilation, creates a backup, and supports rollback.
+
+          Stop the High Five server before installation. The package does not
+          modify LoginServer.jar, libraries, configuration, database, or game data.
+          This alpha has passed Java compilation and JVM class loading/verification,
+          but has not yet been tested in a live game server.
+          """
+          (release / "README.txt").write_text(readme, encoding="utf-8")
+          package = pathlib.Path("dist/L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip")
+          with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED) as z:
+              z.write(release / "manifest.json", "manifest.json")
+              z.write(release / "game/GameServer.jar", "game/GameServer.jar")
+              z.write(release / "README.txt", "README.txt")
           print(json.dumps(manifest, indent=2))
+          print(f"Install package created: {package} ({package.stat().st_size} bytes)")
           PY
-
-          cat > dist/README.txt <<'EOF'
-          L2Hub AI Companions — High Five alpha build
-
-          This package contains a GameServer.jar with one reviewed class change.
-          It was compiled against the GameServer.jar and dependency JARs supplied
-          in this repository, using Java 27.
-
-          This is not yet a verified live-server release. Do not overwrite a
-          running server. Back up the server's existing GameServer.jar first.
-          The actual deployment path must be confirmed for the target server.
-          EOF
 
       - name: Upload compiled High Five package
         uses: actions/upload-artifact@v4
         with:
           name: l2hub-ai-companions-highfive-alpha
           path: |
+            dist/L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip
             dist/GameServer-patched.jar
             dist/manifest.json
-            dist/README.txt
             build/compiled-api.txt
           if-no-files-found: error
