@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           git clone --depth 1 --filter=blob:none --sparse https://github.com/kraffty4/L2Hub.git upstream
-          git -C upstream sparse-checkout set phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.java
+          git -C upstream sparse-checkout set phantoms/core/java/org/l2jmobius/gameserver/managers/phantom
           test -f upstream/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.java
 
       - name: Apply the companion patch and compile against the uploaded server JARs
