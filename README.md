@@ -55,18 +55,21 @@ The layout will evolve as implementation progresses. The intended separation is:
 - `tests/` — automated and compatibility tests.
 - `docs/` — architecture, installation, compatibility, and development notes.
 
-## Alpha release 0.1.0
+## Alpha release 0.2.0
 
-**Alpha release**
+**Next functional alpha — personal tank protection.**
 
-A source-patch alpha is available for L2Hub High Five. It adds one focused correction to personal support companions: threat detection uses the actual attack-victim helper instead of a potentially stale monster target.
+Alpha 0.1.0 started successfully on the user's High Five server, but its only change corrected an internal support-danger check and was not expected to create visible UI or behavior changes in ordinary play.
 
-A **prebuilt-JAR build and installation path** is now implemented:
-- Installer and rollback: [installer/JAR_INSTALLER.md](installer/JAR_INSTALLER.md)
-- Windows launcher: [installer/install_jars_windows.bat](installer/install_jars_windows.bat)
-- Isolated build using the uploaded server libraries: [docs/BUILDING_WITH_UPLOADED_SERVER_JARS.md](docs/BUILDING_WITH_UPLOADED_SERVER_JARS.md)
+Alpha 0.2.0 adds the first directly observable tactical feature: a personal `.buddy` with role `TANK` reuses L2Hub's existing Aggression/Aura of Hate routine to protect party members in `ASSIST`, `FOLLOW`, and `HUNT`. It deliberately does not intervene in `STAY` or `LEAD`, and does not change autonomous hunters.
 
-The CI compiles only the changed `PhantomSupport.java` against the already uploaded `libs/GameServer.jar` and dependencies. It does not clone or rebuild a second L2Hub. It checks that the compiled class keeps the original binary API, then creates a hash-guarded package that replaces only `servers/ct26_highfive/server/libs/GameServer.jar`. A Windows job builds a standalone installer EXE (no separate Python installation required) and combines it with the server ZIP into one downloadable archive. Compilation and bytecode checks have passed; live-server startup and in-game behavior have not yet been tested, so this remains an experimental alpha for a separate test copy.
+The build compiles the three affected Java classes against the already uploaded `libs/GameServer.jar`, checks their public binary APIs, verifies every generated overlay class with JVM `-Xverify:all`, and packages the result with a hash-guarded installer and rollback.
+
+- Installation and rollback: [installer/JAR_INSTALLER.md](installer/JAR_INSTALLER.md)
+- Build using the uploaded server libraries only: [docs/BUILDING_WITH_UPLOADED_SERVER_JARS.md](docs/BUILDING_WITH_UPLOADED_SERVER_JARS.md)
+- In-game test checklist: [tests/SHADOW_MODE_TEST_PLAN.md](tests/SHADOW_MODE_TEST_PLAN.md)
+
+This is still an experimental alpha until tank combat scenarios pass on a separate server copy. Do not replace the only production server with it.
 
 ## Development principles
 
