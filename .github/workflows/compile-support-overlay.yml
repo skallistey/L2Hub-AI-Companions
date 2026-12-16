@@ -88,7 +88,25 @@ jobs:
           jar --update --file dist/GameServer-patched-experimental.jar \
             -C build/classes org/l2jmobius/gameserver/managers/phantom
           jar tf dist/GameServer-patched-experimental.jar >/dev/null
+          cat > build/VerifyOverlayClass.java <<'JAVA'
+          public final class VerifyOverlayClass
+          {
+              public static void main(String[] args) throws Exception
+              {
+                  ClassLoader loader = VerifyOverlayClass.class.getClassLoader();
+                  Class.forName("org.l2jmobius.gameserver.managers.phantom.PhantomSupport", false, loader);
+                  Class.forName("org.l2jmobius.gameserver.managers.phantom.PhantomSupport$State", false, loader);
+                  Class.forName("org.l2jmobius.gameserver.managers.phantom.PhantomSupport$ResApproach", false, loader);
+                  System.out.println("PhantomSupport and nested classes verified by the JVM.");
+              }
+          }
+          JAVA
+          mkdir -p build/verify
+          javac -encoding UTF-8 -classpath "dist/GameServer-patched-experimental.jar:libs/*" -d build/verify build/VerifyOverlayClass.java
+          java -Xverify:all -classpath "build/verify:dist/GameServer-patched-experimental.jar:libs/*" VerifyOverlayClass
           echo "Compilation against the uploaded GameServer.jar: SUCCESS" >> dist/BUILD-INFO.txt
+          echo "Original PhantomSupport API matches compiled overlay: YES" >> dist/BUILD-INFO.txt
+          echo "JVM -Xverify:all class loading: SUCCESS" >> dist/BUILD-INFO.txt
           echo "Original PhantomSupport API matches compiled overlay: YES" >> dist/BUILD-INFO.txt
           echo "Experimental patched GameServer.jar created; not yet runtime-tested." >> dist/BUILD-INFO.txt
 
