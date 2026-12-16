@@ -74,7 +74,7 @@ jobs:
               org.l2jmobius.gameserver.managers.phantom.PhantomHunterOutfit \
               org.l2jmobius.gameserver.managers.phantom.PhantomSupport; do
               echo "--- $class"
-              javap -classpath "libs/*" -p "$class"
+              javap -classpath "libs/*" -p "$class" || true
             done
           } | tee build/jar-inspection.txt
 
