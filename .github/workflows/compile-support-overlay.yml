@@ -134,49 +134,6 @@ jobs:
           echo "Personal tank guard is active only for .buddy TANK in ASSIST/FOLLOW/HUNT: YES" >> dist/BUILD-INFO.txt
           echo "Experimental patched GameServer.jar created; live runtime test still required." >> dist/BUILD-INFO.txt
 
-      - name: Compile only PhantomSupport against the uploaded server JAR
-        shell: bash
-        run: |
-          set -euo pipefail
-          javap -classpath "libs/GameServer.jar" -p org.l2jmobius.gameserver.managers.phantom.PhantomSupport > build/original-api.txt
-          javac -proc:none -encoding UTF-8 \
-            -classpath "libs/*" \
-            -d build/classes \
-            build/source/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.java
-          find build/classes -type f -name 'PhantomSupport*.class' -print | sort
-          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.class
-          jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
-            -C build/classes org/l2jmobius/gameserver/managers/phantom
-          jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
-          javap -classpath "dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar:libs/GameServer.jar" \
-            -p org.l2jmobius.gameserver.managers.phantom.PhantomSupport > dist/COMPILED-API.txt
-          diff -u build/original-api.txt dist/COMPILED-API.txt
-          cp libs/GameServer.jar dist/GameServer-patched-experimental.jar
-          jar --update --file dist/GameServer-patched-experimental.jar \
-            -C build/classes org/l2jmobius/gameserver/managers/phantom
-          jar tf dist/GameServer-patched-experimental.jar >/dev/null
-          cat > build/VerifyOverlayClass.java <<'JAVA'
-          public final class VerifyOverlayClass
-          {
-              public static void main(String[] args) throws Exception
-              {
-                  ClassLoader loader = VerifyOverlayClass.class.getClassLoader();
-                  Class.forName("org.l2jmobius.gameserver.managers.phantom.PhantomSupport", false, loader);
-                  Class.forName("org.l2jmobius.gameserver.managers.phantom.PhantomSupport$State", false, loader);
-                  Class.forName("org.l2jmobius.gameserver.managers.phantom.PhantomSupport$ResApproach", false, loader);
-                  System.out.println("PhantomSupport and nested classes verified by the JVM.");
-              }
-          }
-          JAVA
-          mkdir -p build/verify
-          javac -encoding UTF-8 -classpath "dist/GameServer-patched-experimental.jar:libs/*" -d build/verify build/VerifyOverlayClass.java
-          java -Xverify:all -classpath "build/verify:dist/GameServer-patched-experimental.jar:libs/*" VerifyOverlayClass
-          echo "Compilation against the uploaded GameServer.jar: SUCCESS" >> dist/BUILD-INFO.txt
-          echo "Original PhantomSupport API matches compiled overlay: YES" >> dist/BUILD-INFO.txt
-          echo "JVM -Xverify:all class loading: SUCCESS" >> dist/BUILD-INFO.txt
-          echo "Original PhantomSupport API matches compiled overlay: YES" >> dist/BUILD-INFO.txt
-          echo "Experimental patched GameServer.jar created; not yet runtime-tested." >> dist/BUILD-INFO.txt
-
       - name: Create reversible High Five installation package
         shell: bash
         run: |
@@ -202,11 +159,11 @@ jobs:
               "version": "0.2.0-alpha",
               "files": [item],
           }
-          package = Path("dist/L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip")
-          readme = """L2Hub AI Companions — High Five Alpha 0.1.0
+          package = Path("dist/L2Hub-AI-Companions-HighFive-0.2.0-alpha.zip")
+          readme = """L2Hub AI Companions — High Five Alpha 0.2.0
 
           This package replaces only libs/GameServer.jar.
-          It contains the focused PhantomSupport.inDanger() correction.
+          It corrects support danger detection and enables the existing Aggression/Aura of Hate tank guard for personal .buddy TANK companions in ASSIST, FOLLOW and HUNT modes.
           It was compiled against the exact GameServer.jar uploaded to this repository.
           The installer verifies the original SHA-256 before making any change and
           creates a backup. The game server must be stopped before installation.
@@ -239,7 +196,7 @@ jobs:
             dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
             dist/GameServer-patched-experimental.jar
             dist/BUILD-INFO.txt
-            dist/COMPILED-API.txt
+            dist/COMPILED-*-API.txt
             dist/L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip
           if-no-files-found: error
 
