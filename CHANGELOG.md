@@ -7,6 +7,8 @@ The project is in its initial setup phase. Version numbers will be assigned when
 ## Unreleased
 
 ### Added
+- Added a source-based High Five Java integration audit covering the existing companion combat loop, role logic, support controller, H5 compatibility adapter, and minimal overlay hook points.
+- Updated the AI brain architecture document with verified Java findings and identified two concrete gaps: personal tank aggro transfer is not wired into the `.buddy` loop, and support danger detection reads a potentially stale monster target.
 - Initialized the repository as an independent add-on for the public L2Hub project.
 - Added the initial project README with goals, architecture, compatibility target, and development principles.
 - Established High Five (`ct26_highfive`) as the first implementation target.
