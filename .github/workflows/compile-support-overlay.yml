@@ -168,9 +168,9 @@ jobs:
           The installer verifies the original SHA-256 before making any change and
           creates a backup. The game server must be stopped before installation.
 
-          IMPORTANT: compilation and bytecode verification passed, but live-server
-          startup and in-game runtime behavior have not yet been tested. Test on a
-          separate server copy before using it on a production server.
+          IMPORTANT: compilation and bytecode verification passed. The previous alpha
+          started on a live server, but this new tank behavior has not yet been
+          validated in combat. Test on a separate server copy before production use.
           """
           with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED) as z:
               z.writestr("manifest.json", json.dumps(manifest, indent=2) + "\n")
@@ -197,7 +197,7 @@ jobs:
             dist/GameServer-patched-experimental.jar
             dist/BUILD-INFO.txt
             dist/COMPILED-*-API.txt
-            dist/L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip
+            dist/L2Hub-AI-Companions-HighFive-0.2.0-alpha.zip
           if-no-files-found: error
 
   windows-ready-package:
@@ -219,10 +219,10 @@ jobs:
           python -m pip install --upgrade pyinstaller
           python -m PyInstaller --onefile --noconsole --clean --name L2Hub-AI-Companions-Installer installer/install_jars.py
           if (!(Test-Path "dist/L2Hub-AI-Companions-Installer.exe")) { throw "Installer EXE was not created." }
-          if (!(Test-Path "incoming/L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip")) { throw "Verified High Five package is missing." }
+          if (!(Test-Path "incoming/L2Hub-AI-Companions-HighFive-0.2.0-alpha.zip")) { throw "Verified High Five package is missing." }
           New-Item -ItemType Directory -Force release | Out-Null
           Copy-Item "dist/L2Hub-AI-Companions-Installer.exe" "release/"
-          Copy-Item "incoming/L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip" "release/"
+          Copy-Item "incoming/L2Hub-AI-Companions-HighFive-0.2.0-alpha.zip" "release/"
           @'
           L2Hub AI Companions — High Five Alpha 0.1.0
 
@@ -230,7 +230,7 @@ jobs:
           2. Run L2Hub-AI-Companions-Installer.exe.
           3. Choose Yes to install, or No to roll back.
           4. Select the L2Hub HOME folder (the folder containing profiles and servers).
-          5. For installation, select L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip.
+          5. For installation, select L2Hub-AI-Companions-HighFive-0.2.0-alpha.zip.
           6. Read the preview and confirm only if it names the intended High Five server.
 
           The installer changes only servers/ct26_highfive/server/libs/GameServer.jar.
@@ -241,11 +241,11 @@ jobs:
           but this new tank behavior has not yet been validated in combat.
           Use a separate test copy, not your only/production server.
           '@ | Set-Content -Encoding UTF8 "release/README-FIRST.txt"
-          Compress-Archive -Path "release/*" -DestinationPath "dist/L2Hub-AI-Companions-HighFive-0.1.0-alpha-Windows.zip" -CompressionLevel Optimal
+          Compress-Archive -Path "release/*" -DestinationPath "dist/L2Hub-AI-Companions-HighFive-0.2.0-alpha-Windows.zip" -CompressionLevel Optimal
 
       - name: Upload ready-to-download Windows package
         uses: actions/upload-artifact@v4
         with:
           name: highfive-ready-to-download-windows
-          path: dist/L2Hub-AI-Companions-HighFive-0.1.0-alpha-Windows.zip
+          path: dist/L2Hub-AI-Companions-HighFive-0.2.0-alpha-Windows.zip
           if-no-files-found: error
