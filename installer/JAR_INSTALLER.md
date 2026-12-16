@@ -16,13 +16,13 @@
 Установщик разрешает только:
 
 - JAR-файлы внутри `server/libs/`;
-- ровно один серверный файл `server/game/GameServer.jar`.
+- ровно один серверный файл `server/libs/GameServer.jar`.
 
-Для High Five Alpha 0.1.0 пакет содержит только `game/GameServer.jar`. Это полный JAR сервера с заменённым классом `PhantomSupport.class` и его вложенными классами; это не отдельный addon JAR. Сборка использует уже загруженный `libs/GameServer.jar` и не требует второго L2Hub.
+Для High Five Alpha 0.1.0 пакет содержит только `libs/GameServer.jar`. Это полный JAR сервера с заменённым классом `PhantomSupport.class` и его вложенными классами; это не отдельный addon JAR. Сборка использует уже загруженный `libs/GameServer.jar` и не требует второго L2Hub.
 
 Перед установкой проверяется SHA-256 исходного `GameServer.jar`. Если серверный файл отличается от того, против которого собиралась альфа, установка остановится без изменений. Перед заменой создаётся резервная копия в:
 
-`<server>/.l2hub-ai-companions/backups/<timestamp>/game/GameServer.jar`
+`<server>/.l2hub-ai-companions/backups/<timestamp>/libs/GameServer.jar`
 
 Не изменяются `LoginServer.jar`, библиотеки, конфиги, `game/data`, `login/data`, база данных, геодата и пользовательские настройки.
 
@@ -41,7 +41,7 @@ py -3 install_jars.py rollback --home "C:\путь\к\L2Hub_HOME" --yes
 После успешной компиляции workflow создаёт архив `L2Hub-AI-Companions-HighFive-0.1.0-alpha.zip`. Внутри:
 
 - `manifest.json` — контрольная сумма нового JAR и ожидаемая контрольная сумма исходного JAR;
-- `game/GameServer.jar` — готовый серверный JAR;
+- `libs/GameServer.jar` — готовый серверный JAR;
 - `README.txt` — ограничения альфа-сборки.
 
 ## Ограничения альфы
