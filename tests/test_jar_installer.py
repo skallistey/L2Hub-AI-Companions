@@ -51,10 +51,28 @@ class JarInstallerTests(unittest.TestCase):
             MOD.rollback(self.home, confirm=True)
 
     def test_bad_hash_rejected(self):
-        with zipfile.ZipFile(self.package, "a") as z:
-            z.writestr("libs/other.jar", b"tampered")
+        bad = self.home / "bad-package.zip"
+        manifest = {"product": MOD.PROJECT, "target": MOD.CHRONICLE, "version": "bad",
+                    "files": [{"path": "libs/example.jar", "size": 7, "sha256": "0" * 64}]}
+        with zipfile.ZipFile(bad, "w") as z:
+            z.writestr("manifest.json", json.dumps(manifest))
+            z.writestr("libs/example.jar", b"new jar")
         with self.assertRaises(MOD.InstallError):
-            MOD.load_package(self.package)
+            MOD.load_package(bad)
+
+    def test_new_jar_is_removed_by_rollback(self):
+        payload = b"additional jar"
+        package = self.home / "new-jar.zip"
+        manifest = {"product": MOD.PROJECT, "target": MOD.CHRONICLE, "version": "test",
+                    "files": [{"path": "libs/added.jar", "size": len(payload),
+                               "sha256": hashlib.sha256(payload).hexdigest()}]}
+        with zipfile.ZipFile(package, "w") as z:
+            z.writestr("manifest.json", json.dumps(manifest))
+            z.writestr("libs/added.jar", payload)
+        MOD.install(self.home, package, confirm=True)
+        self.assertTrue((self.server / "libs/added.jar").is_file())
+        MOD.rollback(self.home, confirm=True)
+        self.assertFalse((self.server / "libs/added.jar").exists())
 
     def test_only_libs_jar_allowed(self):
         with self.assertRaises(MOD.InstallError):
