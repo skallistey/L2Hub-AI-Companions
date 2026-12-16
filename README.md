@@ -66,7 +66,7 @@ A **prebuilt-JAR build and installation path** is now implemented:
 - Windows launcher: [installer/install_jars_windows.bat](installer/install_jars_windows.bat)
 - Isolated build using the uploaded server libraries: [docs/BUILDING_WITH_UPLOADED_SERVER_JARS.md](docs/BUILDING_WITH_UPLOADED_SERVER_JARS.md)
 
-The CI compiles only the changed `PhantomSupport.java` against the already uploaded `libs/GameServer.jar` and dependencies. It does not clone or rebuild a second L2Hub. It also checks that the compiled class keeps the original binary API and creates a hash-guarded experimental ZIP package. Compilation has passed; live-server startup and in-game behavior have not yet been tested, so the package is not approved for a production server.
+The CI compiles only the changed `PhantomSupport.java` against the already uploaded `libs/GameServer.jar` and dependencies. It does not clone or rebuild a second L2Hub. It checks that the compiled class keeps the original binary API, then creates a hash-guarded package that replaces only `servers/ct26_highfive/server/libs/GameServer.jar`. A Windows job builds a standalone installer EXE (no separate Python installation required) and combines it with the server ZIP into one downloadable archive. Compilation and bytecode checks have passed; live-server startup and in-game behavior have not yet been tested, so this remains an experimental alpha for a separate test copy.
 
 ## Development principles
 
