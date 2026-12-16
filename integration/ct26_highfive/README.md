@@ -1,38 +1,25 @@
-# High Five overlay integration
+# High Five integration
 
-Status: **shadow prototype source + minimal patch prepared; not yet compiled or installed**.
+Status: **Alpha 0.1.0 source patch available; shadow observer remains experimental.**
 
-Target: public L2Hub High Five profile, ct26_highfive, phantom core.
+Target: public L2Hub High Five profile, ct26_highfive.
 
-## Contents
+## Installable alpha
 
-- java/org/l2jmobius/gameserver/managers/phantom/CompanionTacticalOverlay.java
-  - read-only snapshot collector for personal TANK companions;
-  - scans only visible monsters within 1200 units;
-  - resolves the actual attacker victim through the existing PhantomHunterOutfit.victimOf();
-  - records at most three party threats per snapshot;
-  - logs at most once every 5 seconds per companion;
-  - never changes target, AI intention, movement, skills, inventory, or combat state.
-- patches/0001-shadow-observer-and-support-danger.patch
-  - adds one call after existing tactical guards and before chooseEnemy();
-  - fixes support danger detection to use the same actual-victim helper already used elsewhere in L2Hub.
+The release installer adds one patch to the normal L2Hub source directory:
 
-## Apply order
+- Target: patches/ct26_highfive/AICompanions-0001-support-danger.patch
+- Source changed at build time: phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.java
+- Change: use PhantomHunterOutfit.victimOf(monster) rather than Monster.getTarget() when deciding whether a support companion is in danger.
 
-1. Prepare a disposable High Five build workspace using the normal L2Hub build workflow; do not commit changes to the original L2Hub repository.
-2. Stage the Java source alongside the phantom core sources in that workspace.
-3. Apply the patch to the staged source tree only, after confirming both target files still match the expected context.
-4. Ensure the overlay is applied before the Java compilation step, then run the normal High Five build. Do not install an uncompiled JAR on a live server.
-5. Run the scenarios in ../../tests/SHADOW_MODE_TEST_PLAN.md.
+The patch uses a helper already present in the same Java package. It does not add a new Java class or introduce new server API dependencies.
 
-The original tools/phantoms_glue.py generates L2Hub's own glue patch from a built server tree and rejects untracked changes to module source files. Therefore this add-on patch must be integrated into a disposable staged build workspace before compilation, not treated as a replacement for glue.patch and not committed to the original L2Hub repository. The exact insertion point in the builder pipeline still needs verification against a locally prepared H5 workspace; until then this overlay is source-ready but not a one-click installer.
+Use the instructions in ../../installer/README.md. The installer validates the patch with the exact patch engine shipped by the selected L2Hub checkout, then adds the patch to the normal chronicle patch stack. The normal L2Hub builder applies it after copying the phantom module sources.
 
-## Rollback
+## Experimental shadow observer — not installed
 
-- Remove CompanionTacticalOverlay.java from the copied source tree.
-- Reverse the patch with git apply -R from the L2Hub repository root, after verifying no later edits overlap the same hunks.
-- Rebuild the server normally.
+CompanionTacticalOverlay.java is retained as research material only. Its Java API calls have not been verified by a High Five compilation and it is intentionally excluded from Alpha 0.1.0. Do not copy it into the L2Hub module or apply the earlier observer hook.
 
-## Important
+## Validation still required
 
-This is intentionally shadow-only. A future active guard-taunt policy is a separate change and must not be enabled until logs and High Five tests confirm target selection, role/mode restrictions, skill availability, cooldown handling, and duplicate-taunt behavior.
+After installation, rebuild ct26_highfive through L2Hub and run the scenarios in ../../tests/SHADOW_MODE_TEST_PLAN.md. A successful installer check confirms source compatibility and patch-engine acceptance; it does not prove Java compilation or live-server behavior.
