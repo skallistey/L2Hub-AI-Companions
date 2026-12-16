@@ -4,11 +4,14 @@ Status: **Alpha 0.1.0 source patch available; shadow observer remains experiment
 
 Target: public L2Hub High Five profile, ct26_highfive.
 
+L2Hub copies files from phantoms/core/java/ into the build tree under java/. Therefore the patch target is java/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.java, not the add-on module path.
+
 ## Installable alpha
 
 The release installer adds one patch to the normal L2Hub source directory:
 
 - Target: patches/ct26_highfive/AICompanions-0001-support-danger.patch
+- Build-tree target: java/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.java
 - Source changed at build time: phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.java
 - Change: use PhantomHunterOutfit.victimOf(monster) rather than Monster.getTarget() when deciding whether a support companion is in danger.
 
