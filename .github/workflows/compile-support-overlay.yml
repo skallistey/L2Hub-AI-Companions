@@ -5,10 +5,7 @@ on:
     branches: [main]
     paths:
       - "libs/**"
-      - "integration/ct26_highfive/patches/0001-support-danger.patch"
-      - "integration/ct26_highfive/patches/0002-personal-tank-guard.patch"
-      - "integration/ct26_highfive/patches/0003-companion-threat-control.patch"
-      - "integration/ct26_highfive/patches/0004-companion-threat-integration.patch"
+      - "integration/ct26_highfive/patches/**"
       - "installer/install_jars.py"
       - ".github/workflows/compile-support-overlay.yml"
   workflow_dispatch:
