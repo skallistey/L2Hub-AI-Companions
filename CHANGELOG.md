@@ -21,6 +21,23 @@ All notable changes to **L2Hub AI Companions** are documented here.
 - Active personal-tank taunt behavior is not included.
 - Build the High Five profile through the normal L2Hub builder after installing the source patch.
 
+## 0.2.0-alpha — 2026-12-16
+
+### Added
+- Personal TANK companions now reuse the existing L2Hub Aggression/Aura of Hate routine to protect party members in ASSIST, FOLLOW and HUNT modes.
+- A narrow integration hook in PhantomCompanionManager.think(); STAY, LEAD and autonomous hunters are explicitly excluded.
+- Build-time compilation of PhantomSupport, PhantomTactics and PhantomCompanionManager against the uploaded High Five GameServer.jar.
+- Public binary API checks for all three compiled classes and JVM -Xverify:all verification of the generated overlay classes.
+- In-game test plan for tank protection and regression coverage for other companion roles.
+
+### Changed
+- Pinned the build to the inspected L2Hub source revision 5cefc308e6bd5c12da7de592b28a1811c807e257.
+- The Windows installer package now identifies itself as Alpha 0.2.0.
+
+### Limitations
+- The previous Alpha 0.1.0 GameServer.jar started on the user's server. The new tank behavior still requires in-game combat validation on a separate server copy.
+- No new UI, social LLM behavior, or replacement of the original companion brain is included.
+
 ## Unreleased
 
 ### Added
