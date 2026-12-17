@@ -49,3 +49,10 @@ This is the brain/policy layer only. A separate later task will connect it to th
 `HighFivePartyCoordinator` adds a deterministic group layer over individual profession brains. It assigns one primary dedicated tank, lets Dreadnought cover frontline interception only when no dedicated tank is available, reserves emergency support per ally to prevent duplicate heals, distributes DD focus using owner marks and current target pressure, suppresses AoE when the adapter reports allies inside the hit area, and prioritizes safe revive windows after a party member dies. The coordinator returns one assignment per companion and never executes an action.
 
 The coordinator deliberately does not invent live state: target eligibility, threat flags, ally positions inside AoE, health/support needs and revive safety must all be supplied by the future server adapter. Assignments are deterministic and use object ID as a stable tie-breaker. Tests cover tank ownership, Dreadnought fallback, focus distribution, duplicate-heal prevention, AoE safety and death recovery.
+
+
+## Adaptive tactical memory
+
+`HighFiveTacticalMemory` keeps a bounded rolling window of factual encounter outcomes supplied by the future server adapter. It distinguishes ordinary, elite, raid-boss and player encounters and can isolate observations by opponent class. Repeated skill resistance recommends deprioritizing that skill; repeated interruption recommends changing timing; repeated escapes favor available control or gap-closing options; deaths and party wipes increase defensive caution; resource exhaustion recommends conserving MP; repeated successful control can be reused when valid.
+
+The memory stores at most 128 observations, has no clock, network, database or game-server dependency, and never executes a skill or assumes an alternative is learned. Recommendations are hints only: the adapter must validate skill availability, immunity, cooldown, range and encounter state before acting. Tests cover adaptation thresholds, encounter isolation, interruption timing and the bounded history.
