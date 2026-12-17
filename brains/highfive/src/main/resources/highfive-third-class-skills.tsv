@@ -347,3 +347,161 @@
 108	36	923	1	81	Dual Dagger Mastery
 108	36	928	1	83	Dual Blow
 108	36	991	1	80	Throwing Dagger
+109	37	328	1	76	Wisdom
+109	37	330	1	77	Skill Mastery
+109	37	334	1	78	Focus Skill Mastery
+109	37	343	1	76	Lethal Shot
+109	37	354	1	77	Hamstring Shot
+109	37	369	1	78	Evade Shot
+109	37	431	1	78	Archery
+109	37	459	1	80	Symbol of the Sniper
+109	37	532	1	79	Counter Chance
+109	37	535	1	79	Counter Mind
+109	37	755	1	82	Protection of Rune
+109	37	756	1	82	Protection of Elemental
+109	37	757	1	82	Protection of Alignment
+109	37	758	1	81	Fighters Will
+109	37	759	1	81	Archers Will
+109	37	773	1	83	Ghost Piercing
+109	37	924	1	81	Seven Arrow
+109	37	946	1	81	Silent Mind
+109	37	987	1	82	Multiple Shot
+109	37	990	1	83	Death Shot
+114	48	50	8	79	Focused Force
+114	48	328	1	76	Wisdom
+114	48	329	1	76	Health
+114	48	330	1	77	Skill Mastery
+114	48	335	1	76	Fortitude
+114	48	340	1	77	Riposte Stance
+114	48	346	1	78	Raging Force
+114	48	430	1	78	Master of Combat
+114	48	441	1	78	Force Meditation
+114	48	443	1	79	Force Barrier
+114	48	458	1	80	Symbol of Energy
+114	48	755	1	82	Protection of Rune
+114	48	756	1	82	Protection of Elemental
+114	48	757	1	82	Protection of Alignment
+114	48	758	1	81	Fighters Will
+114	48	759	1	81	Archers Will
+114	48	767	1	81	Expose Weak Point
+114	48	776	1	83	Force Of Destruction
+114	48	917	1	81	Final Secret
+114	48	918	1	83	Maximum Focus Force
+114	48	993	8	79	Focus Mastery
+114	48	995	1	83	Rush Impact
+91	6	328	1	76	Wisdom
+91	6	329	1	76	Health
+91	6	335	1	76	Fortitude
+91	6	342	1	78	Touch of Death
+91	6	350	1	78	Physical Mirror
+91	6	353	1	77	Shield Slam
+91	6	368	1	77	Vengeance
+91	6	429	1	78	Knighthood
+91	6	439	1	79	Shield of Revenge
+91	6	454	1	80	Symbol of Defense
+91	6	527	1	79	Iron Shield
+91	6	528	1	79	Shield of Faith
+91	6	755	1	82	Protection of Rune
+91	6	756	1	82	Protection of Elemental
+91	6	757	1	82	Protection of Alignment
+91	6	758	1	81	Fighters Will
+91	6	759	1	81	Archers Will
+91	6	760	1	81	Anti-magic Armor
+91	6	761	1	83	Seed of Revenge
+91	6	762	1	83	Insane Crusher
+91	6	763	1	83	Hell Scream
+91	6	766	1	81	Sixth Sense
+91	6	913	1	81	Deflect Magic
+91	6	984	25	76	Shield Strike
+91	6	985	1	83	Challenge for Fate
+98	17	328	1	76	Wisdom
+98	17	329	1	76	Health
+98	17	331	1	77	Skill Mastery
+98	17	336	1	78	Arcane Wisdom
+98	17	436	1	78	Divine Lore
+98	17	755	1	82	Protection of Rune
+98	17	756	1	82	Protection of Elemental
+98	17	757	1	82	Protection of Alignment
+98	17	935	1	76	Sigil Mastery
+98	17	945	1	81	Magician Will
+98	17	1352	1	76	Elemental Protection
+98	17	1356	1	78	Prophecy of Fire
+98	17	1358	1	77	Block Shield
+98	17	1359	1	77	Block Wind Walk
+98	17	1411	1	79	Mystic Immunity
+98	17	1412	1	79	Spell Turning
+98	17	1533	1	81	Enlightement
+98	17	1540	1	81	Turn Stone
+98	17	1542	1	83	Counter Critical
+98	17	1564	1	80	Piercing Attack
+136	135	328	1	76	Wisdom
+136	135	329	1	76	Health
+136	135	330	1	77	Skill Mastery
+136	135	538	1	79	Final Form
+136	135	755	1	82	Protection of Rune
+136	135	756	1	82	Protection of Elemental
+136	135	757	1	82	Protection of Alignment
+136	135	939	1	78	Soul Rage
+136	135	1515	1	80	Lightning Barrier
+118	57	172	10	82	Create Item
+118	57	328	1	76	Wisdom
+118	57	329	1	76	Health
+118	57	330	1	77	Skill Mastery
+118	57	339	1	78	Parry Stance
+118	57	340	1	77	Riposte Stance
+118	57	347	1	78	Earthquake
+118	57	362	1	77	Armor Crush
+118	57	430	1	78	Master of Combat
+118	57	440	1	78	Braveheart
+118	57	457	1	80	Symbol of Honor
+118	57	755	1	82	Protection of Rune
+118	57	756	1	82	Protection of Elemental
+118	57	757	1	82	Protection of Alignment
+118	57	758	1	81	Fighters Will
+118	57	759	1	81	Archers Will
+118	57	767	1	81	Expose Weak Point
+118	57	778	1	83	Golem Armor
+118	57	917	1	81	Final Secret
+118	57	995	1	83	Rush Impact
+132	128	328	1	76	Wisdom
+132	128	329	1	76	Health
+132	128	330	1	77	Skill Mastery
+132	128	538	1	79	Final Form
+132	128	755	1	82	Protection of Rune
+132	128	756	1	82	Protection of Elemental
+132	128	757	1	82	Protection of Alignment
+132	128	758	1	81	Fighters Will
+132	128	759	1	81	Archers Will
+132	128	766	1	81	Sixth Sense
+132	128	767	1	81	Expose Weak Point
+132	128	791	1	83	Lightning Shock
+132	128	939	1	78	Soul Rage
+132	128	1469	1	78	Leopold
+132	128	1512	1	77	Soul Vortex
+132	128	1513	1	79	Soul Vortex Extinction
+132	128	1515	1	80	Lightning Barrier
+132	128	1516	1	76	Soul Strike
+132	128	1532	1	81	Enlightement
+132	128	1554	1	81	Aura Blast
+132	128	1555	1	82	Aura Cannon
+132	128	1556	1	83	Arcane Shield
+102	24	328	1	76	Wisdom
+102	24	330	1	77	Skill Mastery
+102	24	334	1	78	Focus Skill Mastery
+102	24	343	1	76	Lethal Shot
+102	24	354	1	77	Hamstring Shot
+102	24	369	1	78	Evade Shot
+102	24	431	1	78	Archery
+102	24	459	1	80	Symbol of the Sniper
+102	24	533	1	79	Counter Rapid Shot
+102	24	534	1	79	Counter Dash
+102	24	755	1	82	Protection of Rune
+102	24	756	1	82	Protection of Elemental
+102	24	757	1	82	Protection of Alignment
+102	24	758	1	81	Fighters Will
+102	24	759	1	81	Archers Will
+102	24	772	1	83	Arrow Rain
+102	24	924	1	81	Seven Arrow
+102	24	946	1	81	Silent Mind
+102	24	987	1	82	Multiple Shot
+102	24	990	1	83	Death Shot
