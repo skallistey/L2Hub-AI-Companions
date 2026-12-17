@@ -1,0 +1,81 @@
+# High Five class tactics audit
+
+Scope: the existing personal `.buddy` companions in the pinned L2Hub High Five source. This document describes role behavior, not a new profession system.
+
+## Combat decision order
+
+1. Respect death, teleport, cast, rest and mode barriers. STAY and LEAD must retain their existing semantics.
+2. HEALER and BUFFER stay inside the original `PhantomSupport` controller. They do not enter the DD attack queue.
+3. Dreadnought checks for monsters attacking party members before normal target selection and attempts to intercept them.
+4. A mage DD yields its current attacker when a ready party tank can intercept; it must not keep casting into melee pressure while a tank is responding.
+5. DD companions use the existing L2Hub class combo order and their learned class enhancements.
+6. When no role-specific emergency action is required, the companion returns to its normal ASSIST/FOLLOW/HUNT behavior.
+
+## Warrior professions
+
+### Duelist — DD (class ID 88)
+
+- Main job: damage the party's selected target with the Duelist skill sequence.
+- Keep the class's force-charge resource available and do not discard charge-consuming attacks because a hunter-only setting is disabled.
+- Register learned Duelist Spirit, Eye of Slayer and inherited War Cry in the normal AutoUse buff queue.
+- Do not intercept party threats or change to a tank role.
+
+### Titan — DD / Tank (class ID 113)
+
+- Main job: damage with the Destroyer/Titan physical skill set while using its high HP and conditional survival skills.
+- Register learned Over the Body, Guts, Frenzy and Zealot; the game's own skill conditions decide when the HP/CP-gated effects can activate.
+- It is a durable front-line fighter, not a substitute for a hate tank unless the actual character has a usable hate skill. The companion code must not invent Aggression or Provoke for Titan.
+- Continue normal DD target selection when no defensive condition is active.
+
+### Grand Khavatari — DD (class ID 114)
+
+- Maintain force charges and include charge-consuming attacks in the personal companion's attack queue.
+- Use one mutually exclusive totem at a time. Prefer Bison when its low-HP condition is met; otherwise select one learned damage-oriented totem.
+- Keep using the class combo order; do not register every totem at once.
+- Do not take the tank role.
+
+### Dreadnought — DD / Tank (class ID 89)
+
+- Main job: polearm damage, with group control and party protection as a second responsibility.
+- Use Provoke (286), the Warlord/Dreadnought area threat skill, when a party member is under attack. This is the class-specific skill missing from the earlier Aggression/Aura-only implementation.
+- Prefer a single-target hate skill only if that character actually knows one; use area Provoke for the Dreadnought threat response.
+- Prioritize a mage/support party member when selecting which threat to answer.
+- If the threat is outside Provoke range, approach it rather than standing still and repeatedly failing the cast.
+- After the threat is redirected or disappears, return to the Dreadnought damage rotation.
+
+## Mage DD professions
+
+- All mage DD professions use the damage role. Their high damage does not make them tanks.
+- Maintain the existing class attack-combo ordering and learned mage self-enhancements.
+- If a monster switches to the mage and a ready Dreadnought can intercept, stop repeating attacks against that monster and yield the threat while keeping distance.
+- If no tank can intercept, do not freeze indefinitely: the mage retains its normal self-defense/peel behavior.
+- The code identifies mage DD by the server's mage-class property, not by a hard-coded list of four class IDs. This also covers an additional mage DD template without requiring a code change.
+- The pinned public L2Hub persona file explicitly lists four personal mage DD templates (Archmage, Soultaker, Mystic Muse, Storm Screamer). If the server's fifth mage is a custom or summoner template, it is covered by the family check when it is marked as a personal DD; the current public persona file itself does not name that fifth template.
+- Summoner classes keep the existing `PhantomSummoner` lifecycle for their servitors; they are not converted into ordinary nukers.
+
+## Healer and Buffer
+
+### Healer — Cardinal / Eva's Saint / Shillien Saint
+
+- Stay in the original support controller.
+- Prioritize critical single-target heals, group heals when useful, resurrection and the available support actions.
+- Preserve MP, casting and resurrection coordination; keep distance from melee attackers.
+- Never enter the ordinary DD attack rotation.
+
+### Buffer — Hierophant
+
+- Stay in the original support controller.
+- Maintain fighter/mage buff sets and refresh missing buffs based on the party's actual class mix.
+- Do not switch into the ordinary DD attack rotation while supporting.
+
+## Implementation status
+
+- Implemented in Alpha 0.3.0: Dreadnought Provoke threat handling, mage-to-tank handoff, class-family mage self-buff registration, learned warrior self-buffs, Grand Khavatari totem selection, personal Duelist/Grand Khavatari charge setup, and three attack slots for personal melee DD companions.
+- Existing support logic is retained separately.
+- Still requires live High Five testing: Provoke aggro transfer, mage handoff timeout/recovery, charge generation and consumption, conditional buff activation, totem switching, and the normal target/mode regressions.
+
+## Explicit limitations
+
+- The current target/hate model observes the monster's current victim; it does not calculate a complete server hate table or predict aggro from future damage.
+- Titan's DD/Tank label is implemented as a durable front-line role, not a guaranteed taunt role.
+- No LLM call is made in combat. Social personality and dialogue remain separate from tactical decisions.
