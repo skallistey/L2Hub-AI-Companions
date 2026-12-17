@@ -48,6 +48,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p build
           python3 - <<'PY'
           import zipfile
           from pathlib import Path
