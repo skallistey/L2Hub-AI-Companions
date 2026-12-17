@@ -312,12 +312,10 @@ def patch_outfit(path: Path) -> None:
         "\tprivate static void setupCombat(Player player)\n\t{\n\t\tsetupCombat(player, false);\n\t}\n\n\tprivate static void setupCombat(Player player, boolean personalCompanion)\n\t{",
         "Separate hunter and personal combat setup",
     )
-    source = replace_in_method(
-        source,
-        "private static void setupCombat(Player player, boolean personalCompanion)",
+    source = source.replace(
         "final Skill focus = PhantomHuntersConfig.HUNTER_COMBAT_FIXES ? focusSkill(player) : null;",
         "final Skill focus = (PhantomHuntersConfig.HUNTER_COMBAT_FIXES || personalCompanion) ? focusSkill(player) : null;",
-        "Personal force-charge preparation",
+        1,
     )
     source = replace_once(
         source,
