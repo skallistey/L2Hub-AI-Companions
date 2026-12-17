@@ -2,6 +2,24 @@
 
 All notable changes to **L2Hub AI Companions** are documented here.
 
+## 0.4.0-alpha — 2026-12-17
+
+### Added
+- Expanded the personal companion hire catalog from 13 selectable profiles to all 36 High Five third-profession classes already represented by the profession brain.
+- Added dedicated hire profiles for Phoenix Knight, Hell Knight, Sagittarius, Adventurer, Arcana Lord, Eva's Templar, Wind Rider, Moonlight Sentinel, Elemental Master, Shillien Templar, Ghost Hunter, Ghost Sentinel, Spectral Master, Maestro, Fortune Seeker, Doombringer, Trickster and the remaining third professions.
+- Added seven missing High Five class blueprints to `L2HubPhantoms.xml`: Sword Muse, Spectral Dancer, Dominator, Doomcryer, male/female Soul Hound and Judicator. Their class progression IDs are explicit; starter gear is cloned from a nearby archetype and needs a separate class-specific equipment pass.
+- The hire window now groups all physical classes separately from mage/support professions. Existing personal-companion naming and persistent character identity mechanisms are preserved.
+- Installer package now contains both the patched GameServer.jar and the expanded High Five companion data XML, with original SHA-256 verification, per-file backups and rollback for both files.
+
+### Validation
+- Build-time roster generator verified 36 unique professions plus the two existing Hierophant name variants.
+- High Five overlay compiled against the uploaded GameServer.jar; 25 overlay classes passed JVM `-Xverify:all`.
+- Package creation verified both original and patched file hashes. Live server hire tests and class-specific gear review are still required.
+
+### Limitations
+- The seven newly created class blueprints reuse gear from similar archetypes; this makes the professions selectable but does not claim their equipment is fully optimized.
+- No live in-game hiring or combat test has yet been performed. Install on a separate server copy first.
+
 ## 0.3.0-alpha — 2026-12-17
 
 ### Added
@@ -25,7 +43,7 @@ All notable changes to **L2Hub AI Companions** are documented here.
 
 ### Limitations
 - Compilation and JVM verification do not prove live combat behavior. Dreadnought Provoke, charge rotations, conditional class buffs and mage handoff still require in-game validation on a separate server copy.
-- The public L2Hub High Five companion data currently lists four personal mage DD templates. The new mage-family handling does not depend on that fixed template count and can cover additional mage DD templates.
+- The initial Alpha 0.3.0 hire catalog still exposed only a subset of professions. Alpha 0.4.0 expands the catalog and companion data to all 36 High Five third professions.
 
 ## 0.2.0-alpha — 2026-12-16
 
