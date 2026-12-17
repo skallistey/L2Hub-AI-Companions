@@ -31,7 +31,7 @@ Scope: the existing personal `.buddy` companions in the pinned L2Hub High Five s
 
 - Maintain force charges and include charge-consuming attacks in the personal companion's attack queue.
 - Use one mutually exclusive totem at a time. Prefer Bison when its low-HP condition is met; otherwise select one learned damage-oriented totem.
-- Keep using the class combo order; do not register every totem at once.
+- Keep using the class combo order even if hunter-only class-combo settings are disabled; do not register every totem at once.
 - Do not take the tank role.
 
 ### Dreadnought — DD / Tank (class ID 89)
