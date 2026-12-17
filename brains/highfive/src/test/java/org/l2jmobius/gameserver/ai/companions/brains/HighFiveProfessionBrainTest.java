@@ -66,10 +66,10 @@ public final class HighFiveProfessionBrainTest
         liveTankSkills.ready.add(28);
         check(HighFiveSkillResolver.resolveReadySkillId(90, HighFiveProfessionBrain.Ability.HATE_SINGLE, liveTankSkills).orElse(-1) == 28,
             "tank resolves its actually learned and ready Aggression skill ID");
-        check(!HighFiveSkillResolver.canExecute(94, 28, liveTankSkills),
+        check(!HighFiveSkillResolver.canExecute(94, HighFiveProfessionBrain.Ability.HATE_SINGLE, 28, liveTankSkills),
             "mage cannot execute a tank-only skill even if the runtime reports it learned");
         liveTankSkills.ready.remove(28);
-        check(!HighFiveSkillResolver.canExecute(90, 28, liveTankSkills),
+        check(!HighFiveSkillResolver.canExecute(90, HighFiveProfessionBrain.Ability.HATE_SINGLE, 28, liveTankSkills),
             "cast-time revalidation rejects a skill that entered cooldown after planning");
         check(HighFiveSkillResolver.resolveReadySkillId(999, HighFiveProfessionBrain.Ability.HATE_SINGLE, liveTankSkills).isEmpty(),
             "unknown profession cannot resolve a skill");
