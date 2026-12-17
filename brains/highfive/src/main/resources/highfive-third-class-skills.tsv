@@ -1,0 +1,170 @@
+# classId	parentClassId	skillId	maxSkillLevel	minimumLearnLevel	skillName
+93	8	328	1	76	Wisdom
+93	8	330	1	77	Skill Mastery
+93	8	334	1	78	Focus Skill Mastery
+93	8	344	1	76	Lethal Blow
+93	8	356	1	78	Focus Chance
+93	8	357	1	78	Focus Power
+93	8	358	1	77	Bluff
+93	8	432	1	78	Assassination
+93	8	445	1	79	Mirage
+93	8	460	1	80	Symbol of the Assassin
+93	8	531	1	79	Critical Wound
+93	8	755	1	82	Protection of Rune
+93	8	756	1	82	Protection of Elemental
+93	8	757	1	82	Protection of Alignment
+93	8	758	1	81	Fighters Will
+93	8	759	1	81	Archers Will
+93	8	766	1	81	Sixth Sense
+93	8	767	1	81	Expose Weak Point
+93	8	768	1	83	Exciting Adventure
+93	8	922	1	81	Hide
+93	8	923	1	81	Dual Dagger Mastery
+93	8	928	1	83	Dual Blow
+93	8	991	1	80	Throwing Dagger
+96	14	328	1	76	Wisdom
+96	14	331	1	77	Skill Mastery
+96	14	338	1	78	Arcane Agility
+96	14	435	1	78	Summon Lore
+96	14	755	1	82	Protection of Rune
+96	14	756	1	82	Protection of Elemental
+96	14	757	1	82	Protection of Alignment
+96	14	781	1	80	Summon Smart Cubic
+96	14	929	1	83	Spirit of the Cat
+96	14	934	1	76	Sigil Mastery
+96	14	945	1	81	Magician Will
+96	14	1346	1	77	Warrior Servitor
+96	14	1349	1	78	Final Servitor
+96	14	1350	1	76	Warrior Bane
+96	14	1351	1	77	Mage Bane
+96	14	1406	1	79	Summon Feline King
+96	14	1424	1	80	Anti-Summoning Field
+96	14	1496	1	81	Servitor Barrier
+96	14	1497	1	81	Excessive Loyalty
+96	14	1498	1	81	Mutual Response
+96	14	1557	1	83	Servitor Share
+96	14	1558	24	76	Dimension Spiral
+94	12	328	1	76	Wisdom
+94	12	331	1	77	Skill Mastery
+94	12	337	1	78	Arcane Power
+94	12	433	1	78	Arcane Roar
+94	12	755	1	82	Protection of Rune
+94	12	756	1	82	Protection of Elemental
+94	12	757	1	82	Protection of Alignment
+94	12	925	1	76	Sigil Mastery
+94	12	945	1	81	Magician Will
+94	12	1338	1	78	Arcane Chaos
+94	12	1339	1	77	Fire Vortex
+94	12	1419	1	80	Volcano
+94	12	1451	1	79	Fire Vortex Buster
+94	12	1452	1	79	Count of Fire
+94	12	1467	1	81	Meteor
+94	12	1492	1	83	Flame Armor
+94	12	1532	1	81	Enlightement
+94	12	1554	1	81	Aura Blast
+94	12	1555	1	82	Aura Cannon
+94	12	1556	1	83	Arcane Shield
+97	16	328	1	76	Wisdom
+97	16	329	1	76	Health
+97	16	331	1	77	Skill Mastery
+97	16	336	1	78	Arcane Wisdom
+97	16	436	1	78	Divine Lore
+97	16	755	1	82	Protection of Rune
+97	16	756	1	82	Protection of Elemental
+97	16	757	1	82	Protection of Alignment
+97	16	926	1	76	Sigil Mastery
+97	16	945	1	81	Magician Will
+97	16	1335	1	76	Balance Life
+97	16	1353	1	77	Divine Protection
+97	16	1360	1	77	Mass Block Shield
+97	16	1361	1	78	Mass Block Wind Walk
+97	16	1409	1	78	Cleanse
+97	16	1410	1	79	Salvation
+97	16	1425	1	80	Purification Field
+97	16	1426	1	80	Miracle
+97	16	1459	1	79	Divine Power
+97	16	1505	1	83	Sublime Self-sacrifice
+97	16	1533	1	81	Enlightement
+97	16	1540	1	81	Turn Stone
+97	16	1553	1	83	Chain Heal
+115	51	328	1	76	Wisdom
+115	51	329	1	76	Health
+115	51	331	1	77	Skill Mastery
+115	51	337	1	78	Arcane Power
+115	51	436	1	78	Divine Lore
+115	51	755	1	82	Protection of Rune
+115	51	756	1	82	Protection of Elemental
+115	51	757	1	82	Protection of Alignment
+115	51	926	1	76	Sigil Mastery
+115	51	945	1	81	Magician Will
+115	51	949	1	83	Onslaught of Paagrio
+115	51	1364	1	77	Eye of Pa'agrio
+115	51	1365	1	77	Soul of Pa'agrio
+115	51	1366	1	78	Seal of Despair
+115	51	1367	1	76	Seal of Disease
+115	51	1414	1	79	Victory of Pa'agrio
+115	51	1415	1	78	Pa'agrio's Emblem
+115	51	1416	1	79	Pa'agrio's Fist
+115	51	1427	1	80	Flames of Invincibility
+115	51	1462	1	79	Seal of Blockade
+115	51	1509	1	83	Seal of Limit
+115	51	1533	1	81	Enlightement
+115	51	1540	1	81	Turn Stone
+115	51	1553	1	83	Chain Heal
+131	127	328	1	76	Wisdom
+131	127	329	1	76	Health
+131	127	330	1	77	Skill Mastery
+131	127	335	1	76	Fortitude
+131	127	526	1	78	Enuma Elish
+131	127	538	1	79	Final Form
+131	127	755	1	82	Protection of Rune
+131	127	756	1	82	Protection of Elemental
+131	127	757	1	82	Protection of Alignment
+131	127	758	1	81	Fighters Will
+131	127	759	1	81	Archers Will
+131	127	767	1	81	Expose Weak Point
+131	127	793	1	78	Rush Impact
+131	127	794	1	79	Mass Disarm
+131	127	917	1	81	Final Secret
+131	127	939	1	78	Soul Rage
+131	127	948	1	83	Eye for Eye
+116	52	328	1	76	Wisdom
+116	52	329	1	76	Health
+116	52	331	1	77	Skill Mastery
+116	52	336	1	78	Arcane Wisdom
+116	52	436	1	78	Divine Lore
+116	52	755	1	82	Protection of Rune
+116	52	756	1	82	Protection of Elemental
+116	52	757	1	82	Protection of Alignment
+116	52	935	1	76	Sigil Mastery
+116	52	945	1	81	Magician Will
+116	52	1362	1	77	Chant of Spirit
+116	52	1363	1	78	Chant of Victory
+116	52	1413	1	79	Magnus' Chant
+116	52	1429	1	78	Gate Chant
+116	52	1461	1	79	Chant of Protection
+116	52	1533	1	81	Enlightement
+116	52	1540	1	81	Turn Stone
+116	52	1543	1	83	Great Fury
+116	52	1549	1	76	Chant of Elements
+89	3	328	1	76	Wisdom
+89	3	329	1	76	Health
+89	3	330	1	77	Skill Mastery
+89	3	339	1	78	Parry Stance
+89	3	347	1	78	Earthquake
+89	3	359	1	77	Eye of Hunter
+89	3	360	1	78	Eye of Slayer
+89	3	361	1	77	Shock Blast
+89	3	430	1	78	Master of Combat
+89	3	440	1	78	Braveheart
+89	3	457	1	80	Symbol of Honor
+89	3	755	1	82	Protection of Rune
+89	3	756	1	82	Protection of Elemental
+89	3	757	1	82	Protection of Alignment
+89	3	758	1	81	Fighters Will
+89	3	759	1	81	Archers Will
+89	3	767	1	81	Expose Weak Point
+89	3	774	1	83	Dread Pool
+89	3	917	1	81	Final Secret
+89	3	921	1	76	Cursed Pierce
+89	3	995	1	83	Rush Impact
