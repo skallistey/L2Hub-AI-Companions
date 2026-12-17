@@ -23,7 +23,7 @@ Scope: the existing personal `.buddy` companions in the pinned L2Hub High Five s
 ### Titan — DD / Tank (class ID 113)
 
 - Main job: damage with the Destroyer/Titan physical skill set while using its high HP and conditional survival skills.
-- Register learned Over the Body, Guts, Frenzy and Zealot; the game's own skill conditions decide when the HP/CP-gated effects can activate.
+- Register learned Battle Roar, Over the Body, Guts, Frenzy and Zealot; the game's own skill conditions decide when the HP/CP-gated effects can activate.
 - It is a durable front-line fighter, not a substitute for a hate tank unless the actual character has a usable hate skill. The companion code must not invent Aggression or Provoke for Titan.
 - Continue normal DD target selection when no defensive condition is active.
 
