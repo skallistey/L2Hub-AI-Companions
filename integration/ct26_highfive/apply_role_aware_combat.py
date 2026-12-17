@@ -427,6 +427,19 @@ def patch_tactics(path: Path) -> None:
     path.write_text(source, encoding="utf-8")
 
 
+def patch_combos(path: Path) -> None:
+    source = path.read_text(encoding="utf-8")
+    order_method = r"""
+	static List<Skill> order(Player player, List<Skill> attacks)
+	{
+		final PhantomTemplate template = PhantomManager.getInstance().isPhantom(player) ? PhantomData.getInstance().getTemplate(player.getName()) : null;
+		final boolean personalCompanion = (template != null) && !template.isHunter() && !template.isReaper() && !PhantomSupport.isSupport(template);
+		return (PhantomHuntersConfig.HUNTER_CLASS_COMBOS || personalCompanion) ? order(player, attacks, mastery(player)) : attacks;
+	}"""
+    source = replace_method(source, "static List<Skill> order(Player player, List<Skill> attacks)", order_method, "Personal class-combo activation")
+    path.write_text(source, encoding="utf-8")
+
+
 def patch_manager(path: Path) -> None:
     source = path.read_text(encoding="utf-8")
     old = """\tpublic boolean isCompanion(PhantomTemplate template)
@@ -553,9 +566,11 @@ def main() -> None:
     args = parser.parse_args()
     tactics = args.source_root / "PhantomTactics.java"
     manager = args.source_root / "PhantomCompanionManager.java"
+    combos = args.source_root / "PhantomClassCombos.java"
     outfit = args.source_root / "PhantomHunterOutfit.java"
     patch_tactics(tactics)
     patch_manager(manager)
+    patch_combos(combos)
     patch_outfit(outfit)
     print("Applied role-aware Dreadnought, mage, warrior and class-buff changes.")
 
