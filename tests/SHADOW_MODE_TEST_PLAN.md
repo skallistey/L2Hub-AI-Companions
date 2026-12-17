@@ -8,6 +8,7 @@ All tests must be performed on a separate High Five server copy. Do not test the
 - [ ] A monster attacks the owner; Dreadnought uses Provoke (286) when the monster is within Provoke range.
 - [ ] A monster attacks a mage DD; Dreadnought prioritizes the mage threat and attempts Provoke.
 - [ ] Several monsters are attacking party members; Dreadnought uses its area threat skill rather than repeatedly choosing an ordinary damage target.
+- [ ] When Provoke is used, observe nearby neutral monsters: the skill is area-based, so it must not create an unsafe chain-pull at a crowded spot.
 - [ ] If Provoke is unavailable or on cooldown, any learned Aggression/Aura of Hate skill is used only when valid.
 - [ ] If the threat is outside skill range, Dreadnought approaches instead of standing still and repeatedly failing the cast.
 - [ ] Dreadnought returns to its normal damage rotation after party threats are gone.
