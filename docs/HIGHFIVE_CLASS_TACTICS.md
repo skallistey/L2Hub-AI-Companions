@@ -47,7 +47,7 @@ Scope: the existing personal `.buddy` companions in the pinned L2Hub High Five s
 
 ## Mage DD professions
 
-- All mage DD professions use the damage role. Their high damage does not make them tanks. Arcane Power (337) and Arcane Agility (338) are maintained as combat toggles: activate at 85% HP or higher and deactivate at 65% or lower.
+- All mage DD professions use the damage role. Their high damage does not make them tanks. Arcane Power (337) is the damage toggle for Archmage, Soultaker, Mystic Muse, Storm Screamer and Dominator. Arcane Agility (338) is enabled only for mage branches that actually learn it (summoners). Both use the same safety thresholds: activate at 85% HP or higher and deactivate at 65% or lower.
 - Maintain the existing class attack-combo ordering and learned mage self-enhancements.
 - If a monster switches to the mage and a ready Dreadnought can intercept, stop repeating attacks against that monster and yield the threat while keeping distance.
 - If no tank can intercept, do not freeze indefinitely: the mage retains its normal self-defense/peel behavior.
