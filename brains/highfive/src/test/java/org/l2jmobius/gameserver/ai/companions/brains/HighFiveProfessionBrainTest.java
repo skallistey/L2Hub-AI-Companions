@@ -311,6 +311,67 @@ public final class HighFiveProfessionBrainTest
         check(mobOutsideAggro.action==HighFiveEnvironmentAwareness.Action.FOLLOW_SAFEST_ROUTE
             && mobOutsideAggro.nearbyThreatIds.isEmpty(),"mob outside aggro radius does not cause false pull warning");
 
+        var movementMembers = List.of(
+            new HighFivePartyMovementPlanner.Member(40, 90, true, true, 300, 0, true),
+            new HighFivePartyMovementPlanner.Member(41, 97, true, true, 250, 0, true),
+            new HighFivePartyMovementPlanner.Member(42, 88, true, true, 350, 0, true));
+        var movementSlots = List.of(
+            new HighFivePartyMovementPlanner.Slot(1, HighFiveProfessionBrain.Role.TANK, 100, 100, true, true),
+            new HighFivePartyMovementPlanner.Slot(2, HighFiveProfessionBrain.Role.HEALER, 200, 100, true, true),
+            new HighFivePartyMovementPlanner.Slot(3, HighFiveProfessionBrain.Role.DAMAGE, 300, 100, true, true),
+            new HighFivePartyMovementPlanner.Slot(4, HighFiveProfessionBrain.Role.DAMAGE, 50, 50, false, true));
+        var movement = HighFivePartyMovementPlanner.evaluate(new HighFivePartyMovementPlanner.Snapshot(
+            HighFiveProfessionBrain.Mode.LEAD, true, false, true, false, false, false, 2500, 1200,
+            movementMembers, movementSlots));
+        check(movement.formation == HighFivePartyMovementPlanner.Formation.DEFENSIVE_WEDGE,
+            "LEAD mode selects a defensive wedge while travelling");
+        check(movement.assignments.size() == 3
+            && movement.assignments.stream().allMatch(a -> a.action == HighFivePartyMovementPlanner.Action.MOVE_TO_SLOT),
+            "living companions receive formation assignments");
+        check(movement.assignments.get(0).slotId == 1 && movement.assignments.get(1).slotId == 2,
+            "tank and healer receive role-matched slots");
+        check(movement.assignments.stream().map(a -> a.slotId).distinct().count() == 3,
+            "formation never assigns the same slot twice");
+        check(movement.assignments.stream().noneMatch(a -> a.slotId == 4),
+            "unsafe-to-reach slot is never assigned");
+
+        var stayMovement = HighFivePartyMovementPlanner.evaluate(new HighFivePartyMovementPlanner.Snapshot(
+            HighFiveProfessionBrain.Mode.STAY, false, true, true, true, true, false, 100, 100,
+            movementMembers, movementSlots));
+        check(stayMovement.formation == HighFivePartyMovementPlanner.Formation.STAY_IN_PLACE
+            && stayMovement.assignments.stream().allMatch(a -> a.action == HighFivePartyMovementPlanner.Action.HOLD_POSITION),
+            "STAY overrides movement, combat and owner availability");
+        var missingOwnerMovement = HighFivePartyMovementPlanner.evaluate(new HighFivePartyMovementPlanner.Snapshot(
+            HighFiveProfessionBrain.Mode.ASSIST, false, false, true, false, false, false, 1000, 500,
+            movementMembers, movementSlots));
+        check(missingOwnerMovement.assignments.stream()
+            .allMatch(a -> a.action == HighFivePartyMovementPlanner.Action.WAIT_FOR_OWNER),
+            "party does not roam when owner is unavailable");
+        var combatMovement = HighFivePartyMovementPlanner.evaluate(new HighFivePartyMovementPlanner.Snapshot(
+            HighFiveProfessionBrain.Mode.ASSIST, true, true, true, false, false, false, 1000, 500,
+            movementMembers, movementSlots));
+        check(combatMovement.formation == HighFivePartyMovementPlanner.Formation.DEFER_TO_COMBAT,
+            "out-of-combat formation planner defers during combat");
+        var rearGuard = HighFivePartyMovementPlanner.evaluate(new HighFivePartyMovementPlanner.Snapshot(
+            HighFiveProfessionBrain.Mode.FOLLOW, true, false, true, false, false, true, 2500, 500,
+            List.of(new HighFivePartyMovementPlanner.Member(50, 92, true, true, 300, 1800, true)),
+            movementSlots));
+        check(rearGuard.formation == HighFivePartyMovementPlanner.Formation.HOLD_FOR_REAR_GUARD,
+            "group waits for a trailing member when safe");
+        var returnLeash = HighFivePartyMovementPlanner.evaluate(new HighFivePartyMovementPlanner.Snapshot(
+            HighFiveProfessionBrain.Mode.FOLLOW, true, false, true, false, false, false, 1000, 500,
+            List.of(new HighFivePartyMovementPlanner.Member(60, 88, true, true, 1800, 0, true)),
+            movementSlots));
+        check(returnLeash.assignments.get(0).action == HighFivePartyMovementPlanner.Action.RETURN_TO_OWNER,
+            "member outside leash returns to owner");
+        var noSafeSlot = HighFivePartyMovementPlanner.evaluate(new HighFivePartyMovementPlanner.Snapshot(
+            HighFiveProfessionBrain.Mode.FOLLOW, true, false, false, false, false, false, 2500, 1000,
+            movementMembers, List.of(new HighFivePartyMovementPlanner.Slot(
+                99, HighFiveProfessionBrain.Role.DAMAGE, 100, 100, true, false))));
+        check(noSafeSlot.assignments.stream()
+            .allMatch(a -> a.action == HighFivePartyMovementPlanner.Action.WAIT_FOR_PARTY),
+            "planner waits rather than assigning unsafe or duplicate slots");
+
         System.out.println("PASS: " + profiles.size() + " profession profiles and all tactical smoke tests.");
     }
     private static void check(boolean ok, String label)
