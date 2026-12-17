@@ -158,12 +158,12 @@ jobs:
             -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
             -C build/classes highfive-class-skill-trees.tsv
           curl --fail --silent --show-error --location \
-            "https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar" \
-            -o build/asm-9.7.1.jar
+            "https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.11.1/asm-9.11.1.jar" \
+            -o build/asm-9.11.1.jar
           mkdir -p build/patcher
-          javac -encoding UTF-8 -classpath build/asm-9.7.1.jar -d build/patcher \
+          javac -encoding UTF-8 -classpath build/asm-9.11.1.jar -d build/patcher \
             integration/ct26_highfive/native/HighFiveAutoUseBytecodePatcher.java
-          java -classpath "build/patcher:build/asm-9.7.1.jar:dist/GameServer-patched-experimental.jar:libs/*" \
+          java -classpath "build/patcher:build/asm-9.11.1.jar:dist/GameServer-patched-experimental.jar:libs/*" \
             HighFiveAutoUseBytecodePatcher \
             dist/GameServer-patched-experimental.jar dist/GameServer-patched-hooked.jar
           mv dist/GameServer-patched-hooked.jar dist/GameServer-patched-experimental.jar
