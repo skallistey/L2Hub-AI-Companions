@@ -25,7 +25,11 @@ javac -encoding UTF-8 -d build/brains $(find brains/highfive/src -name '*.java')
 java -cp build/brains org.l2jmobius.gameserver.ai.companions.brains.HighFiveProfessionBrainTest
 ```
 
-The test is a dependency-free smoke suite. It verifies all 36 unique classes and representative healer, tank, mage, archer, spoiler, mode and fallback decisions.
+The test is a dependency-free smoke suite. It verifies all 36 unique classes and representative healer, tank, mage, archer, spoiler, mode and fallback decisions. GitHub Actions compiled the module with Java 17 and all smoke tests passed: [run #1](https://github.com/skallistey/L2Hub-AI-Companions/actions/runs/49983863984).
+
+## Current stage
+
+Implemented policy paths cover shield tanks, Dreadnought's hybrid frontline control, melee DD, polearm/fist fighters, bow/crossbow ranged DD, dagger DD, mage DD, summoners, healers, buffers, songs, dances, dwarf spoiler/sweep and Kamael branches. The engine returns a priority-ordered list so the runtime adapter can choose the first currently executable action.
 
 ## Not yet integrated
 
