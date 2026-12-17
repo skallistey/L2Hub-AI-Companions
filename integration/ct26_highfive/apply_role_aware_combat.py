@@ -206,12 +206,12 @@ def patch_tactics(path: Path) -> None:
     source = replace_once(
         source,
         "private static final Map<Integer, Long> LAST_NOTE = new ConcurrentHashMap<>();",
-        "private static final Map<Integer, Long> LAST_NOTE = new ConcurrentHashMap<>();\\n"
-        + "\\tprivate static final long TANK_YIELD_WAIT = 8000;\\n"
-        + "\\tprivate static final long TANK_YIELD_RETRY_GAP = 10000;\\n"
-        + "\\tprivate static final Map<Integer, Long> TANK_YIELD_START = new ConcurrentHashMap<>();\\n"
-        + "\\tprivate static final Map<Integer, Integer> TANK_YIELD_TARGET = new ConcurrentHashMap<>();\\n"
-        + "\\tprivate static final Map<Integer, Long> TANK_YIELD_RETRY = new ConcurrentHashMap<>();",
+        "private static final Map<Integer, Long> LAST_NOTE = new ConcurrentHashMap<>();\n"
+        + "\tprivate static final long TANK_YIELD_WAIT = 8000;\n"
+        + "\tprivate static final long TANK_YIELD_RETRY_GAP = 10000;\n"
+        + "\tprivate static final Map<Integer, Long> TANK_YIELD_START = new ConcurrentHashMap<>();\n"
+        + "\tprivate static final Map<Integer, Integer> TANK_YIELD_TARGET = new ConcurrentHashMap<>();\n"
+        + "\tprivate static final Map<Integer, Long> TANK_YIELD_RETRY = new ConcurrentHashMap<>();",
         "Mage handoff timeout state",
     )
     yield_method = r"""
