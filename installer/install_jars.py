@@ -32,8 +32,9 @@ def safe_rel(value: str) -> Path:
         raise InstallError(f"Недопустимый путь в пакете: {value!r}")
     allowed_library = p.parts[0] == "libs" and p.suffix.lower() == ".jar"
     allowed_game_core = p.as_posix() == "game/GameServer.jar"
-    if not (allowed_library or allowed_game_core):
-        raise InstallError(f"Разрешены только JAR внутри libs/ и точный путь game/GameServer.jar: {value}")
+    allowed_companion_data = p.as_posix() == "game/data/L2HubPhantoms.xml"
+    if not (allowed_library or allowed_game_core or allowed_companion_data):
+        raise InstallError(f"Разрешены только JAR внутри libs/, game/GameServer.jar и game/data/L2HubPhantoms.xml: {value}")
     return Path(*p.parts)
 
 
@@ -52,7 +53,7 @@ def load_package(package: Path) -> tuple[dict, dict[str, bytes]]:
                 raise InstallError("В манифесте не указана версия пакета.")
             entries = meta.get("files")
             if not isinstance(entries, list) or not entries:
-                raise InstallError("В манифесте нет списка JAR-файлов.")
+                raise InstallError("В манифесте нет списка файлов.")
             payload: dict[str, bytes] = {}
             for item in entries:
                 if not isinstance(item, dict) or not isinstance(item.get("path"), str):
@@ -151,8 +152,8 @@ def install(home: Path, package: Path, confirm: bool = False) -> str:
         return (
             f"Проверка пройдена. Сервер: {server}\n"
             f"Пакет: {meta['version']} ({len(payload)} JAR-файлов).\n"
-            "Будет создана резервная копия каждого заменяемого JAR. "
-            "Файлы конфигурации, база данных и игровые данные не затрагиваются."
+            "Будет создана резервная копия каждого заменяемого файла. "
+            "Обновятся GameServer.jar и L2HubPhantoms.xml; база данных, конфигурации, геоданные и персонажи не затрагиваются."
         )
     backup.mkdir(parents=True, exist_ok=False)
     try:
@@ -217,7 +218,7 @@ def rollback(home: Path, confirm: bool = False) -> str:
         else:
             (server / rel).unlink()
     state.unlink()
-    return "Откат выполнен. Исходные JAR-файлы восстановлены."
+    return "Откат выполнен. Исходные файлы сервера восстановлены."
 
 
 def gui() -> int:
@@ -244,7 +245,7 @@ def gui() -> int:
             messagebox.showinfo(
                 "Перед установкой",
                 "Сервер High Five должен быть полностью остановлен.\n"
-                "Будет изменён только libs/GameServer.jar.\n"
+                "Будут обновлены libs/GameServer.jar и game/data/L2HubPhantoms.xml.\n"
                 "Исходники и второй L2Hub не нужны."
             )
             package = filedialog.askopenfilename(
