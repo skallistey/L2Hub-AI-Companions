@@ -2146,3 +2146,151 @@
 22	18	233	10	20	true	false	Light Armor Mastery
 22	18	256	1	24	true	false	Accuracy
 22	18	312	5	20	true	false	Vicious Stance
+26	25	146	12	20	true	false	Anti Magic
+26	25	164	2	20	true	false	Quick Recycle
+26	25	212	1	35	true	false	Fast HP Recovery
+26	25	213	2	20	true	false	Boost Mana
+26	25	228	1	25	true	false	Fast Spell Casting
+26	25	229	2	25	true	false	Fast Mana Recovery
+26	25	234	8	20	true	false	Robe Mastery
+26	25	249	9	20	true	false	Weapon Mastery
+26	25	285	8	20	true	false	Higher Mana Gain
+26	25	1069	9	25	true	false	Sleep
+26	25	1078	2	20	true	false	Concentration
+26	25	1126	6	25	true	false	Servitor Recharge
+26	25	1127	12	20	true	false	Servitor Heal
+26	25	1145	1	35	true	false	Bright Servitor
+26	25	1164	5	20	true	false	Curse Weakness
+26	25	1172	8	20	true	false	Aura Burn
+26	25	1175	8	20	true	false	Aqua Swirl
+26	25	1181	3	20	true	false	Flame Strike
+26	25	1182	1	25	true	false	Resist Aqua
+26	25	1184	6	20	true	false	Ice Bolt
+26	25	1206	5	20	true	false	Wind Shackle
+26	25	1223	1	35	true	false	Surrender To Earth
+26	25	1226	4	20	true	false	Summon Boxer the Unicorn
+26	25	1227	4	20	true	false	Summon Mirage the Unicorn
+26	25	1264	3	25	true	false	Solar Spark
+26	25	1274	4	20	true	false	Energy Bolt
+4	0	28	12	24	true	false	Aggression
+4	0	45	9	28	true	false	Divine Heal
+4	0	70	13	20	true	false	Drain Health
+4	0	82	1	20	true	false	Majesty
+4	0	92	15	20	true	false	Shield Stun
+4	0	110	1	20	true	false	Ultimate Defense
+4	0	112	2	24	true	false	Deflect Arrow
+4	0	147	14	20	true	false	M. Def.
+4	0	153	2	20	true	false	Shield Mastery
+4	0	191	1	36	true	false	Focus Mind
+4	0	217	8	20	true	false	Sword/Blunt Weapon Mastery
+4	0	232	15	20	true	false	Heavy Armor Mastery
+11	10	146	12	20	true	false	Anti Magic
+11	10	164	2	20	true	false	Quick Recycle
+11	10	212	1	35	true	false	Fast HP Recovery
+11	10	213	2	20	true	false	Boost Mana
+11	10	228	1	25	true	false	Fast Spell Casting
+11	10	229	2	25	true	false	Fast Mana Recovery
+11	10	234	8	20	true	false	Robe Mastery
+11	10	249	9	20	true	false	Weapon Mastery
+11	10	285	8	20	true	false	Higher Mana Gain
+11	10	1069	9	25	true	false	Sleep
+11	10	1078	2	20	true	false	Concentration
+11	10	1083	3	25	true	false	Surrender To Fire
+11	10	1111	4	20	true	false	Summon Kat the Cat
+11	10	1126	6	25	true	false	Servitor Recharge
+11	10	1127	12	20	true	false	Servitor Heal
+11	10	1144	1	35	true	false	Servitor Wind Walk
+11	10	1147	6	20	true	false	Vampiric Touch
+11	10	1151	2	30	true	false	Corpse Life Drain
+11	10	1157	1	25	true	false	Body To Mind
+11	10	1160	1	35	true	false	Slow
+11	10	1164	5	20	true	false	Curse Weakness
+11	10	1167	2	25	true	false	Poisonous Cloud
+11	10	1168	3	20	true	false	Curse Poison
+11	10	1172	8	20	true	false	Aura Burn
+11	10	1181	3	20	true	false	Flame Strike
+11	10	1184	6	20	true	false	Ice Bolt
+11	10	1220	8	20	true	false	Blaze
+11	10	1222	1	35	true	false	Curse Chaos
+11	10	1225	4	20	true	false	Summon Mew the Cat
+11	10	1274	4	20	true	false	Energy Bolt
+47	44	29	24	20	true	false	Iron Punch
+47	44	50	2	24	true	false	Focused Force
+47	44	54	12	24	true	false	Force Blaster
+47	44	76	1	28	true	false	Bear Spirit Totem
+47	44	83	1	20	true	false	Wolf Spirit Totem
+47	44	95	5	20	true	false	Cripple
+47	44	120	15	20	true	false	Stunning Fist
+47	44	168	1	36	true	false	Boost Attack Speed
+47	44	210	8	20	true	false	Fist Weapon Mastery
+47	44	233	10	20	true	false	Light Armor Mastery
+47	44	284	3	36	true	false	Hurricane Assault
+47	44	319	1	20	true	false	Agile Movement
+47	44	993	2	24	true	false	Force Mastery
+45	44	34	1	20	true	false	Bandage
+45	44	94	1	24	true	false	Rage
+45	44	100	15	20	true	false	Stun Attack
+45	44	121	1	28	true	false	Battle Roar
+45	44	139	1	36	true	false	Guts
+45	44	148	2	24	true	false	Vital Force
+45	44	176	1	32	true	false	Frenzy
+45	44	211	3	20	true	false	Boost HP
+45	44	212	2	24	true	false	Fast HP Recovery
+45	44	216	8	20	true	false	Polearm Mastery
+45	44	227	13	20	true	false	Light Armor Mastery
+45	44	231	13	20	true	false	Heavy Armor Mastery
+45	44	245	15	20	true	false	Wild Sweep
+45	44	255	15	20	true	false	Power Smash
+45	44	256	1	24	true	false	Accuracy
+45	44	257	8	20	true	false	Sword/Blunt Weapon Mastery
+45	44	287	1	36	true	false	Lionheart
+45	44	293	5	20	true	false	Two-handed Weapon Mastery
+45	44	312	5	20	true	false	Vicious Stance
+50	49	100	12	20	true	false	Stun Attack
+50	49	146	12	20	true	false	Anti Magic
+50	49	164	2	20	true	false	Quick Recycle
+50	49	212	1	35	true	false	Fast HP Recovery
+50	49	213	2	20	true	false	Boost Mana
+50	49	228	1	25	true	false	Fast Spell Casting
+50	49	229	2	25	true	false	Fast Mana Recovery
+50	49	250	9	20	true	false	Weapon Mastery
+50	49	251	12	20	true	false	Robe Mastery
+50	49	252	12	20	true	false	Light Armor Mastery
+50	49	253	10	20	true	false	Heavy Armor Mastery
+50	49	1001	4	25	true	false	Soul Cry
+50	49	1002	1	30	true	false	Flame Chant
+50	49	1003	1	30	true	false	Pa'agrian Gift
+50	49	1005	1	35	true	false	Blessings of Pa'agrio
+50	49	1006	1	20	true	false	Chant of Fire
+50	49	1007	2	25	true	false	Chant of Battle
+50	49	1009	2	20	true	false	Chant of Shielding
+50	49	1010	3	25	true	false	Soul Shield
+50	49	1090	6	20	true	false	Life Drain
+50	49	1092	5	20	true	false	Fear
+50	49	1095	3	20	true	false	Venom
+50	49	1096	2	30	true	false	Seal of Chaos
+50	49	1097	6	20	true	false	Dreaming Spirit
+50	49	1099	1	35	true	false	Seal of Slow
+50	49	1101	2	25	true	false	Blaze Quake
+50	49	1102	2	25	true	false	Aura Sink
+50	49	1105	4	20	true	false	Madness
+50	49	1107	2	20	true	false	Frost Flame
+50	49	1208	3	25	true	false	Seal of Binding
+50	49	1209	2	20	true	false	Seal of Poison
+50	49	1229	4	20	true	false	Chant of Life
+32	31	2	4	24	true	false	Confusion
+32	31	28	12	24	true	false	Aggression
+32	31	70	16	20	true	false	Drain Health
+32	31	77	2	28	true	false	Attack Aura
+32	31	91	2	20	true	false	Defense Aura
+32	31	105	2	36	true	false	Freezing Strike
+32	31	110	1	20	true	false	Ultimate Defense
+32	31	112	2	24	true	false	Deflect Arrow
+32	31	115	2	32	true	false	Power Break
+32	31	129	1	20	true	false	Poison
+32	31	147	14	20	true	false	M. Def.
+32	31	153	2	20	true	false	Shield Mastery
+32	31	191	1	36	true	false	Focus Mind
+32	31	217	8	20	true	false	Sword/Blunt Weapon Mastery
+32	31	223	12	24	true	false	Sting
+32	31	232	15	20	true	false	Heavy Armor Mastery
