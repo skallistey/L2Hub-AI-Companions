@@ -88,9 +88,9 @@ public final class HighFiveProfessionBrainTest
         check(staySituation.get(0).action == HighFiveCombatSituationPlanner.Action.HOLD_POSITION,
             "STAY overrides owner and regroup rules");
 
-        var ownerUnavailable = HighFiveCombatSituationPlanner.evaluate(88,
+        var environmentOwnerUnavailable = HighFiveCombatSituationPlanner.evaluate(88,
             HighFiveCombatSituationPlanner.Situation.builder().ownerAlive(false).inCombat(true).build());
-        check(ownerUnavailable.get(0).action == HighFiveCombatSituationPlanner.Action.WAIT_FOR_OWNER,
+        check(environmentOwnerUnavailable.get(0).action == HighFiveCombatSituationPlanner.Action.WAIT_FOR_OWNER,
             "companion does not roam when owner is unavailable");
 
         var tankHolds = HighFiveCombatSituationPlanner.evaluate(90,
@@ -299,9 +299,9 @@ public final class HighFiveProfessionBrainTest
         check(stayEnvironment.action==HighFiveEnvironmentAwareness.Action.HOLD_POSITION,
             "STAY overrides environment and threat observations");
 
-        var ownerUnavailable = HighFiveEnvironmentAwareness.evaluate(new HighFiveEnvironmentAwareness.Snapshot(
+        var environmentOwnerUnavailable = HighFiveEnvironmentAwareness.evaluate(new HighFiveEnvironmentAwareness.Snapshot(
             HighFiveProfessionBrain.Mode.ASSIST,false,false,0,List.of(),List.of()));
-        check(ownerUnavailable.action==HighFiveEnvironmentAwareness.Action.WAIT_FOR_OWNER,
+        check(environmentOwnerUnavailable.action==HighFiveEnvironmentAwareness.Action.WAIT_FOR_OWNER,
             "environment evaluator does not roam while owner is unavailable");
 
         var mobOutsideAggro = HighFiveEnvironmentAwareness.evaluate(new HighFiveEnvironmentAwareness.Snapshot(
