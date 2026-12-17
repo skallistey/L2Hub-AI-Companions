@@ -46,6 +46,29 @@ public final class HighFiveProfessionBrainTest
         var unknown = HighFiveProfessionBrain.decide(999, HighFiveProfessionBrain.Context.builder().build());
         check(unknown.get(0).action == HighFiveProfessionBrain.Action.WAIT, "unknown class safely falls back");
 
+        var defensiveTotem = HighFiveProfessionBrain.decide(114, HighFiveProfessionBrain.Context.builder()
+            .hp(30).ready(HighFiveProfessionBrain.Ability.FIST_TOTEM_DEFENCE, HighFiveProfessionBrain.Ability.FIST_TOTEM_DAMAGE).build());
+        check(defensiveTotem.stream().anyMatch(i -> i.ability == HighFiveProfessionBrain.Ability.FIST_TOTEM_DEFENCE), "low-health Khavatari selects defensive totem");
+        check(defensiveTotem.stream().noneMatch(i -> i.ability == HighFiveProfessionBrain.Ability.FIST_TOTEM_DAMAGE), "Khavatari never requests both exclusive totems");
+
+        var safeTotem = HighFiveProfessionBrain.decide(114, HighFiveProfessionBrain.Context.builder()
+            .hp(90).ready(HighFiveProfessionBrain.Ability.FIST_TOTEM_DEFENCE, HighFiveProfessionBrain.Ability.FIST_TOTEM_DAMAGE).build());
+        check(safeTotem.stream().anyMatch(i -> i.ability == HighFiveProfessionBrain.Ability.FIST_TOTEM_DAMAGE), "healthy Khavatari selects damage totem");
+        check(safeTotem.stream().noneMatch(i -> i.ability == HighFiveProfessionBrain.Ability.FIST_TOTEM_DEFENCE), "healthy Khavatari avoids defensive totem");
+
+        var titan = HighFiveProfessionBrain.decide(113, HighFiveProfessionBrain.Context.builder()
+            .hp(25).ready(HighFiveProfessionBrain.Ability.TITAN_GUTS, HighFiveProfessionBrain.Ability.TITAN_FRENZY).build());
+        check(titan.stream().anyMatch(i -> i.ability == HighFiveProfessionBrain.Ability.TITAN_GUTS), "Titan selects emergency defence at low HP");
+        check(titan.stream().noneMatch(i -> i.ability == HighFiveProfessionBrain.Ability.TITAN_FRENZY), "Titan does not request Frenzy below safe HP");
+
+        var noAoe = HighFiveProfessionBrain.decide(89, HighFiveProfessionBrain.Context.builder()
+            .focus(true,true).nearbyEnemies(1).ready(HighFiveProfessionBrain.Ability.POLEARM_AOE).build());
+        check(noAoe.stream().noneMatch(i -> i.ability == HighFiveProfessionBrain.Ability.POLEARM_AOE), "Dreadnought avoids polearm AoE against one enemy");
+
+        var daggerFinish = HighFiveProfessionBrain.decide(93, HighFiveProfessionBrain.Context.builder()
+            .focus(true,true).targetHp(15).ready(HighFiveProfessionBrain.Ability.DAGGER_FINISHER).build());
+        check(daggerFinish.get(0).ability == HighFiveProfessionBrain.Ability.DAGGER_FINISHER, "dagger uses finisher on weakened target");
+
         System.out.println("PASS: " + profiles.size() + " profession profiles and all tactical smoke tests.");
     }
     private static void check(boolean ok, String label)
