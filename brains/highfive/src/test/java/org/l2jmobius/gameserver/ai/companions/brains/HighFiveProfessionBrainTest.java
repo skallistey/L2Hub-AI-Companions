@@ -34,6 +34,18 @@ public final class HighFiveProfessionBrainTest
                 profession.name + " has a populated inherited skill tree");
         }
 
+        for (var binding : HighFiveSkillCatalog.all().values())
+        {
+            if (binding.kind == HighFiveSkillCatalog.BindingKind.SKILL_CANDIDATES)
+            {
+                for (var skill : binding.skills)
+                {
+                    check(!HighFiveProfessionSkillProfile.professionsWithSkill(skill.id).isEmpty(),
+                        "catalog candidate " + skill.id + " exists in at least one profession tree");
+                }
+            }
+        }
+
         var profiles = HighFiveProfessionBrain.profiles();
         check(profiles.size() == 36, "exactly 36 High Five third professions");
         Set<Integer> ids = new HashSet<>();
