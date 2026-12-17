@@ -145,11 +145,11 @@ jobs:
           echo "Public binary APIs of PhantomSupport, PhantomTactics, PhantomCompanionManager, PhantomClassCombos and PhantomHunterOutfit match: YES" >> dist/BUILD-INFO.txt
           echo "JVM -Xverify:all class loading: SUCCESS" >> dist/BUILD-INFO.txt
           echo "Class-aware party threat guard: Dreadnought/Titan checked by class ID in ASSIST/FOLLOW/HUNT: YES" >> dist/BUILD-INFO.txt
-          echo "Dreadnought Provoke (286), Shock Stomp (452), Howl (116), Fell Swoop (421) and polearm AoE priorities: YES" >> dist/BUILD-INFO.txt
+          echo "Dreadnought Provoke (286), Shock Stomp (452), Howl (116), Fell Swoop (421), War Frenzy (424), Revival (181), Braveheart (440) and polearm AoE priorities: YES" >> dist/BUILD-INFO.txt
           echo "Titan weapon-aware attack priorities and conditional buffs; Grand Khavatari Bison/damage totem selection: YES" >> dist/BUILD-INFO.txt
           echo "Personal Duelist/Grand Khavatari charge-consuming skills are enabled independently of hunter-only combat fixes: YES" >> dist/BUILD-INFO.txt
           echo "Mage yields a monster targeting it when a ready party tank can intercept: YES" >> dist/BUILD-INFO.txt
-          echo "Learned class self-buffs plus safe Vicious Stance, Polearm Accuracy, Fist Fury, Fortitude, Arcane Power and Arcane Agility toggles: YES" >> dist/BUILD-INFO.txt
+          echo "Learned class self-buffs plus safe Vicious Stance, Polearm Accuracy, War Frenzy, Fist Fury, Fortitude, Arcane Power and Arcane Agility toggles: YES" >> dist/BUILD-INFO.txt
           echo "Personal DD class-combo order is independent of hunter-only settings: YES" >> dist/BUILD-INFO.txt
           echo "Mage handoff has an 8-second wait, 10-second retry cooldown, and excludes STAY/LEAD tanks: YES" >> dist/BUILD-INFO.txt
           echo "Experimental patched GameServer.jar created; live runtime test still required." >> dist/BUILD-INFO.txt
@@ -183,7 +183,7 @@ jobs:
           readme = """L2Hub AI Companions — High Five Alpha 0.3.0
 
           This package replaces only libs/GameServer.jar.
-          It corrects support danger detection; enables Dreadnought Provoke, Shock Stomp, Howl and polearm AoE; gives Titan a weapon-aware attack rotation; makes mages yield threats to a ready tank with timeout recovery; enables learned warrior/mage buffs and safe HP/MP-managed toggles; and keeps class combos and force charges active for personal DD companions.
+          It corrects support danger detection; enables Dreadnought Provoke, Shock Stomp, Howl, War Frenzy, emergency Revival/Braveheart and polearm AoE; gives Titan a weapon-aware attack rotation; makes mages yield threats to a ready tank with timeout recovery; enables learned warrior/mage buffs and safe HP/MP-managed toggles; and keeps class combos and force charges active for personal DD companions.
           It was compiled against the exact GameServer.jar uploaded to this repository.
           The installer verifies the original SHA-256 before making any change and
           creates a backup. The game server must be stopped before installation.
