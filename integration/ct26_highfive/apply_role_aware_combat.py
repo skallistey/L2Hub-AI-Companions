@@ -247,7 +247,7 @@ def patch_tactics(path: Path) -> None:
 				final int classId = member.getPlayerClass().getId();
 				final PhantomTemplate memberTemplate = PhantomManager.getInstance().isPhantom(member) ? PhantomData.getInstance().getTemplate(member.getName()) : null;
 				final boolean configuredTank = (memberTemplate != null) && (memberTemplate.getRole() == PhantomTemplate.Role.TANK);
-				if ((classId != 89) && (classId != 113) && !configuredTank)
+				if (((classId != 89) && (classId != 113) && !configuredTank) || !PhantomCompanionManager.getInstance().canGuardParty(member))
 				{
 					continue;
 				}
@@ -398,6 +398,32 @@ def patch_tactics(path: Path) -> None:
     path.write_text(source, encoding="utf-8")
 
 
+def patch_manager(path: Path) -> None:
+    source = path.read_text(encoding="utf-8")
+    old = """\tpublic boolean isCompanion(PhantomTemplate template)
+\t{
+\t\treturn _companions.containsKey(key(template.getName()));
+\t}"""
+    new = old + """
+
+\t/**
+\t * Whether this member is currently allowed to intercept party threats.
+\t * Real players can always respond; personal companions in STAY/LEAD and autonomous hunters cannot.
+\t */
+\tboolean canGuardParty(Player member)
+\t{
+\t\tif (!PhantomManager.getInstance().isPhantom(member))
+\t\t{
+\t\t\treturn true;
+\t\t}
+\t\tfinal Companion companion = _companions.get(key(member.getName()));
+\t\treturn (companion != null) && !companion.hunter
+\t\t\t&& ((companion.mode == Mode.ASSIST) || (companion.mode == Mode.FOLLOW) || (companion.mode == Mode.HUNT));
+\t}"""
+    source = replace_once(source, old, new, "Party tank mode gate")
+    path.write_text(source, encoding="utf-8")
+
+
 def patch_outfit(path: Path) -> None:
     source = path.read_text(encoding="utf-8")
     setup_companion = r"""
@@ -455,8 +481,10 @@ def main() -> None:
     parser.add_argument("--source-root", type=Path, required=True)
     args = parser.parse_args()
     tactics = args.source_root / "PhantomTactics.java"
+    manager = args.source_root / "PhantomCompanionManager.java"
     outfit = args.source_root / "PhantomHunterOutfit.java"
     patch_tactics(tactics)
+    patch_manager(manager)
     patch_outfit(outfit)
     print("Applied role-aware Dreadnought, mage, warrior and class-buff changes.")
 
