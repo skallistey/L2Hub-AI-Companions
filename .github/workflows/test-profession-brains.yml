@@ -29,5 +29,7 @@ jobs:
         run: |
           mkdir -p build/brains
           javac -encoding UTF-8 -Xlint:all -Werror -d build/brains $(find brains/highfive/src -name '*.java' -print)
+      - name: Copy skill profile data resource
+        run: cp -R brains/highfive/src/main/resources/. build/brains/
       - name: Run tactical smoke tests
         run: java -cp build/brains org.l2jmobius.gameserver.ai.companions.brains.HighFiveProfessionBrainTest
