@@ -26,6 +26,8 @@ public final class HighFiveSkillSelector
         int maxRange(int skillId, int learnedLevel);
         int minimumHpPercent(int skillId, int learnedLevel);
         int maximumHpPercent(int skillId, int learnedLevel);
+        int minimumHpPercent(int skillId, int learnedLevel);
+        int maximumHpPercent(int skillId, int learnedLevel);
         boolean weaponCompatible(int skillId, HighFiveProfessionBrain.Weapon weapon);
         boolean targetEligible(int skillId);
         boolean targetResistantOrImmune(int skillId);
@@ -123,6 +125,11 @@ public final class HighFiveSkillSelector
 
             final int level = state.learnedLevel(id);
             if (level <= 0 || !state.weaponCompatible(id, situation.weapon))
+            {
+                continue;
+            }
+            if (situation.hpPercent < state.minimumHpPercent(id, level)
+                || situation.hpPercent > state.maximumHpPercent(id, level))
             {
                 continue;
             }
