@@ -462,7 +462,7 @@ def patch_tactics(path: Path) -> None:
 		{
 			return false;
 		}
-		if (shouldBeOn && player.isSkillDisabled(skillId))
+		if (shouldBeOn && player.isSkillDisabled(skill))
 		{
 			return false;
 		}
