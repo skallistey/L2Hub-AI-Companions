@@ -133,7 +133,7 @@ public final class HighFiveSkillSelector
             {
                 continue;
             }
-            if (situation.hasTarget && (!state.targetEligible(id) || state.targetResistantOrImmune(id)))
+            if (requiresTarget(ability) && situation.hasTarget && (!state.targetEligible(id) || state.targetResistantOrImmune(id)))
             {
                 continue;
             }
