@@ -9,7 +9,7 @@ This folder contains the first implementation stage requested for the companion 
 ## Safety contract
 
 - The future L2Hub adapter supplies facts from live server state: learned skills, cooldown readiness, weapon, range, HP/MP/CP, party threat and active companion mode.
-- A skill intent is emitted only if the adapter reports the skill as both learned and ready. `HighFiveSkillCatalog` maps symbolic abilities to verified skill-ID candidates, and `HighFiveProfessionSkillProfile` checks those IDs against the profession's inherited High Five class skill tree. The live adapter must still confirm the exact learned skill and all cast conditions.
+- `HighFiveSkillResolver.populateContext()` connects the profession tree and candidate catalog to each companion's live skill snapshot. A skill ability is exposed only when the exact companion has learned at least one candidate allowed by its profession; readiness is tracked separately, so learned skills on cooldown are not emitted as executable intents. `resolveReadySkillId()` resolves the concrete ID in catalog priority order, and `canExecute()` repeats profession-tree, catalog, learned-skill and readiness checks immediately before the native cast call. The L2Hub adapter must still run the server's final target, weapon, MP, range and `checkCondition` validations.
 - STAY is absolute. ASSIST focus is retained except for explicit support/defensive actions.
 - Healers and buffers do not enter the damage rotation while support work is pending.
 - Only four shield-tank professions have the dedicated TANK role. Dreadnought is a party-control tank; Titan and Doombringer remain damage classes with conditional frontline tools.
@@ -98,3 +98,9 @@ The source used for this import is the High Five datapack skill tree set at L2NX
 **Scope limitation:** the inherited class profiles include starting/first/second/third class skill trees, but do not yet include common skills, fishing/collect/transform skills, clan skills, subclass/hero/noble skills or skills granted by custom server configuration. A missing entry means “not in this profession's inherited class tree”, not automatically “the character can never possess it”. The runtime must always validate the actual learned skill list and readiness before casting.
 
 The resource is copied into the test classpath by GitHub Actions. For a local compile, copy `brains/highfive/src/main/resources/.` into `build/brains/` after compilation and before running the test class.
+
+
+### Live skill bridge (new)
+`HighFiveSkillResolver` is the boundary between symbolic tactics and concrete High Five skill IDs. The adapter supplies a snapshot of the individual companion's learned skills and reuse state through `SkillState`. The resolver intersects three sources: the profession's inherited class tree, the symbolic ability's candidate list, and the companion's actual learned/ready state. Native commands (basic attack and servitor command) are kept separate from cast skills; unresolved review bindings remain disabled.
+
+The runtime must call `populateContext` with a fresh snapshot before `HighFiveProfessionBrain.decide`, resolve the intent's concrete ID with `resolveReadySkillId`, and call `canExecute` again immediately before casting. The native L2Hub skill-use path remains authoritative for all additional conditions and actual execution. The resolver does not cast skills itself.
