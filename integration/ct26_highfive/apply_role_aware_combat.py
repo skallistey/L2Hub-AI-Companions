@@ -365,6 +365,7 @@ def patch_tactics(path: Path) -> None:
 				break;
 			case 113: // Titan.
 				addCompanionAutoBuff(player, 78); // War Cry, if present in this H5 skill tree.
+				addCompanionAutoBuff(player, 121); // Battle Roar: max HP increase and emergency self-heal.
 				addCompanionAutoBuff(player, 536); // Over the Body; native CP condition.
 				addCompanionAutoBuff(player, 139); // Guts; native HP condition.
 				addCompanionAutoBuff(player, 176); // Frenzy; native HP condition.
