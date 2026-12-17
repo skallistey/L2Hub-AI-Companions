@@ -1210,3 +1210,763 @@
 57	56	994	1	40	true	false	Rush
 57	56	1405	4	52	true	false	Divine Inspiration
 57	56	1561	5	40	true	false	Battle Cry
+93	8	328	1	76	true	false	Wisdom
+93	8	330	1	77	true	false	Skill Mastery
+93	8	334	1	78	true	false	Focus Skill Mastery
+93	8	344	1	76	true	false	Lethal Blow
+93	8	356	1	78	true	false	Focus Chance
+93	8	357	1	78	true	false	Focus Power
+93	8	358	1	77	true	false	Bluff
+93	8	432	1	78	true	false	Assassination
+93	8	445	1	79	true	false	Mirage
+93	8	460	1	80	true	false	Symbol of the Assassin
+93	8	531	1	79	true	false	Critical Wound
+93	8	755	1	82	false	true	Protection of Rune
+93	8	756	1	82	false	true	Protection of Elemental
+93	8	757	1	82	false	true	Protection of Alignment
+93	8	758	1	81	false	true	Fighters Will
+93	8	759	1	81	false	true	Archers Will
+93	8	766	1	81	false	true	Sixth Sense
+93	8	767	1	81	false	true	Expose Weak Point
+93	8	768	1	83	false	true	Exciting Adventure
+93	8	922	1	81	false	true	Hide
+93	8	923	1	81	false	true	Dual Dagger Mastery
+93	8	928	1	83	true	false	Dual Blow
+93	8	991	1	80	true	false	Throwing Dagger
+96	14	328	1	76	true	false	Wisdom
+96	14	331	1	77	true	false	Skill Mastery
+96	14	338	1	78	true	false	Arcane Agility
+96	14	435	1	78	true	false	Summon Lore
+96	14	755	1	82	false	true	Protection of Rune
+96	14	756	1	82	false	true	Protection of Elemental
+96	14	757	1	82	false	true	Protection of Alignment
+96	14	781	1	80	true	false	Summon Smart Cubic
+96	14	929	1	83	false	true	Spirit of the Cat
+96	14	934	1	76	true	false	Sigil Mastery
+96	14	945	1	81	false	true	Magician Will
+96	14	1346	1	77	true	false	Warrior Servitor
+96	14	1349	1	78	true	false	Final Servitor
+96	14	1350	1	76	true	false	Warrior Bane
+96	14	1351	1	77	true	false	Mage Bane
+96	14	1406	1	79	true	false	Summon Feline King
+96	14	1424	1	80	true	false	Anti-Summoning Field
+96	14	1496	1	81	false	true	Servitor Barrier
+96	14	1497	1	81	false	true	Excessive Loyalty
+96	14	1498	1	81	false	true	Mutual Response
+96	14	1557	1	83	true	false	Servitor Share
+96	14	1558	24	76	true	false	Dimension Spiral
+94	12	328	1	76	true	false	Wisdom
+94	12	331	1	77	true	false	Skill Mastery
+94	12	337	1	78	true	false	Arcane Power
+94	12	433	1	78	true	false	Arcane Roar
+94	12	755	1	82	false	true	Protection of Rune
+94	12	756	1	82	false	true	Protection of Elemental
+94	12	757	1	82	false	true	Protection of Alignment
+94	12	925	1	76	true	false	Sigil Mastery
+94	12	945	1	81	false	true	Magician Will
+94	12	1338	1	78	true	false	Arcane Chaos
+94	12	1339	1	77	true	false	Fire Vortex
+94	12	1419	1	80	true	false	Volcano
+94	12	1451	1	79	true	false	Fire Vortex Buster
+94	12	1452	1	79	true	false	Count of Fire
+94	12	1467	1	81	false	true	Meteor
+94	12	1492	1	83	false	true	Flame Armor
+94	12	1532	1	81	false	true	Enlightement
+94	12	1554	1	81	true	false	Aura Blast
+94	12	1555	1	82	true	false	Aura Cannon
+94	12	1556	1	83	true	false	Arcane Shield
+97	16	328	1	76	true	false	Wisdom
+97	16	329	1	76	true	false	Health
+97	16	331	1	77	true	false	Skill Mastery
+97	16	336	1	78	true	false	Arcane Wisdom
+97	16	436	1	78	true	false	Divine Lore
+97	16	755	1	82	false	true	Protection of Rune
+97	16	756	1	82	false	true	Protection of Elemental
+97	16	757	1	82	false	true	Protection of Alignment
+97	16	926	1	76	true	false	Sigil Mastery
+97	16	945	1	81	false	true	Magician Will
+97	16	1335	1	76	true	false	Balance Life
+97	16	1353	1	77	true	false	Divine Protection
+97	16	1360	1	77	true	false	Mass Block Shield
+97	16	1361	1	78	true	false	Mass Block Wind Walk
+97	16	1409	1	78	true	false	Cleanse
+97	16	1410	1	79	true	false	Salvation
+97	16	1425	1	80	true	false	Purification Field
+97	16	1426	1	80	true	false	Miracle
+97	16	1459	1	79	true	false	Divine Power
+97	16	1505	1	83	false	true	Sublime Self-sacrifice
+97	16	1533	1	81	false	true	Enlightement
+97	16	1540	1	81	false	true	Turn Stone
+97	16	1553	1	83	true	false	Chain Heal
+115	51	328	1	76	true	false	Wisdom
+115	51	329	1	76	true	false	Health
+115	51	331	1	77	true	false	Skill Mastery
+115	51	337	1	78	true	false	Arcane Power
+115	51	436	1	78	true	false	Divine Lore
+115	51	755	1	82	false	true	Protection of Rune
+115	51	756	1	82	false	true	Protection of Elemental
+115	51	757	1	82	false	true	Protection of Alignment
+115	51	926	1	76	true	false	Sigil Mastery
+115	51	945	1	81	false	true	Magician Will
+115	51	949	1	83	false	true	Onslaught of Paagrio
+115	51	1364	1	77	true	false	Eye of Pa'agrio
+115	51	1365	1	77	true	false	Soul of Pa'agrio
+115	51	1366	1	78	true	false	Seal of Despair
+115	51	1367	1	76	true	false	Seal of Disease
+115	51	1414	1	79	true	false	Victory of Pa'agrio
+115	51	1415	1	78	true	false	Pa'agrio's Emblem
+115	51	1416	1	79	true	false	Pa'agrio's Fist
+115	51	1427	1	80	true	false	Flames of Invincibility
+115	51	1462	1	79	true	false	Seal of Blockade
+115	51	1509	1	83	false	true	Seal of Limit
+115	51	1533	1	81	false	true	Enlightement
+115	51	1540	1	81	false	true	Turn Stone
+115	51	1553	1	83	true	false	Chain Heal
+131	127	328	1	76	true	false	Wisdom
+131	127	329	1	76	true	false	Health
+131	127	330	1	77	true	false	Skill Mastery
+131	127	335	1	76	true	false	Fortitude
+131	127	526	1	78	true	false	Enuma Elish
+131	127	538	1	79	true	false	Final Form
+131	127	755	1	82	false	true	Protection of Rune
+131	127	756	1	82	false	true	Protection of Elemental
+131	127	757	1	82	false	true	Protection of Alignment
+131	127	758	1	81	false	true	Fighters Will
+131	127	759	1	81	false	true	Archers Will
+131	127	767	1	81	false	true	Expose Weak Point
+131	127	793	1	78	true	false	Rush Impact
+131	127	794	1	79	true	false	Mass Disarm
+131	127	917	1	81	false	true	Final Secret
+131	127	939	1	78	true	false	Soul Rage
+131	127	948	1	83	false	true	Eye for Eye
+116	52	328	1	76	true	false	Wisdom
+116	52	329	1	76	true	false	Health
+116	52	331	1	77	true	false	Skill Mastery
+116	52	336	1	78	true	false	Arcane Wisdom
+116	52	436	1	78	true	false	Divine Lore
+116	52	755	1	82	false	true	Protection of Rune
+116	52	756	1	82	false	true	Protection of Elemental
+116	52	757	1	82	false	true	Protection of Alignment
+116	52	935	1	76	true	false	Sigil Mastery
+116	52	945	1	81	false	true	Magician Will
+116	52	1362	1	77	true	false	Chant of Spirit
+116	52	1363	1	78	true	false	Chant of Victory
+116	52	1413	1	79	true	false	Magnus' Chant
+116	52	1429	1	78	true	false	Gate Chant
+116	52	1461	1	79	true	false	Chant of Protection
+116	52	1533	1	81	false	true	Enlightement
+116	52	1540	1	81	false	true	Turn Stone
+116	52	1543	1	83	false	true	Great Fury
+116	52	1549	1	76	true	false	Chant of Elements
+89	3	328	1	76	true	false	Wisdom
+89	3	329	1	76	true	false	Health
+89	3	330	1	77	true	false	Skill Mastery
+89	3	339	1	78	true	false	Parry Stance
+89	3	347	1	78	true	false	Earthquake
+89	3	359	1	77	true	false	Eye of Hunter
+89	3	360	1	78	true	false	Eye of Slayer
+89	3	361	1	77	true	false	Shock Blast
+89	3	430	1	78	true	false	Master of Combat
+89	3	440	1	78	true	false	Braveheart
+89	3	457	1	80	true	false	Symbol of Honor
+89	3	755	1	82	false	true	Protection of Rune
+89	3	756	1	82	false	true	Protection of Elemental
+89	3	757	1	82	false	true	Protection of Alignment
+89	3	758	1	81	false	true	Fighters Will
+89	3	759	1	81	false	true	Archers Will
+89	3	767	1	81	false	true	Expose Weak Point
+89	3	774	1	83	false	true	Dread Pool
+89	3	917	1	81	false	true	Final Secret
+89	3	921	1	76	true	false	Cursed Pierce
+89	3	995	1	83	true	false	Rush Impact
+88	2	8	8	79	true	false	Sonic Focus
+88	2	328	1	76	true	false	Wisdom
+88	2	329	1	76	true	false	Health
+88	2	330	1	77	true	false	Skill Mastery
+88	2	340	1	77	true	false	Riposte Stance
+88	2	345	1	78	true	false	Sonic Rage
+88	2	359	1	77	true	false	Eye of Hunter
+88	2	360	1	78	true	false	Eye of Slayer
+88	2	430	1	78	true	false	Master of Combat
+88	2	440	1	78	true	false	Braveheart
+88	2	442	1	79	true	false	Sonic Barrier
+88	2	458	1	80	true	false	Symbol of Energy
+88	2	755	1	82	false	true	Protection of Rune
+88	2	756	1	82	false	true	Protection of Elemental
+88	2	757	1	82	false	true	Protection of Alignment
+88	2	758	1	81	false	true	Fighters Will
+88	2	759	1	81	false	true	Archers Will
+88	2	767	1	81	false	true	Expose Weak Point
+88	2	775	1	80	true	false	Weapon Blockade
+88	2	917	1	81	false	true	Final Secret
+88	2	919	1	83	false	true	Maximum Sonic Focus
+88	2	992	8	79	true	false	Sonic Mastery
+88	2	995	1	83	true	false	Rush Impact
+104	28	328	1	76	true	false	Wisdom
+104	28	331	1	77	true	false	Skill Mastery
+104	28	338	1	78	true	false	Arcane Agility
+104	28	435	1	78	true	false	Summon Lore
+104	28	755	1	82	false	true	Protection of Rune
+104	28	756	1	82	false	true	Protection of Elemental
+104	28	757	1	82	false	true	Protection of Alignment
+104	28	782	1	80	true	false	Summon Smart Cubic
+104	28	931	1	83	false	true	Spirit of the Unicorn
+104	28	934	1	76	true	false	Sigil Mastery
+104	28	945	1	81	false	true	Magician Will
+104	28	1347	1	77	true	false	Wizard Servitor
+104	28	1349	1	78	true	false	Final Servitor
+104	28	1350	1	76	true	false	Warrior Bane
+104	28	1407	1	79	true	false	Summon Magnus the Unicorn
+104	28	1424	1	80	true	false	Anti-Summoning Field
+104	28	1496	1	81	false	true	Servitor Barrier
+104	28	1497	1	81	false	true	Excessive Loyalty
+104	28	1498	1	81	false	true	Mutual Response
+104	28	1557	1	83	true	false	Servitor Share
+104	28	1558	24	76	true	false	Dimension Spiral
+105	30	328	1	76	true	false	Wisdom
+105	30	329	1	76	true	false	Health
+105	30	331	1	77	true	false	Skill Mastery
+105	30	336	1	78	true	false	Arcane Wisdom
+105	30	436	1	78	true	false	Divine Lore
+105	30	755	1	82	false	true	Protection of Rune
+105	30	756	1	82	false	true	Protection of Elemental
+105	30	757	1	82	false	true	Protection of Alignment
+105	30	926	1	76	true	false	Sigil Mastery
+105	30	945	1	81	false	true	Magician Will
+105	30	1353	1	77	true	false	Divine Protection
+105	30	1354	1	76	true	false	Arcane Protection
+105	30	1355	1	78	true	false	Prophecy of Water
+105	30	1359	1	77	true	false	Block Wind Walk
+105	30	1428	1	80	true	false	Mass Recharge
+105	30	1460	1	79	true	false	Mana Gain
+105	30	1506	1	83	false	true	Blessing of Eva
+105	30	1533	1	81	false	true	Enlightement
+105	30	1540	1	81	false	true	Turn Stone
+105	30	1550	1	76	true	false	Mass Cure Poison
+105	30	1552	1	76	true	false	Mass Vitalize
+105	30	1553	1	83	true	false	Chain Heal
+99	20	328	1	76	true	false	Wisdom
+99	20	329	1	76	true	false	Health
+99	20	335	1	76	true	false	Fortitude
+99	20	341	1	78	true	false	Touch of Life
+99	20	351	1	78	true	false	Magical Mirror
+99	20	352	1	77	true	false	Shield Bash
+99	20	368	1	77	true	false	Vengeance
+99	20	429	1	78	true	false	Knighthood
+99	20	454	1	80	true	false	Symbol of Defense
+99	20	527	1	79	true	false	Iron Shield
+99	20	528	1	79	true	false	Shield of Faith
+99	20	755	1	82	false	true	Protection of Rune
+99	20	756	1	82	false	true	Protection of Elemental
+99	20	757	1	82	false	true	Protection of Alignment
+99	20	758	1	81	false	true	Fighters Will
+99	20	759	1	81	false	true	Archers Will
+99	20	760	1	81	false	true	Anti-magic Armor
+99	20	766	1	81	false	true	Sixth Sense
+99	20	779	1	80	true	false	Summon Smart Cubic
+99	20	786	1	83	false	true	Evas Will
+99	20	787	1	83	false	true	Touch of Eva
+99	20	913	1	81	false	true	Deflect Magic
+99	20	984	25	76	true	false	Shield Strike
+99	20	985	1	83	true	false	Challenge for Fate
+133	129	328	1	76	true	false	Wisdom
+133	129	329	1	76	true	false	Health
+133	129	330	1	77	true	false	Skill Mastery
+133	129	538	1	79	true	false	Final Form
+133	129	755	1	82	false	true	Protection of Rune
+133	129	756	1	82	false	true	Protection of Elemental
+133	129	757	1	82	false	true	Protection of Alignment
+133	129	758	1	81	false	true	Fighters Will
+133	129	759	1	81	false	true	Archers Will
+133	129	766	1	81	false	true	Sixth Sense
+133	129	767	1	81	false	true	Expose Weak Point
+133	129	791	1	83	false	true	Lightning Shock
+133	129	939	1	78	true	false	Soul Rage
+133	129	1469	1	78	true	false	Leopold
+133	129	1512	1	77	true	false	Soul Vortex
+133	129	1513	1	79	true	false	Soul Vortex Extinction
+133	129	1515	1	80	true	false	Lightning Barrier
+133	129	1516	1	76	true	false	Soul Strike
+133	129	1532	1	81	false	true	Enlightement
+133	129	1554	1	81	true	false	Aura Blast
+133	129	1555	1	82	true	false	Aura Cannon
+133	129	1556	1	83	true	false	Arcane Shield
+117	55	328	1	76	true	false	Wisdom
+117	55	329	1	76	true	false	Health
+117	55	330	1	77	true	false	Skill Mastery
+117	55	339	1	78	true	false	Parry Stance
+117	55	340	1	77	true	false	Riposte Stance
+117	55	347	1	78	true	false	Earthquake
+117	55	348	1	76	true	false	Spoil Crush
+117	55	362	1	77	true	false	Armor Crush
+117	55	430	1	78	true	false	Master of Combat
+117	55	440	1	78	true	false	Braveheart
+117	55	456	1	80	true	false	Symbol of Resistance
+117	55	537	1	79	true	false	Spoil Bomb
+117	55	755	1	82	false	true	Protection of Rune
+117	55	756	1	82	false	true	Protection of Elemental
+117	55	757	1	82	false	true	Protection of Alignment
+117	55	758	1	81	false	true	Fighters Will
+117	55	759	1	81	false	true	Archers Will
+117	55	767	1	81	false	true	Expose Weak Point
+117	55	917	1	81	false	true	Final Secret
+117	55	923	1	81	false	true	Dual Dagger Mastery
+117	55	947	1	83	false	true	Lucky Strike
+117	55	997	25	76	true	false	Crushing Strike
+117	55	1560	1	83	true	false	Lucky Blow
+108	36	328	1	76	true	false	Wisdom
+108	36	330	1	77	true	false	Skill Mastery
+108	36	334	1	78	true	false	Focus Skill Mastery
+108	36	344	1	76	true	false	Lethal Blow
+108	36	355	1	78	true	false	Focus Death
+108	36	357	1	78	true	false	Focus Power
+108	36	358	1	77	true	false	Bluff
+108	36	432	1	78	true	false	Assassination
+108	36	447	1	79	true	false	Counterattack
+108	36	460	1	80	true	false	Symbol of the Assassin
+108	36	531	1	79	true	false	Critical Wound
+108	36	755	1	82	false	true	Protection of Rune
+108	36	756	1	82	false	true	Protection of Elemental
+108	36	757	1	82	false	true	Protection of Alignment
+108	36	758	1	81	false	true	Fighters Will
+108	36	759	1	81	false	true	Archers Will
+108	36	766	1	81	false	true	Sixth Sense
+108	36	767	1	81	false	true	Expose Weak Point
+108	36	770	1	83	false	true	Ghost Walking
+108	36	922	1	81	false	true	Hide
+108	36	923	1	81	false	true	Dual Dagger Mastery
+108	36	928	1	83	true	false	Dual Blow
+108	36	991	1	80	true	false	Throwing Dagger
+109	37	328	1	76	true	false	Wisdom
+109	37	330	1	77	true	false	Skill Mastery
+109	37	334	1	78	true	false	Focus Skill Mastery
+109	37	343	1	76	true	false	Lethal Shot
+109	37	354	1	77	true	false	Hamstring Shot
+109	37	369	1	78	true	false	Evade Shot
+109	37	431	1	78	true	false	Archery
+109	37	459	1	80	true	false	Symbol of the Sniper
+109	37	532	1	79	true	false	Counter Chance
+109	37	535	1	79	true	false	Counter Mind
+109	37	755	1	82	false	true	Protection of Rune
+109	37	756	1	82	false	true	Protection of Elemental
+109	37	757	1	82	false	true	Protection of Alignment
+109	37	758	1	81	false	true	Fighters Will
+109	37	759	1	81	false	true	Archers Will
+109	37	773	1	83	false	true	Ghost Piercing
+109	37	924	1	81	false	true	Seven Arrow
+109	37	946	1	81	false	true	Silent Mind
+109	37	987	1	82	true	false	Multiple Shot
+109	37	990	1	83	true	false	Death Shot
+114	48	50	8	79	true	false	Focused Force
+114	48	328	1	76	true	false	Wisdom
+114	48	329	1	76	true	false	Health
+114	48	330	1	77	true	false	Skill Mastery
+114	48	335	1	76	true	false	Fortitude
+114	48	340	1	77	true	false	Riposte Stance
+114	48	346	1	78	true	false	Raging Force
+114	48	430	1	78	true	false	Master of Combat
+114	48	441	1	78	true	false	Force Meditation
+114	48	443	1	79	true	false	Force Barrier
+114	48	458	1	80	true	false	Symbol of Energy
+114	48	755	1	82	false	true	Protection of Rune
+114	48	756	1	82	false	true	Protection of Elemental
+114	48	757	1	82	false	true	Protection of Alignment
+114	48	758	1	81	false	true	Fighters Will
+114	48	759	1	81	false	true	Archers Will
+114	48	767	1	81	false	true	Expose Weak Point
+114	48	776	1	83	false	true	Force Of Destruction
+114	48	917	1	81	false	true	Final Secret
+114	48	918	1	83	false	true	Maximum Focus Force
+114	48	993	8	79	true	false	Focus Mastery
+114	48	995	1	83	true	false	Rush Impact
+91	6	328	1	76	true	false	Wisdom
+91	6	329	1	76	true	false	Health
+91	6	335	1	76	true	false	Fortitude
+91	6	342	1	78	true	false	Touch of Death
+91	6	350	1	78	true	false	Physical Mirror
+91	6	353	1	77	true	false	Shield Slam
+91	6	368	1	77	true	false	Vengeance
+91	6	429	1	78	true	false	Knighthood
+91	6	439	1	79	true	false	Shield of Revenge
+91	6	454	1	80	true	false	Symbol of Defense
+91	6	527	1	79	true	false	Iron Shield
+91	6	528	1	79	true	false	Shield of Faith
+91	6	755	1	82	false	true	Protection of Rune
+91	6	756	1	82	false	true	Protection of Elemental
+91	6	757	1	82	false	true	Protection of Alignment
+91	6	758	1	81	false	true	Fighters Will
+91	6	759	1	81	false	true	Archers Will
+91	6	760	1	81	false	true	Anti-magic Armor
+91	6	761	1	83	false	true	Seed of Revenge
+91	6	762	1	83	false	true	Insane Crusher
+91	6	763	1	83	false	true	Hell Scream
+91	6	766	1	81	false	true	Sixth Sense
+91	6	913	1	81	false	true	Deflect Magic
+91	6	984	25	76	true	false	Shield Strike
+91	6	985	1	83	true	false	Challenge for Fate
+98	17	328	1	76	true	false	Wisdom
+98	17	329	1	76	true	false	Health
+98	17	331	1	77	true	false	Skill Mastery
+98	17	336	1	78	true	false	Arcane Wisdom
+98	17	436	1	78	true	false	Divine Lore
+98	17	755	1	82	false	true	Protection of Rune
+98	17	756	1	82	false	true	Protection of Elemental
+98	17	757	1	82	false	true	Protection of Alignment
+98	17	935	1	76	true	false	Sigil Mastery
+98	17	945	1	81	false	true	Magician Will
+98	17	1352	1	76	true	false	Elemental Protection
+98	17	1356	1	78	true	false	Prophecy of Fire
+98	17	1358	1	77	true	false	Block Shield
+98	17	1359	1	77	true	false	Block Wind Walk
+98	17	1411	1	79	true	false	Mystic Immunity
+98	17	1412	1	79	true	false	Spell Turning
+98	17	1533	1	81	false	true	Enlightement
+98	17	1540	1	81	false	true	Turn Stone
+98	17	1542	1	83	false	true	Counter Critical
+98	17	1564	1	80	true	false	Piercing Attack
+136	135	328	1	76	true	false	Wisdom
+136	135	329	1	76	true	false	Health
+136	135	330	1	77	true	false	Skill Mastery
+136	135	538	1	79	true	false	Final Form
+136	135	755	1	82	false	true	Protection of Rune
+136	135	756	1	82	false	true	Protection of Elemental
+136	135	757	1	82	false	true	Protection of Alignment
+136	135	939	1	78	true	false	Soul Rage
+136	135	1515	1	80	true	false	Lightning Barrier
+118	57	172	10	82	false	true	Create Item
+118	57	328	1	76	true	false	Wisdom
+118	57	329	1	76	true	false	Health
+118	57	330	1	77	true	false	Skill Mastery
+118	57	339	1	78	true	false	Parry Stance
+118	57	340	1	77	true	false	Riposte Stance
+118	57	347	1	78	true	false	Earthquake
+118	57	362	1	77	true	false	Armor Crush
+118	57	430	1	78	true	false	Master of Combat
+118	57	440	1	78	true	false	Braveheart
+118	57	457	1	80	true	false	Symbol of Honor
+118	57	755	1	82	false	true	Protection of Rune
+118	57	756	1	82	false	true	Protection of Elemental
+118	57	757	1	82	false	true	Protection of Alignment
+118	57	758	1	81	false	true	Fighters Will
+118	57	759	1	81	false	true	Archers Will
+118	57	767	1	81	false	true	Expose Weak Point
+118	57	778	1	83	false	true	Golem Armor
+118	57	917	1	81	false	true	Final Secret
+118	57	995	1	83	true	false	Rush Impact
+132	128	328	1	76	true	false	Wisdom
+132	128	329	1	76	true	false	Health
+132	128	330	1	77	true	false	Skill Mastery
+132	128	538	1	79	true	false	Final Form
+132	128	755	1	82	false	true	Protection of Rune
+132	128	756	1	82	false	true	Protection of Elemental
+132	128	757	1	82	false	true	Protection of Alignment
+132	128	758	1	81	false	true	Fighters Will
+132	128	759	1	81	false	true	Archers Will
+132	128	766	1	81	false	true	Sixth Sense
+132	128	767	1	81	false	true	Expose Weak Point
+132	128	791	1	83	false	true	Lightning Shock
+132	128	939	1	78	true	false	Soul Rage
+132	128	1469	1	78	true	false	Leopold
+132	128	1512	1	77	true	false	Soul Vortex
+132	128	1513	1	79	true	false	Soul Vortex Extinction
+132	128	1515	1	80	true	false	Lightning Barrier
+132	128	1516	1	76	true	false	Soul Strike
+132	128	1532	1	81	false	true	Enlightement
+132	128	1554	1	81	true	false	Aura Blast
+132	128	1555	1	82	true	false	Aura Cannon
+132	128	1556	1	83	true	false	Arcane Shield
+102	24	328	1	76	true	false	Wisdom
+102	24	330	1	77	true	false	Skill Mastery
+102	24	334	1	78	true	false	Focus Skill Mastery
+102	24	343	1	76	true	false	Lethal Shot
+102	24	354	1	77	true	false	Hamstring Shot
+102	24	369	1	78	true	false	Evade Shot
+102	24	431	1	78	true	false	Archery
+102	24	459	1	80	true	false	Symbol of the Sniper
+102	24	533	1	79	true	false	Counter Rapid Shot
+102	24	534	1	79	true	false	Counter Dash
+102	24	755	1	82	false	true	Protection of Rune
+102	24	756	1	82	false	true	Protection of Elemental
+102	24	757	1	82	false	true	Protection of Alignment
+102	24	758	1	81	false	true	Fighters Will
+102	24	759	1	81	false	true	Archers Will
+102	24	772	1	83	false	true	Arrow Rain
+102	24	924	1	81	false	true	Seven Arrow
+102	24	946	1	81	false	true	Silent Mind
+102	24	987	1	82	true	false	Multiple Shot
+102	24	990	1	83	true	false	Death Shot
+103	27	328	1	76	true	false	Wisdom
+103	27	331	1	77	true	false	Skill Mastery
+103	27	337	1	78	true	false	Arcane Power
+103	27	433	1	78	true	false	Arcane Roar
+103	27	755	1	82	false	true	Protection of Rune
+103	27	756	1	82	false	true	Protection of Elemental
+103	27	757	1	82	false	true	Protection of Alignment
+103	27	925	1	76	true	false	Sigil Mastery
+103	27	945	1	81	false	true	Magician Will
+103	27	1338	1	78	true	false	Arcane Chaos
+103	27	1340	1	77	true	false	Ice Vortex
+103	27	1342	1	76	true	false	Light Vortex
+103	27	1421	1	80	true	false	Raging Waves
+103	27	1453	1	79	true	false	Ice Vortex Crusher
+103	27	1454	1	79	true	false	Diamond Dust
+103	27	1455	1	79	true	false	Throne of Ice
+103	27	1468	1	81	false	true	Star Fall
+103	27	1493	1	83	false	true	Frost Armor
+103	27	1532	1	81	false	true	Enlightement
+103	27	1554	1	81	true	false	Aura Blast
+103	27	1555	1	82	true	false	Aura Cannon
+103	27	1556	1	83	true	false	Arcane Shield
+90	5	328	1	76	true	false	Wisdom
+90	5	329	1	76	true	false	Health
+90	5	335	1	76	true	false	Fortitude
+90	5	341	1	78	true	false	Touch of Life
+90	5	350	1	78	true	false	Physical Mirror
+90	5	353	1	77	true	false	Shield Slam
+90	5	368	1	77	true	false	Vengeance
+90	5	429	1	78	true	false	Knighthood
+90	5	438	1	79	true	false	Soul of the Phoenix
+90	5	454	1	80	true	false	Symbol of Defense
+90	5	527	1	79	true	false	Iron Shield
+90	5	528	1	79	true	false	Shield of Faith
+90	5	755	1	82	false	true	Protection of Rune
+90	5	756	1	82	false	true	Protection of Elemental
+90	5	757	1	82	false	true	Protection of Alignment
+90	5	758	1	81	false	true	Fighters Will
+90	5	759	1	81	false	true	Archers Will
+90	5	760	1	81	false	true	Anti-magic Armor
+90	5	766	1	81	false	true	Sixth Sense
+90	5	784	1	83	false	true	Spirit of Phoenix
+90	5	785	1	83	false	true	Flame Icon
+90	5	912	1	83	false	true	Summon Imperial Phoenix
+90	5	913	1	81	false	true	Deflect Magic
+90	5	984	25	76	true	false	Shield Strike
+90	5	985	1	83	true	false	Challenge for Fate
+92	9	328	1	76	true	false	Wisdom
+92	9	330	1	77	true	false	Skill Mastery
+92	9	334	1	78	true	false	Focus Skill Mastery
+92	9	343	1	76	true	false	Lethal Shot
+92	9	354	1	77	true	false	Hamstring Shot
+92	9	431	1	78	true	false	Archery
+92	9	459	1	80	true	false	Symbol of the Sniper
+92	9	534	1	79	true	false	Counter Dash
+92	9	535	1	79	true	false	Counter Mind
+92	9	755	1	82	false	true	Protection of Rune
+92	9	756	1	82	false	true	Protection of Elemental
+92	9	757	1	82	false	true	Protection of Alignment
+92	9	758	1	81	false	true	Fighters Will
+92	9	759	1	81	false	true	Archers Will
+92	9	771	1	83	false	true	Flame Hawk
+92	9	924	1	81	false	true	Seven Arrow
+92	9	946	1	81	false	true	Silent Mind
+92	9	987	1	82	true	false	Multiple Shot
+92	9	990	1	83	true	false	Death Shot
+112	43	328	1	76	true	false	Wisdom
+112	43	329	1	76	true	false	Health
+112	43	331	1	77	true	false	Skill Mastery
+112	43	336	1	78	true	false	Arcane Wisdom
+112	43	436	1	78	true	false	Divine Lore
+112	43	755	1	82	false	true	Protection of Rune
+112	43	756	1	82	false	true	Protection of Elemental
+112	43	757	1	82	false	true	Protection of Alignment
+112	43	926	1	76	true	false	Sigil Mastery
+112	43	945	1	81	false	true	Magician Will
+112	43	1354	1	76	true	false	Arcane Protection
+112	43	1357	1	78	true	false	Prophecy of Wind
+112	43	1358	1	77	true	false	Block Shield
+112	43	1428	1	80	true	false	Mass Recharge
+112	43	1460	1	79	true	false	Mana Gain
+112	43	1507	1	83	false	true	Lord of Vampire
+112	43	1508	1	80	true	false	Thorn Root
+112	43	1533	1	81	false	true	Enlightement
+112	43	1540	1	81	false	true	Turn Stone
+112	43	1550	1	76	true	false	Mass Cure Poison
+112	43	1551	1	76	true	false	Mass Purify
+112	43	1553	1	83	true	false	Chain Heal
+106	33	328	1	76	true	false	Wisdom
+106	33	329	1	76	true	false	Health
+106	33	335	1	76	true	false	Fortitude
+106	33	342	1	78	true	false	Touch of Death
+106	33	351	1	78	true	false	Magical Mirror
+106	33	352	1	77	true	false	Shield Bash
+106	33	368	1	77	true	false	Vengeance
+106	33	429	1	78	true	false	Knighthood
+106	33	454	1	80	true	false	Symbol of Defense
+106	33	527	1	79	true	false	Iron Shield
+106	33	528	1	79	true	false	Shield of Faith
+106	33	755	1	82	false	true	Protection of Rune
+106	33	756	1	82	false	true	Protection of Elemental
+106	33	757	1	82	false	true	Protection of Alignment
+106	33	758	1	81	false	true	Fighters Will
+106	33	759	1	81	false	true	Archers Will
+106	33	760	1	81	false	true	Anti-magic Armor
+106	33	766	1	81	false	true	Sixth Sense
+106	33	780	1	80	true	false	Summon Smart Cubic
+106	33	788	1	83	false	true	Pain of Shilen
+106	33	789	1	83	false	true	Spirit of Shilen
+106	33	913	1	81	false	true	Deflect Magic
+106	33	984	25	76	true	false	Shield Strike
+106	33	985	1	83	true	false	Challenge for Fate
+95	13	328	1	76	true	false	Wisdom
+95	13	329	1	76	true	false	Health
+95	13	331	1	77	true	false	Skill Mastery
+95	13	337	1	78	true	false	Arcane Power
+95	13	434	1	78	true	false	Necromancy
+95	13	755	1	82	false	true	Protection of Rune
+95	13	756	1	82	false	true	Protection of Elemental
+95	13	757	1	82	false	true	Protection of Alignment
+95	13	925	1	76	true	false	Sigil Mastery
+95	13	945	1	81	false	true	Magician Will
+95	13	1336	1	77	true	false	Curse of Doom
+95	13	1337	1	78	true	false	Curse of Abyss
+95	13	1343	1	76	true	false	Dark Vortex
+95	13	1344	1	77	true	false	Mass Warrior Bane
+95	13	1345	1	78	true	false	Mass Mage Bane
+95	13	1422	1	80	true	false	Day of Doom
+95	13	1423	1	80	true	false	Gehenna
+95	13	1467	1	81	false	true	Meteor
+95	13	1495	1	83	false	true	Vampiric Mist
+95	13	1532	1	81	false	true	Enlightement
+95	13	1557	1	83	true	false	Servitor Share
+107	34	328	1	76	true	false	Wisdom
+107	34	329	1	76	true	false	Health
+107	34	365	1	78	true	false	Dance of Siren
+107	34	366	1	77	true	false	Dance of Shadows
+107	34	367	1	77	true	false	Dance of Medusa
+107	34	428	1	78	true	false	Inner Rhythm
+107	34	455	1	80	true	false	Symbol of Noise
+107	34	530	1	79	true	false	Dance of Alignment
+107	34	755	1	82	false	true	Protection of Rune
+107	34	756	1	82	false	true	Protection of Elemental
+107	34	757	1	82	false	true	Protection of Alignment
+107	34	758	1	81	false	true	Fighters Will
+107	34	759	1	81	false	true	Archers Will
+107	34	765	1	76	false	true	Dance of Blade Storm
+107	34	766	1	81	false	true	Sixth Sense
+107	34	913	1	81	false	true	Deflect Magic
+107	34	915	1	83	false	true	Dance of Berserker
+107	34	986	25	76	true	false	Deadly Strike
+111	41	328	1	76	true	false	Wisdom
+111	41	329	1	76	true	false	Health
+111	41	331	1	77	true	false	Skill Mastery
+111	41	338	1	78	true	false	Arcane Agility
+111	41	435	1	78	true	false	Summon Lore
+111	41	755	1	82	false	true	Protection of Rune
+111	41	756	1	82	false	true	Protection of Elemental
+111	41	757	1	82	false	true	Protection of Alignment
+111	41	783	1	80	true	false	Summon Smart Cubic
+111	41	930	1	83	false	true	Spirit of the Demon
+111	41	934	1	76	true	false	Sigil Mastery
+111	41	945	1	81	false	true	Magician Will
+111	41	1348	1	77	true	false	Assassin Servitor
+111	41	1349	1	78	true	false	Final Servitor
+111	41	1351	1	77	true	false	Mage Bane
+111	41	1408	1	79	true	false	Summon Spectral Lord
+111	41	1424	1	80	true	false	Anti-Summoning Field
+111	41	1496	1	81	false	true	Servitor Barrier
+111	41	1497	1	81	false	true	Excessive Loyalty
+111	41	1498	1	81	false	true	Mutual Response
+111	41	1557	1	83	true	false	Servitor Share
+111	41	1558	24	76	true	false	Dimension Spiral
+110	40	328	1	76	true	false	Wisdom
+110	40	329	1	76	true	false	Health
+110	40	331	1	77	true	false	Skill Mastery
+110	40	337	1	78	true	false	Arcane Power
+110	40	433	1	78	true	false	Arcane Roar
+110	40	755	1	82	false	true	Protection of Rune
+110	40	756	1	82	false	true	Protection of Elemental
+110	40	757	1	82	false	true	Protection of Alignment
+110	40	925	1	76	true	false	Sigil Mastery
+110	40	945	1	81	false	true	Magician Will
+110	40	1338	1	78	true	false	Arcane Chaos
+110	40	1341	1	77	true	false	Wind Vortex
+110	40	1343	1	76	true	false	Dark Vortex
+110	40	1420	1	80	true	false	Cyclone
+110	40	1456	1	79	true	false	Wind Vortex Slug
+110	40	1457	1	79	true	false	Empowering Echo
+110	40	1458	1	79	true	false	Throne of Wind
+110	40	1468	1	81	false	true	Star Fall
+110	40	1494	1	83	false	true	Hurricane Armor
+110	40	1532	1	81	false	true	Enlightement
+110	40	1554	1	81	true	false	Aura Blast
+110	40	1555	1	82	true	false	Aura Cannon
+110	40	1556	1	83	true	false	Arcane Shield
+100	21	328	1	76	true	false	Wisdom
+100	21	329	1	76	true	false	Health
+100	21	349	1	77	true	false	Song of Renewal
+100	21	363	1	77	true	false	Song of Meditation
+100	21	364	1	78	true	false	Song of Champion
+100	21	428	1	78	true	false	Inner Rhythm
+100	21	437	1	79	true	false	Song of Silence
+100	21	455	1	80	true	false	Symbol of Noise
+100	21	529	1	79	true	false	Song of Elemental
+100	21	755	1	82	false	true	Protection of Rune
+100	21	756	1	82	false	true	Protection of Elemental
+100	21	757	1	82	false	true	Protection of Alignment
+100	21	758	1	81	false	true	Fighters Will
+100	21	759	1	81	false	true	Archers Will
+100	21	764	1	76	false	true	Song of Wind Storm
+100	21	766	1	81	false	true	Sixth Sense
+100	21	913	1	81	false	true	Deflect Magic
+100	21	914	1	83	false	true	Song of Purification
+100	21	986	25	76	true	false	Deadly Strike
+113	46	328	1	76	true	false	Wisdom
+113	46	329	1	76	true	false	Health
+113	46	330	1	77	true	false	Skill Mastery
+113	46	335	1	76	true	false	Fortitude
+113	46	339	1	78	true	false	Parry Stance
+113	46	347	1	78	true	false	Earthquake
+113	46	362	1	77	true	false	Armor Crush
+113	46	430	1	78	true	false	Master of Combat
+113	46	440	1	78	true	false	Braveheart
+113	46	456	1	80	true	false	Symbol of Resistance
+113	46	536	1	79	true	false	Over the Body
+113	46	755	1	82	false	true	Protection of Rune
+113	46	756	1	82	false	true	Protection of Elemental
+113	46	757	1	82	false	true	Protection of Alignment
+113	46	758	1	81	false	true	Fighters Will
+113	46	759	1	81	false	true	Archers Will
+113	46	767	1	81	false	true	Expose Weak Point
+113	46	777	1	83	false	true	Demolition Impact
+113	46	917	1	81	false	true	Final Secret
+113	46	995	1	83	true	false	Rush Impact
+134	130	328	1	76	true	false	Wisdom
+134	130	329	1	76	true	false	Health
+134	130	330	1	77	true	false	Skill Mastery
+134	130	334	1	78	true	false	Focus Skill Mastery
+134	130	538	1	79	true	false	Final Form
+134	130	755	1	82	false	true	Protection of Rune
+134	130	756	1	82	false	true	Protection of Elemental
+134	130	757	1	82	false	true	Protection of Alignment
+134	130	758	1	81	false	true	Fighters Will
+134	130	759	1	81	false	true	Archers Will
+134	130	766	1	81	false	true	Sixth Sense
+134	130	790	1	83	false	true	Wild Shot
+134	130	792	1	78	true	false	Betrayal Mark
+134	130	939	1	78	true	false	Soul Rage
+134	130	987	1	82	true	false	Multiple Shot
+134	130	990	1	83	true	false	Death Shot
+134	130	1470	1	78	true	false	Prahnah
+101	23	328	1	76	true	false	Wisdom
+101	23	330	1	77	true	false	Skill Mastery
+101	23	334	1	78	true	false	Focus Skill Mastery
+101	23	344	1	76	true	false	Lethal Blow
+101	23	355	1	78	true	false	Focus Death
+101	23	356	1	78	true	false	Focus Chance
+101	23	358	1	77	true	false	Bluff
+101	23	432	1	78	true	false	Assassination
+101	23	446	1	79	true	false	Dodge
+101	23	460	1	80	true	false	Symbol of the Assassin
+101	23	531	1	79	true	false	Critical Wound
+101	23	755	1	82	false	true	Protection of Rune
+101	23	756	1	82	false	true	Protection of Elemental
+101	23	757	1	82	false	true	Protection of Alignment
+101	23	758	1	81	false	true	Fighters Will
+101	23	759	1	81	false	true	Archers Will
+101	23	766	1	81	false	true	Sixth Sense
+101	23	767	1	81	false	true	Expose Weak Point
+101	23	769	1	83	false	true	Wind Riding
+101	23	922	1	81	false	true	Hide
+101	23	923	1	81	false	true	Dual Dagger Mastery
+101	23	928	1	83	true	false	Dual Blow
+101	23	991	1	80	true	false	Throwing Dagger
