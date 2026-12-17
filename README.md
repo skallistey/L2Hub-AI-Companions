@@ -1,86 +1,43 @@
 # L2Hub AI Companions
 
-An independent add-on that extends the personal `.buddy` companions in [L2Hub](https://github.com/kraffty4/L2Hub) with role-aware tactical behavior and an optional LLM-driven social brain.
+An independent add-on that improves the existing personal `.buddy` companions in [L2Hub](https://github.com/kraffty4/L2Hub). It adds deterministic, server-side role tactics while keeping the original L2Hub systems as the foundation.
 
-This repository contains **only the new add-on's source code, integration files, build/install tooling, documentation, and ready-to-install server files**. It is not a replacement for L2Hub and is not a fork of the original project.
+This is not a replacement for L2Hub and not a fork. It does not require a second L2Hub installation.
 
-## Project goals
+## Current focus: make existing professions play their roles correctly
 
-- Keep the original L2Hub installation and its files intact wherever possible.
-- Add a fast server-side Java tactical layer for combat decisions.
-- Add an optional external LLM brain for dialogue, personality, memory, initiative, and complex social decisions.
-- Support an OpenAI-compatible API, including routing through [!UNIVERSAL!-AI-Router](https://github.com/skallistey/Universal-AI-Router) where applicable, as well as compatible local model servers.
-- Make companions cooperate as a party while respecting each companion's role.
-- Provide a reversible installer and uninstaller, with backups and safeguards against overwriting user changes.
+The current High Five companion group is divided into:
 
-## Planned capabilities
+| Role | Professions | Combat responsibility |
+|---|---|---|
+| DD | Duelist, Grand Khavatari, all mage damage classes | Deal damage, use their class attack skills and self-enhancements; do not deliberately take the tank role |
+| DD / Tank | Titan | Deal damage and use conditional survival/offensive skills; act as a durable front-line fighter, but do not pretend to have a hate skill it has not learned |
+| DD / Tank | Dreadnought | Deal damage with polearm skills and use Provoke to pull attacking monsters away from party members |
+| Healer | Cardinal, Eva's Saint, Shillien Saint | Heal, resurrect, recharge and keep a safe distance |
+| Buffer | Hierophant | Maintain party buffs and support; do not join ordinary damage rotation |
 
-### Tactical behavior
-- Tanks protect party members and redirect enemy attention when appropriate.
-- Mages maintain safe casting distance.
-- Healers prioritize party survival and their own safety.
-- Companions share the player's selected target and coordinate role-specific actions.
-- Skill use considers range, cooldowns, HP, MP, threat, and combat state.
-- Companions can retreat, regroup, and respond to player commands.
+The role logic is local Java code. No LLM request is made during combat.
 
-### Social behavior
-- Natural in-game conversation and game-aware dialogue.
-- Individual personalities, preferences, memory, relationships, routines, and goals.
-- Optional initiative and longer-term plans.
-- Party formation, invitations, role assignment, and coordination.
-- Trade evaluation and negotiation, with all final transactions performed through safe, validated game-server mechanisms.
+## Alpha 0.3.0
 
-## Architecture
+Alpha 0.3.0 focuses on the actual class behaviors:
 
-1. **Java tactical layer** — handles time-sensitive combat and party decisions without waiting for an LLM response.
-2. **External LLM brain** — handles dialogue, personality, memory, and higher-level decisions. It is optional and provider-independent.
-3. **Validated action executor** — checks and performs permitted in-game actions through server APIs. The LLM does not execute arbitrary code or directly control the server.
+- Dreadnought protection now recognizes High Five **Provoke (286)**, not only Knight skills Aggression/Aura of Hate. Provoke is used for nearby party threats; a single-target hate skill is preferred when available for one isolated attacker.
+- Dreadnought checks party threats before selecting its normal damage target and moves toward a threat when it is outside the usable skill range.
+- Mage DD companions stop continuing their attack against a monster currently attacking them when a ready Dreadnought can intercept it.
+- Threat selection prioritizes party mages/support members before other fighters.
+- Duelist and Grand Khavatari companions prepare their force-charge buff and charge-consuming attack skills even when the hunter-only combat-fixes setting is disabled.
+- Class self-buffs are added only when the companion has learned the skill. Titan's conditional buffs are left to their native HP/CP conditions. Grand Khavatari selects one totem at a time and prefers Bison when its low-HP condition is met.
+- Mage self-enhancement setup is class-family based rather than hard-coded to only four mage class IDs, so additional mage DD professions are not silently excluded.
+- Existing healer and buffer controllers remain separate from damage rotations.
 
-## Compatibility target
+The High Five build is compiled against the already uploaded `libs/GameServer.jar` and the exact L2Hub source revision recorded in the build report. It does not download or install another L2Hub server.
 
-- Initial target: **L2Hub / L2J Mobius High Five** (`ct26_highfive`).
-- Other chronicles are out of scope until the High Five implementation is stable.
+## Safety and validation
 
-Compatibility will be based on the actual public L2Hub source and build process. No server API or build requirement will be assumed without checking it.
+- Original L2Hub remains responsible for party lifecycle, AutoPlay, skill execution, support controllers and server rules.
+- Combat decisions are deterministic and do not call the external AI service.
+- The installer changes only the High Five `GameServer.jar`, with SHA-256 validation and backup/rollback.
+- The alpha is not considered production-ready until the Dreadnought, mage, warrior, healer and buffer scenarios pass on a separate server copy.
 
-## Repository layout
-
-The layout will evolve as implementation progresses. The intended separation is:
-
-- `server/` — Java server-side add-on and minimal integration hooks.
-- `brain/` — external LLM service, dialogue, memory, and personality.
-- `config/` — user-editable settings, role definitions, and personalities.
-- `installer/` — install, update, validation, backup, and uninstall tools.
-- `dist/` — ready-to-install add-on packages for the game server.
-- `tests/` — automated and compatibility tests.
-- `docs/` — architecture, installation, compatibility, and development notes.
-
-## Alpha release 0.2.0
-
-**Next functional alpha — personal tank protection.**
-
-Alpha 0.1.0 started successfully on the user's High Five server, but its only change corrected an internal support-danger check and was not expected to create visible UI or behavior changes in ordinary play.
-
-Alpha 0.2.0 adds the first directly observable tactical feature: a personal `.buddy` with role `TANK` reuses L2Hub's existing Aggression/Aura of Hate routine to protect party members in `ASSIST`, `FOLLOW`, and `HUNT`. It deliberately does not intervene in `STAY` or `LEAD`, and does not change autonomous hunters.
-
-The build compiles the three affected Java classes against the already uploaded `libs/GameServer.jar`, checks their public binary APIs, verifies every generated overlay class with JVM `-Xverify:all`, and packages the result with a hash-guarded installer and rollback.
-
-- Installation and rollback: [installer/JAR_INSTALLER.md](installer/JAR_INSTALLER.md)
-- Build using the uploaded server libraries only: [docs/BUILDING_WITH_UPLOADED_SERVER_JARS.md](docs/BUILDING_WITH_UPLOADED_SERVER_JARS.md)
-- In-game test checklist: [tests/SHADOW_MODE_TEST_PLAN.md](tests/SHADOW_MODE_TEST_PLAN.md)
-
-This is still an experimental alpha until tank combat scenarios pass on a separate server copy. Do not replace the only production server with it.
-
-## Development principles
-
-- Original L2Hub remains the base server distribution.
-- Keep modifications to original files minimal and isolated to documented integration points.
-- Never overwrite user data or unrelated server files.
-- Back up every original file that the installer must change.
-- Detect modified files and refuse unsafe rollback or replacement.
-- Keep source code and ready-to-install output in this repository.
-- Record every meaningful project change in [CHANGELOG.md](CHANGELOG.md).
-
-## License
-
-Licensing and redistribution terms will be documented after checking the licenses of the L2Hub components that the add-on integrates with. This project does not claim ownership of L2Hub.
+See [Alpha 0.3.0 notes](docs/ALPHA_0.3.0.md), [in-game test plan](tests/SHADOW_MODE_TEST_PLAN.md), and [JAR installer guide](installer/JAR_INSTALLER.md).
