@@ -208,7 +208,6 @@ public final class HighFiveProfessionBrain
         add(o,c,Action.USE_CLASS_SKILL,Ability.SUMMON_BUFF,"Use learned servitor support skills when their conditions are met.");
         if(c.selfThreatened&&c.tankReady&&!c.tankHasIntercepted)add(o,c,Action.HANDOFF_THREAT_TO_TANK,null,"Let a ready tank intercept pressure on the summoner.");
         if(c.mp>=35)add(o,c,Action.USE_CLASS_SKILL,Ability.SUMMONER_NUKE,"Use personal magic only above the MP reserve and without interrupting servitor control.");
-            add(o,c,Action.USE_CLASS_SKILL,Ability.MAGIC_NUKE,"Fallback personal spell only when no higher-priority servitor task is pending.");
     }
     private static void tank(Profile p,Context c,List<Intent> o)
     {
@@ -219,8 +218,8 @@ public final class HighFiveProfessionBrain
             add(o,c,Action.DEFEND,Ability.SHIELD_DEFENCE,"Mitigate incoming damage while holding threat.");
             if(p.classId==89)
             {
-                if(c.multiplePartyThreats)add(o,c,Action.CONTROL_THREATS,Ability.POLEARM_STUN,"Control a cluster of nearby attackers.");
-                if(c.multiplePartyThreats)add(o,c,Action.USE_CLASS_SKILL,Ability.POLEARM_DEBUFF,"Reduce pressure from several attackers.");
+                if(c.multiplePartyThreats && c.nearbyEnemies>1)add(o,c,Action.CONTROL_THREATS,Ability.POLEARM_STUN,"Control a cluster of nearby attackers.");
+                if(c.multiplePartyThreats && c.nearbyEnemies>2)add(o,c,Action.USE_CLASS_SKILL,Ability.POLEARM_DEBUFF,"Reduce pressure only when a real cluster threatens the group.");
             }
         }
         if(c.selfThreatened)add(o,c,Action.DEFEND,Ability.TANK_STANCE,"Use a learned defensive stance under pressure.");
@@ -234,8 +233,8 @@ public final class HighFiveProfessionBrain
         if(c.partyThreatened)tank(p,c,o);
         if(!c.partyThreatened || o.isEmpty())
         {
-            if(c.multiplePartyThreats)add(o,c,Action.CONTROL_THREATS,Ability.POLEARM_STUN,"Control nearby attackers without pulling distant monsters.");
-            add(o,c,Action.USE_CLASS_SKILL,Ability.POLEARM_AOE,"Use polearm area damage against grouped enemies.");
+            if(c.multiplePartyThreats && c.nearbyEnemies>1)add(o,c,Action.CONTROL_THREATS,Ability.POLEARM_STUN,"Control nearby attackers without pulling distant monsters.");
+            if(c.nearbyEnemies>1)add(o,c,Action.USE_CLASS_SKILL,Ability.POLEARM_AOE,"Use polearm area damage only when multiple enemies are in the hit area.");
             if(c.focusExists)add(o,c,Action.ATTACK_FOCUS,Ability.BASIC_ATTACK,"Keep the owner's focus target after threat response.");
         }
     }
@@ -262,21 +261,23 @@ public final class HighFiveProfessionBrain
                 break;
             case DAGGER:
                 if(c.targetBehindAvailable)add(o,c,Action.USE_CLASS_SKILL,Ability.DAGGER_POSITIONAL,"Use positional burst only when the server confirms a valid flank.");
+                if(c.targetHpPercent<=20)add(o,c,Action.USE_CLASS_SKILL,Ability.DAGGER_FINISHER,"Use a learned dagger finisher only against a weakened target.");
                 add(o,c,Action.USE_CLASS_SKILL,Ability.DAGGER_BURST,"Use learned dagger attacks; never assume a positional condition.");
                 if(c.selfThreatened)add(o,c,Action.KITE_FROM_THREAT,Ability.DAGGER_ESCAPE,"Escape pressure instead of becoming an accidental tank.");
                 break;
             case MAGE:
                 if(c.tankReady&&!c.tankHasIntercepted&&c.selfThreatened)add(o,c,Action.HANDOFF_THREAT_TO_TANK,null,"Give the ready tank a bounded opportunity to intercept.");
                 if(c.targetClose)add(o,c,Action.KITE_FROM_THREAT,Ability.MAGIC_CONTROL,"Create casting distance if the target reaches melee range.");
-                add(o,c,Action.USE_CLASS_SKILL,Ability.ARCANE_POWER,"Maintain learned toggle only with safe HP/MP thresholds.");
+                if(c.hp>=60 && c.mp>=40)add(o,c,Action.USE_CLASS_SKILL,Ability.ARCANE_POWER,"Maintain Arcane Power only above conservative HP/MP reserves.");
+                if(c.targetHpPercent<=20 && c.mp>=30)add(o,c,Action.USE_CLASS_SKILL,Ability.MAGE_FINISHER,"Use a learned finishing spell against a weakened target while preserving MP.");
                 add(o,c,Action.USE_CLASS_SKILL,Ability.MAGIC_CONTROL,"Control dangerous targets when useful.");
                 add(o,c,Action.USE_CLASS_SKILL,Ability.MAGIC_NUKE,"Cast the best available learned spell within range and MP reserve.");
                 break;
             case FIST:
-                if(c.hp>=80)add(o,c,Action.USE_CLASS_SKILL,Ability.FIST_FURY,"Enable fist toggle only above safe HP threshold.");
-                add(o,c,Action.USE_CLASS_SKILL,Ability.FIST_TOTEM_DEFENCE,"Select defensive totem at low HP; never stack mutually exclusive totems.");
-                add(o,c,Action.USE_CLASS_SKILL,Ability.FIST_TOTEM_DAMAGE,"Otherwise select one learned damage totem.");
-                add(o,c,Action.USE_CLASS_SKILL,Ability.CHARGE_ATTACK,"Spend force charges with learned class attacks.");
+                if(c.hp>=80 && c.mp>=25)add(o,c,Action.USE_CLASS_SKILL,Ability.FIST_FURY,"Enable Fist Fury only with safe HP and enough MP reserve.");
+                if(c.hp<45)add(o,c,Action.USE_CLASS_SKILL,Ability.FIST_TOTEM_DEFENCE,"Choose the defensive totem at critical health; never request a damage totem simultaneously.");
+                else add(o,c,Action.USE_CLASS_SKILL,Ability.FIST_TOTEM_DAMAGE,"Choose one damage totem while health is stable; totems are mutually exclusive.");
+                add(o,c,Action.USE_CLASS_SKILL,Ability.CHARGE_ATTACK,"Spend force charges through learned class attacks when the adapter confirms charges.");
                 break;
             case POLEARM:
                 if(c.partyThreatened){add(o,c,Action.INTERCEPT_THREAT,Ability.HATE_SINGLE,"Dreadnought can protect the party when hate skill is available.");if(c.multiplePartyThreats)add(o,c,Action.AREA_TAUNT,Ability.HATE_AREA,"Area provoke only for nearby clustered attackers.");}
@@ -284,17 +285,22 @@ public final class HighFiveProfessionBrain
                 add(o,c,Action.USE_CLASS_SKILL,Ability.POLEARM_AOE,"Prioritize polearm area attacks against grouped targets.");
                 break;
             case HEAVY_MELEE:
-                add(o,c,Action.USE_CLASS_SKILL,Ability.CHARGE_ATTACK,"Use learned Duelist charge skills and class combo.");
+                if(p.classId==88)add(o,c,Action.USE_CLASS_SKILL,Ability.DUELIST_COMBO,"Duelist: prioritize a learned combo finisher only when its charge/combo prerequisites are confirmed.");
+                if(p.classId==113 && c.hp<35)add(o,c,Action.USE_CLASS_SKILL,Ability.TITAN_GUTS,"Titan: activate emergency defence at low HP; the adapter must verify skill-specific conditions.");
+                if(p.classId==113 && c.hp>=80 && c.mp>=20)add(o,c,Action.USE_CLASS_SKILL,Ability.TITAN_FRENZY,"Titan: use Frenzy only when its HP threshold and weapon requirements are satisfied.");
+                add(o,c,Action.USE_CLASS_SKILL,Ability.CHARGE_ATTACK,"Use learned charge skills only when their prerequisites are confirmed.");
                 add(o,c,Action.USE_CLASS_SKILL,Ability.HEAVY_ATTACK,"Use learned heavy melee rotation.");
                 break;
             case DWARF:
                 add(o,c,Action.USE_CLASS_SKILL,Ability.HEAVY_ATTACK,"Use weapon-compatible dwarf combat skills.");
                 break;
             case KAMAEL_MELEE:
+                if(c.hp>=65 && c.mp>=30)add(o,c,Action.USE_CLASS_SKILL,Ability.KAMAEL_TRANSFORM,"Use a learned transformation only when safe and not already transformed.");
                 add(o,c,Action.USE_CLASS_SKILL,Ability.KAMAEL_CONTROL,"Use control skill only when target and range conditions are valid.");
                 add(o,c,Action.USE_CLASS_SKILL,Ability.KAMAEL_ATTACK,"Use learned Kamael melee rotation.");
                 break;
             case KAMAEL_HYBRID:
+                if(c.hp>=65 && c.mp>=30)add(o,c,Action.USE_CLASS_SKILL,Ability.KAMAEL_TRANSFORM,"Use a learned transformation only when safe and not already transformed.");
                 add(o,c,Action.USE_CLASS_SKILL,Ability.KAMAEL_BUFF,"Maintain learned Kamael class buffs when safe.");
                 add(o,c,Action.USE_CLASS_SKILL,Ability.KAMAEL_ATTACK,"Choose physical/magical skill from actual weapon and learned skill set.");
                 break;
