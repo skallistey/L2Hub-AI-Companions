@@ -209,6 +209,53 @@ public final class HighFiveProfessionBrainTest
         check(boundedMemory.size()==128 && boundedMemory.observations().size()==128,
             "tactical memory remains bounded");
 
+
+        var normalEncounter = HighFiveEncounterDecisionEngine.evaluate(HighFiveEncounterDecisionEngine.Snapshot.builder()
+            .enemyCount(2).partyLiving(4).partyPower(400).enemyPower(250).averageHp(90).minimumHp(75).build());
+        check(normalEncounter.get(0).decision==HighFiveEncounterDecisionEngine.Decision.ENGAGE,
+            "balanced encounter permits engagement");
+
+        var overwhelmingEnemy = HighFiveEncounterDecisionEngine.evaluate(HighFiveEncounterDecisionEngine.Snapshot.builder()
+            .enemyCount(4).partyLiving(3).partyPower(300).enemyPower(600).averageHp(75).minimumHp(60).build());
+        check(overwhelmingEnemy.get(0).decision==HighFiveEncounterDecisionEngine.Decision.RETREAT_TO_SAFE_POINT,
+            "much stronger enemy triggers safe retreat");
+
+        var noEscape = HighFiveEncounterDecisionEngine.evaluate(HighFiveEncounterDecisionEngine.Snapshot.builder()
+            .enemyCount(6).partyLiving(3).partyPower(200).enemyPower(500).minimumHp(20).averageHp(30)
+            .partyThreatened(true).safeEscapeRoute(false).build());
+        check(noEscape.get(0).decision==HighFiveEncounterDecisionEngine.Decision.PROTECT_PARTY,
+            "critical risk without an escape route switches to party protection");
+
+        var exhausted = HighFiveEncounterDecisionEngine.evaluate(HighFiveEncounterDecisionEngine.Snapshot.builder()
+            .enemyCount(1).partyLiving(4).averageHp(90).minimumHp(80).averageMp(5).partyPower(400).enemyPower(100).build());
+        check(exhausted.get(0).decision==HighFiveEncounterDecisionEngine.Decision.HOLD_FOR_RECOVERY,
+            "low MP with low pressure pauses for recovery");
+
+        var hazard = HighFiveEncounterDecisionEngine.evaluate(HighFiveEncounterDecisionEngine.Snapshot.builder()
+            .enemyCount(2).partyLiving(3).partyPower(300).enemyPower(280).environmentalHazard(true)
+            .minimumHp(55).averageHp(70).build());
+        check(hazard.get(0).decision==HighFiveEncounterDecisionEngine.Decision.ENGAGE_CAUTIOUSLY,
+            "environmental hazard raises caution");
+
+        var stayEncounter = HighFiveEncounterDecisionEngine.evaluate(HighFiveEncounterDecisionEngine.Snapshot.builder()
+            .mode(HighFiveProfessionBrain.Mode.STAY).ownerAvailable(false).enemyCount(10).build());
+        check(stayEncounter.get(0).decision==HighFiveEncounterDecisionEngine.Decision.HOLD_POSITION,
+            "STAY overrides every encounter risk");
+
+        var ownerMissing = HighFiveEncounterDecisionEngine.evaluate(HighFiveEncounterDecisionEngine.Snapshot.builder()
+            .ownerAvailable(false).enemyCount(3).build());
+        check(ownerMissing.get(0).decision==HighFiveEncounterDecisionEngine.Decision.WAIT_FOR_OWNER,
+            "encounter evaluator does not roam without owner");
+
+        var bossCaution = HighFiveEncounterDecisionEngine.evaluate(HighFiveEncounterDecisionEngine.Snapshot.builder()
+            .boss(true).enemyCount(1).partyLiving(5).partyPower(500).enemyPower(200).build());
+        check(bossCaution.get(0).decision==HighFiveEncounterDecisionEngine.Decision.ENGAGE_CAUTIOUSLY,
+            "boss receives cautious engagement even when party is strong");
+
+        var memoryCaution = HighFiveEncounterDecisionEngine.evaluate(HighFiveEncounterDecisionEngine.Snapshot.builder()
+            .memoryAdvisesCaution(true).enemyCount(1).partyLiving(5).partyPower(500).enemyPower(100).build());
+        check(memoryCaution.get(0).riskScore>0,"tactical-memory caution contributes to encounter risk");
+
         System.out.println("PASS: " + profiles.size() + " profession profiles and all tactical smoke tests.");
     }
     private static void check(boolean ok, String label)
