@@ -1,4 +1,4 @@
-# Alpha 0.3.0 — role-aware High Five companion combat
+# Alpha 0.3.0 — role-aware High Five companion combat (superseded)
 
 **Target:** L2Hub / L2J Mobius High Five (`ct26_highfive`).
 
@@ -25,7 +25,7 @@ This alpha improves the existing `.buddy` professions rather than adding new pro
 
 ## Build and installation
 
-The build uses the exact pinned L2Hub source revision and the already uploaded `libs/GameServer.jar`. It does not require another L2Hub installation or modify the user's installed server. The resulting package replaces only the High Five `GameServer.jar`, after checking its original SHA-256 and creating a backup.
+The build uses the exact pinned L2Hub source revision and the already uploaded `libs/GameServer.jar`. It does not require another L2Hub installation or modify the user's installed server. The Alpha 0.3.0 package replaced only the High Five `GameServer.jar`. It is superseded by [Alpha 0.4.0](ALPHA_0.4.0.md), which also expands `L2HubPhantoms.xml` and makes all 36 High Five third professions selectable.
 
 ## Validation status
 
