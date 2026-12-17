@@ -10,6 +10,8 @@ All tests must be performed on a separate High Five server copy. Do not test the
 - [ ] Several monsters are attacking party members; Dreadnought uses Provoke (286) rather than repeatedly choosing an ordinary damage target.
 - [ ] Once two or more party-threatening monsters are close to Dreadnought, Shock Stomp (452) is used for crowd control and Howl (116) reduces their physical attack.
 - [ ] Battle Roar (121) and Fell Swoop (421) are maintained when learned; learned polearm AoE skills are prioritized in the Dreadnought attack queue.
+- [ ] War Frenzy (424) is MP-gated (70% on / 25% off); Focus Attack (317) is not enabled in group-farming mode.
+- [ ] Revival (181) is used only at 10% HP or lower; Braveheart (440) is used at 30% CP or lower.
 - [ ] When Provoke is used, observe nearby neutral monsters: the skill is area-based, so it must not create an unsafe chain-pull at a crowded spot.
 - [ ] If Provoke is unavailable or on cooldown, any learned Aggression/Aura of Hate skill is used only when valid.
 - [ ] If the threat is outside skill range, Dreadnought approaches instead of standing still and repeatedly failing the cast.
