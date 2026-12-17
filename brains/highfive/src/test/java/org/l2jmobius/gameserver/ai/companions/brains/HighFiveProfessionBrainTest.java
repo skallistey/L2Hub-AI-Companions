@@ -263,6 +263,54 @@ public final class HighFiveProfessionBrainTest
             .memoryAdvisesCaution(true).enemyCount(1).partyLiving(5).partyPower(500).enemyPower(100).build());
         check(memoryCaution.get(0).riskScore>0,"tactical-memory caution contributes to encounter risk");
 
+
+        var safeRoutes = HighFiveEnvironmentAwareness.evaluate(new HighFiveEnvironmentAwareness.Snapshot(
+            HighFiveProfessionBrain.Mode.ASSIST,true,false,900,List.of(),
+            List.of(
+                new HighFiveEnvironmentAwareness.Route(10,1800,60,30,1200,false,true),
+                new HighFiveEnvironmentAwareness.Route(11,2600,5,5,950,false,true),
+                new HighFiveEnvironmentAwareness.Route(12,500,0,0,500,false,false))));
+        check(safeRoutes.action==HighFiveEnvironmentAwareness.Action.FOLLOW_SAFEST_ROUTE
+            && safeRoutes.selectedRouteId==11,"environment evaluator selects lowest-risk traversable route");
+
+        var aggroDetour = HighFiveEnvironmentAwareness.evaluate(new HighFiveEnvironmentAwareness.Snapshot(
+            HighFiveProfessionBrain.Mode.ASSIST,true,false,900,
+            List.of(new HighFiveEnvironmentAwareness.Threat(501,350,500,true,false,false,false,true,false)),
+            List.of(new HighFiveEnvironmentAwareness.Route(20,1200,0,0,900,false,true),
+                new HighFiveEnvironmentAwareness.Route(21,1900,0,0,900,false,true))));
+        check(aggroDetour.action==HighFiveEnvironmentAwareness.Action.DETOUR_AROUND_AGGRO
+            && aggroDetour.nearbyThreatIds.contains(501),"unengaged aggressive mob triggers pull-avoidance detour");
+
+        var defendParty = HighFiveEnvironmentAwareness.evaluate(new HighFiveEnvironmentAwareness.Snapshot(
+            HighFiveProfessionBrain.Mode.ASSIST,true,false,900,
+            List.of(new HighFiveEnvironmentAwareness.Threat(502,100,500,true,true,false,true,true,false)),
+            List.of()));
+        check(defendParty.action==HighFiveEnvironmentAwareness.Action.DEFEND_PARTY,
+            "party threat takes priority over route planning");
+
+        var noRoute = HighFiveEnvironmentAwareness.evaluate(new HighFiveEnvironmentAwareness.Snapshot(
+            HighFiveProfessionBrain.Mode.ASSIST,true,false,900,List.of(),
+            List.of(new HighFiveEnvironmentAwareness.Route(30,500,100,100,500,true,true))));
+        check(noRoute.action==HighFiveEnvironmentAwareness.Action.HOLD_FOR_SAFE_ROUTE,
+            "dangerous route is rejected rather than followed");
+
+        var stayEnvironment = HighFiveEnvironmentAwareness.evaluate(new HighFiveEnvironmentAwareness.Snapshot(
+            HighFiveProfessionBrain.Mode.STAY,false,true,0,List.of(),List.of()));
+        check(stayEnvironment.action==HighFiveEnvironmentAwareness.Action.HOLD_POSITION,
+            "STAY overrides environment and threat observations");
+
+        var ownerUnavailable = HighFiveEnvironmentAwareness.evaluate(new HighFiveEnvironmentAwareness.Snapshot(
+            HighFiveProfessionBrain.Mode.ASSIST,false,false,0,List.of(),List.of()));
+        check(ownerUnavailable.action==HighFiveEnvironmentAwareness.Action.WAIT_FOR_OWNER,
+            "environment evaluator does not roam while owner is unavailable");
+
+        var mobOutsideAggro = HighFiveEnvironmentAwareness.evaluate(new HighFiveEnvironmentAwareness.Snapshot(
+            HighFiveProfessionBrain.Mode.ASSIST,true,false,900,
+            List.of(new HighFiveEnvironmentAwareness.Threat(503,900,500,true,false,false,false,true,false)),
+            List.of(new HighFiveEnvironmentAwareness.Route(40,1000,0,0,900,false,true))));
+        check(mobOutsideAggro.action==HighFiveEnvironmentAwareness.Action.FOLLOW_SAFEST_ROUTE
+            && mobOutsideAggro.nearbyThreatIds.isEmpty(),"mob outside aggro radius does not cause false pull warning");
+
         System.out.println("PASS: " + profiles.size() + " profession profiles and all tactical smoke tests.");
     }
     private static void check(boolean ok, String label)
