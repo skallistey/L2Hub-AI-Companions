@@ -17,20 +17,20 @@ Scope: the existing personal `.buddy` companions in the pinned L2Hub High Five s
 
 - Main job: damage the party's selected target with the Duelist skill sequence.
 - Keep the class's force-charge resource available and do not discard charge-consuming attacks because a hunter-only setting is disabled.
-- Register learned Duelist Spirit, Eye of Slayer and inherited War Cry in the normal AutoUse buff queue.
+- Register learned Duelist Spirit, Eye of Slayer and inherited War Cry in the normal AutoUse buff queue. Maintain Vicious Stance (312) as a combat toggle with an MP safety threshold.
 - Do not intercept party threats or change to a tank role.
 
 ### Titan — DD / Tank (class ID 113)
 
 - Main job: damage with the Destroyer/Titan physical skill set while using its high HP and conditional survival skills.
-- Register learned Battle Roar, Over the Body, Guts, Frenzy and Zealot; the game's own skill conditions decide when the HP/CP-gated effects can activate.
+- Register learned Battle Roar, Over the Body, Guts, Frenzy and Zealot; the game's own skill conditions decide when the HP/CP-gated effects can activate. Maintain Vicious Stance (312) and Fortitude (335) only while MP remains above the safety reserve.
 - It is a durable front-line fighter, not a substitute for a hate tank unless the actual character has a usable hate skill. The companion code must not invent Aggression or Provoke for Titan.
 - Continue normal DD target selection when no defensive condition is active.
 
 ### Grand Khavatari — DD (class ID 114)
 
 - Maintain force charges and include charge-consuming attacks in the personal companion's attack queue.
-- Use one mutually exclusive totem at a time. Prefer Bison when its low-HP condition is met; otherwise select one learned damage-oriented totem.
+- Use one mutually exclusive totem at a time. Prefer Bison when its low-HP condition is met; otherwise select one learned damage-oriented totem. Enable Fury Fists (222) only with fists equipped and sufficient HP; disable it before HP becomes unsafe. Fortitude (335) is also MP-gated.
 - Keep using the class combo order even if hunter-only class-combo settings are disabled; do not register every totem at once.
 - Do not take the tank role.
 
@@ -40,14 +40,14 @@ Scope: the existing personal `.buddy` companions in the pinned L2Hub High Five s
 - Use Provoke (286), the Warlord/Dreadnought area threat skill, when a party member is under attack. This is the class-specific skill missing from the earlier Aggression/Aura-only implementation.
 - Prioritize a mage/support party member when selecting which threat to answer.
 - If the threat is outside Provoke range, approach it rather than standing still and repeatedly failing the cast.
-- Keep Battle Roar (121) active for its max-HP increase and self-recovery, and Fell Swoop (421) active to increase the number of enemies reached by polearm attacks.
+- Keep Battle Roar (121) active for its max-HP increase and self-recovery, and Fell Swoop (421) active to increase the number of enemies reached by polearm attacks. Maintain Vicious Stance (312), Polearm Accuracy (422) with a polearm equipped, and Fortitude (335) as MP-safe combat toggles.
 - Prefer learned polearm area attacks (Whirlwind, Thunder Storm, Shock Blast, Earthquake/Rush Impact where available) over the default single-target queue.
 - When two or more monsters already threaten the party and are close, use Shock Stomp (452) for crowd control and Howl (116) to reduce their physical attack; do not waste either on a lone distant mob.
 - After the threat is redirected or disappears, return to the Dreadnought damage rotation.
 
 ## Mage DD professions
 
-- All mage DD professions use the damage role. Their high damage does not make them tanks.
+- All mage DD professions use the damage role. Their high damage does not make them tanks. Arcane Power (337) and Arcane Agility (338) are maintained as combat toggles with HP safety thresholds; they are disabled before their HP drain becomes dangerous.
 - Maintain the existing class attack-combo ordering and learned mage self-enhancements.
 - If a monster switches to the mage and a ready Dreadnought can intercept, stop repeating attacks against that monster and yield the threat while keeping distance.
 - If no tank can intercept, do not freeze indefinitely: the mage retains its normal self-defense/peel behavior.
