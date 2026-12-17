@@ -42,3 +42,10 @@ Implemented policy paths cover shield tanks, Dreadnought's hybrid frontline cont
 ## Not yet integrated
 
 This is the brain/policy layer only. A separate later task will connect it to the L2Hub runtime, class template chooser and persistence. Before that adapter is written, skill mappings and game-specific APIs must be checked against the pinned High Five datapack and uploaded GameServer.jar.
+
+ 
+## Party coordination
+
+`HighFivePartyCoordinator` adds a deterministic group layer over individual profession brains. It assigns one primary dedicated tank, lets Dreadnought cover frontline interception only when no dedicated tank is available, reserves emergency support per ally to prevent duplicate heals, distributes DD focus using owner marks and current target pressure, suppresses AoE when the adapter reports allies inside the hit area, and prioritizes safe revive windows after a party member dies. The coordinator returns one assignment per companion and never executes an action.
+
+The coordinator deliberately does not invent live state: target eligibility, threat flags, ally positions inside AoE, health/support needs and revive safety must all be supplied by the future server adapter. Assignments are deterministic and use object ID as a stable tie-breaker. Tests cover tank ownership, Dreadnought fallback, focus distribution, duplicate-heal prevention, AoE safety and death recovery.
