@@ -77,3 +77,14 @@ This layer does not scan the world, infer aggro radii, inspect geodata, calculat
 `HighFivePartyMovementPlanner` handles travel and regrouping separately from combat. It supports follow-column, LEAD defensive wedge, stationary support ring and compact travel formations; assigns unique candidate slots with tank/frontline/support role preference; returns members beyond leash; and can hold the group for a trailing member when the adapter confirms waiting is safe. STAY is absolute, unavailable owners never cause roaming, and combat or active party threats are handed back to the combat planners.
 
 The adapter must supply candidate slots already validated for traversability and safety. The planner does not calculate coordinates, paths, geodata or movement commands. If no safe unique slot exists, a companion waits rather than taking an unsafe or occupied position. Tests cover role slots, duplicate prevention, unsafe slots, leash return, rear-guard waits, owner loss, STAY and combat handoff.
+
+
+## High Five skill ID catalog
+
+`HighFiveSkillCatalog` maps the symbolic profession abilities to candidate skill IDs cross-checked against the repository-root `skillname-e_id.txt` export. It covers the ability enum explicitly and distinguishes actual skill candidates from native AI commands and class-specific mappings that still require review.
+
+Important examples: Aggression (28/979), Provoke (286), Aura of Hate (18), Hate Aura (980), Guts (139), Frenzy (176), Zealot (420), Fury Fists (222), Arcane Power (337), Arcane Agility (338), Provoke/party-control skills, heals, songs, dances, Spoil (254), Sweeper (42) and class summons.
+
+The catalog intentionally stores candidate IDs, not a command to cast every listed skill. High Five has multiple skill levels under one skill ID, and some names are shared by NPC/item variants. The future adapter must select only a skill actually learned by that companion from its own class tree, then check readiness, weapon, range, target, MP/HP, mutually exclusive toggles and skill-specific conditions. Native basic attacks and servitor commands are not misrepresented as castable skills. Unverified class-specific actions remain explicitly marked for review rather than receiving guessed IDs.
+
+Source export: `/skillname-e_id.txt` (skill ID, level, name and descriptions). The standalone brain module and game server remain unchanged at runtime; this is a data/mapping layer only.
