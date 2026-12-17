@@ -388,10 +388,10 @@ public final class HighFiveProfessionBrainTest
             "unverified Kamael transformation is not assigned a guessed skill ID");
         for (var entry : HighFiveSkillCatalog.all().entrySet())
         {
-            var ids = entry.getValue().skillIds();
-            check(java.util.Arrays.stream(ids).allMatch(id -> id > 0),
+            var candidateSkillIds = entry.getValue().skillIds();
+            check(java.util.Arrays.stream(candidateSkillIds).allMatch(id -> id > 0),
                 "skill IDs are positive for " + entry.getKey());
-            check(java.util.Arrays.stream(ids).distinct().count() == ids.length,
+            check(java.util.Arrays.stream(candidateSkillIds).distinct().count() == candidateSkillIds.length,
                 "skill IDs are unique within binding " + entry.getKey());
         }
 
