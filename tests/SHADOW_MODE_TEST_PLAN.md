@@ -33,6 +33,7 @@ All tests must be performed on a separate High Five server copy. Do not test the
 
 ### Duelist
 - [ ] Duelist uses its class attack combo in the configured order.
+- [ ] Personal DD class combos remain enabled even if the hunter-only HunterClassCombos setting is disabled; autonomous hunters keep their own setting.
 - [ ] Sonic Focus / charge preparation is enabled for the personal companion even when HunterCombatFixes is false.
 - [ ] Learned Duelist Spirit and Eye of Slayer self-buffs are registered and used when valid.
 
