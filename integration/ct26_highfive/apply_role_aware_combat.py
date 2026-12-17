@@ -86,40 +86,67 @@ def patch_tactics(path: Path) -> None:
 			return false;
 		}
 
+		// The selector sees the live party-threat situation and resolves only skills in this class tree.
+		if (partyThreats > 1)
+		{
+			final Skill area = HighFiveNativeSkillAdapter.selectHate(tank,
+				org.l2jmobius.gameserver.ai.companions.brains.HighFiveProfessionBrain.Ability.HATE_AREA, tank);
+			if (area != null)
+			{
+				final int range = Math.max(0, area.getAffectRange());
+				if ((range > 0) && !PhantomCompanionManager.inReach(tank, threat, range))
+				{
+					return moveToThreat(tank, threat, range, now);
+				}
+				tank.setTarget(tank);
+				if (!HighFiveNativeSkillAdapter.revalidateHate(tank,
+					org.l2jmobius.gameserver.ai.companions.brains.HighFiveProfessionBrain.Ability.HATE_AREA, area, tank)
+					|| !PhantomCompat.useMagic(tank, area, false, false))
+				{
+					return false;
+				}
+				note(tank, "uses selected area-hate skill " + area.getName() + " to protect " + protectedMember.getName(), now);
+				return true;
+			}
+		}
+
+		final Skill selectedSingle = HighFiveNativeSkillAdapter.selectHate(tank,
+			org.l2jmobius.gameserver.ai.companions.brains.HighFiveProfessionBrain.Ability.HATE_SINGLE, threat);
+		if (selectedSingle != null)
+		{
+			final int range = Math.max(0, selectedSingle.getCastRange());
+			if ((range > 0) && !PhantomCompanionManager.inReach(tank, threat, range))
+			{
+				return moveToThreat(tank, threat, range, now);
+			}
+			tank.setTarget(threat);
+			if (!HighFiveNativeSkillAdapter.revalidateHate(tank,
+				org.l2jmobius.gameserver.ai.companions.brains.HighFiveProfessionBrain.Ability.HATE_SINGLE, selectedSingle, threat)
+				|| !PhantomCompat.useMagic(tank, selectedSingle, false, false))
+			{
+				return false;
+			}
+			note(tank, "uses selected single-target hate skill " + selectedSingle.getName() + " on " + threat.getName(), now);
+			return true;
+		}
+
+		// Conservative native fallback preserves the old behavior if no catalog candidate is eligible.
 		final Skill provoke = usable(tank, PROVOKE);
-		final Skill aura = usable(tank, AURA_OF_HATE);
-		final Skill aggression = usable(tank, AGGRESSION);
 		final int provokeRange = (provoke == null) ? 0 : Math.max(0, provoke.getAffectRange());
-		final int partyThreats = partyThreatCount(tank, Math.max(AURA_RANGE, provokeRange));
-		final boolean aggressionInRange = (aggression != null) && PhantomCompanionManager.inReach(tank, threat, Math.max(0, aggression.getCastRange()));
-
-		// Provoke — главный инструмент Dreadnought против нескольких мобов; если одиночной
-		// Aggression нет или она не достаёт, Provoke остаётся штатным способом перехвата.
-		if ((provoke != null) && ((partyThreats > 1) || (aggression == null) || !aggressionInRange)
-			&& (provokeRange > 0) && PhantomCompanionManager.inReach(tank, threat, provokeRange))
+		if ((provoke != null) && (partyThreats > 1))
 		{
-			tank.setTarget(tank); // Provoke — SELF/AURA.
-			if (!PhantomCompat.useMagic(tank, provoke, false, false))
+			if ((provokeRange > 0) && !PhantomCompanionManager.inReach(tank, threat, provokeRange))
 			{
-				return false;
+				return moveToThreat(tank, threat, provokeRange, now);
 			}
-			note(tank, "uses " + provoke.getName() + " to pull threats off " + protectedMember.getName(), now);
-			return true;
-		}
-
-		// Aura of Hate полезна, когда несколько нападающих уже подошли вплотную.
-		if ((aura != null) && (partyThreats > 1) && PhantomCompanionManager.inReach(tank, threat, AURA_RANGE))
-		{
 			tank.setTarget(tank);
-			if (!PhantomCompat.useMagic(tank, aura, false, false))
+			if (PhantomCompat.useMagic(tank, provoke, false, false))
 			{
-				return false;
+				note(tank, "uses native Provoke fallback against party threats", now);
+				return true;
 			}
-			note(tank, "uses " + aura.getName() + " to protect " + protectedMember.getName(), now);
-			return true;
 		}
-
-		// Для одиночной угрозы не собираем лишних мобов: используем точечную Aggression.
+		final Skill aggression = usable(tank, AGGRESSION);
 		if (aggression != null)
 		{
 			final int range = Math.max(0, aggression.getCastRange());
@@ -128,43 +155,26 @@ def patch_tactics(path: Path) -> None:
 				return moveToThreat(tank, threat, range, now);
 			}
 			tank.setTarget(threat);
-			if (!PhantomCompat.useMagic(tank, aggression, false, false))
+			if (PhantomCompat.useMagic(tank, aggression, false, false))
 			{
-				return false;
+				note(tank, "uses native Aggression fallback on " + threat.getName(), now);
+				return true;
 			}
-			note(tank, "pulls " + threat.getName() + " off " + protectedMember.getName() + " (" + aggression.getName() + ")", now);
-			return true;
 		}
-
-		// У Warlord/Dreadnought Provoke может быть единственным изученным умением агрессии.
-		if (provoke != null)
-		{
-			if ((provokeRange > 0) && !PhantomCompanionManager.inReach(tank, threat, provokeRange))
-			{
-				return moveToThreat(tank, threat, provokeRange, now);
-			}
-			tank.setTarget(tank);
-			if (!PhantomCompat.useMagic(tank, provoke, false, false))
-			{
-				return false;
-			}
-			note(tank, "uses " + provoke.getName() + " to pull " + threat.getName() + " off " + protectedMember.getName(), now);
-			return true;
-		}
-
+		final Skill aura = usable(tank, AURA_OF_HATE);
 		if (aura != null)
 		{
-			if (!PhantomCompanionManager.inReach(tank, threat, AURA_RANGE))
+			final int range = Math.max(0, aura.getAffectRange());
+			if ((range > 0) && !PhantomCompanionManager.inReach(tank, threat, range))
 			{
-				return moveToThreat(tank, threat, AURA_RANGE, now);
+				return moveToThreat(tank, threat, range, now);
 			}
 			tank.setTarget(tank);
-			if (!PhantomCompat.useMagic(tank, aura, false, false))
+			if (PhantomCompat.useMagic(tank, aura, false, false))
 			{
-				return false;
+				note(tank, "uses native Aura of Hate fallback", now);
+				return true;
 			}
-			note(tank, "uses " + aura.getName() + " to protect " + protectedMember.getName(), now);
-			return true;
 		}
 		return false;
 	}"""
