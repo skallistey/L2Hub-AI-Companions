@@ -24,13 +24,16 @@ public final class HighFiveSkillSelector
         int mpCost(int skillId, int learnedLevel);
         int minRange(int skillId, int learnedLevel);
         int maxRange(int skillId, int learnedLevel);
+        int minimumHpPercent(int skillId, int learnedLevel);
+        int maximumHpPercent(int skillId, int learnedLevel);
         boolean weaponCompatible(int skillId, HighFiveProfessionBrain.Weapon weapon);
         boolean targetEligible(int skillId);
         boolean targetResistantOrImmune(int skillId);
         boolean conditionsSatisfied(int skillId);
         int effectivenessScore(int skillId, int learnedLevel);
-        boolean effectAlreadyActive(int skillId);
-        int activeEffectStrength(int skillId);
+        /** Returns the native stack/effect slot, or null when the skill has no persistent effect. */
+        String effectGroup(int skillId);
+        int activeEffectStrengthForGroup(String effectGroup);
         int effectStrength(int skillId);
         boolean exclusiveGroupOccupied(String group, int candidateSkillId);
     }
@@ -119,8 +122,12 @@ public final class HighFiveSkillSelector
             }
 
             final int level = state.learnedLevel(id);
-            if (level <= 0 || !situation.weapon.equals(HighFiveProfessionBrain.Weapon.NONE)
-                && !state.weaponCompatible(id, situation.weapon))
+            if (level <= 0 || !state.weaponCompatible(id, situation.weapon))
+            {
+                continue;
+            }
+            if (situation.hpPercent < state.minimumHpPercent(id, level)
+                || situation.hpPercent > state.maximumHpPercent(id, level))
             {
                 continue;
             }
@@ -145,8 +152,9 @@ public final class HighFiveSkillSelector
             {
                 continue;
             }
-            if (state.effectAlreadyActive(id)
-                && state.activeEffectStrength(id) >= state.effectStrength(id))
+            final String effectGroup = state.effectGroup(id);
+            if (effectGroup != null
+                && state.activeEffectStrengthForGroup(effectGroup) >= state.effectStrength(id))
             {
                 continue;
             }
