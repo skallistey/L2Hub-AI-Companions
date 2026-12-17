@@ -1,4 +1,4 @@
-# Alpha 0.4.0 — all High Five companion professions
+# Alpha 0.4.1 — all High Five companion professions
 
 **Target:** L2Hub / L2J Mobius High Five (`ct26_highfive`).
 
@@ -31,7 +31,7 @@ No second L2Hub installation or server source checkout is required on the user's
 
 ## Validation
 
-- Roster generator checks that all 36 profession keys exist exactly once and that every target class ID has a template.
+- Roster generator checks all 36 distinct profession class IDs, every target class template, and all seven generated parent-class chains. Automated tests verify the emitted XML progression.
 - CI compiles the companion overlay against the uploaded GameServer.jar.
 - 25 overlay classes pass JVM `-Xverify:all`.
 - Package creation validates the hashes of both original and patched files.
