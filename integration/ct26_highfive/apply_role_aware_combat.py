@@ -312,8 +312,9 @@ def patch_outfit(path: Path) -> None:
         "\tprivate static void setupCombat(Player player)\n\t{\n\t\tsetupCombat(player, false);\n\t}\n\n\tprivate static void setupCombat(Player player, boolean personalCompanion)\n\t{",
         "Separate hunter and personal combat setup",
     )
-    source = replace_once(
+    source = replace_in_method(
         source,
+        "private static void setupCombat(Player player, boolean personalCompanion)",
         "final Skill focus = PhantomHuntersConfig.HUNTER_COMBAT_FIXES ? focusSkill(player) : null;",
         "final Skill focus = (PhantomHuntersConfig.HUNTER_COMBAT_FIXES || personalCompanion) ? focusSkill(player) : null;",
         "Personal force-charge preparation",
@@ -325,6 +326,28 @@ def patch_outfit(path: Path) -> None:
         "Three-skill personal DD rotation",
     )
     path.write_text(source, encoding="utf-8")
+
+
+def replace_in_method(source: str, signature: str, old: str, new: str, label: str) -> str:
+    start = source.find(signature)
+    if start < 0 or source.find(signature, start + 1) >= 0:
+        raise SystemExit(f"{label}: expected one method signature.")
+    brace = source.find("{", start)
+    depth = 0
+    end = -1
+    for index in range(brace, len(source)):
+        if source[index] == "{":
+            depth += 1
+        elif source[index] == "}":
+            depth -= 1
+            if depth == 0:
+                end = index + 1
+                break
+    if end < 0:
+        raise SystemExit(f"{label}: unbalanced method body.")
+    method = source[start:end]
+    method = replace_once(method, old, new, label)
+    return source[:start] + method + source[end:]
 
 
 def main() -> None:
