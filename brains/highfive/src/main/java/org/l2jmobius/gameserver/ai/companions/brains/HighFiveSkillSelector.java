@@ -108,13 +108,13 @@ public final class HighFiveSkillSelector
             return Optional.empty();
         }
 
-        final String exclusiveGroup = exclusiveGroup(ability);
         Selection best = null;
         int bestOrder = Integer.MAX_VALUE;
         for (int index = 0; index < binding.skills.size(); index++)
         {
             final HighFiveSkillCatalog.Skill candidate = binding.skills.get(index);
             final int id = candidate.id;
+            final String exclusiveGroup = exclusiveGroup(ability, id);
             if (!HighFiveProfessionSkillProfile.hasClassSkill(classId, id)
                 || !state.isLearned(id) || !state.isReady(id))
             {
@@ -123,11 +123,6 @@ public final class HighFiveSkillSelector
 
             final int level = state.learnedLevel(id);
             if (level <= 0 || !state.weaponCompatible(id, situation.weapon))
-            {
-                continue;
-            }
-            if (situation.hpPercent < state.minimumHpPercent(id, level)
-                || situation.hpPercent > state.maximumHpPercent(id, level))
             {
                 continue;
             }
@@ -203,7 +198,7 @@ public final class HighFiveSkillSelector
         }
 
         final int level = state.learnedLevel(skillId);
-        final String exclusiveGroup = exclusiveGroup(ability);
+        final String exclusiveGroup = exclusiveGroup(ability, skillId);
         final String effectGroup = state.effectGroup(skillId);
         return level > 0
             && state.weaponCompatible(skillId, situation.weapon)
@@ -233,13 +228,19 @@ public final class HighFiveSkillSelector
         };
     }
 
-    private static String exclusiveGroup(HighFiveProfessionBrain.Ability ability)
+    private static String exclusiveGroup(HighFiveProfessionBrain.Ability ability, int skillId)
     {
-        return switch (ability)
+        if (ability == HighFiveProfessionBrain.Ability.FIST_TOTEM_DEFENCE
+            || ability == HighFiveProfessionBrain.Ability.FIST_TOTEM_DAMAGE)
         {
-            case FIST_TOTEM_DEFENCE, FIST_TOTEM_DAMAGE -> "FIST_TOTEM";
-            case TANK_STANCE -> "TANK_STANCE";
-            default -> null;
-        };
+            return "FIST_TOTEM";
+        }
+        // These skills also appear in SHIELD_DEFENCE; classify by ID as well.
+        if (ability == HighFiveProfessionBrain.Ability.TANK_STANCE
+            || skillId == 288 || skillId == 318 || skillId == 339 || skillId == 340 || skillId == 322)
+        {
+            return "TANK_STANCE";
+        }
+        return null;
     }
 }
