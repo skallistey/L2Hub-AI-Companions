@@ -24,7 +24,7 @@ PROFILES = [
     ("soultaker", "mage", "Пожиратель душ", 95),
     ("arcana_lord", "mage", "Владыка Арканы", 96),
     ("cardinal", "mage", "Кардинал", 97),
-    ("hierophant", "mage", "Иерарх", 98),
+    ("buffer", "mage", "Иерарх", 98),
     ("evas_templar", "warrior", "Храмовник Евы", 99),
     ("sword_muse", "mage", "Мастер меча", 100),
     ("wind_rider", "warrior", "Наездник ветра", 101),
