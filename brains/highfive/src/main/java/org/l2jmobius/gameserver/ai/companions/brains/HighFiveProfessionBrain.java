@@ -119,6 +119,7 @@ public final class HighFiveProfessionBrain
             public Builder summon(boolean alive,boolean threatened){summonAlive=alive;summonThreatened=threatened;return this;}
             public Builder targetGeometry(boolean close,boolean ranged,boolean behind){targetClose=close;targetAtRangedDistance=ranged;targetBehindAvailable=behind;return this;}
             public Builder targetDebuffUseful(boolean v){targetDebuffUseful=v;return this;} public Builder allowSupportDamage(boolean v){allowSupportDamage=v;return this;}
+            public Builder liveSkills(int classId, HighFiveSkillResolver.SkillState state){HighFiveSkillResolver.populateContext(classId,state,this);return this;}
             public Builder knows(Ability... a){Collections.addAll(known,a);return this;}
             public Builder ready(Ability... a){Collections.addAll(ready,a);known.addAll(List.of(a));return this;}
             public Context build(){return new Context(this);}
