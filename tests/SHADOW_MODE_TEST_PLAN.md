@@ -22,6 +22,7 @@ All tests must be performed on a separate High Five server copy. Do not test the
 - [ ] Mage keeps distance while yielding and resumes its damage rotation after the monster changes target.
 - [ ] If Dreadnought fails to take aggro within the handoff window, the mage resumes its own defense instead of freezing indefinitely; retries are rate-limited.
 - [ ] Mage does not yield to a Titan that has no usable hate skill.
+- [ ] Mage does not yield to a Dreadnought companion in STAY or LEAD, because those modes do not run the party guard.
 - [ ] Mage without a ready party tank retains its normal survival/peel behavior and does not freeze indefinitely.
 - [ ] All mage DD class families, including an additional mage template not in the current public persona list, receive the mage self-enhancement setup when the skill is learned.
 - [ ] Summoner mage companions retain their existing servitor summon, support and buff lifecycle.
