@@ -38,6 +38,7 @@ All tests must be performed on a separate High Five server copy. Do not test the
 - [ ] Learned Duelist Spirit and Eye of Slayer self-buffs are registered and used when valid.
 
 ### Titan
+- [ ] Titan prioritizes learned Demolition Impact, Rush Impact and Armor Crush with a two-handed sword/blunt; polearm AoE skills are used only if valid for its equipped weapon.
 - [ ] Titan uses its class attack skills and does not attempt Dreadnought Provoke if it has not learned it.
 - [ ] Battle Roar, Over the Body, Guts, Frenzy and Zealot are registered only when learned; native HP/CP conditions decide when they can activate.
 - [ ] Titan remains a durable damage dealer and does not replace Dreadnought's actual hate role.
