@@ -399,8 +399,90 @@ def patch_tactics(path: Path) -> None:
 				addCompanionAutoBuff(player, 434); // Necromancy.
 			}
 		}
+		configureCompanionClassToggles(player, classId, System.currentTimeMillis());
 	}"""
     source = replace_method(source, "static void configureCompanionClassBuffs(Player player, PhantomTemplate template)", buff_method, "Class-specific companion buffs")
+
+    toggle_methods = r"""
+	/** Activates class toggles only while fighting and turns HP/MP-draining toggles off before they become dangerous. */
+	private static void configureCompanionClassToggles(Player player, int classId, long now)
+	{
+		if (player.isDead() || player.isCastingNow() || player.isSitting())
+		{
+			return;
+		}
+		final boolean inCombat = player.isInCombat() || (player.getTarget() instanceof Monster);
+		final var weapon = player.getActiveWeaponItem();
+		final String weaponType = (weapon == null) ? "" : weapon.getItemType().name();
+		final boolean polearm = weaponType.contains("POLE");
+		final boolean fists = weaponType.contains("FIST");
+		final int mp = (int) ((player.getCurrentMp() * 100) / Math.max(1, player.getMaxMp()));
+		final int hp = (int) ((player.getCurrentHp() * 100) / Math.max(1, player.getMaxHp()));
+
+		switch (classId)
+		{
+			case 88: // Duelist.
+				if (maintainToggle(player, 312, inCombat, mp, 60, 25, "Vicious Stance", now)) return;
+				if (maintainToggle(player, 335, inCombat, mp, 70, 25, "Fortitude", now)) return;
+				break;
+			case 89: // Dreadnought.
+				if (maintainToggle(player, 312, inCombat, mp, 60, 25, "Vicious Stance", now)) return;
+				if (maintainToggle(player, 422, inCombat && polearm, mp, 60, 25, "Polearm Accuracy", now)) return;
+				if (maintainToggle(player, 335, inCombat, mp, 70, 25, "Fortitude", now)) return;
+				break;
+			case 113: // Titan.
+				if (maintainToggle(player, 312, inCombat, mp, 60, 25, "Vicious Stance", now)) return;
+				if (maintainToggle(player, 335, inCombat, mp, 70, 25, "Fortitude", now)) return;
+				break;
+			case 114: // Grand Khavatari.
+				if (maintainToggle(player, 222, inCombat && fists, hp, 80, 55, "Fist Fury", now)) return;
+				if (maintainToggle(player, 335, inCombat, mp, 70, 25, "Fortitude", now)) return;
+				break;
+			default:
+				break;
+		}
+		if (player.isMageClass())
+		{
+			if (maintainToggle(player, 337, inCombat, hp, 85, 65, "Arcane Power", now)) return;
+			if (maintainToggle(player, 338, inCombat, hp, 85, 65, "Arcane Agility", now)) return;
+		}
+	}
+
+	/** @return true when a toggle was actually switched this tick. */
+	private static boolean maintainToggle(Player player, int skillId, boolean inCombat, int currentPercent, int activateAt, int deactivateAt, String label, long now)
+	{
+		final Skill skill = player.getKnownSkill(skillId);
+		if ((skill == null) || !skill.isToggle())
+		{
+			return false;
+		}
+		final boolean active = player.isAffectedBySkill(skillId);
+		final boolean shouldBeOn = inCombat && (active ? (currentPercent > deactivateAt) : (currentPercent >= activateAt));
+		if (active == shouldBeOn)
+		{
+			return false;
+		}
+		if (shouldBeOn && player.isSkillDisabled(skillId))
+		{
+			return false;
+		}
+		final var previousTarget = player.getTarget();
+		player.setTarget(player);
+		final boolean used = PhantomCompat.useMagic(player, skill, false, false);
+		player.setTarget(previousTarget);
+		if (!used)
+		{
+			return false;
+		}
+		note(player, (shouldBeOn ? "activates " : "deactivates ") + label, now);
+		return true;
+	}"""
+    source = replace_once(
+        source,
+        "\tprivate static void addFirstCompanionAutoBuff(Player player, int... skillIds)",
+        toggle_methods + "\n\tprivate static void addFirstCompanionAutoBuff(Player player, int... skillIds)",
+        "Class toggle controller",
+    )
 
     totem_method = r"""
 	private static void configureGrandKhavatariTotem(Player player)
