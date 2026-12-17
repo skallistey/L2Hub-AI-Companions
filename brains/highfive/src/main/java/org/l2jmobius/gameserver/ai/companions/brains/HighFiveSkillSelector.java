@@ -185,8 +185,40 @@ public final class HighFiveSkillSelector
     public static boolean revalidate(int classId, HighFiveProfessionBrain.Ability ability,
         int skillId, Situation situation, DetailedSkillState state)
     {
-        final Optional<Selection> current = select(classId, ability, situation, state);
-        return current.isPresent() && current.get().skillId == skillId;
+        Objects.requireNonNull(ability, "ability");
+        Objects.requireNonNull(situation, "situation");
+        Objects.requireNonNull(state, "state");
+        if (HighFiveProfessionBrain.profile(classId) == null
+            || !HighFiveProfessionSkillProfile.hasClassSkill(classId, skillId))
+        {
+            return false;
+        }
+
+        final HighFiveSkillCatalog.Binding binding = HighFiveSkillCatalog.binding(ability);
+        if (binding.kind != HighFiveSkillCatalog.BindingKind.SKILL_CANDIDATES
+            || binding.skills.stream().noneMatch(candidate -> candidate.id == skillId)
+            || !state.isLearned(skillId) || !state.isReady(skillId))
+        {
+            return false;
+        }
+
+        final int level = state.learnedLevel(skillId);
+        final String exclusiveGroup = exclusiveGroup(ability);
+        final String effectGroup = state.effectGroup(skillId);
+        return level > 0
+            && state.weaponCompatible(skillId, situation.weapon)
+            && situation.hpPercent >= state.minimumHpPercent(skillId, level)
+            && situation.hpPercent <= state.maximumHpPercent(skillId, level)
+            && situation.currentMp - state.mpCost(skillId, level) >= situation.reservedMp
+            && situation.distance >= state.minRange(skillId, level)
+            && situation.distance <= state.maxRange(skillId, level)
+            && (!requiresTarget(ability) || situation.hasTarget)
+            && (!requiresTarget(ability) || !situation.hasTarget
+                || state.targetEligible(skillId) && !state.targetResistantOrImmune(skillId))
+            && state.conditionsSatisfied(skillId)
+            && (effectGroup == null
+                || state.activeEffectStrengthForGroup(effectGroup) < state.effectStrength(skillId))
+            && (exclusiveGroup == null || !state.exclusiveGroupOccupied(exclusiveGroup, skillId));
     }
 
     private static boolean requiresTarget(HighFiveProfessionBrain.Ability ability)
