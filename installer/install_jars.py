@@ -151,7 +151,7 @@ def install(home: Path, package: Path, confirm: bool = False) -> str:
     if not confirm:
         return (
             f"Проверка пройдена. Сервер: {server}\n"
-            f"Пакет: {meta['version']} ({len(payload)} JAR-файлов).\n"
+            f"Пакет: {meta['version']} ({len(payload)} файлов).\n"
             "Будет создана резервная копия каждого заменяемого файла. "
             "Обновятся GameServer.jar и L2HubPhantoms.xml; база данных, конфигурации, геоданные и персонажи не затрагиваются."
         )
@@ -262,7 +262,7 @@ def gui() -> int:
             return 0
 
         preview = rollback(Path(home), confirm=False)
-        if not messagebox.askyesno("Проверка отката", preview + "\n\nВосстановить исходный JAR?"):
+        if not messagebox.askyesno("Проверка отката", preview + "\n\nВосстановить исходные файлы?"):
             return 0
         result = rollback(Path(home), confirm=True)
         messagebox.showinfo("Откат выполнен", result)
