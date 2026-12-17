@@ -211,11 +211,40 @@ def patch_tactics(path: Path) -> None:
 		{
 			return false;
 		}
+		// Emergency Warlord/Dreadnought self-sustain takes priority over threat rotation.
+		final int hpPercent = (int) ((tank.getCurrentHp() * 100) / Math.max(1, tank.getMaxHp()));
+		if (hpPercent <= 10)
+		{
+			final Skill revival = usable(tank, 181);
+			if (revival != null)
+			{
+				tank.setTarget(tank);
+				if (PhantomCompat.useMagic(tank, revival, false, false))
+				{
+					note(tank, "uses Revival at critical HP", now);
+					return true;
+				}
+			}
+		}
+		final int cpPercent = (int) ((tank.getCurrentCp() * 100) / Math.max(1, tank.getMaxCp()));
+		if (cpPercent <= 30)
+		{
+			final Skill braveheart = usable(tank, 440);
+			if (braveheart != null)
+			{
+				tank.setTarget(tank);
+				if (PhantomCompat.useMagic(tank, braveheart, false, false))
+				{
+					note(tank, "uses Braveheart to restore CP", now);
+					return true;
+				}
+			}
+		}
 		if (taunt(tank, now))
 		{
 			return true;
 		}
-		// Shock Stomp — массовый стан по группе, уже угрожающей пати.
+		// Shock Stomp — mass stun on a group already threatening the party.
 		final Skill shockStomp = usable(tank, 452);
 		if ((shockStomp != null) && tank.isInParty() && (partyThreatCount(tank, Math.max(0, shockStomp.getAffectRange())) >= 2))
 		{
@@ -227,7 +256,7 @@ def patch_tactics(path: Path) -> None:
 			note(tank, "uses " + shockStomp.getName() + " to control the attackers around the party", now);
 			return true;
 		}
-		// Howl снижает физическую атаку нескольких мобов, которые уже дерутся с пати.
+		// Howl lowers P. Atk. of multiple nearby party attackers.
 		final Skill howl = usable(tank, 116);
 		if ((howl != null) && tank.isInParty() && (partyThreatCount(tank, Math.max(0, howl.getAffectRange())) >= 2))
 		{
@@ -428,6 +457,7 @@ def patch_tactics(path: Path) -> None:
 			case 89: // Dreadnought.
 				if (maintainToggle(player, 312, inCombat, mp, 60, 25, "Vicious Stance", now)) return;
 				if (maintainToggle(player, 422, inCombat && polearm, mp, 60, 25, "Polearm Accuracy", now)) return;
+				if (maintainToggle(player, 424, inCombat, mp, 70, 25, "War Frenzy", now)) return;
 				if (maintainToggle(player, 335, inCombat, mp, 70, 25, "Fortitude", now)) return;
 				break;
 			case 113: // Titan.
