@@ -25,7 +25,11 @@ javac -encoding UTF-8 -d build/brains $(find brains/highfive/src -name '*.java')
 java -cp build/brains org.l2jmobius.gameserver.ai.companions.brains.HighFiveProfessionBrainTest
 ```
 
-The test is a dependency-free suite. It verifies all 36 unique classes and representative healer, tank, mage, archer, spoiler, mode and fallback decisions, including low-HP Titan defence, mutually exclusive Grand Khavatari totems, weakened-target finishers and Dreadnought AoE gating. GitHub Actions compiled the module with Java 17 and all smoke tests passed: [run #1](https://github.com/skallistey/L2Hub-AI-Companions/actions/runs/49983863984).
+The test is a dependency-free suite. It verifies all 36 unique classes and representative healer, tank, mage, archer, spoiler, mode and fallback decisions, including low-HP Titan defence, mutually exclusive Grand Khavatari totems, weakened-target finishers, Dreadnought AoE gating and role-aware target ranking. GitHub Actions compiled the module with Java 17 and all smoke tests passed: [run #1](https://github.com/skallistey/L2Hub-AI-Companions/actions/runs/49983863984).
+
+## Target selection
+
+`HighFiveTargetSelector` is a separate deterministic ranking layer. It filters ineligible candidates and ranks threats to the healer/owner/party for tank and frontline roles, while damage roles favor the owner's explicit mark and then tactical opportunities. Healers and buffers do not independently acquire damage targets. Distance is only a small tie-breaker; it cannot override a real party threat or the owner's mark. Candidate facts are supplied by the future adapter, and ranking never changes the owner's assigned focus.
 
 ## Current stage
 
