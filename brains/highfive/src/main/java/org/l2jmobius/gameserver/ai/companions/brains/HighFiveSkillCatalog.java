@@ -69,7 +69,7 @@ public final class HighFiveSkillCatalog
         add(m, HighFiveProfessionBrain.Ability.HATE_SINGLE, "Single-target hate candidates; choose only a learned class-appropriate skill.",
             s(28, "Aggression"), s(286, "Provoke"));
         add(m, HighFiveProfessionBrain.Ability.HATE_AREA, "Area-hate candidates; availability differs by class.",
-            s(18, "Aura of Hate"));
+            s(18, "Aura of Hate"), s(286, "Provoke"));
         add(m, HighFiveProfessionBrain.Ability.SHIELD_DEFENCE, "Defensive skills; the adapter must evaluate skill-specific activation conditions.",
             s(110, "Ultimate Defense"), s(322, "Shield Fortress"), s(528, "Shield of Faith"), s(318, "Aegis Stance"));
         add(m, HighFiveProfessionBrain.Ability.TANK_STANCE, "Stances are mutually exclusive and must be selected by profession/weapon.",
