@@ -558,6 +558,8 @@ public final class HighFiveProfessionBrainTest
             "every symbolic ability has an explicit skill binding classification");
         check(java.util.Arrays.stream(HighFiveSkillCatalog.binding(HighFiveProfessionBrain.Ability.HATE_SINGLE).skillIds())
             .anyMatch(id -> id == 286), "Provoke is mapped to High Five skill 286");
+        check(java.util.Arrays.stream(HighFiveSkillCatalog.binding(HighFiveProfessionBrain.Ability.HATE_AREA).skillIds())
+            .anyMatch(id -> id == 286), "Provoke is available to the Dreadnought area-hate selector");
         check(java.util.Arrays.stream(HighFiveSkillCatalog.binding(HighFiveProfessionBrain.Ability.TITAN_GUTS).skillIds())
             .anyMatch(id -> id == 139), "Guts is mapped to High Five skill 139");
         check(java.util.Arrays.stream(HighFiveSkillCatalog.binding(HighFiveProfessionBrain.Ability.FIST_FURY).skillIds())
