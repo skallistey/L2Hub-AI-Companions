@@ -32,7 +32,8 @@ public final class HighFiveProfessionBrain
         HEAL_SINGLE, HEAL_GROUP, HEAL_MAJOR, CLEANSE, REVIVE, MP_SUPPORT,
         BUFF_PHYSICAL, BUFF_MAGICAL, BUFF_GROUP, SONG, DANCE, DEBUFF_GROUP,
         SPOIL, SWEEP, GOLEM_CREATE, KAMAEL_ATTACK, KAMAEL_CONTROL, KAMAEL_BUFF,
-        SELF_DEFENCE, BASIC_ATTACK
+        SELF_DEFENCE, BASIC_ATTACK, DUELIST_COMBO, TITAN_FRENZY, TITAN_GUTS,
+        DAGGER_FINISHER, MAGE_FINISHER, BOW_FINISHER, SUMMONER_NUKE, KAMAEL_TRANSFORM
     }
     public enum Action
     {
@@ -70,7 +71,7 @@ public final class HighFiveProfessionBrain
     {
         public final Mode mode;
         public final Weapon weapon;
-        public final int hp, mp, cp;
+        public final int hp, mp, cp, targetHpPercent, nearbyEnemies;
         public final boolean inCombat, focusExists, focusInRange, targetIsSpoiled, spoiledCorpseExists;
         public final boolean selfThreatened, partyThreatened, multiplePartyThreats, healerThreatened;
         public final boolean tankReady, tankHasIntercepted, allyCritical, groupNeedsHealing, deadAlly;
@@ -81,7 +82,7 @@ public final class HighFiveProfessionBrain
 
         private Context(Builder b)
         {
-            mode=b.mode; weapon=b.weapon; hp=b.hp; mp=b.mp; cp=b.cp; inCombat=b.inCombat;
+            mode=b.mode; weapon=b.weapon; hp=b.hp; mp=b.mp; cp=b.cp; targetHpPercent=b.targetHpPercent; nearbyEnemies=b.nearbyEnemies; inCombat=b.inCombat;
             focusExists=b.focusExists; focusInRange=b.focusInRange; targetIsSpoiled=b.targetIsSpoiled;
             spoiledCorpseExists=b.spoiledCorpseExists; selfThreatened=b.selfThreatened;
             partyThreatened=b.partyThreatened; multiplePartyThreats=b.multiplePartyThreats;
@@ -98,7 +99,7 @@ public final class HighFiveProfessionBrain
         public static final class Builder
         {
             private Mode mode=Mode.ASSIST; private Weapon weapon=Weapon.NONE;
-            private int hp=100,mp=100,cp=100;
+            private int hp=100,mp=100,cp=100,targetHpPercent=100,nearbyEnemies=1;
             private boolean inCombat,focusExists,focusInRange,targetIsSpoiled,spoiledCorpseExists;
             private boolean selfThreatened,partyThreatened,multiplePartyThreats,healerThreatened;
             private boolean tankReady,tankHasIntercepted,allyCritical,groupNeedsHealing,deadAlly;
@@ -106,7 +107,7 @@ public final class HighFiveProfessionBrain
             private boolean targetClose,targetAtRangedDistance,targetBehindAvailable,targetDebuffUseful,allowSupportDamage;
             private final EnumSet<Ability> known=EnumSet.noneOf(Ability.class), ready=EnumSet.noneOf(Ability.class);
             public Builder mode(Mode v){mode=v;return this;} public Builder weapon(Weapon v){weapon=v;return this;}
-            public Builder hp(int v){hp=clamp(v);return this;} public Builder mp(int v){mp=clamp(v);return this;} public Builder cp(int v){cp=clamp(v);return this;}
+            public Builder hp(int v){hp=clamp(v);return this;} public Builder mp(int v){mp=clamp(v);return this;} public Builder cp(int v){cp=clamp(v);return this;}\n            public Builder targetHp(int v){targetHpPercent=clamp(v);return this;} public Builder nearbyEnemies(int v){nearbyEnemies=Math.max(0,v);return this;}
             public Builder inCombat(boolean v){inCombat=v;return this;} public Builder focus(boolean exists,boolean inRange){focusExists=exists;focusInRange=inRange;return this;}
             public Builder spoil(boolean targetSpoiled,boolean corpse){targetIsSpoiled=targetSpoiled;spoiledCorpseExists=corpse;return this;}
             public Builder threats(boolean self,boolean party,boolean multiple,boolean healer){selfThreatened=self;partyThreatened=party;multiplePartyThreats=multiple;healerThreatened=healer;return this;}
@@ -205,14 +206,14 @@ public final class HighFiveProfessionBrain
         else add(o,c,Action.COMMAND_SUMMON,Ability.SUMMON_ATTACK,"Keep the servitor focused on the owner's assigned target.");
         add(o,c,Action.USE_CLASS_SKILL,Ability.SUMMON_BUFF,"Use learned servitor support skills when their conditions are met.");
         if(c.selfThreatened&&c.tankReady&&!c.tankHasIntercepted)add(o,c,Action.HANDOFF_THREAT_TO_TANK,null,"Let a ready tank intercept pressure on the summoner.");
-        add(o,c,Action.USE_CLASS_SKILL,Ability.MAGIC_NUKE,"Use personal magic only when it does not interrupt servitor control.");
+        if(c.mp>=35)add(o,c,Action.USE_CLASS_SKILL,Ability.SUMMONER_NUKE,"Use personal magic only above the MP reserve and without interrupting servitor control.");\n        add(o,c,Action.USE_CLASS_SKILL,Ability.MAGIC_NUKE,"Fallback personal spell only when no higher-priority servitor task is pending.");
     }
     private static void tank(Profile p,Context c,List<Intent> o)
     {
         if(c.partyThreatened)
         {
             add(o,c,Action.INTERCEPT_THREAT,Ability.HATE_SINGLE,"Intercept a monster attacking a party member.");
-            if(c.multiplePartyThreats)add(o,c,Action.AREA_TAUNT,Ability.HATE_AREA,"Use area hate only for multiple nearby party threats.");
+            if(c.multiplePartyThreats && c.nearbyEnemies>1)add(o,c,Action.AREA_TAUNT,Ability.HATE_AREA,"Use area hate only when several attackers are actually nearby.");
             add(o,c,Action.DEFEND,Ability.SHIELD_DEFENCE,"Mitigate incoming damage while holding threat.");
             if(p.classId==89)
             {
@@ -254,7 +255,7 @@ public final class HighFiveProfessionBrain
             case BOW: case KAMAEL_RANGED:
                 if(c.targetClose)add(o,c,Action.KITE_FROM_THREAT,Ability.BOW_CONTROL,"Restore ranged spacing before resuming damage.");
                 add(o,c,Action.MAINTAIN_RANGE,null,"Keep bow/crossbow range and avoid melee approach.");
-                add(o,c,Action.USE_CLASS_SKILL,p.style==Style.BOW?Ability.BOW_ATTACK:Ability.CROSSBOW_ATTACK,"Use the weapon-compatible ranged rotation.");
+                if(c.targetHpPercent<=20 && p.style==Style.BOW)add(o,c,Action.USE_CLASS_SKILL,Ability.BOW_FINISHER,"Use a learned bow finisher against a weakened target.");\n                add(o,c,Action.USE_CLASS_SKILL,p.style==Style.BOW?Ability.BOW_ATTACK:Ability.CROSSBOW_ATTACK,"Use the weapon-compatible ranged rotation.");
                 break;
             case DAGGER:
                 if(c.targetBehindAvailable)add(o,c,Action.USE_CLASS_SKILL,Ability.DAGGER_POSITIONAL,"Use positional burst only when the server confirms a valid flank.");
