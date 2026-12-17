@@ -48,6 +48,12 @@ All notable changes to **L2Hub AI Companions** are documented here.
 ## Unreleased
 
 ### Added
+- `HighFiveSkillSelector` resolves profession brain abilities to concrete learned skill IDs using live skill levels and adapter-supplied effectiveness scores.
+- Candidate filtering now covers MP cost/reserve, HP thresholds, weapon compatibility, minimum/maximum range, target eligibility, resistance/immunity, native skill conditions, cooldown and effect stacking strength.
+- Exclusive-group checks prevent conflicting Grand Khavatari totems and tank stances; stronger active buff effects are preserved.
+- Tests cover best-candidate ranking, pre-cast revalidation, resource thresholds, range, weapon, resistance, buff strength and exclusive totem groups.
+
+### Added
 - `HighFiveSkillResolver` bridges symbolic profession tactics to concrete High Five skill IDs using the inherited class-skill tree and each companion's actual learned-skill/reuse snapshot.
 - Cast-time revalidation rejects skills that are not part of the profession tree, are not catalogued, are not actually learned, or have entered cooldown since tactical planning.
 - Dependency-free tests cover class mismatch, learned-but-cooling-down skills, ready skill ID resolution and stale readiness rejection.
