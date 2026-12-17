@@ -118,6 +118,7 @@ public final class HighFiveProfessionBrainTest
         var selectorState = new DetailedState();
         var bowCandidates = HighFiveSkillCatalog.binding(HighFiveProfessionBrain.Ability.BOW_ATTACK).skills;
         int expectedBowSkill = -1;
+        int lowerBowSkill = -1;
         int nextScore = 1;
         for (var candidate : bowCandidates)
         {
@@ -126,10 +127,11 @@ public final class HighFiveProfessionBrainTest
                 selectorState.learned.add(candidate.id);
                 selectorState.ready.add(candidate.id);
                 selectorState.scores.put(candidate.id, nextScore++);
+                if (lowerBowSkill < 0) lowerBowSkill = candidate.id;
                 expectedBowSkill = candidate.id;
             }
         }
-        check(expectedBowSkill > 0, "Sagittarius has at least one catalogued learned bow candidate");
+        check(expectedBowSkill > 0 && lowerBowSkill > 0, "Sagittarius has catalogued learned bow candidates");
         var bowSituation = new HighFiveSkillSelector.Situation(100, 500, 50, 700,
             HighFiveProfessionBrain.Weapon.BOW, true);
         var selectedBow = HighFiveSkillSelector.select(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
@@ -137,6 +139,13 @@ public final class HighFiveProfessionBrainTest
         check(selectedBow.skillId == expectedBowSkill, "selector chooses the most effective eligible bow candidate");
         check(HighFiveSkillSelector.revalidate(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
             selectedBow.skillId, bowSituation, selectorState), "selected skill passes immediate pre-cast revalidation");
+        selectorState.ready.remove(expectedBowSkill);
+        var fallbackBow = HighFiveSkillSelector.select(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
+            bowSituation, selectorState).orElseThrow();
+        selectorState.ready.add(expectedBowSkill);
+        check(HighFiveSkillSelector.revalidate(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
+            fallbackBow.skillId, bowSituation, selectorState),
+            "cast-time validation accepts the selected candidate even if a higher-ranked alternative becomes ready");
         selectorState.ready.remove(selectedBow.skillId);
         check(!HighFiveSkillSelector.revalidate(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
             selectedBow.skillId, bowSituation, selectorState), "pre-cast revalidation rejects a skill that entered cooldown");
