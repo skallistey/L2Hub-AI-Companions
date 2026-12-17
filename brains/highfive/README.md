@@ -63,3 +63,10 @@ The memory stores at most 128 observations, has no clock, network, database or g
 `HighFiveEncounterDecisionEngine` evaluates a complete encounter snapshot rather than reacting to one event. It combines reported party HP/MP, living/dead members, healer/tank availability, enemy count and nearby adds, estimated party/enemy strength, boss/elite status, environmental hazards, escape-route availability, expected reinforcements and tactical-memory caution. It returns a deterministic decision with a bounded 0–100 risk score and a human-readable explanation.
 
 The decision order respects STAY and owner availability first. Depending on risk and escape safety it can engage, engage cautiously, wait for recovery/reinforcements, disengage and regroup, protect the party when escape is unsafe, or retreat to a safe point. The evaluator never invents world facts: every measurement must come from the future adapter. Risk thresholds are initial policy defaults and should be tuned using shadow-mode logs before live behavior is enabled.
+
+
+## Environmental awareness and safe movement
+
+`HighFiveEnvironmentAwareness` evaluates adapter-supplied observations of nearby aggressive mobs and candidate routes. It flags unengaged aggressive mobs inside their reported aggro radius, prioritizes defense when the owner or party is already under attack, and selects the lowest-risk traversable route using hazard level, hostile exposure, route length, party separation and active-combat-zone penalties. It rejects routes whose calculated risk is excessive and waits when no traversable route is supplied.
+
+This layer does not scan the world, infer aggro radii, inspect geodata, calculate paths or move companions. The future adapter must supply fresh nearby-threat facts and route candidates validated against server geodata. The policy only ranks those candidates and returns an intent; actual movement and target acquisition remain outside this module. Tests cover safe route selection, accidental-pull avoidance, active party defense, unsafe routes, STAY, missing owner and mobs outside aggro radius.
