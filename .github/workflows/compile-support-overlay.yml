@@ -7,6 +7,7 @@ on:
       - "libs/**"
       - "integration/ct26_highfive/patches/**"
       - "integration/ct26_highfive/apply_role_aware_combat.py"
+      - "integration/ct26_highfive/expand_personal_companion_roster.py"
       - "integration/ct26_highfive/native/**"
       - "brains/highfive/src/main/java/**"
       - "brains/highfive/src/main/resources/**"
@@ -266,11 +267,13 @@ jobs:
           package = Path("dist/L2Hub-AI-Companions-HighFive-0.4.0-alpha.zip")
           readme = """L2Hub AI Companions — High Five Alpha 0.4.0
 
-          This package replaces only libs/GameServer.jar.
+          This package updates libs/GameServer.jar and game/data/L2HubPhantoms.xml.
+          The hire menu now offers all 36 High Five third professions, including seven
+          missing class blueprints with explicit class progression IDs and compatible gear.
           It corrects support danger detection; enables Dreadnought Provoke, Shock Stomp, Howl, War Frenzy, emergency Revival/Braveheart and polearm AoE; gives Titan a weapon-aware attack rotation; makes mages yield threats to a ready tank with timeout recovery; enables learned warrior/mage buffs and safe HP/MP-managed toggles; and keeps class combos and force charges active for personal DD companions.
           It was compiled against the exact GameServer.jar uploaded to this repository.
-          The installer verifies the original SHA-256 before making any change and
-          creates a backup. The game server must be stopped before installation.
+          The installer verifies both original SHA-256 hashes and backs up both files.
+          The game server must be stopped before installation.
 
           IMPORTANT: compilation and bytecode verification passed. The new class tactics still
           require live combat testing. Test on a separate server copy before production use.
