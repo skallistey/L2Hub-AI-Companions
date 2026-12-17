@@ -40,7 +40,7 @@ Scope: the existing personal `.buddy` companions in the pinned L2Hub High Five s
 - Use Provoke (286), the Warlord/Dreadnought area threat skill, when a party member is under attack. This is the class-specific skill missing from the earlier Aggression/Aura-only implementation.
 - Prioritize a mage/support party member when selecting which threat to answer.
 - If the threat is outside Provoke range, approach it rather than standing still and repeatedly failing the cast.
-- Keep Fell Swoop (421) active to increase the number of enemies reached by polearm attacks.
+- Keep Battle Roar (121) active for its max-HP increase and self-recovery, and Fell Swoop (421) active to increase the number of enemies reached by polearm attacks.
 - Prefer learned polearm area attacks (Whirlwind, Thunder Storm, Shock Blast, Earthquake/Rush Impact where available) over the default single-target queue.
 - When two or more monsters already threaten the party and are close, use Shock Stomp (452) for crowd control; do not waste it on a lone distant mob.
 - After the threat is redirected or disappears, return to the Dreadnought damage rotation.
