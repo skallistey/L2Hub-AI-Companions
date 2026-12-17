@@ -226,6 +226,13 @@ public final class HighFiveProfessionBrainTest
         check(noEscape.get(0).decision==HighFiveEncounterDecisionEngine.Decision.PROTECT_PARTY,
             "critical risk without an escape route switches to party protection");
 
+
+        var criticalNoEscape = HighFiveEncounterDecisionEngine.evaluate(HighFiveEncounterDecisionEngine.Snapshot.builder()
+            .enemyCount(5).partyLiving(3).partyPower(200).enemyPower(600).minimumHp(5).averageHp(25)
+            .safeEscapeRoute(false).build());
+        check(criticalNoEscape.get(0).decision==HighFiveEncounterDecisionEngine.Decision.PROTECT_PARTY,
+            "critical HP never orders retreat through an unavailable escape route");
+
         var exhausted = HighFiveEncounterDecisionEngine.evaluate(HighFiveEncounterDecisionEngine.Snapshot.builder()
             .enemyCount(1).partyLiving(4).averageHp(90).minimumHp(80).averageMp(5).partyPower(400).enemyPower(100).build());
         check(exhausted.get(0).decision==HighFiveEncounterDecisionEngine.Decision.HOLD_FOR_RECOVERY,
