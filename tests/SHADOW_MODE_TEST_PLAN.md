@@ -1,33 +1,66 @@
-# High Five Alpha 0.2.0 — in-game validation plan
+# High Five Alpha 0.3.0 — in-game validation plan
 
-The support-danger correction from Alpha 0.1.0 is retained. Alpha 0.2.0 adds active tank aggro protection; all tests below must be performed on a separate server copy.
+All tests must be performed on a separate High Five server copy. Do not test the new combat overlay on the only production server.
 
-## Personal TANK guard
+## Dreadnought — DD / Tank
 
-- [ ] A personal `.buddy` with role TANK is in the owner's party and mode ASSIST.
-- [ ] A monster attacks the owner; the buddy attempts Aggression or Aura of Hate and the monster switches attention to the buddy.
-- [ ] A monster attacks a second party member within the guard radius; the buddy attempts to pull it off that member.
-- [ ] A monster attacks a player outside the buddy's party; the buddy does not intervene.
-- [ ] In FOLLOW mode, the buddy protects party members but does not start unrelated fights.
-- [ ] In HUNT mode, the buddy protects party members before normal target selection.
-- [ ] In STAY mode, the buddy does not taunt for remote party members and preserves the stay behavior.
-- [ ] In LEAD mode, the buddy's native AutoPlay flow is not interrupted.
-- [ ] If neither hate skill is learned, the buddy continues normal behavior without errors.
-- [ ] If hate skills are disabled/on cooldown or MP is insufficient, no cast is attempted and the normal AI continues.
-- [ ] A dead, teleporting, or currently casting buddy does not start a taunt.
-- [ ] Two tank buddies do not cause a persistent cast loop; skill cooldowns and the one-cast-per-think return limit the behavior.
+- [ ] Personal Dreadnought is in the owner's party and in ASSIST mode.
+- [ ] A monster attacks the owner; Dreadnought uses Provoke (286) when the monster is within Provoke range.
+- [ ] A monster attacks a mage DD; Dreadnought prioritizes the mage threat and attempts Provoke.
+- [ ] Several monsters are attacking party members; Dreadnought uses its area threat skill rather than repeatedly choosing an ordinary damage target.
+- [ ] If Provoke is unavailable or on cooldown, any learned Aggression/Aura of Hate skill is used only when valid.
+- [ ] If the threat is outside skill range, Dreadnought approaches instead of standing still and repeatedly failing the cast.
+- [ ] Dreadnought returns to its normal damage rotation after party threats are gone.
+- [ ] Dreadnought does not pull monsters attacking players outside its party.
+- [ ] STAY and LEAD retain their original behavior.
 
-## Regression checks
+## Mage DD
 
-- [ ] Personal HEALER/BUFFER still heal, buff, resurrect and avoid resting while the party is under attack.
-- [ ] Personal MAGE/ARCHER retain existing peel/kiting and target selection.
-- [ ] Personal DAMAGE companions retain their normal target selection and attacks.
-- [ ] Autonomous hunters retain their existing PhantomTactics.tick() behavior.
-- [ ] Owner/party membership and instance checks remain unchanged.
-- [ ] Server starts without new warnings or exceptions.
-- [ ] Server can shut down and restart cleanly after the test.
+- [ ] Mage attacks the owner's selected target while no party member is under a special threat.
+- [ ] When a monster targets the mage and a ready Dreadnought can intercept, the mage stops repeating attacks against that monster and yields the threat.
+- [ ] Mage keeps distance while yielding and resumes its damage rotation after the monster changes target.
+- [ ] Mage does not yield to a Titan that has no usable hate skill.
+- [ ] Mage without a ready party tank retains its normal survival/peel behavior and does not freeze indefinitely.
+- [ ] All mage DD class families, including an additional mage template not in the current public persona list, receive the mage self-enhancement setup when the skill is learned.
+- [ ] Summoner mage companions retain their existing servitor summon, support and buff lifecycle.
 
-## Support danger regression from Alpha 0.1.0
+## Warrior DD and DD / Tank
+
+### Duelist
+- [ ] Duelist uses its class attack combo in the configured order.
+- [ ] Sonic Focus / charge preparation is enabled for the personal companion even when HunterCombatFixes is false.
+- [ ] Learned Duelist Spirit and Eye of Slayer self-buffs are registered and used when valid.
+
+### Titan
+- [ ] Titan uses its class attack skills and does not attempt Dreadnought Provoke if it has not learned it.
+- [ ] Over the Body, Guts, Frenzy and Zealot are registered only when learned; native HP/CP conditions decide when they can activate.
+- [ ] Titan remains a durable damage dealer and does not replace Dreadnought's actual hate role.
+
+### Grand Khavatari
+- [ ] Grand Khavatari prepares its force charges and uses charge-consuming attack skills.
+- [ ] Only one mutually exclusive totem is queued at a time.
+- [ ] Bison Spirit Totem is selected below its HP threshold when learned.
+- [ ] At higher HP, the best available learned damage totem is selected.
+
+## Healer and Buffer
+
+- [ ] Cardinal, Eva's Saint and Shillien Saint do not join the ordinary DD attack rotation.
+- [ ] Healers prioritize critical party HP, use group heals when appropriate, resurrect and recharge where available.
+- [ ] Hierophant maintains fighter/mage buff sets and refreshes missing buffs without attacking ordinary targets.
+- [ ] Support companions keep safe distance from melee attackers and do not cancel their own healing cast unnecessarily.
+- [ ] Existing self-buff, rest and MP reserve behavior remains intact.
+
+## Regression and safety
+
+- [ ] No combat tick makes an LLM or network request.
+- [ ] No change to autonomous hunter behavior.
+- [ ] Owner/party membership and instance boundaries remain respected.
+- [ ] A dead, teleporting, sitting or currently casting companion does not start an invalid threat action.
+- [ ] No persistent movement/cast loop when a skill is unavailable, out of range or short of MP.
+- [ ] Server starts, runs a combat session, shuts down and restarts without new exceptions.
+- [ ] Existing .buddy modes ASSIST, FOLLOW, HUNT, STAY and LEAD preserve their intended meanings.
+
+## Support danger regression
 
 - [ ] A monster in ATTACK intention with an AI attack target in the party is detected even if monster.getTarget() is stale.
 - [ ] A monster attacking a non-party player does not make the support companion consider its party endangered.
@@ -35,4 +68,4 @@ The support-danger correction from Alpha 0.1.0 is retained. Alpha 0.2.0 adds act
 
 ## Pass criteria
 
-Every guard scenario must match the expected behavior. Any unexpected taunt, interference in STAY/LEAD, server exception, or change to non-tank roles blocks release.
+Every scenario must match the expected role behavior. Any unexpected Provoke, mage freeze, support attack, interference in STAY/LEAD, server exception or change to non-party targets blocks release.
