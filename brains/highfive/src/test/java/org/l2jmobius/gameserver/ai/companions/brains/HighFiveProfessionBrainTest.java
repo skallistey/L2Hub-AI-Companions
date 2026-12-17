@@ -14,6 +14,7 @@ public final class HighFiveProfessionBrainTest
         check(HighFiveProfessionBrain.profile(136).role == HighFiveProfessionBrain.Role.BUFFER, "Judicator support role");
         check(HighFiveProfessionBrain.profile(97).role == HighFiveProfessionBrain.Role.HEALER, "Cardinal healer role");
         check(HighFiveProfessionBrain.profile(90).role == HighFiveProfessionBrain.Role.TANK, "Phoenix Knight tank role");
+        check(HighFiveProfessionBrain.profile(89).role == HighFiveProfessionBrain.Role.FRONTLINE, "Dreadnought hybrid frontline role");
         check(HighFiveProfessionBrain.profile(113).role == HighFiveProfessionBrain.Role.DAMAGE, "Titan is not a hate tank");
         check(HighFiveProfessionBrain.profile(131).role == HighFiveProfessionBrain.Role.DAMAGE, "Doombringer is not a hate tank");
 
