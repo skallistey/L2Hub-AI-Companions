@@ -86,6 +86,9 @@ def patch_tactics(path: Path) -> None:
 			return false;
 		}
 
+		final Skill nativeProvoke = usable(tank, PROVOKE);
+		final int nativeProvokeRange = (nativeProvoke == null) ? 0 : Math.max(0, nativeProvoke.getAffectRange());
+		final int partyThreats = partyThreatCount(tank, Math.max(AURA_RANGE, nativeProvokeRange));
 		// The selector sees the live party-threat situation and resolves only skills in this class tree.
 		if (partyThreats > 1)
 		{
@@ -131,8 +134,8 @@ def patch_tactics(path: Path) -> None:
 		}
 
 		// Conservative native fallback preserves the old behavior if no catalog candidate is eligible.
-		final Skill provoke = usable(tank, PROVOKE);
-		final int provokeRange = (provoke == null) ? 0 : Math.max(0, provoke.getAffectRange());
+		final Skill provoke = nativeProvoke;
+		final int provokeRange = nativeProvokeRange;
 		if ((provoke != null) && (partyThreats > 1))
 		{
 			if ((provokeRange > 0) && !PhantomCompanionManager.inReach(tank, threat, provokeRange))
