@@ -290,3 +290,319 @@
 28	26	1405	4	52	true	false	Divine Inspiration
 28	26	1547	3	44	true	false	Spirit Sharing
 28	26	1558	14	40	true	false	Dimension Spiral
+30	29	146	45	40	true	false	Anti Magic
+30	29	164	3	48	true	false	Quick Recycle
+30	29	212	6	44	true	false	Fast HP Recovery
+30	29	213	8	40	true	false	Boost Mana
+30	29	228	3	40	true	false	Fast Spell Casting
+30	29	229	7	44	true	false	Fast Mana Recovery
+30	29	235	41	40	true	false	Robe Mastery
+30	29	236	41	40	true	false	Light Armor Mastery
+30	29	249	42	40	true	false	Weapon Mastery
+30	29	1012	3	58	true	false	Cure Poison
+30	29	1013	32	40	true	false	Recharge
+30	29	1016	7	40	true	false	Resurrection
+30	29	1020	27	48	true	false	Vitalize
+30	29	1028	19	40	true	false	Might of Heaven
+30	29	1033	3	40	true	false	Resist Poison
+30	29	1035	4	40	true	false	Mental Shield
+30	29	1040	3	44	true	false	Shield
+30	29	1044	3	48	true	false	Regeneration
+30	29	1050	2	44	true	false	Return
+30	29	1068	3	40	true	false	Might
+30	29	1069	42	40	true	false	Sleep
+30	29	1073	2	52	true	false	Kiss of Eva
+30	29	1078	6	44	true	false	Concentration
+30	29	1087	3	44	true	false	Agility
+30	29	1206	19	40	true	false	Wind Shackle
+30	29	1217	33	40	true	false	Greater Heal
+30	29	1219	29	48	true	false	Greater Group Heal
+30	29	1243	6	40	true	false	Bless Shield
+30	29	1255	2	48	true	false	Party Recall
+30	29	1257	3	44	true	false	Decrease Weight
+30	29	1259	4	40	true	false	Resist Shock
+30	29	1273	13	44	true	false	Serenade of Eva
+30	29	1303	2	62	true	false	Wild Magic
+30	29	1304	3	58	true	false	Advanced Block
+30	29	1393	3	58	true	false	Resist Dark
+30	29	1394	10	56	true	false	Trance
+30	29	1395	10	56	true	false	Erase
+30	29	1397	3	58	true	false	Clarity
+30	29	1398	10	56	true	false	Mana Burn
+30	29	1400	10	56	true	false	Turn Undead
+30	29	1401	11	56	true	false	Major Heal
+30	29	1405	4	52	true	false	Divine Inspiration
+30	29	1430	5	56	true	false	Invocation
+30	29	1503	1	70	false	true	Improve Shield Defense
+30	29	1504	1	70	false	true	Improve Movement
+30	29	1521	1	40	true	false	Inquisitor
+129	126	465	50	40	true	false	Light Armor Mastery
+129	126	466	55	40	true	false	Magic Immunity
+129	126	467	23	40	true	false	Soul Mastery
+129	126	474	45	40	true	false	Rapier Mastery
+129	126	481	2	43	true	false	Dark Armor
+129	126	492	25	52	true	false	Spread Wing
+129	126	502	5	40	true	false	Life to Soul
+129	126	504	37	40	true	false	Triple Thrust
+129	126	505	28	49	true	false	Shining Edge
+129	126	506	4	52	true	false	Checkmate
+129	126	625	1	46	true	false	Soul Gathering
+129	126	626	4	40	true	false	Critical Sense
+129	126	832	2	43	true	false	Fast Recovery
+129	126	837	1	58	true	false	Painkiller
+129	126	1405	4	52	true	false	Divine Inspiration
+129	126	1435	10	40	true	false	Death Mark
+129	126	1436	30	40	true	false	Soul of Pain
+129	126	1437	26	46	true	false	Dark Flame
+129	126	1438	9	58	true	false	Annihilation Circle
+129	126	1439	5	66	true	false	Curse of Divinity
+129	126	1440	5	55	true	false	Steal Divinity
+129	126	1441	3	43	true	false	Soul to Empower
+129	126	1442	3	58	true	false	Protection from Darkness
+129	126	1443	1	46	true	false	Dark Weapon
+129	126	1444	1	49	true	false	Pride of Kamael
+129	126	1445	18	40	true	false	Surrender to Dark
+129	126	1446	11	52	true	false	Shadow Bind
+129	126	1447	9	58	true	false	Voice Bind
+129	126	1448	1	60	true	false	Blink
+129	126	1474	1	43	true	false	Abyssal Power
+129	126	1475	3	46	true	false	Erase Mark
+129	126	1510	1	66	true	false	Soul Cleanse
+129	126	1511	8	60	true	false	Curse of Life Flow
+129	126	1527	3	40	true	false	Expert Casting
+129	126	1529	7	62	true	false	Soul Web
+129	126	1565	6	40	true	false	Mana Pump
+2	1	1	37	40	true	false	Triple Slash
+2	1	5	31	49	true	false	Double Sonic Slash
+2	1	6	37	43	true	false	Sonic Blaster
+2	1	7	28	49	true	false	Sonic Storm
+2	1	8	7	40	true	false	Sonic Focus
+2	1	9	34	43	true	false	Sonic Buster
+2	1	78	2	43	true	false	War Cry
+2	1	80	1	52	true	false	Detect Beast Weakness
+2	1	87	1	40	true	false	Detect Animal Weakness
+2	1	88	1	58	true	false	Detect Dragon Weakness
+2	1	104	1	46	true	false	Detect Plant Weakness
+2	1	144	37	40	true	false	Dual Weapon Mastery
+2	1	190	37	40	true	false	Fatal Strike
+2	1	212	8	40	true	false	Fast HP Recovery
+2	1	227	50	40	true	false	Light Armor Mastery
+2	1	231	50	40	true	false	Heavy Armor Mastery
+2	1	257	45	40	true	false	Sword/Blunt Weapon Mastery
+2	1	260	37	40	true	false	Hammer Crush
+2	1	261	22	55	true	false	Triple Sonic Slash
+2	1	287	3	49	true	false	Lionheart
+2	1	290	14	43	true	false	Final Frenzy
+2	1	297	2	64	true	false	Duelist Spirit
+2	1	312	20	40	true	false	Vicious Stance
+2	1	424	3	58	true	false	War Frenzy
+2	1	451	2	62	true	false	Sonic Move
+2	1	992	7	40	true	false	Sonic Mastery
+2	1	994	1	40	true	false	Rush
+2	1	1405	4	52	true	false	Divine Inspiration
+9	7	19	37	40	true	false	Double Shot
+9	7	24	31	46	true	false	Burst Shot
+9	7	99	2	55	true	false	Rapid Shot
+9	7	101	40	40	true	false	Stun Shot
+9	7	113	2	40	true	false	Long Shot
+9	7	131	3	40	true	false	Hawk Eye
+9	7	148	8	40	true	false	Vital Force
+9	7	169	2	43	true	false	Quick Step
+9	7	171	8	43	true	false	Esprit
+9	7	208	52	40	true	false	Bow Mastery
+9	7	225	3	43	true	false	Acrobatic Move
+9	7	233	47	40	true	false	Light Armor Mastery
+9	7	303	4	40	true	false	Soul of Sagittarius
+9	7	312	20	40	true	false	Vicious Stance
+9	7	313	8	60	true	false	Snipe
+9	7	323	1	60	true	false	Quiver of Arrow: A Grade
+9	7	324	1	72	true	false	Quiver of Arrow: S Grade
+9	7	415	3	58	true	false	Spirit of Sagittarius
+9	7	416	3	58	true	false	Blessing of Sagittarius
+9	7	417	5	58	true	false	Pain of Sagittarius
+9	7	418	3	58	true	false	Quiver of Holding
+9	7	933	1	74	true	false	Detection
+9	7	1405	4	52	true	false	Divine Inspiration
+135	126	465	50	40	true	false	Light Armor Mastery
+135	126	466	55	40	true	false	Magic Immunity
+135	126	467	23	40	true	false	Soul Mastery
+135	126	474	45	40	true	false	Rapier Mastery
+135	126	481	2	43	true	false	Dark Armor
+135	126	492	25	52	true	false	Spread Wing
+135	126	502	5	40	true	false	Life to Soul
+135	126	504	37	40	true	false	Triple Thrust
+135	126	505	28	49	true	false	Shining Edge
+135	126	625	1	46	true	false	Soul Gathering
+135	126	626	4	43	true	false	Critical Sense
+135	126	832	1	43	true	false	Fast Recovery
+135	126	837	1	58	true	false	Painkiller
+135	126	840	1	79	false	true	Final Flying Form
+135	126	841	1	75	false	true	Aura Bird - Falcon
+135	126	842	1	75	false	true	Aura Bird - Owl
+135	126	1405	4	52	true	false	Divine Inspiration
+135	126	1476	3	40	true	false	Appetite for Destruction
+135	126	1477	3	52	true	false	Vampiric Impulse
+135	126	1478	2	46	true	false	Protection Instinct
+135	126	1479	3	55	true	false	Magic Impulse
+135	126	1480	1	70	true	false	Soul Harmony
+135	126	1481	7	43	true	false	Oblivion
+135	126	1482	4	62	true	false	Weak Constitution
+135	126	1483	7	46	true	false	Thin Skin
+135	126	1484	4	60	true	false	Enervation
+135	126	1485	3	66	true	false	Spite
+135	126	1486	4	68	true	false	Mental Impoverish
+135	126	1487	8	40	true	false	Restoration
+135	126	1488	3	49	true	false	Restoration Impact
+135	126	1510	1	66	true	false	Soul Cleanse
+135	126	1527	1	40	true	false	Expert Casting
+128	125	465	50	40	true	false	Light Armor Mastery
+128	125	466	55	40	true	false	Magic Immunity
+128	125	467	23	40	true	false	Soul Mastery
+128	125	474	45	40	true	false	Rapier Mastery
+128	125	481	2	43	true	false	Dark Armor
+128	125	492	25	52	true	false	Spread Wing
+128	125	502	5	40	true	false	Life to Soul
+128	125	504	37	40	true	false	Triple Thrust
+128	125	505	28	49	true	false	Shining Edge
+128	125	506	4	52	true	false	Checkmate
+128	125	625	1	46	true	false	Soul Gathering
+128	125	626	4	40	true	false	Critical Sense
+128	125	832	2	43	true	false	Fast Recovery
+128	125	837	1	58	true	false	Painkiller
+128	125	1405	4	52	true	false	Divine Inspiration
+128	125	1435	10	40	true	false	Death Mark
+128	125	1436	30	40	true	false	Soul of Pain
+128	125	1437	26	46	true	false	Dark Flame
+128	125	1438	9	58	true	false	Annihilation Circle
+128	125	1439	5	66	true	false	Curse of Divinity
+128	125	1440	5	55	true	false	Steal Divinity
+128	125	1441	3	43	true	false	Soul to Empower
+128	125	1442	3	58	true	false	Protection from Darkness
+128	125	1443	1	46	true	false	Dark Weapon
+128	125	1444	1	49	true	false	Pride of Kamael
+128	125	1445	18	40	true	false	Surrender to Dark
+128	125	1446	11	52	true	false	Shadow Bind
+128	125	1447	9	58	true	false	Voice Bind
+128	125	1448	1	60	true	false	Blink
+128	125	1474	1	43	true	false	Abyssal Power
+128	125	1475	3	46	true	false	Erase Mark
+128	125	1510	1	66	true	false	Soul Cleanse
+128	125	1511	8	60	true	false	Curse of Life Flow
+128	125	1527	3	40	true	false	Expert Casting
+128	125	1529	7	62	true	false	Soul Web
+128	125	1565	6	40	true	false	Mana Pump
+13	11	146	45	40	true	false	Anti Magic
+13	11	164	3	48	true	false	Quick Recycle
+13	11	212	6	44	true	false	Fast HP Recovery
+13	11	213	8	40	true	false	Boost Mana
+13	11	228	3	40	true	false	Fast Spell Casting
+13	11	229	7	44	true	false	Fast Mana Recovery
+13	11	234	41	40	true	false	Robe Mastery
+13	11	249	42	40	true	false	Weapon Mastery
+13	11	285	27	40	true	false	Higher Mana Gain
+13	11	1064	14	40	true	false	Silence
+13	11	1069	42	40	true	false	Sleep
+13	11	1129	7	44	true	false	Summon Reanimated Man
+13	11	1148	13	44	true	false	Death Spike
+13	11	1151	16	40	true	false	Corpse Life Drain
+13	11	1154	6	40	true	false	Summon Corrupted Man
+13	11	1155	15	48	true	false	Corpse Burst
+13	11	1156	13	44	true	false	Forget
+13	11	1157	5	40	true	false	Body To Mind
+13	11	1159	22	52	true	false	Curse Death Link
+13	11	1163	14	40	true	false	Curse Discord
+13	11	1164	19	40	true	false	Curse Weakness
+13	11	1167	6	48	true	false	Poisonous Cloud
+13	11	1168	7	44	true	false	Curse Poison
+13	11	1169	14	40	true	false	Curse Fear
+13	11	1170	13	40	true	false	Anchor
+13	11	1222	15	40	true	false	Curse Chaos
+13	11	1234	28	40	true	false	Vampiric Claw
+13	11	1262	5	40	true	false	Transfer Pain
+13	11	1263	13	44	true	false	Curse Gloom
+13	11	1269	9	58	true	false	Curse Disease
+13	11	1298	14	62	true	false	Mass Slow
+13	11	1334	7	56	true	false	Summon Cursed Man
+13	11	1381	5	58	true	false	Mass Fear
+13	11	1382	5	58	true	false	Mass Gloom
+13	11	1405	4	52	true	false	Divine Inspiration
+51	50	146	45	40	true	false	Anti Magic
+51	50	164	3	48	true	false	Quick Recycle
+51	50	211	7	40	true	false	Boost HP
+51	50	212	6	44	true	false	Fast HP Recovery
+51	50	213	8	40	true	false	Boost Mana
+51	50	228	3	40	true	false	Fast Spell Casting
+51	50	229	7	44	true	false	Fast Mana Recovery
+51	50	250	42	40	true	false	Weapon Mastery
+51	50	251	45	40	true	false	Robe Mastery
+51	50	252	45	40	true	false	Light Armor Mastery
+51	50	253	43	40	true	false	Heavy Armor Mastery
+51	50	260	35	40	true	false	Hammer Crush
+51	50	927	14	40	true	false	Burning Chop
+51	50	1001	10	40	true	false	Soul Cry
+51	50	1003	3	40	true	false	Pa'agrian Gift
+51	50	1004	3	40	true	false	The Wisdom of Pa'agrio
+51	50	1005	3	44	true	false	Blessings of Pa'agrio
+51	50	1008	3	40	true	false	The Glory of Pa'agrio
+51	50	1092	19	40	true	false	Fear
+51	50	1096	16	40	true	false	Seal of Chaos
+51	50	1097	20	40	true	false	Dreaming Spirit
+51	50	1099	15	40	true	false	Seal of Slow
+51	50	1104	14	40	true	false	Seal of Winter
+51	50	1105	18	40	true	false	Madness
+51	50	1108	4	48	true	false	Seal of Flame
+51	50	1208	17	40	true	false	Seal of Binding
+51	50	1209	6	40	true	false	Seal of Poison
+51	50	1210	4	44	true	false	Seal of Gloom
+51	50	1213	13	44	true	false	Seal of Mirage
+51	50	1245	14	40	true	false	Steal Essence
+51	50	1246	12	48	true	false	Seal of Silence
+51	50	1247	14	40	true	false	Seal of Scourge
+51	50	1248	12	48	true	false	Seal of Suspension
+51	50	1249	3	44	true	false	The Vision of Pa'agrio
+51	50	1250	3	40	true	false	Under the Protection of Pa'agrio
+51	50	1256	13	44	true	false	The Heart of Pa'agrio
+51	50	1260	3	40	true	false	The Tact of Pa'agrio
+51	50	1261	2	44	true	false	Rage of Pa'agrio
+51	50	1282	2	58	true	false	Pa'agrian Haste
+51	50	1283	13	44	true	false	Soul Guard
+51	50	1305	5	66	true	false	The Honor of Pa'agrio
+51	50	1306	6	64	true	false	Ritual of Life
+51	50	1405	4	52	true	false	Divine Inspiration
+51	50	1536	1	70	false	true	Combat of Paagrio
+51	50	1537	1	74	false	true	Critical of Paagrio
+51	50	1538	1	72	false	true	Condition of Paagrio
+51	50	1563	2	48	true	false	Fury of Pa'agrio
+5	4	18	37	40	true	false	Aura of Hate
+5	4	28	49	40	true	false	Aggression
+5	4	44	3	40	true	false	Remedy
+5	4	49	26	46	true	false	Divine Strike
+5	4	69	25	52	true	false	Sacrifice
+5	4	72	3	43	true	false	Iron Will
+5	4	82	3	40	true	false	Majesty
+5	4	92	52	40	true	false	Shield Stun
+5	4	97	11	52	true	false	Sanctuary
+5	4	110	2	46	true	false	Ultimate Defense
+5	4	112	4	43	true	false	Deflect Arrow
+5	4	147	51	40	true	false	M. Def.
+5	4	153	4	40	true	false	Shield Mastery
+5	4	191	6	43	true	false	Focus Mind
+5	4	196	1	43	true	false	Divine Blade
+5	4	197	2	40	true	false	Divine Armor
+5	4	217	45	40	true	false	Sword/Blunt Weapon Mastery
+5	4	232	52	40	true	false	Heavy Armor Mastery
+5	4	262	37	40	true	false	Divine Blessing
+5	4	291	11	52	true	false	Final Fortress
+5	4	318	1	46	true	false	Aegis Stance
+5	4	322	6	64	true	false	Shield Fortress
+5	4	400	10	55	true	false	Tribunal
+5	4	403	10	55	true	false	Shackle
+5	4	404	5	58	true	false	Mass Shackling
+5	4	405	10	55	true	false	Banish Undead
+5	4	406	3	58	true	false	Angelic Icon
+5	4	810	1	40	true	false	Vanguard
+5	4	916	4	60	true	false	Shield Deflect Magic
+5	4	982	3	52	true	false	Combat Aura
+5	4	983	1	60	true	false	Patience
+5	4	984	15	40	true	false	Shield Strike
+5	4	1405	4	52	true	false	Divine Inspiration
