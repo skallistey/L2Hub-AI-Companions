@@ -320,7 +320,7 @@ Generated from the High Five datapack class skill trees pinned to L2NX/Mobius-co
 - **Sonic Buster** (`9`): Duelist
 - **Triple Sonic Slash** (`261`): Duelist
 - **Sonic Rage** (`345`): Duelist
-- **Maximum Focus Sonic** (`919`): Duelist
+- **Maximum Sonic Focus** (`919`): Duelist
 
 ### TITAN_FRENZY
 
