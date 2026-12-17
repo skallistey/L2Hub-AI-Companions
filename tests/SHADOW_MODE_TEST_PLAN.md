@@ -39,7 +39,7 @@ All tests must be performed on a separate High Five server copy. Do not test the
 
 ### Titan
 - [ ] Titan uses its class attack skills and does not attempt Dreadnought Provoke if it has not learned it.
-- [ ] Over the Body, Guts, Frenzy and Zealot are registered only when learned; native HP/CP conditions decide when they can activate.
+- [ ] Battle Roar, Over the Body, Guts, Frenzy and Zealot are registered only when learned; native HP/CP conditions decide when they can activate.
 - [ ] Titan remains a durable damage dealer and does not replace Dreadnought's actual hate role.
 
 ### Grand Khavatari
