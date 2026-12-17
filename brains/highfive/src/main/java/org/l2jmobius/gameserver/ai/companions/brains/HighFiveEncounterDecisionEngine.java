@@ -123,16 +123,18 @@ public final class HighFiveEncounterDecisionEngine
         String explanation=reasons.isEmpty()?"Party readiness and estimated encounter pressure are acceptable.":
             String.join("; ",reasons)+".";
 
-        if(s.minimumHp<=8 || (risk>=65 && s.safeEscapeRoute))
+        if((s.minimumHp<=8 || risk>=65) && s.safeEscapeRoute)
             return List.of(intent(Decision.RETREAT_TO_SAFE_POINT,risk,"High defeat risk; safe escape is available. "+explanation));
-        if(risk>=65)
+        if(s.minimumHp<=8 || risk>=65)
             return List.of(intent(Decision.PROTECT_PARTY,risk,"Defeat risk is critical and no safe escape route is reported; defend and create a recovery window. "+explanation));
         if(s.averageMp<=8 && risk<35)
             return List.of(intent(Decision.HOLD_FOR_RECOVERY,risk,"Resources are exhausted while immediate pressure is low; recover before continuing."));
         if(risk>=40 && s.reinforcementsExpected)
             return List.of(intent(Decision.WAIT_FOR_REINFORCEMENTS,risk,"Encounter pressure is high and reinforcements are expected. "+explanation));
+        if(risk>=35 && !s.safeEscapeRoute)
+            return List.of(intent(Decision.PROTECT_PARTY,risk,"Encounter is unfavorable but no safe disengagement route is reported; hold defensively. "+explanation));
         if(risk>=35)
-            return List.of(intent(Decision.DISENGAGE_AND_REGROUP,risk,"Current encounter is unfavorable; break contact and regroup if the adapter confirms it is safe. "+explanation));
+            return List.of(intent(Decision.DISENGAGE_AND_REGROUP,risk,"Current encounter is unfavorable; break contact and regroup. "+explanation));
         if(risk>=15 || s.boss || s.elite)
             return List.of(intent(Decision.ENGAGE_CAUTIOUSLY,risk,"Proceed with defensive priorities and controlled target selection. "+explanation));
         return List.of(intent(Decision.ENGAGE,risk,explanation));
