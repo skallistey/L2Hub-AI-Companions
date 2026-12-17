@@ -1,0 +1,292 @@
+# treeClassId	parentClassId	skillId	maxSkillLevel	minimumLearnLevel	learnedByNpc	learnedByFS	skillName
+36	35	2	19	40	true	false	Confusion
+36	35	11	12	49	true	false	Trick
+36	35	27	14	40	true	false	Unlock
+36	35	30	37	40	true	false	Backstab
+36	35	51	1	52	true	false	Lure
+36	35	70	53	40	true	false	Drain Health
+36	35	96	6	49	true	false	Bleed
+36	35	105	24	40	true	false	Freezing Strike
+36	35	106	14	43	true	false	Veil
+36	35	111	2	55	true	false	Ultimate Evasion
+36	35	115	17	40	true	false	Power Break
+36	35	122	15	40	true	false	Hex
+36	35	129	5	49	true	false	Poison
+36	35	169	2	43	true	false	Quick Step
+36	35	171	8	43	true	false	Esprit
+36	35	173	2	55	true	false	Acrobatics
+36	35	193	7	40	true	false	Critical Damage
+36	35	195	2	55	true	false	Boost Breath
+36	35	198	3	46	true	false	Boost Evasion
+36	35	209	45	40	true	false	Dagger Mastery
+36	35	221	1	40	true	false	Silent Move
+36	35	223	49	40	true	false	Sting
+36	35	225	3	43	true	false	Acrobatic Move
+36	35	233	47	40	true	false	Light Armor Mastery
+36	35	263	37	40	true	false	Deadly Blow
+36	35	312	20	40	true	false	Vicious Stance
+36	35	321	10	66	true	false	Blinding Blow
+36	35	410	3	58	true	false	Mortal Strike
+36	35	412	10	55	true	false	Sand Bomb
+36	35	419	4	46	true	false	Summon Treasure Key
+36	35	453	1	60	true	false	Escape Shackle
+36	35	623	1	74	true	false	Find Trap
+36	35	624	1	74	true	false	Remove Trap
+36	35	818	1	74	false	true	Evasion Counter
+36	35	821	1	40	true	false	Shadow Step
+36	35	1405	4	52	true	false	Divine Inspiration
+130	126	465	50	40	true	false	Light Armor Mastery
+130	126	466	55	40	true	false	Magic Immunity
+130	126	467	23	40	true	false	Soul Mastery
+130	126	470	7	46	true	false	Detect Trap
+130	126	471	7	46	true	false	Defuse Trap
+130	126	473	45	40	true	false	Crossbow Mastery
+130	126	481	2	43	true	false	Dark Armor
+130	126	486	2	40	true	false	Increase Range
+130	126	489	1	40	true	false	Shift Target
+130	126	490	2	55	true	false	Fast Shot
+130	126	502	5	40	true	false	Life to Soul
+130	126	507	37	40	true	false	Twin Shot
+130	126	508	31	46	true	false	Rising Shot
+130	126	509	34	43	true	false	Bleeding Shot
+130	126	510	5	66	true	false	Deadly Roulette
+130	126	511	1	49	true	false	Temptation
+130	126	513	1	62	true	false	Create Dark Seed
+130	126	514	9	43	true	false	Fire Trap
+130	126	515	6	49	true	false	Poison Trap
+130	126	516	6	52	true	false	Slow Trap
+130	126	517	5	55	true	false	Flash Trap
+130	126	518	8	40	true	false	Binding Trap
+130	126	519	1	60	true	false	Quiver of Bolts: A Grade
+130	126	520	1	74	true	false	Quiver of Bolts: S Grade
+130	126	521	8	60	true	false	Sharpshooting
+130	126	522	4	40	true	false	Real Target
+130	126	523	7	62	true	false	Imbue Dark Seed
+130	126	524	1	64	true	false	Cure Dark Seed
+130	126	525	6	43	true	false	Decoy
+130	126	620	1	52	true	false	Quiver of Bolts: B Grade
+130	126	621	1	43	true	false	Create Special Bolt
+130	126	622	2	52	true	false	Ultimate Escape
+130	126	625	1	46	true	false	Soul Gathering
+130	126	626	4	40	true	false	Critical Sense
+130	126	627	40	40	true	false	Soul Shock
+130	126	832	1	43	true	false	Fast Recovery
+130	126	835	4	68	true	false	Imbue Seed of Destruction
+130	126	836	3	64	true	false	Oblivion Trap
+130	126	1405	4	52	true	false	Divine Inspiration
+130	126	1510	1	66	true	false	Soul Cleanse
+130	126	1514	1	58	true	false	Soul Barrier
+127	125	465	50	40	true	false	Light Armor Mastery
+127	125	466	55	40	true	false	Magic Immunity
+127	125	467	23	40	true	false	Soul Mastery
+127	125	472	45	40	true	false	Ancient Sword Mastery
+127	125	477	37	40	true	false	Dark Smash
+127	125	481	2	43	true	false	Dark Armor
+127	125	482	2	55	true	false	Furious Soul
+127	125	483	2	52	true	false	Sword Shield
+127	125	485	7	43	true	false	Disarm
+127	125	492	25	52	true	false	Spread Wing
+127	125	493	28	49	true	false	Storm Assault
+127	125	494	37	40	true	false	Shoulder Charge
+127	125	495	10	55	true	false	Blade Rush
+127	125	496	31	46	true	false	Slashing Blade
+127	125	497	16	60	true	false	Crush of Pain
+127	125	498	12	64	true	false	Contagion
+127	125	499	3	49	true	false	Courage
+127	125	500	2	40	true	false	True Berserker
+127	125	501	12	49	true	false	Violent Temper
+127	125	502	5	40	true	false	Life to Soul
+127	125	503	3	43	true	false	Scorn
+127	125	625	1	46	true	false	Soul Gathering
+127	125	626	4	40	true	false	Critical Sense
+127	125	832	1	43	true	false	Fast Recovery
+127	125	833	1	52	true	false	Body Reconstruction
+127	125	834	1	55	true	false	Blood Pact
+127	125	1405	4	52	true	false	Divine Inspiration
+127	125	1510	1	66	true	false	Soul Cleanse
+127	125	1514	1	58	true	false	Soul Barrier
+127	125	20006	1	62	true	false	Soul Roar
+16	15	146	45	40	true	false	Anti Magic
+16	15	164	3	48	true	false	Quick Recycle
+16	15	212	6	44	true	false	Fast HP Recovery
+16	15	213	8	40	true	false	Boost Mana
+16	15	228	3	40	true	false	Fast Spell Casting
+16	15	229	7	44	true	false	Fast Mana Recovery
+16	15	235	41	40	true	false	Robe Mastery
+16	15	236	41	40	true	false	Light Armor Mastery
+16	15	249	42	40	true	false	Weapon Mastery
+16	15	1012	3	58	true	false	Cure Poison
+16	15	1016	9	40	true	false	Resurrection
+16	15	1018	3	44	true	false	Purify
+16	15	1020	27	48	true	false	Vitalize
+16	15	1028	19	40	true	false	Might of Heaven
+16	15	1034	13	44	true	false	Repose
+16	15	1042	12	48	true	false	Hold Undead
+16	15	1049	14	40	true	false	Requiem
+16	15	1069	42	40	true	false	Sleep
+16	15	1075	15	40	true	false	Peace
+16	15	1217	33	40	true	false	Greater Heal
+16	15	1218	33	40	true	false	Greater Battle Heal
+16	15	1219	33	40	true	false	Greater Group Heal
+16	15	1254	6	40	true	false	Mass Resurrection
+16	15	1258	4	44	true	false	Restore Life
+16	15	1271	1	66	true	false	Benediction
+16	15	1307	3	66	true	false	Prayer
+16	15	1311	6	48	true	false	Body of Avatar
+16	15	1394	10	56	true	false	Trance
+16	15	1395	10	56	true	false	Erase
+16	15	1396	10	56	true	false	Magical BackFire
+16	15	1398	10	56	true	false	Mana Burn
+16	15	1399	5	58	true	false	Mana Storm
+16	15	1400	10	56	true	false	Turn Undead
+16	15	1401	11	56	true	false	Major Heal
+16	15	1402	5	58	true	false	Major Group Heal
+16	15	1405	4	52	true	false	Divine Inspiration
+16	15	1418	1	64	true	false	Celestial Shield
+16	15	1430	5	56	true	false	Invocation
+16	15	1520	1	40	true	false	Inquisitor
+34	32	2	19	40	true	false	Confusion
+34	32	70	53	40	true	false	Drain Health
+34	32	84	3	55	true	false	Poison Blade Dance
+34	32	105	24	40	true	false	Freezing Strike
+34	32	115	17	40	true	false	Power Break
+34	32	122	15	40	true	false	Hex
+34	32	129	5	49	true	false	Poison
+34	32	144	37	40	true	false	Dual Weapon Mastery
+34	32	147	51	40	true	false	M. Def.
+34	32	191	6	43	true	false	Focus Mind
+34	32	223	49	40	true	false	Sting
+34	32	271	1	55	true	false	Dance of the Warrior
+34	32	272	1	46	true	false	Dance of Inspiration
+34	32	273	1	49	true	false	Dance of the Mystic
+34	32	274	1	40	true	false	Dance of Fire
+34	32	275	1	58	true	false	Dance of Fury
+34	32	276	1	52	true	false	Dance of Concentration
+34	32	277	1	43	true	false	Dance of Light
+34	32	307	1	70	true	false	Dance of Aqua Guard
+34	32	309	1	62	true	false	Dance of Earth Guard
+34	32	310	1	74	true	false	Dance of the Vampire
+34	32	311	1	66	true	false	Dance of Protection
+34	32	402	10	55	true	false	Arrest
+34	32	408	10	55	true	false	Demonic Blade Dance
+34	32	986	15	40	true	false	Deadly Strike
+34	32	989	1	60	true	false	Defense Motion
+34	32	1405	4	52	true	false	Divine Inspiration
+55	54	30	37	40	true	false	Backstab
+55	54	34	3	46	true	false	Bandage
+55	54	36	37	40	true	false	Whirlwind
+55	54	60	1	40	true	false	Fake Death
+55	54	148	8	40	true	false	Vital Force
+55	54	150	3	46	true	false	Weight Limit
+55	54	190	37	40	true	false	Fatal Strike
+55	54	205	45	40	true	false	Sword/Blunt Weapon Mastery
+55	54	209	45	40	true	false	Dagger Mastery
+55	54	211	10	43	true	false	Boost HP
+55	54	212	8	40	true	false	Fast HP Recovery
+55	54	216	45	40	true	false	Polearm Mastery
+55	54	227	50	40	true	false	Light Armor Mastery
+55	54	231	50	40	true	false	Heavy Armor Mastery
+55	54	248	5	40	true	false	Crystallize
+55	54	254	11	43	true	false	Spoil
+55	54	260	37	40	true	false	Hammer Crush
+55	54	263	37	40	true	false	Deadly Blow
+55	54	302	9	43	true	false	Spoil Festival
+55	54	320	10	66	true	false	Wrath
+55	54	422	3	58	true	false	Polearm Accuracy
+55	54	424	3	58	true	false	War Frenzy
+55	54	952	5	58	true	false	Collector's Experience
+55	54	997	15	40	true	false	Crushing Strike
+55	54	998	1	40	true	false	Blazing Boost
+55	54	1405	4	52	true	false	Divine Inspiration
+55	54	1559	3	40	true	false	Potential Ability
+6	4	18	37	40	true	false	Aura of Hate
+6	4	28	49	40	true	false	Aggression
+6	4	46	15	40	true	false	Life Scavenge
+6	4	65	13	46	true	false	Horror
+6	4	70	53	40	true	false	Drain Health
+6	4	72	3	43	true	false	Iron Will
+6	4	82	3	40	true	false	Majesty
+6	4	86	3	40	true	false	Reflect Damage
+6	4	92	52	40	true	false	Shield Stun
+6	4	103	4	46	true	false	Corpse Plague
+6	4	110	2	46	true	false	Ultimate Defense
+6	4	112	4	43	true	false	Deflect Arrow
+6	4	127	14	43	true	false	Hamstring
+6	4	147	51	40	true	false	M. Def.
+6	4	153	4	40	true	false	Shield Mastery
+6	4	191	6	43	true	false	Focus Mind
+6	4	217	45	40	true	false	Sword/Blunt Weapon Mastery
+6	4	232	52	40	true	false	Heavy Armor Mastery
+6	4	283	7	40	true	false	Summon Dark Panther
+6	4	291	11	52	true	false	Final Fortress
+6	4	318	1	46	true	false	Aegis Stance
+6	4	322	6	64	true	false	Shield Fortress
+6	4	401	10	55	true	false	Judgment
+6	4	403	10	55	true	false	Shackle
+6	4	450	10	55	true	false	Banish Seraph
+6	4	811	1	40	true	false	Vanguard
+6	4	916	4	60	true	false	Shield Deflect Magic
+6	4	982	3	52	true	false	Combat Aura
+6	4	983	1	60	true	false	Patience
+6	4	984	15	40	true	false	Shield Strike
+6	4	1405	4	52	true	false	Divine Inspiration
+46	45	34	3	46	true	false	Bandage
+46	45	36	37	40	true	false	Whirlwind
+46	45	94	2	55	true	false	Rage
+46	45	121	6	40	true	false	Battle Roar
+46	45	139	3	43	true	false	Guts
+46	45	148	8	40	true	false	Vital Force
+46	45	176	3	46	true	false	Frenzy
+46	45	190	37	40	true	false	Fatal Strike
+46	45	211	10	43	true	false	Boost HP
+46	45	212	8	40	true	false	Fast HP Recovery
+46	45	216	45	40	true	false	Polearm Mastery
+46	45	227	50	40	true	false	Light Armor Mastery
+46	45	231	50	40	true	false	Heavy Armor Mastery
+46	45	257	45	40	true	false	Sword/Blunt Weapon Mastery
+46	45	260	37	40	true	false	Hammer Crush
+46	45	287	3	49	true	false	Lionheart
+46	45	293	20	40	true	false	Two-handed Weapon Mastery
+46	45	312	20	40	true	false	Vicious Stance
+46	45	315	16	60	true	false	Crush of Doom
+46	45	320	10	66	true	false	Wrath
+46	45	420	3	58	true	false	Zealot
+46	45	422	3	58	true	false	Polearm Accuracy
+46	45	423	3	58	true	false	Dark Form
+46	45	424	3	58	true	false	War Frenzy
+46	45	994	1	40	true	false	Rush
+46	45	1405	4	52	true	false	Divine Inspiration
+28	26	67	7	40	true	false	Summon Life Cubic
+28	26	143	2	44	true	false	Cubic Mastery
+28	26	146	45	40	true	false	Anti Magic
+28	26	164	3	48	true	false	Quick Recycle
+28	26	212	6	44	true	false	Fast HP Recovery
+28	26	213	8	40	true	false	Boost Mana
+28	26	228	3	40	true	false	Fast Spell Casting
+28	26	229	7	44	true	false	Fast Mana Recovery
+28	26	234	41	40	true	false	Robe Mastery
+28	26	249	42	40	true	false	Weapon Mastery
+28	26	258	33	40	true	false	Light Armor Mastery
+28	26	1126	34	40	true	false	Servitor Recharge
+28	26	1127	45	40	true	false	Servitor Heal
+28	26	1139	2	44	true	false	Servitor Magic Shield
+28	26	1140	3	40	true	false	Servitor Physical Shield
+28	26	1141	2	44	true	false	Servitor Haste
+28	26	1145	3	48	true	false	Bright Servitor
+28	26	1206	19	40	true	false	Wind Shackle
+28	26	1226	18	40	true	false	Summon Boxer the Unicorn
+28	26	1227	18	40	true	false	Summon Mirage the Unicorn
+28	26	1262	5	40	true	false	Transfer Pain
+28	26	1277	14	40	true	false	Summon Merrow the Unicorn
+28	26	1280	9	40	true	false	Summon Aqua Cubic
+28	26	1299	2	52	true	false	Servitor Empowerment
+28	26	1300	3	40	true	false	Servitor Cure
+28	26	1301	1	62	true	false	Servitor Blessing
+28	26	1329	9	40	true	false	Mass Summon Aqua Cubic
+28	26	1332	10	56	true	false	Summon Seraphim the Unicorn
+28	26	1380	10	56	true	false	Betray
+28	26	1384	5	58	true	false	Mass Surrender to Water
+28	26	1403	1	56	true	false	Summon Friend
+28	26	1405	4	52	true	false	Divine Inspiration
+28	26	1547	3	44	true	false	Spirit Sharing
+28	26	1558	14	40	true	false	Dimension Spiral
