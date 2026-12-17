@@ -52,7 +52,7 @@ Scope: the existing personal `.buddy` companions in the pinned L2Hub High Five s
 - If a monster switches to the mage and a ready Dreadnought can intercept, stop repeating attacks against that monster and yield the threat while keeping distance.
 - If no tank can intercept, do not freeze indefinitely: the mage retains its normal self-defense/peel behavior.
 - The code identifies mage DD by the server's mage-class property, not by a hard-coded list of four class IDs. This also covers an additional mage DD template without requiring a code change.
-- The pinned public L2Hub persona file explicitly lists four personal mage DD templates (Archmage, Soultaker, Mystic Muse, Storm Screamer). If the server's fifth mage is a custom or summoner template, it is covered by the family check when it is marked as a personal DD; the current public persona file itself does not name that fifth template.
+- High Five's five main mage DD classes are Archmage, Soultaker, Mystic Muse, Storm Screamer and Dominator. The pinned public L2Hub persona file currently lists four personal mage DD templates (Archmage, Soultaker, Mystic Muse, Storm Screamer); Dominator is not named there yet. The implementation uses the server's mage-class property, so a Dominator personal DD receives the same class-family handling and its learned Arcane toggles.
 - Summoner classes keep the existing `PhantomSummoner` lifecycle for their servitors; they are not converted into ordinary nukers.
 
 ## Healer and Buffer
