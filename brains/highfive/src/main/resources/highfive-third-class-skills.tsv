@@ -168,3 +168,182 @@
 89	3	917	1	81	Final Secret
 89	3	921	1	76	Cursed Pierce
 89	3	995	1	83	Rush Impact
+89	3	328	1	76	Wisdom
+89	3	329	1	76	Health
+89	3	330	1	77	Skill Mastery
+89	3	339	1	78	Parry Stance
+89	3	347	1	78	Earthquake
+89	3	359	1	77	Eye of Hunter
+89	3	360	1	78	Eye of Slayer
+89	3	361	1	77	Shock Blast
+89	3	430	1	78	Master of Combat
+89	3	440	1	78	Braveheart
+89	3	457	1	80	Symbol of Honor
+89	3	755	1	82	Protection of Rune
+89	3	756	1	82	Protection of Elemental
+89	3	757	1	82	Protection of Alignment
+89	3	758	1	81	Fighters Will
+89	3	759	1	81	Archers Will
+89	3	767	1	81	Expose Weak Point
+89	3	774	1	83	Dread Pool
+89	3	917	1	81	Final Secret
+89	3	921	1	76	Cursed Pierce
+89	3	995	1	83	Rush Impact
+88	2	8	8	79	Sonic Focus
+88	2	328	1	76	Wisdom
+88	2	329	1	76	Health
+88	2	330	1	77	Skill Mastery
+88	2	340	1	77	Riposte Stance
+88	2	345	1	78	Sonic Rage
+88	2	359	1	77	Eye of Hunter
+88	2	360	1	78	Eye of Slayer
+88	2	430	1	78	Master of Combat
+88	2	440	1	78	Braveheart
+88	2	442	1	79	Sonic Barrier
+88	2	458	1	80	Symbol of Energy
+88	2	755	1	82	Protection of Rune
+88	2	756	1	82	Protection of Elemental
+88	2	757	1	82	Protection of Alignment
+88	2	758	1	81	Fighters Will
+88	2	759	1	81	Archers Will
+88	2	767	1	81	Expose Weak Point
+88	2	775	1	80	Weapon Blockade
+88	2	917	1	81	Final Secret
+88	2	919	1	83	Maximum Sonic Focus
+88	2	992	8	79	Sonic Mastery
+88	2	995	1	83	Rush Impact
+104	28	328	1	76	Wisdom
+104	28	331	1	77	Skill Mastery
+104	28	338	1	78	Arcane Agility
+104	28	435	1	78	Summon Lore
+104	28	755	1	82	Protection of Rune
+104	28	756	1	82	Protection of Elemental
+104	28	757	1	82	Protection of Alignment
+104	28	782	1	80	Summon Smart Cubic
+104	28	931	1	83	Spirit of the Unicorn
+104	28	934	1	76	Sigil Mastery
+104	28	945	1	81	Magician Will
+104	28	1347	1	77	Wizard Servitor
+104	28	1349	1	78	Final Servitor
+104	28	1350	1	76	Warrior Bane
+104	28	1407	1	79	Summon Magnus the Unicorn
+104	28	1424	1	80	Anti-Summoning Field
+104	28	1496	1	81	Servitor Barrier
+104	28	1497	1	81	Excessive Loyalty
+104	28	1498	1	81	Mutual Response
+104	28	1557	1	83	Servitor Share
+104	28	1558	24	76	Dimension Spiral
+105	30	328	1	76	Wisdom
+105	30	329	1	76	Health
+105	30	331	1	77	Skill Mastery
+105	30	336	1	78	Arcane Wisdom
+105	30	436	1	78	Divine Lore
+105	30	755	1	82	Protection of Rune
+105	30	756	1	82	Protection of Elemental
+105	30	757	1	82	Protection of Alignment
+105	30	926	1	76	Sigil Mastery
+105	30	945	1	81	Magician Will
+105	30	1353	1	77	Divine Protection
+105	30	1354	1	76	Arcane Protection
+105	30	1355	1	78	Prophecy of Water
+105	30	1359	1	77	Block Wind Walk
+105	30	1428	1	80	Mass Recharge
+105	30	1460	1	79	Mana Gain
+105	30	1506	1	83	Blessing of Eva
+105	30	1533	1	81	Enlightement
+105	30	1540	1	81	Turn Stone
+105	30	1550	1	76	Mass Cure Poison
+105	30	1552	1	76	Mass Vitalize
+105	30	1553	1	83	Chain Heal
+99	20	328	1	76	Wisdom
+99	20	329	1	76	Health
+99	20	335	1	76	Fortitude
+99	20	341	1	78	Touch of Life
+99	20	351	1	78	Magical Mirror
+99	20	352	1	77	Shield Bash
+99	20	368	1	77	Vengeance
+99	20	429	1	78	Knighthood
+99	20	454	1	80	Symbol of Defense
+99	20	527	1	79	Iron Shield
+99	20	528	1	79	Shield of Faith
+99	20	755	1	82	Protection of Rune
+99	20	756	1	82	Protection of Elemental
+99	20	757	1	82	Protection of Alignment
+99	20	758	1	81	Fighters Will
+99	20	759	1	81	Archers Will
+99	20	760	1	81	Anti-magic Armor
+99	20	766	1	81	Sixth Sense
+99	20	779	1	80	Summon Smart Cubic
+99	20	786	1	83	Evas Will
+99	20	787	1	83	Touch of Eva
+99	20	913	1	81	Deflect Magic
+99	20	984	25	76	Shield Strike
+99	20	985	1	83	Challenge for Fate
+133	129	328	1	76	Wisdom
+133	129	329	1	76	Health
+133	129	330	1	77	Skill Mastery
+133	129	538	1	79	Final Form
+133	129	755	1	82	Protection of Rune
+133	129	756	1	82	Protection of Elemental
+133	129	757	1	82	Protection of Alignment
+133	129	758	1	81	Fighters Will
+133	129	759	1	81	Archers Will
+133	129	766	1	81	Sixth Sense
+133	129	767	1	81	Expose Weak Point
+133	129	791	1	83	Lightning Shock
+133	129	939	1	78	Soul Rage
+133	129	1469	1	78	Leopold
+133	129	1512	1	77	Soul Vortex
+133	129	1513	1	79	Soul Vortex Extinction
+133	129	1515	1	80	Lightning Barrier
+133	129	1516	1	76	Soul Strike
+133	129	1532	1	81	Enlightement
+133	129	1554	1	81	Aura Blast
+133	129	1555	1	82	Aura Cannon
+133	129	1556	1	83	Arcane Shield
+117	55	328	1	76	Wisdom
+117	55	329	1	76	Health
+117	55	330	1	77	Skill Mastery
+117	55	339	1	78	Parry Stance
+117	55	340	1	77	Riposte Stance
+117	55	347	1	78	Earthquake
+117	55	348	1	76	Spoil Crush
+117	55	362	1	77	Armor Crush
+117	55	430	1	78	Master of Combat
+117	55	440	1	78	Braveheart
+117	55	456	1	80	Symbol of Resistance
+117	55	537	1	79	Spoil Bomb
+117	55	755	1	82	Protection of Rune
+117	55	756	1	82	Protection of Elemental
+117	55	757	1	82	Protection of Alignment
+117	55	758	1	81	Fighters Will
+117	55	759	1	81	Archers Will
+117	55	767	1	81	Expose Weak Point
+117	55	917	1	81	Final Secret
+117	55	923	1	81	Dual Dagger Mastery
+117	55	947	1	83	Lucky Strike
+117	55	997	25	76	Crushing Strike
+117	55	1560	1	83	Lucky Blow
+108	36	328	1	76	Wisdom
+108	36	330	1	77	Skill Mastery
+108	36	334	1	78	Focus Skill Mastery
+108	36	344	1	76	Lethal Blow
+108	36	355	1	78	Focus Death
+108	36	357	1	78	Focus Power
+108	36	358	1	77	Bluff
+108	36	432	1	78	Assassination
+108	36	447	1	79	Counterattack
+108	36	460	1	80	Symbol of the Assassin
+108	36	531	1	79	Critical Wound
+108	36	755	1	82	Protection of Rune
+108	36	756	1	82	Protection of Elemental
+108	36	757	1	82	Protection of Alignment
+108	36	758	1	81	Fighters Will
+108	36	759	1	81	Archers Will
+108	36	766	1	81	Sixth Sense
+108	36	767	1	81	Expose Weak Point
+108	36	770	1	83	Ghost Walking
+108	36	922	1	81	Hide
+108	36	923	1	81	Dual Dagger Mastery
+108	36	928	1	83	Dual Blow
+108	36	991	1	80	Throwing Dagger
