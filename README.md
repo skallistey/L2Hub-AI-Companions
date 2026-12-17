@@ -41,3 +41,6 @@ The High Five build is compiled against the already uploaded `libs/GameServer.ja
 - The alpha is not considered production-ready until the Dreadnought, mage, warrior, healer and buffer scenarios pass on a separate server copy.
 
 See [the class tactics audit](docs/HIGHFIVE_CLASS_TACTICS.md), [Alpha 0.3.0 notes](docs/ALPHA_0.3.0.md), [in-game test plan](tests/SHADOW_MODE_TEST_PLAN.md), and [JAR installer guide](installer/JAR_INSTALLER.md).
+## Full High Five profession coverage
+
+The complete design matrix for all 36 High Five third professions, including role assignments, class tactics, dynamic profile requirements and validation scenarios, is documented in [HIGHFIVE_ALL_PROFESSIONS_TACTICS.md](docs/HIGHFIVE_ALL_PROFESSIONS_TACTICS.md). This is the implementation specification; it does not claim that the full profession chooser is already shipped.
