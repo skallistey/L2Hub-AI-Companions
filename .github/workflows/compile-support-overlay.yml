@@ -6,6 +6,7 @@ on:
     paths:
       - "libs/**"
       - "integration/ct26_highfive/patches/**"
+      - "integration/ct26_highfive/apply_role_aware_combat.py"
       - "installer/install_jars.py"
       - ".github/workflows/compile-support-overlay.yml"
   workflow_dispatch:
@@ -75,8 +76,7 @@ jobs:
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0005-class-specific-auto-buffs.patch
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0006-personal-companion-class-combos.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0006-personal-companion-class-combos.patch
-          git apply --recount --check --directory=build/source -p1 integration/ct26_highfive/patches/0007-role-aware-combat.patch
-          git apply --recount --directory=build/source -p1 integration/ct26_highfive/patches/0007-role-aware-combat.patch
+          python3 integration/ct26_highfive/apply_role_aware_combat.py --source-root "build/source/${SOURCE_ROOT}"
           echo "Source commit: ${SOURCE_COMMIT}" > dist/BUILD-INFO.txt
           echo "Target: L2J Mobius CT 2.6 High Five" >> dist/BUILD-INFO.txt
           echo "Input: repository libs/GameServer.jar" >> dist/BUILD-INFO.txt
