@@ -510,7 +510,7 @@ def patch_outfit(path: Path) -> None:
 	private static List<Skill> prioritizeDreadnoughtAttacks(List<Skill> attacks)
 	{
 		// Polearm AoE first; retain the original class-combo order as fallback.
-		final int[] priority = { 36, 48, 361, 347, 995, 921, 920 }; // Whirlwind, Thunder Storm, Shock Blast, Earthquake, Rush Impact, combo attacks.
+		final int[] priority = { 361, 347, 995, 48, 36, 921, 920 }; // Whirlwind, Thunder Storm, Shock Blast, Earthquake, Rush Impact, combo attacks.
 		final List<Skill> ordered = new ArrayList<>();
 		for (int skillId : priority)
 		{
