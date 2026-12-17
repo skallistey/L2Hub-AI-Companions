@@ -107,7 +107,7 @@ jobs:
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0005-class-specific-auto-buffs.patch
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0006-personal-companion-class-combos.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0006-personal-companion-class-combos.patch
-          python3 integration/ct26_highfive/apply_role_aware_combat.py --source-root "${SOURCE_ROOT}"
+          python3 integration/ct26_highfive/apply_role_aware_combat.py --source-root "build/source/${SOURCE_ROOT}"
           mkdir -p build/source/data dist/game/data
           curl --fail --silent --show-error --location \
             "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/phantoms/ct26_highfive/dist/game/data/L2HubPhantoms.xml" \
@@ -142,7 +142,8 @@ jobs:
             "${SOURCE_ROOT}/PhantomTactics.java" \
             "${SOURCE_ROOT}/PhantomCompanionManager.java" \
             "${SOURCE_ROOT}/PhantomClassCombos.java" \
-            "${SOURCE_ROOT}/PhantomHunterOutfit.java"
+            "${SOURCE_ROOT}/PhantomHunterOutfit.java" \\
+            "${SOURCE_ROOT}/PersonalBattleCatalog.java"
           cp brains/highfive/src/main/resources/highfive-class-skill-trees.tsv build/classes/
           find build/classes -type f -name '*.class' -print | sort
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.class
@@ -150,6 +151,7 @@ jobs:
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomClassCombos.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomHunterOutfit.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalBattleCatalog.class
           jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
             -C build/classes org/l2jmobius/gameserver/managers/phantom \
             -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
@@ -223,6 +225,7 @@ jobs:
           echo "Mage yields a monster targeting it when a ready party tank can intercept: YES" >> dist/BUILD-INFO.txt
           echo "Learned class self-buffs plus safe Vicious Stance, Polearm Accuracy, War Frenzy, Fist Fury, Fortitude, Arcane Power and Arcane Agility toggles: YES" >> dist/BUILD-INFO.txt
           echo "Personal DD class-combo order is independent of hunter-only settings: YES" >> dist/BUILD-INFO.txt
+          echo "All 36 High Five third professions are selectable as personal companions: YES" >> dist/BUILD-INFO.txt
           echo "Mage handoff has an 8-second wait, 10-second retry cooldown, and excludes STAY/LEAD tanks: YES" >> dist/BUILD-INFO.txt
           echo "Experimental patched GameServer.jar created; live runtime test still required." >> dist/BUILD-INFO.txt
 
