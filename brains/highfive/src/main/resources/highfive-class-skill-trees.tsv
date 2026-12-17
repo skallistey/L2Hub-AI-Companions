@@ -915,3 +915,298 @@
 40	39	1297	6	40	true	false	Clear Mind
 40	39	1405	4	52	true	false	Divine Inspiration
 40	39	1417	5	58	true	false	Aura Flash
+27	26	146	45	40	true	false	Anti Magic
+27	26	164	3	48	true	false	Quick Recycle
+27	26	212	6	44	true	false	Fast HP Recovery
+27	26	213	8	40	true	false	Boost Mana
+27	26	228	3	40	true	false	Fast Spell Casting
+27	26	229	7	44	true	false	Fast Mana Recovery
+27	26	234	41	40	true	false	Robe Mastery
+27	26	249	42	40	true	false	Weapon Mastery
+27	26	285	27	40	true	false	Higher Mana Gain
+27	26	1047	4	40	true	false	Mana Regeneration
+27	26	1056	12	48	true	false	Cancellation
+27	26	1069	42	40	true	false	Sleep
+27	26	1071	14	40	true	false	Surrender To Water
+27	26	1072	5	44	true	false	Sleeping Cloud
+27	26	1164	19	40	true	false	Curse Weakness
+27	26	1169	14	40	true	false	Curse Fear
+27	26	1174	22	52	true	false	Frost Wall
+27	26	1182	3	40	true	false	Resist Aqua
+27	26	1183	4	44	true	false	Freezing Shackle
+27	26	1223	15	40	true	false	Surrender To Earth
+27	26	1231	28	40	true	false	Aura Flare
+27	26	1235	28	40	true	false	Hydro Blast
+27	26	1236	19	40	true	false	Frost Bolt
+27	26	1237	17	44	true	false	Ice Dagger
+27	26	1238	3	40	true	false	Freezing Skin
+27	26	1265	14	40	true	false	Solar Flare
+27	26	1275	14	40	true	false	Aura Bolt
+27	26	1286	1	66	true	false	Seed of Water
+27	26	1288	1	68	true	false	Aura Symphony
+27	26	1290	1	70	true	false	Blizzard
+27	26	1293	1	72	true	false	Elemental Symphony
+27	26	1295	9	58	true	false	Aqua Splash
+27	26	1297	6	40	true	false	Clear Mind
+27	26	1405	4	52	true	false	Divine Inspiration
+27	26	1417	5	58	true	false	Aura Flash
+21	19	15	52	40	true	false	Charm
+21	19	21	3	40	true	false	Poison Recovery
+21	19	58	55	40	true	false	Elemental Heal
+21	19	61	3	46	true	false	Cure Bleeding
+21	19	98	5	55	true	false	Sword Symphony
+21	19	102	16	40	true	false	Entangle
+21	19	123	3	40	true	false	Spirit Barrier
+21	19	147	51	40	true	false	M. Def.
+21	19	191	6	43	true	false	Focus Mind
+21	19	196	1	43	true	false	Divine Blade
+21	19	217	45	40	true	false	Sword/Blunt Weapon Mastery
+21	19	230	2	52	true	false	Sprint
+21	19	264	1	55	true	false	Song of Earth
+21	19	265	1	52	true	false	Song of Life
+21	19	266	1	58	true	false	Song of Water
+21	19	267	1	43	true	false	Song of Warding
+21	19	268	1	46	true	false	Song of Wind
+21	19	269	1	40	true	false	Song of Hunter
+21	19	270	1	49	true	false	Song of Invocation
+21	19	304	1	66	true	false	Song of Vitality
+21	19	305	1	74	true	false	Song of Vengeance
+21	19	306	1	62	true	false	Song of Flame Guard
+21	19	308	1	70	true	false	Song of Storm Guard
+21	19	402	10	55	true	false	Arrest
+21	19	407	10	55	true	false	Psycho Symphony
+21	19	986	15	40	true	false	Deadly Strike
+21	19	988	3	46	true	false	Battle Whisper
+21	19	1405	4	52	true	false	Divine Inspiration
+20	19	10	8	40	true	false	Summon Storm Cubic
+20	19	15	52	40	true	false	Charm
+20	19	18	37	40	true	false	Aura of Hate
+20	19	21	3	40	true	false	Poison Recovery
+20	19	28	49	40	true	false	Aggression
+20	19	58	55	40	true	false	Elemental Heal
+20	19	61	3	46	true	false	Cure Bleeding
+20	19	67	7	43	true	false	Summon Life Cubic
+20	19	102	16	40	true	false	Entangle
+20	19	107	9	58	true	false	Divine Aura
+20	19	110	2	46	true	false	Ultimate Defense
+20	19	112	4	43	true	false	Deflect Arrow
+20	19	123	3	40	true	false	Spirit Barrier
+20	19	143	2	43	true	false	Cubic Mastery
+20	19	147	51	40	true	false	M. Def.
+20	19	153	4	40	true	false	Shield Mastery
+20	19	191	6	43	true	false	Focus Mind
+20	19	197	2	40	true	false	Divine Armor
+20	19	217	45	40	true	false	Sword/Blunt Weapon Mastery
+20	19	230	2	52	true	false	Sprint
+20	19	232	52	40	true	false	Heavy Armor Mastery
+20	19	288	4	43	true	false	Guard Stance
+20	19	291	11	52	true	false	Final Fortress
+20	19	316	1	60	true	false	Aegis
+20	19	322	6	64	true	false	Shield Fortress
+20	19	400	10	55	true	false	Tribunal
+20	19	402	10	55	true	false	Arrest
+20	19	449	4	62	true	false	Summon Attractive Cubic
+20	19	812	1	40	true	false	Vanguard
+20	19	916	4	60	true	false	Shield Deflect Magic
+20	19	982	3	52	true	false	Combat Aura
+20	19	983	1	60	true	false	Patience
+20	19	984	15	40	true	false	Shield Strike
+20	19	1405	4	52	true	false	Divine Inspiration
+8	7	4	2	46	true	false	Dash
+8	7	11	12	49	true	false	Trick
+8	7	12	14	43	true	false	Switch
+8	7	27	14	40	true	false	Unlock
+8	7	30	37	40	true	false	Backstab
+8	7	51	1	52	true	false	Lure
+8	7	60	1	40	true	false	Fake Death
+8	7	96	6	49	true	false	Bleed
+8	7	106	14	43	true	false	Veil
+8	7	111	2	55	true	false	Ultimate Evasion
+8	7	137	3	40	true	false	Critical Chance
+8	7	148	8	40	true	false	Vital Force
+8	7	168	3	46	true	false	Boost Attack Speed
+8	7	169	2	43	true	false	Quick Step
+8	7	171	8	43	true	false	Esprit
+8	7	173	2	55	true	false	Acrobatics
+8	7	193	6	40	true	false	Critical Damage
+8	7	195	2	55	true	false	Boost Breath
+8	7	198	3	46	true	false	Boost Evasion
+8	7	209	45	40	true	false	Dagger Mastery
+8	7	221	1	40	true	false	Silent Move
+8	7	225	3	43	true	false	Acrobatic Move
+8	7	233	47	40	true	false	Light Armor Mastery
+8	7	263	37	40	true	false	Deadly Blow
+8	7	312	20	40	true	false	Vicious Stance
+8	7	409	10	55	true	false	Critical Blow
+8	7	411	3	58	true	false	Stealth
+8	7	412	10	55	true	false	Sand Bomb
+8	7	419	4	46	true	false	Summon Treasure Key
+8	7	453	1	60	true	false	Escape Shackle
+8	7	623	1	74	true	false	Find Trap
+8	7	624	1	74	true	false	Remove Trap
+8	7	820	1	74	false	true	Evasion Haste
+8	7	821	1	40	true	false	Shadow Step
+48	47	17	34	43	true	false	Force Burst
+48	47	35	28	49	true	false	Force Storm
+48	47	50	7	40	true	false	Focused Force
+48	47	54	49	40	true	false	Force Blaster
+48	47	81	3	55	true	false	Punch of Doom
+48	47	95	20	40	true	false	Cripple
+48	47	109	1	46	true	false	Ogre Spirit Totem
+48	47	168	3	46	true	false	Boost Attack Speed
+48	47	210	45	40	true	false	Fist Weapon Mastery
+48	47	222	1	43	true	false	Fury Fists
+48	47	233	47	40	true	false	Light Armor Mastery
+48	47	280	37	40	true	false	Burning Fist
+48	47	281	37	40	true	false	Soul Breaker
+48	47	282	1	40	true	false	Puma Spirit Totem
+48	47	284	40	40	true	false	Hurricane Assault
+48	47	292	1	68	true	false	Bison Spirit Totem
+48	47	298	1	62	true	false	Rabbit Spirit Totem
+48	47	319	2	40	true	false	Agile Movement
+48	47	420	3	58	true	false	Zealot
+48	47	423	3	58	true	false	Dark Form
+48	47	424	3	58	true	false	War Frenzy
+48	47	425	1	74	true	false	Hawk Spirit Totem
+48	47	461	2	60	true	false	Break Duress
+48	47	993	7	40	true	false	Focus Mastery
+48	47	994	1	40	true	false	Rush
+48	47	1405	4	52	true	false	Divine Inspiration
+52	50	146	45	40	true	false	Anti Magic
+52	50	164	3	48	true	false	Quick Recycle
+52	50	211	7	40	true	false	Boost HP
+52	50	212	6	44	true	false	Fast HP Recovery
+52	50	213	8	40	true	false	Boost Mana
+52	50	228	3	40	true	false	Fast Spell Casting
+52	50	229	7	44	true	false	Fast Mana Recovery
+52	50	250	42	40	true	false	Weapon Mastery
+52	50	251	45	40	true	false	Robe Mastery
+52	50	252	45	40	true	false	Light Armor Mastery
+52	50	253	43	40	true	false	Heavy Armor Mastery
+52	50	260	35	40	true	false	Hammer Crush
+52	50	927	14	40	true	false	Burning Chop
+52	50	1001	10	40	true	false	Soul Cry
+52	50	1002	3	44	true	false	Flame Chant
+52	50	1006	3	40	true	false	Chant of Fire
+52	50	1007	3	44	true	false	Chant of Battle
+52	50	1009	3	48	true	false	Chant of Shielding
+52	50	1092	19	40	true	false	Fear
+52	50	1095	5	40	true	false	Venom
+52	50	1097	20	40	true	false	Dreaming Spirit
+52	50	1102	6	44	true	false	Aura Sink
+52	50	1105	18	40	true	false	Madness
+52	50	1229	18	40	true	false	Chant of Life
+52	50	1244	4	40	true	false	Freezing Flame
+52	50	1245	14	40	true	false	Steal Essence
+52	50	1251	2	48	true	false	Chant of Fury
+52	50	1252	3	40	true	false	Chant of Evasion
+52	50	1253	3	44	true	false	Chant of Rage
+52	50	1284	3	62	true	false	Chant of Revenge
+52	50	1308	3	40	true	false	Chant of Predator
+52	50	1309	3	48	true	false	Chant of Eagle
+52	50	1310	4	44	true	false	Chant of Vampire
+52	50	1390	3	58	true	false	War Chant
+52	50	1391	3	58	true	false	Earth Chant
+52	50	1405	4	52	true	false	Divine Inspiration
+52	50	1517	1	70	false	true	Chant of Combat
+52	50	1518	1	72	false	true	Chant of Critical Attack
+52	50	1519	1	74	false	true	Chant of Blood Awakening
+52	50	1535	1	72	false	true	Chant of Movement
+52	50	1562	2	44	true	false	Chant of Berserker
+14	11	10	8	40	true	false	Summon Storm Cubic
+14	11	143	2	44	true	false	Cubic Mastery
+14	11	146	45	40	true	false	Anti Magic
+14	11	164	3	48	true	false	Quick Recycle
+14	11	212	6	44	true	false	Fast HP Recovery
+14	11	213	8	40	true	false	Boost Mana
+14	11	228	3	40	true	false	Fast Spell Casting
+14	11	229	7	44	true	false	Fast Mana Recovery
+14	11	234	41	40	true	false	Robe Mastery
+14	11	249	42	40	true	false	Weapon Mastery
+14	11	258	33	40	true	false	Light Armor Mastery
+14	11	1111	18	40	true	false	Summon Kat the Cat
+14	11	1126	34	40	true	false	Servitor Recharge
+14	11	1127	45	40	true	false	Servitor Heal
+14	11	1139	2	44	true	false	Servitor Magic Shield
+14	11	1140	3	40	true	false	Servitor Physical Shield
+14	11	1141	2	44	true	false	Servitor Haste
+14	11	1144	2	48	true	false	Servitor Wind Walk
+14	11	1225	18	40	true	false	Summon Mew the Cat
+14	11	1262	5	40	true	false	Transfer Pain
+14	11	1276	14	40	true	false	Summon Kai the Cat
+14	11	1279	9	40	true	false	Summon Binding Cubic
+14	11	1299	2	52	true	false	Servitor Empowerment
+14	11	1300	3	40	true	false	Servitor Cure
+14	11	1301	1	62	true	false	Servitor Blessing
+14	11	1328	8	40	true	false	Mass Summon Storm Cubic
+14	11	1331	10	56	true	false	Summon Feline Queen
+14	11	1380	10	56	true	false	Betray
+14	11	1383	5	58	true	false	Mass Surrender to Fire
+14	11	1386	10	56	true	false	Arcane Disruption
+14	11	1403	1	56	true	false	Summon Friend
+14	11	1405	4	52	true	false	Divine Inspiration
+14	11	1547	3	44	true	false	Spirit Sharing
+14	11	1558	14	40	true	false	Dimension Spiral
+3	1	36	37	40	true	false	Whirlwind
+3	1	48	37	40	true	false	Thunder Storm
+3	1	80	1	52	true	false	Detect Beast Weakness
+3	1	87	1	40	true	false	Detect Animal Weakness
+3	1	88	1	58	true	false	Detect Dragon Weakness
+3	1	104	1	46	true	false	Detect Plant Weakness
+3	1	116	14	43	true	false	Howl
+3	1	121	6	40	true	false	Battle Roar
+3	1	130	2	46	true	false	Thrill Fight
+3	1	181	1	55	true	false	Revival
+3	1	211	10	43	true	false	Boost HP
+3	1	212	8	40	true	false	Fast HP Recovery
+3	1	216	45	40	true	false	Polearm Mastery
+3	1	227	50	40	true	false	Light Armor Mastery
+3	1	231	50	40	true	false	Heavy Armor Mastery
+3	1	286	3	43	true	false	Provoke
+3	1	287	3	49	true	false	Lionheart
+3	1	290	14	43	true	false	Final Frenzy
+3	1	312	20	40	true	false	Vicious Stance
+3	1	317	5	40	true	false	Focus Attack
+3	1	320	10	66	true	false	Wrath
+3	1	421	5	58	true	false	Fell Swoop
+3	1	422	3	58	true	false	Polearm Accuracy
+3	1	424	3	58	true	false	War Frenzy
+3	1	452	5	55	true	false	Shock Stomp
+3	1	920	37	40	true	false	Power Crush
+3	1	994	1	40	true	false	Rush
+3	1	1405	4	52	true	false	Divine Inspiration
+57	56	13	1	49	true	false	Summon Siege Golem
+57	56	25	9	43	true	false	Summon Mechanic Golem
+57	56	34	3	46	true	false	Bandage
+57	56	36	37	40	true	false	Whirlwind
+57	56	148	8	40	true	false	Vital Force
+57	56	150	3	46	true	false	Weight Limit
+57	56	172	9	43	true	false	Create Item
+57	56	190	37	40	true	false	Fatal Strike
+57	56	205	45	40	true	false	Sword/Blunt Weapon Mastery
+57	56	211	10	43	true	false	Boost HP
+57	56	212	8	40	true	false	Fast HP Recovery
+57	56	216	45	40	true	false	Polearm Mastery
+57	56	227	50	40	true	false	Light Armor Mastery
+57	56	231	50	40	true	false	Heavy Armor Mastery
+57	56	248	5	40	true	false	Crystallize
+57	56	260	37	40	true	false	Hammer Crush
+57	56	299	1	58	true	false	Summon Wild Hog Cannon
+57	56	301	5	58	true	false	Summon Big Boom
+57	56	320	10	66	true	false	Wrath
+57	56	422	3	58	true	false	Polearm Accuracy
+57	56	424	3	58	true	false	War Frenzy
+57	56	448	1	68	true	false	Summon Swoop Cannon
+57	56	822	3	40	true	false	Repair Golem
+57	56	823	3	43	true	false	Strengthen Golem
+57	56	824	3	40	true	false	Golem Reinforcement
+57	56	825	1	49	true	false	Sharp Edge
+57	56	826	1	49	true	false	Spike
+57	56	827	1	49	true	false	Restring
+57	56	828	1	46	true	false	Case Harden
+57	56	829	1	46	true	false	Hard Tanning
+57	56	830	1	46	true	false	Embroider
+57	56	831	1	52	true	false	Summon Merchant Golem
+57	56	994	1	40	true	false	Rush
+57	56	1405	4	52	true	false	Divine Inspiration
+57	56	1561	5	40	true	false	Battle Cry
