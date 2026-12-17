@@ -108,7 +108,7 @@ jobs:
           jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
             -C build/classes org/l2jmobius/gameserver/managers/phantom
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
-          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos; do
+          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit; do
             javap -classpath "dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar:libs/GameServer.jar" \
               -public "${PACKAGE}.${CLASS}" > "dist/COMPILED-${CLASS}-API.txt"
             diff -u "build/original-${CLASS}-api.txt" "dist/COMPILED-${CLASS}-API.txt"
@@ -215,7 +215,7 @@ jobs:
             dist/GameServer-patched-experimental.jar
             dist/BUILD-INFO.txt
             dist/COMPILED-*-API.txt
-            dist/L2Hub-AI-Companions-HighFive-0.2.0-alpha.zip
+            dist/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip
           if-no-files-found: error
 
   windows-ready-package:
@@ -237,10 +237,10 @@ jobs:
           python -m pip install --upgrade pyinstaller
           python -m PyInstaller --onefile --noconsole --clean --name L2Hub-AI-Companions-Installer installer/install_jars.py
           if (!(Test-Path "dist/L2Hub-AI-Companions-Installer.exe")) { throw "Installer EXE was not created." }
-          if (!(Test-Path "incoming/L2Hub-AI-Companions-HighFive-0.2.0-alpha.zip")) { throw "Verified High Five package is missing." }
+          if (!(Test-Path "incoming/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip")) { throw "Verified High Five package is missing." }
           New-Item -ItemType Directory -Force release | Out-Null
           Copy-Item "dist/L2Hub-AI-Companions-Installer.exe" "release/"
-          Copy-Item "incoming/L2Hub-AI-Companions-HighFive-0.2.0-alpha.zip" "release/"
+          Copy-Item "incoming/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip" "release/"
           @'
           L2Hub AI Companions — High Five Alpha 0.3.0
 
@@ -248,7 +248,7 @@ jobs:
           2. Run L2Hub-AI-Companions-Installer.exe.
           3. Choose Yes to install, or No to roll back.
           4. Select the L2Hub HOME folder (the folder containing profiles and servers).
-          5. For installation, select L2Hub-AI-Companions-HighFive-0.2.0-alpha.zip.
+          5. For installation, select L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip.
           6. Read the preview and confirm only if it names the intended High Five server.
 
           The installer changes only servers/ct26_highfive/server/libs/GameServer.jar.
@@ -266,6 +266,6 @@ jobs:
           name: highfive-ready-to-download-windows
           path: |
             release/L2Hub-AI-Companions-Installer.exe
-            release/L2Hub-AI-Companions-HighFive-0.2.0-alpha.zip
+            release/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip
             release/README-FIRST.txt
           if-no-files-found: error
