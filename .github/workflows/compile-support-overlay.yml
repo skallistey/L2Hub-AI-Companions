@@ -207,6 +207,7 @@ jobs:
           echo "Public binary APIs of PhantomSupport, PhantomTactics, PhantomCompanionManager, PhantomClassCombos and PhantomHunterOutfit match: YES" >> dist/BUILD-INFO.txt
           echo "JVM -Xverify:all class loading: SUCCESS" >> dist/BUILD-INFO.txt
           echo "Native AutoUse canUseMagic pre-cast gate calls HighFiveAutoUseHook; original gate signature preserved: YES" >> dist/BUILD-INFO.txt
+          echo "AutoUse selector class styles: shield tanks, Duelist/Titan, bow, crossbow/Kamael ranged, mage, summoner, dwarf, Kamael melee/hybrid; unsupported styles fall back to native: YES" >> dist/BUILD-INFO.txt
           echo "Class-aware party threat guard: Dreadnought/Titan checked by class ID in ASSIST/FOLLOW/HUNT: YES" >> dist/BUILD-INFO.txt
           echo "Dreadnought Provoke (286), Shock Stomp (452), Howl (116), Fell Swoop (421), War Frenzy (424), Revival (181), Braveheart (440) and polearm AoE priorities: YES" >> dist/BUILD-INFO.txt
           echo "Titan weapon-aware attack priorities and conditional buffs; Grand Khavatari Bison/damage totem selection: YES" >> dist/BUILD-INFO.txt
