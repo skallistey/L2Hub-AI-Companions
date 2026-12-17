@@ -299,9 +299,9 @@ public final class HighFiveProfessionBrainTest
         check(stayEnvironment.action==HighFiveEnvironmentAwareness.Action.HOLD_POSITION,
             "STAY overrides environment and threat observations");
 
-        var environmentOwnerUnavailable = HighFiveEnvironmentAwareness.evaluate(new HighFiveEnvironmentAwareness.Snapshot(
+        var envAwarenessOwnerMissing = HighFiveEnvironmentAwareness.evaluate(new HighFiveEnvironmentAwareness.Snapshot(
             HighFiveProfessionBrain.Mode.ASSIST,false,false,0,List.of(),List.of()));
-        check(environmentOwnerUnavailable.action==HighFiveEnvironmentAwareness.Action.WAIT_FOR_OWNER,
+        check(envAwarenessOwnerMissing.action==HighFiveEnvironmentAwareness.Action.WAIT_FOR_OWNER,
             "environment evaluator does not roam while owner is unavailable");
 
         var mobOutsideAggro = HighFiveEnvironmentAwareness.evaluate(new HighFiveEnvironmentAwareness.Snapshot(
