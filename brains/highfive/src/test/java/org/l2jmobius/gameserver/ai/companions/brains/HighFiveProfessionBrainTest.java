@@ -58,8 +58,7 @@ public final class HighFiveProfessionBrainTest
         }
         var liveTankSkills = new MutableSkillState();
         liveTankSkills.learned.add(28); // Aggression
-        var tankContextBuilder = HighFiveProfessionBrain.Context.builder().threats(false,true,false,true);
-        HighFiveSkillResolver.populateContext(90, liveTankSkills, tankContextBuilder);
+        var tankContextBuilder = HighFiveProfessionBrain.Context.builder().threats(false,true,false,true).liveSkills(90, liveTankSkills);
         var tankOnCooldown = HighFiveProfessionBrain.decide(90, tankContextBuilder.build());
         check(tankOnCooldown.stream().noneMatch(i -> i.ability == HighFiveProfessionBrain.Ability.HATE_SINGLE),
             "learned tank skill on cooldown is not offered as executable");
@@ -74,8 +73,7 @@ public final class HighFiveProfessionBrainTest
         check(HighFiveSkillResolver.resolveReadySkillId(999, HighFiveProfessionBrain.Ability.HATE_SINGLE, liveTankSkills).isEmpty(),
             "unknown profession cannot resolve a skill");
         var nativeOnly = new MutableSkillState();
-        var nativeBuilder = HighFiveProfessionBrain.Context.builder();
-        HighFiveSkillResolver.populateContext(88, nativeOnly, nativeBuilder);
+        var nativeBuilder = HighFiveProfessionBrain.Context.builder().liveSkills(88, nativeOnly);
         check(HighFiveProfessionBrain.decide(88, nativeBuilder.build()).stream()
             .noneMatch(i -> i.ability == HighFiveProfessionBrain.Ability.MAGIC_NUKE),
             "unlearned magic candidates are not exposed to the profession brain");
