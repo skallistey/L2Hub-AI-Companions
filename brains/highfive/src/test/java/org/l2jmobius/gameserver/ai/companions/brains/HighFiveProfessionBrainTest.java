@@ -1,6 +1,7 @@
 package org.l2jmobius.gameserver.ai.companions.brains;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public final class HighFiveProfessionBrainTest
@@ -68,6 +69,18 @@ public final class HighFiveProfessionBrainTest
         var daggerFinish = HighFiveProfessionBrain.decide(93, HighFiveProfessionBrain.Context.builder()
             .focus(true,true).targetHp(15).ready(HighFiveProfessionBrain.Ability.DAGGER_FINISHER).build());
         check(daggerFinish.get(0).ability == HighFiveProfessionBrain.Ability.DAGGER_FINISHER, "dagger uses finisher on weakened target");
+
+        var healerThreat = new HighFiveTargetSelector.Candidate(10,true,true,false,true,false,false,false,false,500);
+        var markedBoss = new HighFiveTargetSelector.Candidate(20,true,false,false,false,true,true,true,false,1000);
+        var ordinary = new HighFiveTargetSelector.Candidate(30,true,false,false,false,false,false,false,false,100);
+        var rankedTank = HighFiveTargetSelector.rank(90,List.of(markedBoss,ordinary,healerThreat));
+        check(rankedTank.get(0).objectId == 10, "tank prioritizes an enemy attacking the healer over the owner's mark");
+        var rankedDamage = HighFiveTargetSelector.rank(88,List.of(ordinary,markedBoss,healerThreat));
+        check(rankedDamage.get(0).objectId == 20, "damage class respects owner's marked target");
+        var rankedSupport = HighFiveTargetSelector.rank(97,List.of(healerThreat,markedBoss));
+        check(rankedSupport.isEmpty(), "healer does not independently acquire damage targets");
+        var ineligible = new HighFiveTargetSelector.Candidate(40,false,true,true,true,true,true,true,true,0);
+        check(HighFiveTargetSelector.rank(90,List.of(ineligible)).isEmpty(), "ineligible targets are always excluded");
 
         System.out.println("PASS: " + profiles.size() + " profession profiles and all tactical smoke tests.");
     }
