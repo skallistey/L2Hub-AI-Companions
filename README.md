@@ -27,7 +27,7 @@ Alpha 0.3.0 focuses on the actual class behaviors:
 - Mage DD companions stop continuing their attack against a monster currently attacking them when a ready Dreadnought can intercept it.
 - Threat selection prioritizes party mages/support members before other fighters.
 - Duelist and Grand Khavatari companions prepare their force-charge buff and charge-consuming attack skills even when the hunter-only combat-fixes setting is disabled.
-- Class self-buffs are added only when the companion has learned the skill. Titan's conditional buffs are left to their native HP/CP conditions. Grand Khavatari selects one totem at a time and prefers Bison when its low-HP condition is met.
+- Class self-buffs are added only when the companion has learned the skill. Warrior and mage toggles use combat, weapon, HP and MP safety conditions. Titan's conditional buffs are left to their native HP/CP conditions. Grand Khavatari selects one totem at a time and prefers Bison when its low-HP condition is met.
 - Mage self-enhancement setup is class-family based rather than hard-coded to only four mage class IDs, so additional mage DD professions are not silently excluded.
 - Existing healer and buffer controllers remain separate from damage rotations.
 
