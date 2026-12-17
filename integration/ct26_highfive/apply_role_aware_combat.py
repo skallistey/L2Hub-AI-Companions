@@ -359,7 +359,8 @@ def patch_tactics(path: Path) -> None:
 				addCompanionAutoBuff(player, 360); // Eye of Slayer.
 				break;
 			case 89: // Dreadnought.
-				addCompanionAutoBuff(player, 78); // War Cry.
+				addCompanionAutoBuff(player, 78); // War Cry, if learned.
+				addCompanionAutoBuff(player, 121); // Battle Roar: max HP increase and emergency self-heal.
 				addCompanionAutoBuff(player, 360); // Eye of Slayer.
 				addCompanionAutoBuff(player, 421); // Fell Swoop extends polearm AoE target count.
 				break;
