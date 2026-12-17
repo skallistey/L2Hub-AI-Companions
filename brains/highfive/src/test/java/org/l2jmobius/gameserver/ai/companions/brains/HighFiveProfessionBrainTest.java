@@ -24,6 +24,7 @@ public final class HighFiveProfessionBrainTest
         check(HighFiveProfessionSkillProfile.canLearnFromForgottenScroll(88, 919), "Maximum Sonic Focus is Forgotten Scroll-learned");
         check(!HighFiveProfessionSkillProfile.canLearnFromTrainer(88, 919), "Maximum Sonic Focus is not a trainer skill");
         check(HighFiveProfessionSkillProfile.minimumLearnLevel(88, 919) == 83, "Maximum Sonic Focus learn level is 83");
+        check(HighFiveProfessionSkillProfile.find(88, 919).orElseThrow().skillName().equals("Maximum Sonic Focus"), "skill profile preserves the exact High Five name");
         check(HighFiveProfessionSkillProfile.maximumSkillLevel(88, 8) == 8, "Duelist Sonic Focus max skill level is 8");
         check(HighFiveProfessionSkillProfile.hasClassSkill(90, 353), "Phoenix Knight has Shield Slam");
         check(!HighFiveProfessionSkillProfile.hasClassSkill(90, 352), "Phoenix Knight does not get Eva Templar Shield Bash");
