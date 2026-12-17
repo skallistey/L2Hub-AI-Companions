@@ -203,14 +203,111 @@ def patch_tactics(path: Path) -> None:
 	}"""
     source = replace_method(source, "private static boolean taunt(Player tank, long now)", taunt + helpers, "Dreadnought threat routine")
 
-    old_yield = r"""				final Skill aura = usable(member, AURA_OF_HATE);
-				final Skill single = usable(member, AGGRESSION);
-				if (((aura != null) && (member.calculateDistance2D(monster) <= AURA_RANGE)) || (single != null))"""
-    new_yield = r"""				final Skill aura = usable(member, AURA_OF_HATE);
+    source = replace_once(
+        source,
+        "private static final Map<Integer, Long> LAST_NOTE = new ConcurrentHashMap<>();",
+        "private static final Map<Integer, Long> LAST_NOTE = new ConcurrentHashMap<>();\\n"
+        + "\\tprivate static final long TANK_YIELD_WAIT = 8000;\\n"
+        + "\\tprivate static final long TANK_YIELD_RETRY_GAP = 10000;\\n"
+        + "\\tprivate static final Map<Integer, Long> TANK_YIELD_START = new ConcurrentHashMap<>();\\n"
+        + "\\tprivate static final Map<Integer, Integer> TANK_YIELD_TARGET = new ConcurrentHashMap<>();\\n"
+        + "\\tprivate static final Map<Integer, Long> TANK_YIELD_RETRY = new ConcurrentHashMap<>();",
+        "Mage handoff timeout state",
+    )
+    yield_method = r"""
+	static boolean yieldMageForTank(Player mage, long now)
+	{
+		if (mage.isDead() || mage.isCastingNow() || mage.isSitting() || !mage.isMageClass() || !mage.isInParty() || !PhantomManager.getInstance().isPhantom(mage))
+		{
+			return false;
+		}
+		final PhantomTemplate mageTemplate = PhantomData.getInstance().getTemplate(mage.getName());
+		if ((mageTemplate == null) || mageTemplate.isHunter() || mageTemplate.isReaper() || PhantomSupport.isSupport(mageTemplate))
+		{
+			return false;
+		}
+
+		final int mageId = mage.getObjectId();
+		boolean foundThreat = false;
+		for (Monster monster : World.getVisibleObjectsInRange(mage, Monster.class, THREAT_RANGE))
+		{
+			if (monster.isAlikeDead() || !monster.isInCombat() || (PhantomHunterOutfit.victimOf(monster) != mage))
+			{
+				continue;
+			}
+			foundThreat = true;
+
+			boolean tankReady = false;
+			for (Player member : mage.getParty().getMembers())
+			{
+				if ((member == mage) || member.isDead() || (member.calculateDistance2D(mage) > GUARD_RANGE))
+				{
+					continue;
+				}
+				final int classId = member.getPlayerClass().getId();
+				final PhantomTemplate memberTemplate = PhantomManager.getInstance().isPhantom(member) ? PhantomData.getInstance().getTemplate(member.getName()) : null;
+				final boolean configuredTank = (memberTemplate != null) && (memberTemplate.getRole() == PhantomTemplate.Role.TANK);
+				if ((classId != 89) && (classId != 113) && !configuredTank)
+				{
+					continue;
+				}
+				final Skill aura = usable(member, AURA_OF_HATE);
 				final Skill single = usable(member, AGGRESSION);
 				final Skill provoke = usable(member, PROVOKE);
-				if ((provoke != null) || ((aura != null) && (member.calculateDistance2D(monster) <= AURA_RANGE)) || (single != null))"""
-    source = replace_once(source, old_yield, new_yield, "Mage tank-readiness check")
+				if ((provoke != null) || ((aura != null) && (member.calculateDistance2D(monster) <= AURA_RANGE)) || (single != null))
+				{
+					tankReady = true;
+					break;
+				}
+			}
+			if (!tankReady)
+			{
+				TANK_YIELD_START.remove(mageId);
+				TANK_YIELD_TARGET.remove(mageId);
+				TANK_YIELD_RETRY.remove(mageId);
+				return false;
+			}
+
+			final int monsterId = monster.getObjectId();
+			final Integer previousTarget = TANK_YIELD_TARGET.get(mageId);
+			if ((previousTarget == null) || (previousTarget.intValue() != monsterId))
+			{
+				TANK_YIELD_TARGET.put(mageId, monsterId);
+				TANK_YIELD_START.put(mageId, now);
+				TANK_YIELD_RETRY.remove(mageId);
+			}
+			else
+			{
+				if (TANK_YIELD_RETRY.getOrDefault(mageId, 0L) > now)
+				{
+					return false;
+				}
+				final long started = TANK_YIELD_START.getOrDefault(mageId, now);
+				if ((now - started) >= TANK_YIELD_WAIT)
+				{
+					TANK_YIELD_RETRY.put(mageId, now + TANK_YIELD_RETRY_GAP);
+					TANK_YIELD_START.remove(mageId);
+					note(mage, "resumes fighting " + monster.getName() + " because the tank did not take aggro", now);
+					return false;
+				}
+			}
+
+			mage.abortAttack();
+			mage.setTarget(null);
+			mage.getAI().setIntentionActive();
+			away(mage, monster, now);
+			note(mage, "yields " + monster.getName() + " to the party tank", now);
+			return true;
+		}
+		if (!foundThreat)
+		{
+			TANK_YIELD_START.remove(mageId);
+			TANK_YIELD_TARGET.remove(mageId);
+			TANK_YIELD_RETRY.remove(mageId);
+		}
+		return false;
+	}"""
+    source = replace_method(source, "static boolean yieldMageForTank(Player mage, long now)", yield_method, "Mage threat handoff with timeout")
 
     buff_method = r"""
 	static void configureCompanionClassBuffs(Player player, PhantomTemplate template)
