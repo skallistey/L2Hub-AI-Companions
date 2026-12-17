@@ -48,6 +48,38 @@ public final class HighFiveProfessionBrainTest
             }
         }
 
+        // Runtime skill bridge: class eligibility, actual learning and cooldown are independent gates.
+        final class MutableSkillState implements HighFiveSkillResolver.SkillState
+        {
+            private final Set<Integer> learned = new HashSet<>();
+            private final Set<Integer> ready = new HashSet<>();
+            public boolean isLearned(int id) { return learned.contains(id); }
+            public boolean isReady(int id) { return ready.contains(id); }
+        }
+        var liveTankSkills = new MutableSkillState();
+        liveTankSkills.learned.add(28); // Aggression
+        var tankContextBuilder = HighFiveProfessionBrain.Context.builder().threats(false,true,false,true);
+        HighFiveSkillResolver.populateContext(90, liveTankSkills, tankContextBuilder);
+        var tankOnCooldown = HighFiveProfessionBrain.decide(90, tankContextBuilder.build());
+        check(tankOnCooldown.stream().noneMatch(i -> i.ability == HighFiveProfessionBrain.Ability.HATE_SINGLE),
+            "learned tank skill on cooldown is not offered as executable");
+        liveTankSkills.ready.add(28);
+        check(HighFiveSkillResolver.resolveReadySkillId(90, HighFiveProfessionBrain.Ability.HATE_SINGLE, liveTankSkills).orElse(-1) == 28,
+            "tank resolves its actually learned and ready Aggression skill ID");
+        check(!HighFiveSkillResolver.canExecute(94, 28, liveTankSkills),
+            "mage cannot execute a tank-only skill even if the runtime reports it learned");
+        liveTankSkills.ready.remove(28);
+        check(!HighFiveSkillResolver.canExecute(90, 28, liveTankSkills),
+            "cast-time revalidation rejects a skill that entered cooldown after planning");
+        check(HighFiveSkillResolver.resolveReadySkillId(999, HighFiveProfessionBrain.Ability.HATE_SINGLE, liveTankSkills).isEmpty(),
+            "unknown profession cannot resolve a skill");
+        var nativeOnly = new MutableSkillState();
+        var nativeBuilder = HighFiveProfessionBrain.Context.builder();
+        HighFiveSkillResolver.populateContext(88, nativeOnly, nativeBuilder);
+        check(HighFiveProfessionBrain.decide(88, nativeBuilder.build()).stream()
+            .noneMatch(i -> i.ability == HighFiveProfessionBrain.Ability.MAGIC_NUKE),
+            "unlearned magic candidates are not exposed to the profession brain");
+
         var profiles = HighFiveProfessionBrain.profiles();
         check(profiles.size() == 36, "exactly 36 High Five third professions");
         Set<Integer> ids = new HashSet<>();
