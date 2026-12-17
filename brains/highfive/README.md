@@ -25,7 +25,7 @@ javac -encoding UTF-8 -d build/brains $(find brains/highfive/src -name '*.java')
 java -cp build/brains org.l2jmobius.gameserver.ai.companions.brains.HighFiveProfessionBrainTest
 ```
 
-The test is a dependency-free suite. It verifies all 36 unique classes and representative healer, tank, mage, archer, spoiler, mode and fallback decisions, including low-HP Titan defence, mutually exclusive Grand Khavatari totems, weakened-target finishers, Dreadnought AoE gating and role-aware target ranking. GitHub Actions compiled the module with Java 17 and all smoke tests passed: [run #1](https://github.com/skallistey/L2Hub-AI-Companions/actions/runs/49983863984).
+The test is a dependency-free suite. It verifies all 36 unique classes and representative healer, tank, mage, archer, spoiler, mode and fallback decisions, including low-HP Titan defence, mutually exclusive Grand Khavatari totems, weakened-target finishers, Dreadnought AoE gating and role-aware target ranking, owner/leash/formation handling, critical-health retreat and low-MP recovery. GitHub Actions compiled the module with Java 17 and all smoke tests passed: [run #1](https://github.com/skallistey/L2Hub-AI-Companions/actions/runs/49983863984).
 
 ## Target selection
 
@@ -34,6 +34,10 @@ The test is a dependency-free suite. It verifies all 36 unique classes and repre
 ## Current stage
 
 Implemented policy paths cover shield tanks, Dreadnought's hybrid frontline control, melee DD, polearm/fist fighters, bow/crossbow ranged DD, dagger DD, mage DD, summoners, healers, buffers, songs, dances, dwarf spoiler/sweep and Kamael branches. Contextual gates now include nearby-enemy counts for AoE, target HP for finishers, conservative HP/MP thresholds for toggles, Titan low-health defence, and mutually exclusive Grand Khavatari totem selection. These remain symbolic intents: the future adapter must validate actual skill prerequisites, weapon requirements, transformations, charges, cooldowns and server-side conditions. The engine returns a priority-ordered list so the runtime adapter can choose the first currently executable action.
+
+## Group survival and formation
+
+`HighFiveCombatSituationPlanner` evaluates group-level safety before a profession rotation. It enforces STAY, prevents roaming while the owner is unavailable, applies a configurable leash, avoids pulling a tank/frontliner away from a threatened party, allows safe regrouping for damage roles, and adds critical-HP / exhausted-MP safeguards. The planner only emits intents from a supplied snapshot; movement, disengagement, recovery and threat facts must be validated by the future L2Hub adapter.
 
 ## Not yet integrated
 
