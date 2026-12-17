@@ -46,5 +46,10 @@ All notable changes to **L2Hub AI Companions** are documented here.
 - No visible UI or active new combat behavior.
 
 ## Unreleased
+
+### Added
+- `HighFiveSkillResolver` bridges symbolic profession tactics to concrete High Five skill IDs using the inherited class-skill tree and each companion's actual learned-skill/reuse snapshot.
+- Cast-time revalidation rejects skills that are not part of the profession tree, are not catalogued, are not actually learned, or have entered cooldown since tactical planning.
+- Dependency-free tests cover class mismatch, learned-but-cooling-down skills, ready skill ID resolution and stale readiness rejection.
 - Further class-specific target selection and situational AoE rotations.
 - Expanded support-role behavior only where the original healer/buffer controllers have verified gaps.
