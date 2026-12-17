@@ -40,7 +40,7 @@ class CompanionRosterTests(unittest.TestCase):
         source = "<list>" + "".join(templates) + "</list>"
         result = ROSTER.transform_xml(source)
         emitted = {}
-        for opening in re.findall(r'<phantom\\b[^>]*>', result):
+        for opening in re.findall(r'<phantom\b[^>]*>', result):
             attrs = ROSTER.attrs(opening)
             chain = tuple(map(int, attrs["classes"].split(",")))
             class_id = chain[-1]
