@@ -82,6 +82,44 @@ public final class HighFiveProfessionBrainTest
         var ineligible = new HighFiveTargetSelector.Candidate(40,false,true,true,true,true,true,true,true,0);
         check(HighFiveTargetSelector.rank(90,List.of(ineligible)).isEmpty(), "ineligible targets are always excluded");
 
+        var staySituation = HighFiveCombatSituationPlanner.evaluate(90,
+            HighFiveCombatSituationPlanner.Situation.builder().mode(HighFiveProfessionBrain.Mode.STAY)
+                .ownerAlive(false).ownerDistance(9000).build());
+        check(staySituation.get(0).action == HighFiveCombatSituationPlanner.Action.HOLD_POSITION,
+            "STAY overrides owner and regroup rules");
+
+        var ownerUnavailable = HighFiveCombatSituationPlanner.evaluate(88,
+            HighFiveCombatSituationPlanner.Situation.builder().ownerAlive(false).inCombat(true).build());
+        check(ownerUnavailable.get(0).action == HighFiveCombatSituationPlanner.Action.WAIT_FOR_OWNER,
+            "companion does not roam when owner is unavailable");
+
+        var tankHolds = HighFiveCombatSituationPlanner.evaluate(90,
+            HighFiveCombatSituationPlanner.Situation.builder().ownerDistance(5000).leashDistance(2500)
+                .inCombat(true).threats(false,true,true).build());
+        check(tankHolds.get(0).action == HighFiveCombatSituationPlanner.Action.HOLD_FOR_PARTY,
+            "tank does not abandon threatened party to chase owner");
+
+        var ddRegroups = HighFiveCombatSituationPlanner.evaluate(88,
+            HighFiveCombatSituationPlanner.Situation.builder().ownerDistance(5000).leashDistance(2500)
+                .inCombat(true).safeToDisengage(true).build());
+        check(ddRegroups.get(0).action == HighFiveCombatSituationPlanner.Action.DISENGAGE_AND_REGROUP,
+            "damage dealer regroups beyond leash when safe");
+
+        var lowHpRetreat = HighFiveCombatSituationPlanner.evaluate(92,
+            HighFiveCombatSituationPlanner.Situation.builder().hp(10).threats(true,false,false).build());
+        check(lowHpRetreat.get(0).action == HighFiveCombatSituationPlanner.Action.RETREAT_TO_SAFE_RANGE,
+            "ranged damage dealer retreats at critical HP under threat");
+
+        var lowMpWait = HighFiveCombatSituationPlanner.evaluate(94,
+            HighFiveCombatSituationPlanner.Situation.builder().mp(5).build());
+        check(lowMpWait.get(0).action == HighFiveCombatSituationPlanner.Action.WAIT_FOR_RECOVERY,
+            "mage stops optional skill rotation at exhausted MP");
+
+        var normalCombat = HighFiveCombatSituationPlanner.evaluate(114,
+            HighFiveCombatSituationPlanner.Situation.builder().inCombat(true).hp(80).mp(50).build());
+        check(normalCombat.get(0).action == HighFiveCombatSituationPlanner.Action.CONTINUE_ROLE_BRAIN,
+            "normal situation returns control to profession brain");
+
         System.out.println("PASS: " + profiles.size() + " profession profiles and all tactical smoke tests.");
     }
     private static void check(boolean ok, String label)
