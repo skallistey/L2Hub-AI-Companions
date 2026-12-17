@@ -92,8 +92,10 @@ public final class HighFiveProfessionBrainTest
             final Set<Integer> incompatibleWeapons = new HashSet<>();
             final Set<Integer> resistedTargets = new HashSet<>();
             final Set<Integer> activeEffects = new HashSet<>();
-            final Map<Integer,Integer> currentEffectStrength = new HashMap<>();
+            final Map<String,Integer> activeEffectStrengths = new HashMap<>();
             final Map<Integer,Integer> candidateEffectStrength = new HashMap<>();
+            final Map<Integer,Integer> minimumHp = new HashMap<>();
+            final Map<Integer,Integer> maximumHp = new HashMap<>();
             boolean totemGroupOccupied;
             public boolean isLearned(int id) { return learned.contains(id); }
             public boolean isReady(int id) { return ready.contains(id); }
@@ -101,13 +103,15 @@ public final class HighFiveProfessionBrainTest
             public int mpCost(int id, int level) { return costs.getOrDefault(id, 10); }
             public int minRange(int id, int level) { return minimumRanges.getOrDefault(id, 0); }
             public int maxRange(int id, int level) { return 2000; }
+            public int minimumHpPercent(int id, int level) { return minimumHp.getOrDefault(id, 0); }
+            public int maximumHpPercent(int id, int level) { return maximumHp.getOrDefault(id, 100); }
             public boolean weaponCompatible(int id, HighFiveProfessionBrain.Weapon weapon) { return !incompatibleWeapons.contains(id); }
             public boolean targetEligible(int id) { return true; }
             public boolean targetResistantOrImmune(int id) { return resistedTargets.contains(id); }
             public boolean conditionsSatisfied(int id) { return true; }
             public int effectivenessScore(int id, int level) { return scores.getOrDefault(id, 0); }
-            public boolean effectAlreadyActive(int id) { return activeEffects.contains(id); }
-            public int activeEffectStrength(int id) { return currentEffectStrength.getOrDefault(id, 0); }
+            public String effectGroup(int id) { return activeEffects.contains(id) ? "BUFF_SLOT" : null; }
+            public int activeEffectStrengthForGroup(String group) { return activeEffectStrengths.getOrDefault(group, 0); }
             public int effectStrength(int id) { return candidateEffectStrength.getOrDefault(id, 1); }
             public boolean exclusiveGroupOccupied(String group, int id) { return group.equals("FIST_TOTEM") && totemGroupOccupied; }
         }
@@ -156,7 +160,7 @@ public final class HighFiveProfessionBrainTest
             bowSituation, selectorState).isEmpty(), "selector rejects weapon-incompatible skills");
         selectorState.incompatibleWeapons.clear();
         selectorState.activeEffects.add(expectedBowSkill);
-        selectorState.currentEffectStrength.put(expectedBowSkill, 5);
+        selectorState.activeEffectStrengths.put("BUFF_SLOT", 5);
         selectorState.candidateEffectStrength.put(expectedBowSkill, 3);
         check(HighFiveSkillSelector.select(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
             bowSituation, selectorState).isEmpty(), "selector does not replace a stronger active effect");
