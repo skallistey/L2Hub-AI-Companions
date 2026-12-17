@@ -20,9 +20,11 @@ A narrow native adapter, `integration/ct26_highfive/native/HighFiveNativeSkillAd
 
 The overlay build now compiles and packages the High Five brain classes and their class-skill-tree resource alongside the native companion classes. This makes the selector and its profession tree available at runtime without changing the public APIs of the existing L2Hub classes.
 
-## Remaining native AutoUse boundary
+## Native AutoUse per-cast hook now integrated
 
-The selector integration above is a real tactical cast path, but it is not a replacement for the native AutoUse attack loop. The internal AutoUse per-cast callback is still not located or patched. Ordinary attack queue behavior remains owned by L2Hub.
+Bytecode inspection of the exact uploaded `libs/GameServer.jar` located `org.l2jmobius.gameserver.taskmanagers.AutoUseTaskManager$AutoUse.canUseMagic(Playable, WorldObject, Skill)`. The native loop calls this gate before its original range check and `Playable.useMagic`; when it returns false, the loop advances to the next queued skill. The build-time ASM patcher injects `HighFiveAutoUseHook.allow(...)` at the beginning of this method. The method descriptor is compared before/after to confirm its binary signature is unchanged. The native cast implementation, range checks, cooldown checks and skill conditions remain in L2Hub.
+
+The hook ranks only catalog candidates that are already in the companion's native AutoUse queue. It is enabled for class styles where the adapter has safe candidate semantics (shield tanks, Duelist/Titan, bow, crossbow/Kamael ranged, mage, summoner, dwarf and Kamael melee/hybrid). Other styles or unsupported candidate sets fall through to the native queue unchanged. Dagger positional attacks, polearm AoE clustering and fist/charge-specific context are deliberately left native until those situational facts can be measured reliably.
 
 ## Why a setup-time selector alone is insufficient
 
@@ -53,4 +55,4 @@ The hook must be limited to personal `.buddy` companions. It must not change ord
 - Add tests proving stale target/cooldown/resource state rejects the selected ID and that fallback preserves the original queue.
 - Run shadow-mode logging and live tests on a separate High Five server copy before production installation.
 
-**Status:** selector integrated into the personal companion party-threat cast path; ordinary native AutoUse attack loop remains unchanged. The exact AutoUse per-cast callback and live server combat validation are still outstanding.
+**Status:** selector integrated into the personal companion party-threat cast path and the native AutoUse pre-cast gate. Build-time bytecode patch, unchanged gate signature, overlay compilation and JVM verification pass. Live in-game combat validation is still outstanding.
