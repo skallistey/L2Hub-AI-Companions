@@ -29,7 +29,7 @@ All tests must be performed on a separate High Five server copy. Do not test the
 - [ ] Mage does not yield to a Dreadnought companion in STAY or LEAD, because those modes do not run the party guard.
 - [ ] Mage without a ready party tank retains its normal survival/peel behavior and does not freeze indefinitely.
 - [ ] All mage DD class families, including an additional mage template not in the current public persona list, receive the mage self-enhancement setup when the skill is learned.
-- [ ] Arcane Power (337) and Arcane Agility (338) activate in combat at 85% HP or higher and switch off at 65% or lower.
+- [ ] Arcane Power (337) activates for the five main mage DD classes at 85% HP or higher and switches off at 65% or lower; Arcane Agility (338) is handled only on mage branches that learn it.
 - [ ] Summoner mage companions retain their existing servitor summon, support and buff lifecycle.
 
 ## Warrior DD and DD / Tank
