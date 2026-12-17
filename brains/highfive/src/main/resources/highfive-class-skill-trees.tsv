@@ -2294,3 +2294,138 @@
 32	31	217	8	20	true	false	Sword/Blunt Weapon Mastery
 32	31	223	12	24	true	false	Sting
 32	31	232	15	20	true	false	Heavy Armor Mastery
+7	0	4	1	20	true	false	Dash
+7	0	16	24	20	true	false	Mortal Blow
+7	0	27	5	20	true	false	Unlock
+7	0	56	24	20	true	false	Power Shot
+7	0	96	2	24	true	false	Bleed
+7	0	99	1	32	true	false	Rapid Shot
+7	0	101	3	36	true	false	Stun Shot
+7	0	111	1	28	true	false	Ultimate Evasion
+7	0	113	1	20	true	false	Long Shot
+7	0	137	1	28	true	false	Critical Chance
+7	0	148	2	24	true	false	Vital Force
+7	0	168	1	36	true	false	Boost Attack Speed
+7	0	169	1	28	true	false	Quick Step
+7	0	171	1	36	true	false	Esprit
+7	0	173	1	20	true	false	Acrobatics
+7	0	193	2	24	true	false	Critical Damage
+7	0	195	1	20	true	false	Boost Breath
+7	0	198	1	24	true	false	Boost Evasion
+7	0	208	15	20	true	false	Bow Mastery
+7	0	209	8	20	true	false	Dagger Mastery
+7	0	225	1	28	true	false	Acrobatic Move
+7	0	233	10	20	true	false	Light Armor Mastery
+7	0	256	1	24	true	false	Accuracy
+7	0	312	5	20	true	false	Vicious Stance
+7	0	1405	4	52	true	false	Divine Inspiration
+54	53	34	1	20	true	false	Bandage
+54	53	100	15	20	true	false	Stun Attack
+54	53	148	2	24	true	false	Vital Force
+54	53	150	2	24	true	false	Weight Limit
+54	53	205	8	20	true	false	Sword/Blunt Weapon Mastery
+54	53	209	8	20	true	false	Dagger Mastery
+54	53	211	3	20	true	false	Boost HP
+54	53	212	2	24	true	false	Fast HP Recovery
+54	53	216	8	20	true	false	Polearm Mastery
+54	53	227	13	20	true	false	Light Armor Mastery
+54	53	231	13	20	true	false	Heavy Armor Mastery
+54	53	245	15	20	true	false	Wild Sweep
+54	53	248	1	20	true	false	Crystallize
+54	53	254	4	20	true	false	Spoil
+54	53	302	2	28	true	false	Spoil Festival
+54	53	444	1	28	true	false	Sweeper Festival
+54	53	1559	1	28	true	false	Potential Ability
+42	38	146	12	20	true	false	Anti Magic
+42	38	164	2	20	true	false	Quick Recycle
+42	38	212	1	35	true	false	Fast HP Recovery
+42	38	213	2	20	true	false	Boost Mana
+42	38	228	1	25	true	false	Fast Spell Casting
+42	38	229	2	25	true	false	Fast Mana Recovery
+42	38	235	8	20	true	false	Robe Mastery
+42	38	236	8	20	true	false	Light Armor Mastery
+42	38	249	9	20	true	false	Weapon Mastery
+42	38	1011	18	20	true	false	Heal
+42	38	1012	2	35	true	false	Cure Poison
+42	38	1013	4	30	true	false	Recharge
+42	38	1015	15	20	true	false	Battle Heal
+42	38	1016	2	20	true	false	Resurrection
+42	38	1027	15	20	true	false	Group Heal
+42	38	1031	8	20	true	false	Disrupt Undead
+42	38	1035	1	25	true	false	Mental Shield
+42	38	1040	2	25	true	false	Shield
+42	38	1059	1	25	true	false	Empower
+42	38	1068	2	20	true	false	Might
+42	38	1069	9	25	true	false	Sleep
+42	38	1073	1	20	true	false	Kiss of Eva
+42	38	1077	1	25	true	false	Focus
+42	38	1078	2	20	true	false	Concentration
+42	38	1189	1	35	true	false	Resist Wind
+42	38	1201	9	25	true	false	Dryad Root
+42	38	1204	2	20	true	false	Wind Walk
+42	38	1206	5	20	true	false	Wind Shackle
+42	38	1268	1	30	true	false	Vampiric Rage
+125	123	465	13	20	true	false	Light Armor Mastery
+125	123	466	18	20	true	false	Magic Immunity
+125	123	467	8	20	true	false	Soul Mastery
+125	123	472	8	20	true	false	Ancient Sword Mastery
+125	123	474	8	20	true	false	Rapier Mastery
+125	123	475	1	20	true	false	Strike Back
+125	123	476	15	20	true	false	Dark Strike
+125	123	478	15	20	true	false	Double Thrust
+125	123	479	1	28	true	false	Hard March
+125	123	480	1	36	true	false	Dark Blade
+125	123	481	1	32	true	false	Dark Armor
+125	123	482	1	24	true	false	Furious Soul
+125	123	483	1	36	true	false	Sword Shield
+125	123	484	1	32	true	false	Rush
+125	123	485	1	36	true	false	Disarm
+125	123	499	1	36	true	false	Courage
+125	123	1432	2	28	true	false	Increase Power
+125	123	1433	10	20	true	false	Abyssal Blaze
+125	123	1434	4	24	true	false	Dark Explosion
+125	123	1435	2	24	true	false	Death Mark
+125	123	1445	3	28	true	false	Surrender to Dark
+125	123	1473	1	20	true	false	Change Weapon
+125	123	1475	1	24	true	false	Erase Mark
+126	124	465	13	20	true	false	Light Armor Mastery
+126	124	466	18	20	true	false	Magic Immunity
+126	124	467	8	20	true	false	Soul Mastery
+126	124	470	3	24	true	false	Detect Trap
+126	124	471	3	24	true	false	Defuse Trap
+126	124	473	8	20	true	false	Crossbow Mastery
+126	124	474	8	20	true	false	Rapier Mastery
+126	124	478	15	20	true	false	Double Thrust
+126	124	479	1	28	true	false	Hard March
+126	124	480	1	36	true	false	Dark Blade
+126	124	481	1	32	true	false	Dark Armor
+126	124	482	1	24	true	false	Furious Soul
+126	124	486	1	24	true	false	Increase Range
+126	124	487	15	20	true	false	Penetrating Shot
+126	124	490	1	32	true	false	Fast Shot
+126	124	514	2	28	true	false	Fire Trap
+126	124	622	1	36	true	false	Ultimate Escape
+126	124	627	3	36	true	false	Soul Shock
+126	124	628	1	32	true	false	Warp
+126	124	1433	10	20	true	false	Abyssal Blaze
+126	124	1434	4	24	true	false	Dark Explosion
+126	124	1435	2	24	true	false	Death Mark
+126	124	1445	3	28	true	false	Surrender to Dark
+126	124	1473	1	20	true	false	Change Weapon
+126	124	1475	1	24	true	false	Erase Mark
+1	0	75	1	32	true	false	Detect Insect Weakness
+1	0	78	1	20	true	false	War Cry
+1	0	100	15	20	true	false	Stun Attack
+1	0	121	1	28	true	false	Battle Roar
+1	0	148	2	24	true	false	Vital Force
+1	0	211	3	20	true	false	Boost HP
+1	0	212	2	24	true	false	Fast HP Recovery
+1	0	216	8	20	true	false	Polearm Mastery
+1	0	227	13	20	true	false	Light Armor Mastery
+1	0	231	13	20	true	false	Heavy Armor Mastery
+1	0	245	15	20	true	false	Wild Sweep
+1	0	255	15	20	true	false	Power Smash
+1	0	256	1	24	true	false	Accuracy
+1	0	257	8	20	true	false	Sword/Blunt Weapon Mastery
+1	0	287	1	36	true	false	Lionheart
+1	0	312	5	20	true	false	Vicious Stance
