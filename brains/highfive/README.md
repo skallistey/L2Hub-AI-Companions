@@ -70,3 +70,10 @@ The decision order respects STAY and owner availability first. Depending on risk
 `HighFiveEnvironmentAwareness` evaluates adapter-supplied observations of nearby aggressive mobs and candidate routes. It flags unengaged aggressive mobs inside their reported aggro radius, prioritizes defense when the owner or party is already under attack, and selects the lowest-risk traversable route using hazard level, hostile exposure, route length, party separation and active-combat-zone penalties. It rejects routes whose calculated risk is excessive and waits when no traversable route is supplied.
 
 This layer does not scan the world, infer aggro radii, inspect geodata, calculate paths or move companions. The future adapter must supply fresh nearby-threat facts and route candidates validated against server geodata. The policy only ranks those candidates and returns an intent; actual movement and target acquisition remain outside this module. Tests cover safe route selection, accidental-pull avoidance, active party defense, unsafe routes, STAY, missing owner and mobs outside aggro radius.
+
+
+## Out-of-combat party movement and formations
+
+`HighFivePartyMovementPlanner` handles travel and regrouping separately from combat. It supports follow-column, LEAD defensive wedge, stationary support ring and compact travel formations; assigns unique candidate slots with tank/frontline/support role preference; returns members beyond leash; and can hold the group for a trailing member when the adapter confirms waiting is safe. STAY is absolute, unavailable owners never cause roaming, and combat or active party threats are handed back to the combat planners.
+
+The adapter must supply candidate slots already validated for traversability and safety. The planner does not calculate coordinates, paths, geodata or movement commands. If no safe unique slot exists, a companion waits rather than taking an unsafe or occupied position. Tests cover role slots, duplicate prevention, unsafe slots, leash return, rear-guard waits, owner loss, STAY and combat handoff.
