@@ -503,6 +503,10 @@ def patch_outfit(path: Path) -> None:
         + "\t\tif (personalCompanion && (player.getPlayerClass().getId() == 89))\n"
         + "\t\t{\n"
         + "\t\t\tattacks = prioritizeDreadnoughtAttacks(attacks);\n"
+        + "\t\t}\n"
+        + "\t\telse if (personalCompanion && (player.getPlayerClass().getId() == 113))\n"
+        + "\t\t{\n"
+        + "\t\t\tattacks = prioritizeTitanAttacks(attacks);\n"
         + "\t\t}",
         "Dreadnought AoE attack priority",
     )
@@ -532,9 +536,39 @@ def patch_outfit(path: Path) -> None:
 		}
 		return ordered;
 	}"""
+    titan_priority_method = r"""
+	private static List<Skill> prioritizeTitanAttacks(List<Skill> attacks)
+	{
+		// Titan's normal two-handed weapon skills first; polearm AoE remains a learned fallback.
+		final int[] priority = { 777, 995, 362, 315, 347, 361, 48, 36 };
+		final List<Skill> ordered = new ArrayList<>();
+		for (int skillId : priority)
+		{
+			for (Skill skill : attacks)
+			{
+				if ((skill.getId() == skillId) && !ordered.contains(skill))
+				{
+					ordered.add(skill);
+					break;
+				}
+			}
+		}
+		for (Skill skill : attacks)
+		{
+			if (!ordered.contains(skill))
+			{
+				ordered.add(skill);
+			}
+		}
+		return ordered;
+	}"""
     source = replace_once(
         source,
         "\tprivate static Skill focusSkill(Player player)",
+        priority_method + "\n" + titan_priority_method + "\n\tprivate static Skill focusSkill(Player player)",
+        "Titan attack priority",
+    )
+
         priority_method + "\n\tprivate static Skill focusSkill(Player player)",
         "Dreadnought AoE attack helper",
     )
