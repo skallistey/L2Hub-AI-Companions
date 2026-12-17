@@ -58,14 +58,14 @@ jobs:
               for name in jar.namelist():
                   if name.endswith(".class") and any(needle in jar.read(name) for needle in needles):
                       matches.append(name)
-          Path("build/auto-use-classes.txt").write_text("\\n".join(matches) + "\\n", encoding="utf-8")
+          Path("build/auto-use-classes.txt").write_text("\n".join(matches) + "\n", encoding="utf-8")
           print("Classes referencing native AutoUse state:", len(matches))
           for name in matches:
               print(name)
           PY
           while IFS= read -r CLASS_PATH; do
             CLASS="${CLASS_PATH%.class}"
-            CLASS="${CLASS//\\//.}"
+            CLASS="$(echo "$CLASS" | tr "/" ".")"
             echo "=== NATIVE AUTOUSE BYTECODE: ${CLASS} ==="
             javap -classpath "libs/GameServer.jar" -p -c "${CLASS}" 2>/dev/null | grep -E -B 8 -A 28 'getNextSkillId|incrementSkillOrder|isAutoSkill|castSkill|useMagic|checkCondition' || true
           done < build/auto-use-classes.txt
