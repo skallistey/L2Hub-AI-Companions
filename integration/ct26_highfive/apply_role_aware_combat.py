@@ -203,6 +203,34 @@ def patch_tactics(path: Path) -> None:
 	}"""
     source = replace_method(source, "private static boolean taunt(Player tank, long now)", taunt + helpers, "Dreadnought threat routine")
 
+    guard_method = r"""
+	static boolean guardCompanion(Player tank, PhantomTemplate template, long now)
+	{
+		final int classId = tank.getPlayerClass().getId();
+		if ((template == null) || ((template.getRole() != PhantomTemplate.Role.TANK) && (classId != 89) && (classId != 113)))
+		{
+			return false;
+		}
+		if (taunt(tank, now))
+		{
+			return true;
+		}
+		// Shock Stomp is crowd control for a gathered pack, not a random single-target button.
+		final Skill shockStomp = usable(tank, 452);
+		if ((shockStomp == null) || !tank.isInParty() || (partyThreatCount(tank, Math.max(0, shockStomp.getAffectRange())) < 2))
+		{
+			return false;
+		}
+		tank.setTarget(tank);
+		if (!PhantomCompat.useMagic(tank, shockStomp, false, false))
+		{
+			return false;
+		}
+		note(tank, "uses " + shockStomp.getName() + " to control the attackers around the party", now);
+		return true;
+	}"""
+    source = replace_method(source, "static boolean guardCompanion(Player tank, PhantomTemplate template, long now)", guard_method, "Dreadnought crowd control")
+
     source = replace_once(
         source,
         "private static final Map<Integer, Long> LAST_NOTE = new ConcurrentHashMap<>();",
@@ -333,6 +361,7 @@ def patch_tactics(path: Path) -> None:
 			case 89: // Dreadnought.
 				addCompanionAutoBuff(player, 78); // War Cry.
 				addCompanionAutoBuff(player, 360); // Eye of Slayer.
+				addCompanionAutoBuff(player, 421); // Fell Swoop extends polearm AoE target count.
 				break;
 			case 113: // Titan.
 				addCompanionAutoBuff(player, 78); // War Cry, if present in this H5 skill tree.
@@ -439,6 +468,48 @@ def patch_outfit(path: Path) -> None:
         "\tprivate static void setupCombat(Player player)\n\t{",
         "\tprivate static void setupCombat(Player player)\n\t{\n\t\tsetupCombat(player, false);\n\t}\n\n\tprivate static void setupCombat(Player player, boolean personalCompanion)\n\t{",
         "Separate hunter and personal combat setup",
+    )
+    source = replace_once(
+        source,
+        "final List<Skill> attacks = PhantomClassCombos.order(player, attackList(player, focus));",
+        "List<Skill> attacks = PhantomClassCombos.order(player, attackList(player, focus));\\n"
+        + "\\t\\tif (personalCompanion && (player.getPlayerClass().getId() == 89))\\n"
+        + "\\t\\t{\\n"
+        + "\\t\\t\\tattacks = prioritizeDreadnoughtAttacks(attacks);\\n"
+        + "\\t\\t}",
+        "Dreadnought AoE attack priority",
+    )
+    priority_method = r"""
+	private static List<Skill> prioritizeDreadnoughtAttacks(List<Skill> attacks)
+	{
+		// Polearm AoE first; retain the original class-combo order as fallback.
+		final int[] priority = { 36, 48, 361, 347, 995, 921, 920 }; // Whirlwind, Thunder Storm, Shock Blast, Earthquake, Rush Impact, combo attacks.
+		final List<Skill> ordered = new ArrayList<>();
+		for (int skillId : priority)
+		{
+			for (Skill skill : attacks)
+			{
+				if ((skill.getId() == skillId) && !ordered.contains(skill))
+				{
+					ordered.add(skill);
+					break;
+				}
+			}
+		}
+		for (Skill skill : attacks)
+		{
+			if (!ordered.contains(skill))
+			{
+				ordered.add(skill);
+			}
+		}
+		return ordered;
+	}"""
+    source = replace_once(
+        source,
+        "\\tprivate static Skill focusSkill(Player player)",
+        priority_method + "\\n\\tprivate static Skill focusSkill(Player player)",
+        "Dreadnought AoE attack helper",
     )
     source = source.replace(
         "final Skill focus = PhantomHuntersConfig.HUNTER_COMBAT_FIXES ? focusSkill(player) : null;",
