@@ -215,19 +215,31 @@ def patch_tactics(path: Path) -> None:
 		{
 			return true;
 		}
-		// Shock Stomp is crowd control for a gathered pack, not a random single-target button.
+		// Shock Stomp — массовый стан по группе, уже угрожающей пати.
 		final Skill shockStomp = usable(tank, 452);
-		if ((shockStomp == null) || !tank.isInParty() || (partyThreatCount(tank, Math.max(0, shockStomp.getAffectRange())) < 2))
+		if ((shockStomp != null) && tank.isInParty() && (partyThreatCount(tank, Math.max(0, shockStomp.getAffectRange())) >= 2))
 		{
-			return false;
+			tank.setTarget(tank);
+			if (!PhantomCompat.useMagic(tank, shockStomp, false, false))
+			{
+				return false;
+			}
+			note(tank, "uses " + shockStomp.getName() + " to control the attackers around the party", now);
+			return true;
 		}
-		tank.setTarget(tank);
-		if (!PhantomCompat.useMagic(tank, shockStomp, false, false))
+		// Howl снижает физическую атаку нескольких мобов, которые уже дерутся с пати.
+		final Skill howl = usable(tank, 116);
+		if ((howl != null) && tank.isInParty() && (partyThreatCount(tank, Math.max(0, howl.getAffectRange())) >= 2))
 		{
-			return false;
+			tank.setTarget(tank);
+			if (!PhantomCompat.useMagic(tank, howl, false, false))
+			{
+				return false;
+			}
+			note(tank, "uses " + howl.getName() + " to weaken the nearby attackers", now);
+			return true;
 		}
-		note(tank, "uses " + shockStomp.getName() + " to control the attackers around the party", now);
-		return true;
+		return false;
 	}"""
     source = replace_method(source, "static boolean guardCompanion(Player tank, PhantomTemplate template, long now)", guard_method, "Dreadnought crowd control")
 
