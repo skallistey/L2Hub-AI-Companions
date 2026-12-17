@@ -7,7 +7,9 @@ All tests must be performed on a separate High Five server copy. Do not test the
 - [ ] Personal Dreadnought is in the owner's party and in ASSIST mode.
 - [ ] A monster attacks the owner; Dreadnought uses Provoke (286) when the monster is within Provoke range.
 - [ ] A monster attacks a mage DD; Dreadnought prioritizes the mage threat and attempts Provoke.
-- [ ] Several monsters are attacking party members; Dreadnought uses its area threat skill rather than repeatedly choosing an ordinary damage target.
+- [ ] Several monsters are attacking party members; Dreadnought uses Provoke (286) rather than repeatedly choosing an ordinary damage target.
+- [ ] Once two or more party-threatening monsters are close to Dreadnought, Shock Stomp (452) is used for crowd control.
+- [ ] Fell Swoop (421) is maintained and learned polearm AoE skills are prioritized in the Dreadnought attack queue.
 - [ ] When Provoke is used, observe nearby neutral monsters: the skill is area-based, so it must not create an unsafe chain-pull at a crowded spot.
 - [ ] If Provoke is unavailable or on cooldown, any learned Aggression/Aura of Hate skill is used only when valid.
 - [ ] If the threat is outside skill range, Dreadnought approaches instead of standing still and repeatedly failing the cast.
