@@ -129,6 +129,7 @@ jobs:
             -d build/classes \
             "${BRAIN_SOURCES[@]}" \
             integration/ct26_highfive/native/HighFiveNativeSkillAdapter.java \
+            integration/ct26_highfive/native/HighFiveAutoUseHook.java \
             "${SOURCE_ROOT}/PhantomSupport.java" \
             "${SOURCE_ROOT}/PhantomTactics.java" \
             "${SOURCE_ROOT}/PhantomCompanionManager.java" \
@@ -156,11 +157,32 @@ jobs:
             -C build/classes org/l2jmobius/gameserver/managers/phantom \
             -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
             -C build/classes highfive-class-skill-trees.tsv
+          curl --fail --silent --show-error --location \
+            "https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar" \
+            -o build/asm-9.7.1.jar
+          mkdir -p build/patcher
+          javac -encoding UTF-8 -classpath build/asm-9.7.1.jar -d build/patcher \
+            integration/ct26_highfive/native/HighFiveAutoUseBytecodePatcher.java
+          java -classpath "build/patcher:build/asm-9.7.1.jar:dist/GameServer-patched-experimental.jar:libs/*" \
+            HighFiveAutoUseBytecodePatcher \
+            dist/GameServer-patched-experimental.jar dist/GameServer-patched-hooked.jar
+          mv dist/GameServer-patched-hooked.jar dist/GameServer-patched-experimental.jar
+          javap -classpath dist/GameServer-patched-experimental.jar -p -c \
+            'org.l2jmobius.gameserver.taskmanagers.AutoUseTaskManager$AutoUse' \
+            | grep -F 'HighFiveAutoUseHook.allow'
+          javap -classpath libs/GameServer.jar -p \
+            'org.l2jmobius.gameserver.taskmanagers.AutoUseTaskManager$AutoUse' \
+            | grep 'canUseMagic' > build/original-autouse-gate-api.txt
+          javap -classpath dist/GameServer-patched-experimental.jar -p \
+            'org.l2jmobius.gameserver.taskmanagers.AutoUseTaskManager$AutoUse' \
+            | grep 'canUseMagic' > build/patched-autouse-gate-api.txt
+          diff -u build/original-autouse-gate-api.txt build/patched-autouse-gate-api.txt
           jar tf dist/GameServer-patched-experimental.jar >/dev/null
           python3 - <<'PY'
           from pathlib import Path
           classes = []
           root = Path("build/classes/org/l2jmobius/gameserver/managers/phantom")
+          classes.append("org.l2jmobius.gameserver.taskmanagers.AutoUseTaskManager$AutoUse")
           for path in sorted(root.glob("*.class")):
               classes.append("org.l2jmobius.gameserver.managers.phantom." + path.stem)
           source = """public final class VerifyOverlayClass
@@ -184,6 +206,7 @@ jobs:
           echo "Compilation against uploaded GameServer.jar: SUCCESS" >> dist/BUILD-INFO.txt
           echo "Public binary APIs of PhantomSupport, PhantomTactics, PhantomCompanionManager, PhantomClassCombos and PhantomHunterOutfit match: YES" >> dist/BUILD-INFO.txt
           echo "JVM -Xverify:all class loading: SUCCESS" >> dist/BUILD-INFO.txt
+          echo "Native AutoUse canUseMagic pre-cast gate calls HighFiveAutoUseHook; original gate signature preserved: YES" >> dist/BUILD-INFO.txt
           echo "Class-aware party threat guard: Dreadnought/Titan checked by class ID in ASSIST/FOLLOW/HUNT: YES" >> dist/BUILD-INFO.txt
           echo "Dreadnought Provoke (286), Shock Stomp (452), Howl (116), Fell Swoop (421), War Frenzy (424), Revival (181), Braveheart (440) and polearm AoE priorities: YES" >> dist/BUILD-INFO.txt
           echo "Titan weapon-aware attack priorities and conditional buffs; Grand Khavatari Bison/damage totem selection: YES" >> dist/BUILD-INFO.txt
