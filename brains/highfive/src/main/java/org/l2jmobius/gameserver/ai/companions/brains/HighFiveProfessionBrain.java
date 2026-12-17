@@ -201,7 +201,7 @@ public final class HighFiveProfessionBrain
     private static void summoner(Context c,List<Intent> o)
     {
         if(!c.summonAlive)add(o,c,Action.SUMMON_COMPANION,Ability.SUMMON_CREATE,"Summon only when no living owned servitor exists.");
-        else if(c.summonThreatened)add(o,c,Action.SUPPORT_SUMMON,Ability.SUMMON_HEAL,"Protect the current servitor; never create a duplicate."));
+        else if(c.summonThreatened)add(o,c,Action.SUPPORT_SUMMON,Ability.SUMMON_HEAL,"Protect the current servitor; never create a duplicate.");
         else add(o,c,Action.COMMAND_SUMMON,Ability.SUMMON_ATTACK,"Keep the servitor focused on the owner's assigned target.");
         add(o,c,Action.USE_CLASS_SKILL,Ability.SUMMON_BUFF,"Use learned servitor support skills when their conditions are met.");
         if(c.selfThreatened&&c.tankReady&&!c.tankHasIntercepted)add(o,c,Action.HANDOFF_THREAT_TO_TANK,null,"Let a ready tank intercept pressure on the summoner.");
