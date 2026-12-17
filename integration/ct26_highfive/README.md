@@ -9,7 +9,7 @@ Target: public L2Hub High Five profile, `ct26_highfive`.
 1. Support danger detection uses `PhantomHunterOutfit.victimOf(monster)`, avoiding a stale `monster.getTarget()`.
 2. Dreadnought is recognized by its actual class ID and uses High Five `Provoke (286)` for party threat control. Aggression/Aura of Hate remain available as fallbacks when the companion has those skills.
 3. Threat selection prioritizes mage/support members, and a Dreadnought approaches an out-of-range threat instead of repeatedly attempting a failed cast.
-4. Mage DD companions yield a monster currently attacking them when a party Dreadnought has a usable interception skill.
+4. Mage DD companions yield a monster currently attacking them when a party Dreadnought has a usable interception skill. The handoff has a timeout and retry cooldown, so a failed Provoke does not freeze the mage indefinitely.
 5. Duelist, Titan, Grand Khavatari and mage DD companions receive learned class self-buffs. Titan's conditional buffs remain governed by their native HP/CP conditions.
 6. Grand Khavatari selects one totem at a time, preferring Bison at its low-HP condition.
 7. Personal Duelist and Grand Khavatari companions prepare charge skills independently of the hunter-only combat-fix setting.
