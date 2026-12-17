@@ -2429,3 +2429,197 @@
 1	0	257	8	20	true	false	Sword/Blunt Weapon Mastery
 1	0	287	1	36	true	false	Lionheart
 1	0	312	5	20	true	false	Vicious Stance
+31	-1	3	9	5	true	false	Power Strike
+31	-1	16	9	5	true	false	Mortal Blow
+31	-1	56	9	5	true	false	Power Shot
+31	-1	70	2	15	true	false	Drain Health
+31	-1	77	1	10	true	false	Attack Aura
+31	-1	91	1	5	true	false	Defense Aura
+31	-1	141	3	5	true	false	Weapon Mastery
+31	-1	142	5	5	true	false	Armor Mastery
+31	-1	194	1	1	false	false	Lucky
+31	-1	239	7	20	false	false	Expertise D
+31	-1	294	1	15	true	false	Shadow Sense
+31	-1	841	1	75	false	true	Aura Bird - Falcon
+31	-1	842	1	75	false	true	Aura Bird - Owl
+31	-1	1320	9	5	false	false	Create Common Item
+31	-1	1322	1	1	false	false	Common Craft
+38	-1	118	1	1	false	false	Magician's Movement
+38	-1	146	4	7	true	false	Anti Magic
+38	-1	163	1	1	false	false	Spellcraft
+38	-1	194	1	1	false	false	Lucky
+38	-1	214	1	1	false	false	Mana Recovery
+38	-1	239	7	20	false	false	Expertise D
+38	-1	244	3	7	true	false	Armor Mastery
+38	-1	249	2	7	true	false	Weapon Mastery
+38	-1	841	1	75	false	true	Aura Bird - Falcon
+38	-1	842	1	75	false	true	Aura Bird - Owl
+38	-1	964	1	14	true	false	Children of Shilen
+38	-1	1011	6	7	true	false	Heal
+38	-1	1012	1	7	true	false	Cure Poison
+38	-1	1015	3	14	true	false	Battle Heal
+38	-1	1027	3	14	true	false	Group Heal
+38	-1	1040	1	7	true	false	Shield
+38	-1	1068	1	7	true	false	Might
+38	-1	1147	2	14	true	false	Vampiric Touch
+38	-1	1168	1	7	true	false	Curse Poison
+38	-1	1177	5	1	true	false	Wind Strike
+38	-1	1184	4	7	true	false	Ice Bolt
+38	-1	1206	1	14	true	false	Wind Shackle
+38	-1	1216	1	1	false	false	Self Heal
+38	-1	1320	9	5	false	false	Create Common Item
+38	-1	1322	1	1	false	false	Common Craft
+53	-1	42	1	10	true	false	Sweeper
+53	-1	141	3	5	true	false	Weapon Mastery
+53	-1	142	5	5	true	false	Armor Mastery
+53	-1	150	1	10	true	false	Weight Limit
+53	-1	172	1	5	true	false	Create Item
+53	-1	194	1	1	false	false	Lucky
+53	-1	239	7	20	false	false	Expertise D
+53	-1	254	1	10	true	false	Spoil
+53	-1	841	1	75	false	true	Aura Bird - Falcon
+53	-1	842	1	75	false	true	Aura Bird - Owl
+53	-1	1320	9	5	false	false	Create Common Item
+53	-1	1321	1	1	false	false	Dwarven Craft
+53	-1	1322	1	1	false	false	Common Craft
+18	-1	3	9	5	true	false	Power Strike
+18	-1	16	9	5	true	false	Mortal Blow
+18	-1	56	9	5	true	false	Power Shot
+18	-1	58	3	15	true	false	Elemental Heal
+18	-1	77	1	10	true	false	Attack Aura
+18	-1	91	1	5	true	false	Defense Aura
+18	-1	141	3	5	true	false	Weapon Mastery
+18	-1	142	5	5	true	false	Armor Mastery
+18	-1	194	1	1	false	false	Lucky
+18	-1	239	7	20	false	false	Expertise D
+18	-1	841	1	75	false	true	Aura Bird - Falcon
+18	-1	842	1	75	false	true	Aura Bird - Owl
+18	-1	1320	9	5	false	false	Create Common Item
+18	-1	1322	1	1	false	false	Common Craft
+25	-1	118	1	1	false	false	Magician's Movement
+25	-1	146	4	7	true	false	Anti Magic
+25	-1	163	1	1	false	false	Spellcraft
+25	-1	194	1	1	false	false	Lucky
+25	-1	214	1	1	false	false	Mana Recovery
+25	-1	239	7	20	false	false	Expertise D
+25	-1	244	3	7	true	false	Armor Mastery
+25	-1	249	2	7	true	false	Weapon Mastery
+25	-1	841	1	75	false	true	Aura Bird - Falcon
+25	-1	842	1	75	false	true	Aura Bird - Owl
+25	-1	1011	6	7	true	false	Heal
+25	-1	1012	1	7	true	false	Cure Poison
+25	-1	1015	3	14	true	false	Battle Heal
+25	-1	1027	3	14	true	false	Group Heal
+25	-1	1040	1	7	true	false	Shield
+25	-1	1068	1	7	true	false	Might
+25	-1	1164	1	14	true	false	Curse Weakness
+25	-1	1177	5	1	true	false	Wind Strike
+25	-1	1184	4	7	true	false	Ice Bolt
+25	-1	1206	1	14	true	false	Wind Shackle
+25	-1	1216	1	1	false	false	Self Heal
+25	-1	1320	9	5	false	false	Create Common Item
+25	-1	1322	1	1	false	false	Common Craft
+0	-1	3	9	5	true	false	Power Strike
+0	-1	16	9	5	true	false	Mortal Blow
+0	-1	56	9	5	true	false	Power Shot
+0	-1	141	3	5	true	false	Weapon Mastery
+0	-1	142	5	5	true	false	Armor Mastery
+0	-1	194	1	1	false	false	Lucky
+0	-1	226	1	5	true	false	Relax
+0	-1	239	7	20	false	false	Expertise D
+0	-1	841	1	75	false	true	Aura Bird - Falcon
+0	-1	842	1	75	false	true	Aura Bird - Owl
+0	-1	1320	9	5	false	false	Create Common Item
+0	-1	1322	1	1	false	false	Common Craft
+10	-1	118	1	1	false	false	Magician's Movement
+10	-1	146	4	7	true	false	Anti Magic
+10	-1	163	1	1	false	false	Spellcraft
+10	-1	194	1	1	false	false	Lucky
+10	-1	214	1	1	false	false	Mana Recovery
+10	-1	239	7	20	false	false	Expertise D
+10	-1	244	3	7	true	false	Armor Mastery
+10	-1	249	2	7	true	false	Weapon Mastery
+10	-1	841	1	75	false	true	Aura Bird - Falcon
+10	-1	842	1	75	false	true	Aura Bird - Owl
+10	-1	1011	6	7	true	false	Heal
+10	-1	1012	1	7	true	false	Cure Poison
+10	-1	1015	3	14	true	false	Battle Heal
+10	-1	1027	3	14	true	false	Group Heal
+10	-1	1040	1	7	true	false	Shield
+10	-1	1068	1	7	true	false	Might
+10	-1	1147	2	14	true	false	Vampiric Touch
+10	-1	1164	1	14	true	false	Curse Weakness
+10	-1	1168	1	7	true	false	Curse Poison
+10	-1	1177	5	1	true	false	Wind Strike
+10	-1	1184	4	7	true	false	Ice Bolt
+10	-1	1216	1	1	false	false	Self Heal
+10	-1	1320	9	5	false	false	Create Common Item
+10	-1	1322	1	1	false	false	Common Craft
+124	-1	194	1	1	false	false	Lucky
+124	-1	239	7	20	false	false	Expertise D
+124	-1	462	1	1	false	false	Guilted Body
+124	-1	463	3	5	true	false	Weapon Mastery
+124	-1	464	5	5	true	false	Armor Mastery
+124	-1	466	5	5	true	false	Magic Immunity
+124	-1	467	3	5	true	false	Soul Mastery
+124	-1	468	9	5	true	false	Fallen Attack
+124	-1	469	1	10	true	false	Rapid Attack
+124	-1	470	1	15	true	false	Detect Trap
+124	-1	471	1	15	true	false	Defuse Trap
+124	-1	840	1	79	false	true	Final Flying Form
+124	-1	841	1	75	false	true	Aura Bird - Falcon
+124	-1	842	1	75	false	true	Aura Bird - Owl
+124	-1	1320	9	5	false	false	Create Common Item
+124	-1	1322	1	1	false	false	Common Craft
+124	-1	1431	6	5	true	false	Fallen Arrow
+123	-1	194	1	1	false	false	Lucky
+123	-1	239	7	20	false	false	Expertise D
+123	-1	462	1	1	false	false	Guilted Body
+123	-1	463	3	5	true	false	Weapon Mastery
+123	-1	464	5	5	true	false	Armor Mastery
+123	-1	466	5	5	true	false	Magic Immunity
+123	-1	467	3	5	true	false	Soul Mastery
+123	-1	468	9	5	true	false	Fallen Attack
+123	-1	840	1	79	false	true	Final Flying Form
+123	-1	841	1	75	false	true	Aura Bird - Falcon
+123	-1	842	1	75	false	true	Aura Bird - Owl
+123	-1	1320	9	5	false	false	Create Common Item
+123	-1	1322	1	1	false	false	Common Craft
+123	-1	1431	6	5	true	false	Fallen Arrow
+123	-1	1432	1	10	true	false	Increase Power
+44	-1	3	9	5	true	false	Power Strike
+44	-1	29	9	5	true	false	Iron Punch
+44	-1	134	1	1	false	false	Toughness
+44	-1	141	3	5	true	false	Weapon Mastery
+44	-1	142	5	5	true	false	Armor Mastery
+44	-1	194	1	1	false	false	Lucky
+44	-1	226	1	5	true	false	Relax
+44	-1	239	7	20	false	false	Expertise D
+44	-1	295	1	15	true	false	Iron Body
+44	-1	841	1	75	false	true	Aura Bird - Falcon
+44	-1	842	1	75	false	true	Aura Bird - Owl
+44	-1	1320	9	5	false	false	Create Common Item
+44	-1	1322	1	1	false	false	Common Craft
+49	-1	118	1	1	false	false	Magician's Movement
+49	-1	134	1	1	false	false	Toughness
+49	-1	146	4	7	true	false	Anti Magic
+49	-1	163	1	1	false	false	Spellcraft
+49	-1	194	1	1	false	false	Lucky
+49	-1	214	1	1	false	false	Mana Recovery
+49	-1	239	7	20	false	false	Expertise D
+49	-1	250	2	7	true	false	Weapon Mastery
+49	-1	251	4	7	true	false	Robe Mastery
+49	-1	252	4	7	true	false	Light Armor Mastery
+49	-1	253	2	14	true	false	Heavy Armor Mastery
+49	-1	841	1	75	false	true	Aura Bird - Falcon
+49	-1	842	1	75	false	true	Aura Bird - Owl
+49	-1	1001	2	1	true	false	Soul Cry
+49	-1	1007	1	14	true	false	Chant of Battle
+49	-1	1010	1	7	true	false	Soul Shield
+49	-1	1090	2	7	true	false	Life Drain
+49	-1	1092	1	14	true	false	Fear
+49	-1	1095	2	7	true	false	Venom
+49	-1	1097	2	7	true	false	Dreaming Spirit
+49	-1	1100	2	7	true	false	Chill Flame
+49	-1	1320	9	5	false	false	Create Common Item
+49	-1	1322	1	1	false	false	Common Craft
