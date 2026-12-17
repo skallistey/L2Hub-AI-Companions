@@ -88,3 +88,13 @@ Important examples: Aggression (28/979), Provoke (286), Aura of Hate (18), Hate 
 The catalog intentionally stores candidate IDs, not a command to cast every listed skill. High Five has multiple skill levels under one skill ID, and some names are shared by NPC/item variants. The future adapter must select only a skill actually learned by that companion from its own class tree, then check readiness, weapon, range, target, MP/HP, mutually exclusive toggles and skill-specific conditions. Native basic attacks and servitor commands are not misrepresented as castable skills. Unverified class-specific actions remain explicitly marked for review rather than receiving guessed IDs.
 
 Source export: `/skillname-e_id.txt` (skill ID, level, name and descriptions). The standalone brain module and game server remain unchanged at runtime; this is a data/mapping layer only.
+
+## Verified profession skill acquisition data
+
+`HighFiveProfessionSkillProfile` and `src/main/resources/highfive-third-class-skills.tsv` contain the skill declarations from the High Five third-class profession trees. The dataset covers all 36 supported third professions and records class ID, parent class ID, skill ID, maximum declared skill level, minimum learn level, and whether the datapack permits trainer learning or requires a Forgotten Scroll.
+
+The source used for this import is the High Five datapack skill tree set at L2NX/Mobius-compatible revision `5927cf5509faff0d9366f12787fd51e0b3863790`, under `chronicles/high-five/datapack/data/stats/players/skillTrees/3rdClass/`. This is an independent reference dataset; it does not require installing or downloading another game server.
+
+**Scope limitation:** this first class-aware data layer covers skills declared in each third-class XML only. It does not yet flatten inherited first- and second-class trees, common skills, subclass/hero skills or skills granted by custom server configuration. A missing entry therefore means “not declared in this profession's third-class tree”, not automatically “the character can never possess it”. The runtime must always validate the actual learned skill list and readiness before casting.
+
+The resource is copied into the test classpath by GitHub Actions. For a local compile, copy `brains/highfive/src/main/resources/.` into `build/brains/` after compilation and before running the test class.
