@@ -69,6 +69,8 @@ jobs:
             echo "=== NATIVE AUTOUSE BYTECODE: ${CLASS} ==="
             javap -classpath "libs/GameServer.jar" -p -c "${CLASS}" 2>/dev/null | grep -E -B 8 -A 28 'getNextSkillId|incrementSkillOrder|isAutoSkill|castSkill|useMagic|checkCondition' || true
           done < build/auto-use-classes.txt
+          echo "=== Exact native AutoUse per-cast gate ==="
+          javap -classpath "libs/GameServer.jar" -p -c 'org.l2jmobius.gameserver.taskmanagers.AutoUseTaskManager$AutoUse' | grep -n -B 12 -A 90 'canUseMagic' || true
 
       - name: Fetch pinned L2Hub sources and apply companion corrections
         shell: bash
