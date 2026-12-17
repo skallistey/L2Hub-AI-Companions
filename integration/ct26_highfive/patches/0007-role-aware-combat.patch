@@ -271,3 +271,26 @@
 +			addCompanionAutoBuff(player, selected);
  		}
  	}
+
+--- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomHunterOutfit.java
++++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomHunterOutfit.java
+@@ -2615,12 +2615,18 @@
+ 	/** Бой личного помощника (PersonalCompanions.configureCombat) — тот же, что у охотника. */
+ 	static void setupCompanionCombat(Player player)
+ 	{
+-		setupCombat(player);
++		// Личные бойцы всегда подготавливают наборы зарядов: hunter-only настройка не должна
++		// отключать Sonic Focus / Focused Force и соответствующие классовые атаки у .buddy.
++		setupCombat(player, true);
+ 	}
+ 
+ 	private static void setupCombat(Player player)
++	{
++		setupCombat(player, false);
++	}
++
++	private static void setupCombat(Player player, boolean personalCompanion)
+ 	{
+ 		// Заряды воина (раздел 4.150): с набором зарядов в бафах автобоя скиллы на зарядах не отсекаются — автобой сам заряжается и пропускает удар, пока зарядов мало.
+-		final Skill focus = PhantomHuntersConfig.HUNTER_COMBAT_FIXES ? focusSkill(player) : null;
++		final Skill focus = (PhantomHuntersConfig.HUNTER_COMBAT_FIXES || personalCompanion) ? focusSkill(player) : null;
