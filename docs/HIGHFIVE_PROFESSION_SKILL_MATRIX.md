@@ -1,6 +1,6 @@
 # High Five profession skill eligibility matrix
 
-Generated from the High Five datapack class skill trees pinned to L2NX/Mobius-compatible revision `5927cf5509faff0d9366f12787fd51e0b3863790`. The 103 class trees are flattened through their `parentClassId` chain to build the 36 supported third-profession profiles. The list below intersects the symbolic brain's skill-ID candidates with those effective class trees.
+Generated from the High Five datapack class skill trees pinned to L2NX/Mobius-compatible revision `5927cf5509faff0d9366f12787fd51e0b3863790`. The imported source contains 103 starting, first-, second- and third-class trees. Parent relationships are flattened to build the 36 supported third-profession profiles.
 
 **How to read this:** a profession listed beside a skill has that skill in its inherited class skill tree. The live companion must still actually know it and satisfy skill level, cooldown, weapon, target, range, transformation, charge and status conditions. Candidate IDs absent from every standard class tree have been removed from the default catalog; custom server additions remain adapter-controlled.
 
@@ -199,7 +199,6 @@ Generated from the High Five datapack class skill trees pinned to L2NX/Mobius-co
 
 - **Greater Battle Heal** (`1218`): Cardinal
 - **Major Heal** (`1401`): Cardinal, Eva's Saint
-- **Major Heal** (`5835`): no standard profession tree
 - **Battle Heal** (`1015`): Archmage, Soultaker, Arcana Lord, Cardinal, Hierophant, Mystic Muse, Elemental Master, Eva's Saint, Storm Screamer, Spectral Master, Shillien Saint
 
 ### CLEANSE
@@ -336,7 +335,6 @@ Generated from the High Five datapack class skill trees pinned to L2NX/Mobius-co
 ### DAGGER_FINISHER
 
 - **Lethal Blow** (`344`): Adventurer, Wind Rider, Ghost Hunter
-- **Death Blow** (`580`): no standard profession tree
 - **Deadly Strike** (`986`): Sword Muse, Spectral Dancer
 
 ### BOW_FINISHER
