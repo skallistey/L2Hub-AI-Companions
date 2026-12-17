@@ -67,9 +67,9 @@ public final class HighFiveSkillCatalog
 
         // Threat control and defensive skills.
         add(m, HighFiveProfessionBrain.Ability.HATE_SINGLE, "Single-target hate candidates; choose only a learned class-appropriate skill.",
-            s(28, "Aggression"), , s(286, "Provoke"));
+            s(28, "Aggression"), s(286, "Provoke"));
         add(m, HighFiveProfessionBrain.Ability.HATE_AREA, "Area-hate candidates; availability differs by class.",
-            s(18, "Aura of Hate"), );
+            s(18, "Aura of Hate"));
         add(m, HighFiveProfessionBrain.Ability.SHIELD_DEFENCE, "Defensive skills; the adapter must evaluate skill-specific activation conditions.",
             s(110, "Ultimate Defense"), s(322, "Shield Fortress"), s(528, "Shield of Faith"), s(318, "Aegis Stance"));
         add(m, HighFiveProfessionBrain.Ability.TANK_STANCE, "Stances are mutually exclusive and must be selected by profession/weapon.",
@@ -79,7 +79,7 @@ public final class HighFiveSkillCatalog
 
         // Warrior, polearm and fist skills.
         add(m, HighFiveProfessionBrain.Ability.POLEARM_AOE, "Polearm/AoE candidates; only learned skills with valid weapon and multiple targets may be used.",
-            s(36, "Whirlwind"), s(48, "Thunder Storm"), s(347, "Earthquake"), s(361, "Shock Blast"), );
+            s(36, "Whirlwind"), s(48, "Thunder Storm"), s(347, "Earthquake"), s(361, "Shock Blast"));
         add(m, HighFiveProfessionBrain.Ability.POLEARM_STUN, "Crowd-control candidates for a real nearby cluster.",
             s(452, "Shock Stomp"), s(48, "Thunder Storm"));
         add(m, HighFiveProfessionBrain.Ability.POLEARM_DEBUFF, "Physical pressure reduction/control candidates.",
@@ -105,7 +105,7 @@ public final class HighFiveSkillCatalog
         add(m, HighFiveProfessionBrain.Ability.CROSSBOW_CONTROL, "Crossbow control candidates.",
             s(509, "Bleeding Shot"), s(487, "Penetrating Shot"));
         add(m, HighFiveProfessionBrain.Ability.DAGGER_BURST, "Dagger burst candidates; positional/behind requirements are checked separately.",
-            s(16, "Mortal Blow"), s(30, "Backstab"), s(263, "Deadly Blow"), s(344, "Lethal Blow"), s(409, "Critical Blow"), s(410, "Mortal Strike"), , s(986, "Deadly Strike"), s(928, "Dual Blow"));
+            s(16, "Mortal Blow"), s(30, "Backstab"), s(263, "Deadly Blow"), s(344, "Lethal Blow"), s(409, "Critical Blow"), s(410, "Mortal Strike"), s(986, "Deadly Strike"), s(928, "Dual Blow"));
         add(m, HighFiveProfessionBrain.Ability.DAGGER_POSITIONAL, "Backstab is only valid when the server confirms positional requirements.",
             s(30, "Backstab"));
         review(m, HighFiveProfessionBrain.Ability.DAGGER_ESCAPE, "No universal dagger escape skill is safely inferable from the name/ID export; map per class skill tree.");
@@ -133,15 +133,15 @@ public final class HighFiveSkillCatalog
 
         // Support and utility.
         add(m, HighFiveProfessionBrain.Ability.HEAL_SINGLE, "Single-target heal candidates; select the strongest learned spell that is appropriate for missing HP.",
-            s(1011, "Heal"), s(1217, "Greater Heal"), s(1401, "Major Heal"), , s(45, "Divine Heal"));
+            s(1011, "Heal"), s(1217, "Greater Heal"), s(1401, "Major Heal"), s(45, "Divine Heal"));
         add(m, HighFiveProfessionBrain.Ability.HEAL_GROUP, "Party heal candidates.",
             s(1027, "Group Heal"), s(1219, "Greater Group Heal"), s(1402, "Major Group Heal"), s(1553, "Chain Heal"));
         add(m, HighFiveProfessionBrain.Ability.HEAL_MAJOR, "High-priority single-target heal candidates.",
-            s(1218, "Greater Battle Heal"), s(1401, "Major Heal"), , s(1015, "Battle Heal"));
+            s(1218, "Greater Battle Heal"), s(1401, "Major Heal"), s(1015, "Battle Heal"));
         add(m, HighFiveProfessionBrain.Ability.CLEANSE, "Cleanse/purify candidates; effect-removal compatibility must be checked.",
             s(1018, "Purify"), s(1409, "Cleanse"), s(1510, "Soul Cleanse"), s(1551, "Mass Purify"));
         add(m, HighFiveProfessionBrain.Ability.REVIVE, "Resurrection candidates; only use when target is dead and revival is permitted.",
-            s(1016, "Resurrection"), s(1254, "Mass Resurrection"), );
+            s(1016, "Resurrection"), s(1254, "Mass Resurrection"));
         add(m, HighFiveProfessionBrain.Ability.MP_SUPPORT, "Servitor MP recovery.",
             s(1126, "Servitor Recharge"));
         add(m, HighFiveProfessionBrain.Ability.BUFF_PHYSICAL, "Physical support buff candidates; actual class-specific buff set is selected by the adapter.",
@@ -178,12 +178,12 @@ public final class HighFiveSkillCatalog
         add(m, HighFiveProfessionBrain.Ability.TITAN_GUTS, "Titan emergency defensive toggle.",
             s(139, "Guts"));
         add(m, HighFiveProfessionBrain.Ability.DAGGER_FINISHER, "Dagger finisher candidates; exact learned skill and target HP threshold are checked by policy.",
-            s(344, "Lethal Blow"), , s(986, "Deadly Strike"));
+            s(344, "Lethal Blow"), s(986, "Deadly Strike"));
         review(m, HighFiveProfessionBrain.Ability.MAGE_FINISHER, "No separate universal mage finisher ID; use the learned MAGIC_NUKE candidate list and target-state policy.");
         add(m, HighFiveProfessionBrain.Ability.BOW_FINISHER, "Ranged finisher candidates.",
             s(343, "Lethal Shot"), s(990, "Death Shot"), s(924, "Seven Arrow"));
         add(m, HighFiveProfessionBrain.Ability.SUMMONER_NUKE, "Summoner personal attack candidate; class tree and target range must be checked.",
-            s(70, "Drain Health"), );
+            s(70, "Drain Health"));
         review(m, HighFiveProfessionBrain.Ability.KAMAEL_TRANSFORM, "No safe universal Kamael transformation mapping confirmed; do not substitute unrelated Divine transformation IDs.");
 
         BINDINGS = Collections.unmodifiableMap(m);
