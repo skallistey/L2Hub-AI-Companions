@@ -172,7 +172,7 @@ public final class HighFiveSkillCatalog
             s(110, "Ultimate Defense"), s(139, "Guts"), s(443, "Force Barrier"), s(442, "Sonic Barrier"), s(1514, "Soul Barrier"), s(528, "Shield of Faith"));
         nativeCommand(m, HighFiveProfessionBrain.Ability.BASIC_ATTACK, "Basic attack is a native attack command, not a skill ID.");
         add(m, HighFiveProfessionBrain.Ability.DUELIST_COMBO, "Duelist sonic/charge combo candidates; order and charges are supplied by the class policy.",
-            s(5, "Double Sonic Slash"), s(6, "Sonic Blaster"), s(7, "Sonic Storm"), s(9, "Sonic Buster"), s(261, "Triple Sonic Slash"), s(345, "Sonic Rage"), s(919, "Maximum Focus Sonic"));
+            s(5, "Double Sonic Slash"), s(6, "Sonic Blaster"), s(7, "Sonic Storm"), s(9, "Sonic Buster"), s(261, "Triple Sonic Slash"), s(345, "Sonic Rage"), s(919, "Maximum Sonic Focus"));
         add(m, HighFiveProfessionBrain.Ability.TITAN_FRENZY, "Titan conditional attack toggles; server-side skill conditions must remain authoritative.",
             s(176, "Frenzy"), s(420, "Zealot"), s(290, "Final Frenzy"));
         add(m, HighFiveProfessionBrain.Ability.TITAN_GUTS, "Titan emergency defensive toggle.",
