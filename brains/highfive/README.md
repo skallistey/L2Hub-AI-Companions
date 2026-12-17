@@ -9,7 +9,7 @@ This folder contains the first implementation stage requested for the companion 
 ## Safety contract
 
 - The future L2Hub adapter supplies facts from live server state: learned skills, cooldown readiness, weapon, range, HP/MP/CP, party threat and active companion mode.
-- A skill intent is emitted only if the adapter reports the skill as both learned and ready. Symbolic abilities must be mapped to the exact CT 2.6 skill data later; numeric IDs are intentionally absent here.
+- A skill intent is emitted only if the adapter reports the skill as both learned and ready. `HighFiveSkillCatalog` maps symbolic abilities to verified skill-ID candidates, and `HighFiveProfessionSkillProfile` checks those IDs against the profession's inherited High Five class skill tree. The live adapter must still confirm the exact learned skill and all cast conditions.
 - STAY is absolute. ASSIST focus is retained except for explicit support/defensive actions.
 - Healers and buffers do not enter the damage rotation while support work is pending.
 - Only four shield-tank professions have the dedicated TANK role. Dreadnought is a party-control tank; Titan and Doombringer remain damage classes with conditional frontline tools.
@@ -41,7 +41,7 @@ Implemented policy paths cover shield tanks, Dreadnought's hybrid frontline cont
 
 ## Not yet integrated
 
-This is the brain/policy layer only. A separate later task will connect it to the L2Hub runtime, class template chooser and persistence. Before that adapter is written, skill mappings and game-specific APIs must be checked against the pinned High Five datapack and uploaded GameServer.jar.
+This is the brain/policy layer only. A separate later task will connect it to the L2Hub runtime, class template chooser and persistence. Skill IDs and class eligibility have now been checked against the High Five datapack class trees. Before the adapter is written, the remaining work is to verify the exact runtime APIs against the pinned GameServer.jar and translate live learned-skill/cooldown/weapon/target state into these policy inputs.
 
  
 ## Party coordination
