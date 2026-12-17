@@ -242,20 +242,29 @@ jobs:
           original = Path("libs/GameServer.jar").read_bytes()
           patched_path = Path("dist/GameServer-patched-experimental.jar")
           patched = patched_path.read_bytes()
+          original_data = Path("build/source/data/L2HubPhantoms.xml").read_bytes()
+          patched_data_path = Path("dist/game/data/L2HubPhantoms.xml")
+          patched_data = patched_data_path.read_bytes()
           item = {
               "path": "libs/GameServer.jar",
               "size": len(patched),
               "sha256": hashlib.sha256(patched).hexdigest(),
               "expected_original_sha256": hashlib.sha256(original).hexdigest(),
           }
+          data_item = {
+              "path": "game/data/L2HubPhantoms.xml",
+              "size": len(patched_data),
+              "sha256": hashlib.sha256(patched_data).hexdigest(),
+              "expected_original_sha256": hashlib.sha256(original_data).hexdigest(),
+          }
           manifest = {
               "product": "L2Hub AI Companions",
               "target": "ct26_highfive",
-              "version": "0.3.0-alpha",
-              "files": [item],
+              "version": "0.4.0-alpha",
+              "files": [item, data_item],
           }
-          package = Path("dist/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip")
-          readme = """L2Hub AI Companions — High Five Alpha 0.3.0
+          package = Path("dist/L2Hub-AI-Companions-HighFive-0.4.0-alpha.zip")
+          readme = """L2Hub AI Companions — High Five Alpha 0.4.0
 
           This package replaces only libs/GameServer.jar.
           It corrects support danger detection; enables Dreadnought Provoke, Shock Stomp, Howl, War Frenzy, emergency Revival/Braveheart and polearm AoE; gives Titan a weapon-aware attack rotation; makes mages yield threats to a ready tank with timeout recovery; enables learned warrior/mage buffs and safe HP/MP-managed toggles; and keeps class combos and force charges active for personal DD companions.
@@ -269,6 +278,7 @@ jobs:
           with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED) as z:
               z.writestr("manifest.json", json.dumps(manifest, indent=2) + "\n")
               z.write(patched_path, "libs/GameServer.jar")
+              z.write(patched_data_path, "game/data/L2HubPhantoms.xml")
               z.writestr("README.txt", readme)
           # Validate the exact package structure and both hashes before publishing.
           with zipfile.ZipFile(package) as z:
@@ -276,10 +286,14 @@ jobs:
               assert data["product"] == "L2Hub AI Companions"
               assert data["target"] == "ct26_highfive"
               assert hashlib.sha256(z.read("libs/GameServer.jar")).hexdigest() == item["sha256"]
+              assert hashlib.sha256(z.read("game/data/L2HubPhantoms.xml")).hexdigest() == data_item["sha256"]
               assert item["expected_original_sha256"] == hashlib.sha256(original).hexdigest()
+              assert data_item["expected_original_sha256"] == hashlib.sha256(original_data).hexdigest()
           print(f"Created {package} ({package.stat().st_size} bytes)")
           print(f"Expected original GameServer.jar SHA-256: {item['expected_original_sha256']}")
           print(f"Package GameServer.jar SHA-256: {item['sha256']}")
+          print(f"Expected original L2HubPhantoms.xml SHA-256: {data_item['expected_original_sha256']}")
+          print(f"Package L2HubPhantoms.xml SHA-256: {data_item['sha256']}")
           PY
 
       - name: Upload experimental overlay and build report
@@ -291,7 +305,7 @@ jobs:
             dist/GameServer-patched-experimental.jar
             dist/BUILD-INFO.txt
             dist/COMPILED-*-API.txt
-            dist/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip
+            dist/L2Hub-AI-Companions-HighFive-0.4.0-alpha.zip
           if-no-files-found: error
 
   windows-ready-package:
@@ -313,23 +327,24 @@ jobs:
           python -m pip install --upgrade pyinstaller
           python -m PyInstaller --onefile --noconsole --clean --name L2Hub-AI-Companions-Installer installer/install_jars.py
           if (!(Test-Path "dist/L2Hub-AI-Companions-Installer.exe")) { throw "Installer EXE was not created." }
-          if (!(Test-Path "incoming/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip")) { throw "Verified High Five package is missing." }
+          if (!(Test-Path "incoming/L2Hub-AI-Companions-HighFive-0.4.0-alpha.zip")) { throw "Verified High Five package is missing." }
           New-Item -ItemType Directory -Force release | Out-Null
           Copy-Item "dist/L2Hub-AI-Companions-Installer.exe" "release/"
-          Copy-Item "incoming/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip" "release/"
+          Copy-Item "incoming/L2Hub-AI-Companions-HighFive-0.4.0-alpha.zip" "release/"
           @'
-          L2Hub AI Companions — High Five Alpha 0.3.0
+          L2Hub AI Companions — High Five Alpha 0.4.0
 
           1. Stop the High Five server completely.
           2. Run L2Hub-AI-Companions-Installer.exe.
           3. Choose Yes to install, or No to roll back.
           4. Select the L2Hub HOME folder (the folder containing profiles and servers).
-          5. For installation, select L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip.
+          5. For installation, select L2Hub-AI-Companions-HighFive-0.4.0-alpha.zip.
           6. Read the preview and confirm only if it names the intended High Five server.
 
-          The installer changes only servers/ct26_highfive/server/libs/GameServer.jar.
-          It verifies the original SHA-256 and creates a backup before writing.
-          It does not touch databases, configs, geodata, or player data.
+          The installer updates servers/ct26_highfive/server/libs/GameServer.jar and
+          servers/ct26_highfive/server/game/data/L2HubPhantoms.xml. It verifies both original
+          SHA-256 hashes and backs up both files. Databases, configs, geodata and player data
+          are not changed.
 
           This is an experimental alpha. Compilation, binary API checks and JVM bytecode
           verification pass, but the new class tactics have not yet been validated in combat.
@@ -342,6 +357,6 @@ jobs:
           name: highfive-ready-to-download-windows
           path: |
             release/L2Hub-AI-Companions-Installer.exe
-            release/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip
+            release/L2Hub-AI-Companions-HighFive-0.4.0-alpha.zip
             release/README-FIRST.txt
           if-no-files-found: error
