@@ -41,3 +41,8 @@ Target: public L2Hub High Five profile, `ct26_highfive`.
 ## Validation still required
 
 Compilation, public binary API comparison and JVM verification must pass first. Then run the scenarios in [the Alpha 0.3.0 test plan](../../tests/SHADOW_MODE_TEST_PLAN.md) on a separate High Five server copy. Live combat is not yet confirmed.
+
+
+## Native skill selector integration status
+
+The new situational `HighFiveSkillSelector` is **not yet connected to the native per-cast AutoUse path**. The existing overlay configures the native AutoUse skill queue and uses L2Hub's learned-skill, cooldown, MP and cast checks for its tactical actions, but a setup-time queue decision would become stale before later casts. See [the native skill runtime audit](HIGHFIVE_NATIVE_SKILL_RUNTIME_AUDIT.md) for the verified API boundary and the narrow pre-cast hook required to complete this safely. No live selector integration is claimed yet.
