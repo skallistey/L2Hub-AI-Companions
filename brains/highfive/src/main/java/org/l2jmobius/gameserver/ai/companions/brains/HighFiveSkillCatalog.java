@@ -137,7 +137,7 @@ public final class HighFiveSkillCatalog
         add(m, HighFiveProfessionBrain.Ability.HEAL_GROUP, "Party heal candidates.",
             s(1027, "Group Heal"), s(1219, "Greater Group Heal"), s(1402, "Major Group Heal"), s(1553, "Chain Heal"));
         add(m, HighFiveProfessionBrain.Ability.HEAL_MAJOR, "High-priority single-target heal candidates.",
-            s(1218, "Greater Battle Heal"), s(1401, "Major Heal"), s(5835, "Major Heal"), s(1015, "Battle Heal"));
+            s(1218, "Greater Battle Heal"), s(1401, "Major Heal"), , s(1015, "Battle Heal"));
         add(m, HighFiveProfessionBrain.Ability.CLEANSE, "Cleanse/purify candidates; effect-removal compatibility must be checked.",
             s(1018, "Purify"), s(1409, "Cleanse"), s(1510, "Soul Cleanse"), s(1551, "Mass Purify"));
         add(m, HighFiveProfessionBrain.Ability.REVIVE, "Resurrection candidates; only use when target is dead and revival is permitted.",
@@ -178,7 +178,7 @@ public final class HighFiveSkillCatalog
         add(m, HighFiveProfessionBrain.Ability.TITAN_GUTS, "Titan emergency defensive toggle.",
             s(139, "Guts"));
         add(m, HighFiveProfessionBrain.Ability.DAGGER_FINISHER, "Dagger finisher candidates; exact learned skill and target HP threshold are checked by policy.",
-            s(344, "Lethal Blow"), s(580, "Death Blow"), s(986, "Deadly Strike"));
+            s(344, "Lethal Blow"), , s(986, "Deadly Strike"));
         review(m, HighFiveProfessionBrain.Ability.MAGE_FINISHER, "No separate universal mage finisher ID; use the learned MAGIC_NUKE candidate list and target-state policy.");
         add(m, HighFiveProfessionBrain.Ability.BOW_FINISHER, "Ranged finisher candidates.",
             s(343, "Lethal Shot"), s(990, "Death Shot"), s(924, "Seven Arrow"));
