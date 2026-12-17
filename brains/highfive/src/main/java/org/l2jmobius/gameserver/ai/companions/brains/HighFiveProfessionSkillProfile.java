@@ -93,6 +93,20 @@ public final class HighFiveProfessionSkillProfile
         return skillsForClass(classId).containsKey(skillId);
     }
 
+    /** Returns every supported third profession whose inherited class tree contains the skill. */
+    public static Set<Integer> professionsWithSkill(int skillId)
+    {
+        final Set<Integer> result = new LinkedHashSet<>();
+        PROFILES.forEach((classId, skills) ->
+        {
+            if (skills.containsKey(skillId))
+            {
+                result.add(classId);
+            }
+        });
+        return Collections.unmodifiableSet(result);
+    }
+
     /** True only when the skill is declared by this exact third-class XML, not inherited. */
     public static boolean isThirdClassSpecificSkill(int classId, int skillId)
     {
