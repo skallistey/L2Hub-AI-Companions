@@ -10,6 +10,9 @@ on:
       - "integration/ct26_highfive/native/**"
       - "brains/highfive/src/main/java/**"
       - "brains/highfive/src/main/resources/**"
+      - "integration/ct26_highfive/native/**"
+      - "brains/highfive/src/main/java/**"
+      - "brains/highfive/src/main/resources/**"
       - "installer/install_jars.py"
       - ".github/workflows/compile-support-overlay.yml"
   workflow_dispatch:
@@ -94,14 +97,19 @@ jobs:
           for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit; do
             javap -classpath "libs/GameServer.jar" -public "${PACKAGE}.${CLASS}" > "build/original-${CLASS}-api.txt"
           done
+          mapfile -t BRAIN_SOURCES < <(find brains/highfive/src/main/java -name '*.java' -print | sort)
+          test "${#BRAIN_SOURCES[@]}" -gt 0
           javac -proc:none -encoding UTF-8 \
             -classpath "libs/*" \
             -d build/classes \
+            "${BRAIN_SOURCES[@]}" \
+            integration/ct26_highfive/native/HighFiveNativeSkillAdapter.java \
             "${SOURCE_ROOT}/PhantomSupport.java" \
             "${SOURCE_ROOT}/PhantomTactics.java" \
             "${SOURCE_ROOT}/PhantomCompanionManager.java" \
             "${SOURCE_ROOT}/PhantomClassCombos.java" \
             "${SOURCE_ROOT}/PhantomHunterOutfit.java"
+          cp brains/highfive/src/main/resources/highfive-class-skill-trees.tsv build/classes/
           find build/classes -type f -name '*.class' -print | sort
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.class
@@ -109,7 +117,9 @@ jobs:
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomClassCombos.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomHunterOutfit.class
           jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
-            -C build/classes org/l2jmobius/gameserver/managers/phantom
+            -C build/classes org/l2jmobius/gameserver/managers/phantom \
+            -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
+            -C build/classes highfive-class-skill-trees.tsv
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
           for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit; do
             javap -classpath "dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar:libs/GameServer.jar" \
@@ -118,7 +128,9 @@ jobs:
           done
           cp libs/GameServer.jar dist/GameServer-patched-experimental.jar
           jar --update --file dist/GameServer-patched-experimental.jar \
-            -C build/classes org/l2jmobius/gameserver/managers/phantom
+            -C build/classes org/l2jmobius/gameserver/managers/phantom \
+            -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
+            -C build/classes highfive-class-skill-trees.tsv
           jar tf dist/GameServer-patched-experimental.jar >/dev/null
           python3 - <<'PY'
           from pathlib import Path
