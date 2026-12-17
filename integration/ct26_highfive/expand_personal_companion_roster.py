@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Expand the High Five personal-companion hire roster to every third profession.
+
+The source XML is taken from the exact L2Hub revision pinned by the build. Existing
+class blueprints are promoted to personal profiles; the seven missing High Five
+third-profession blueprints are cloned from the closest compatible equipment
+template and receive explicit class progression IDs.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+from pathlib import Path
+
+PROFILES = [
+    # key, family, Russian label, class id
+    ("gladiator", "warrior", "Гладиатор", 88),
+    ("warlord", "warrior", "Дредноут", 89),
+    ("phoenix_knight", "warrior", "Рыцарь Феникса", 90),
+    ("hell_knight", "warrior", "Рыцарь Ада", 91),
+    ("sagittarius", "warrior", "Сагиттариус", 92),
+    ("adventurer", "warrior", "Авантюрист", 93),
+    ("archmage", "mage", "Архимаг", 94),
+    ("soultaker", "mage", "Пожиратель душ", 95),
+    ("arcana_lord", "mage", "Владыка Арканы", 96),
+    ("cardinal", "mage", "Кардинал", 97),
+    ("hierophant", "mage", "Иерарх", 98),
+    ("evas_templar", "warrior", "Храмовник Евы", 99),
+    ("sword_muse", "mage", "Мастер меча", 100),
+    ("wind_rider", "warrior", "Наездник ветра", 101),
+    ("moonlight_sentinel", "warrior", "Страж лунного света", 102),
+    ("mystic_muse", "mage", "Мистик Мьюз", 103),
+    ("elemental_master", "mage", "Повелитель стихий", 104),
+    ("evas_saint", "mage", "Святая Евы", 105),
+    ("shillien_templar", "warrior", "Храмовник Шилен", 106),
+    ("spectral_dancer", "mage", "Призрачный танцор", 107),
+    ("ghost_hunter", "warrior", "Охотник за привидениями", 108),
+    ("ghost_sentinel", "warrior", "Призрачный страж", 109),
+    ("storm_screamer", "mage", "Повелитель бури", 110),
+    ("spectral_master", "mage", "Призрачный повелитель", 111),
+    ("shillien_saint", "mage", "Святой Шилен", 112),
+    ("titan", "warrior", "Титан", 113),
+    ("grand_khavatari", "warrior", "Гранд Кхаватари", 114),
+    ("dominator", "mage", "Властитель", 115),
+    ("doomcryer", "mage", "Дум Крайер", 116),
+    ("maestro", "warrior", "Маэстро", 117),
+    ("fortune_seeker", "warrior", "Искатель удачи", 118),
+    ("doombringer", "warrior", "Думбрингер", 131),
+    ("soul_hound_male", "mage", "Соул Хаунд (муж.)", 132),
+    ("soul_hound_female", "mage", "Соул Хаунд (жен.)", 133),
+    ("trickster", "warrior", "Трикстер", 134),
+    ("judicator", "mage", "Судья", 136),
+    # Existing alternate names for the Hierophant profile remain selectable.
+    ("buffer_savelich", "mage", "Баффер (Савельич)", 98),
+    ("buffer_agafya", "mage", "Баффер (Агафья)", 98),
+]
+
+SYNTHETIC = {
+    100: ("SwordMuseAI", "BUFFER", "18,19,20,100", 101),
+    107: ("SpectralDanceAI", "BUFFER", "31,32,35,107", 88),
+    115: ("DominatorAI", "BUFFER", "49,50,51,115", 113),
+    116: ("DoomcryerAI", "BUFFER", "49,50,52,116", 113),
+    132: ("SoulHoundMale", "DAMAGE", "123,125,127,132", 131),
+    133: ("SoulHoundFemale", "DAMAGE", "124,126,130,133", 131),
+    136: ("JudicatorAI", "BUFFER", "123,125,135,136", 131),
+}
+
+ROLE_BY_CLASS = {
+    90: "TANK", 91: "TANK", 99: "TANK", 106: "TANK",
+    97: "HEALER", 105: "HEALER", 112: "HEALER",
+    98: "BUFFER", 100: "BUFFER", 107: "BUFFER", 115: "BUFFER",
+    116: "BUFFER", 136: "BUFFER",
+}
+
+def attrs(tag: str) -> dict[str, str]:
+    return dict(re.findall(r'([A-Za-z][A-Za-z0-9_-]*)="([^"]*)"', tag))
+
+def transform_xml(source: str) -> str:
+    blocks = list(re.finditer(r'<phantom\\b[^>]*>.*?</phantom>', source, re.S))
+    by_class: dict[int, list[re.Match[str]]] = {}
+    names = set()
+    for block in blocks:
+        opening = block.group(0).split(">", 1)[0] + ">"
+        a = attrs(opening)
+        names.add(a.get("name", "").lower())
+        classes = a.get("classes", "").split(",")
+        if classes and classes[-1].strip().isdigit():
+            by_class.setdefault(int(classes[-1]), []).append(block)
+
+    profile_to_block: dict[int, re.Match[str]] = {}
+    used_blocks: set[int] = set()
+    existing_profile_keys = set()
+    for block in blocks:
+        opening = block.group(0).split(">", 1)[0] + ">"
+        a = attrs(opening)
+        key = a.get("profile")
+        if key:
+            existing_profile_keys.add(key)
+            classes = a.get("classes", "").split(",")
+            if classes and classes[-1].strip().isdigit():
+                profile_to_block[int(classes[-1])] = block
+                used_blocks.add(block.start())
+
+    replacements: list[tuple[int, int, str]] = []
+    for key, family, label, class_id in PROFILES:
+        if key in existing_profile_keys:
+            continue
+        candidates = [b for b in by_class.get(class_id, []) if b.start() not in used_blocks]
+        if not candidates:
+            if class_id not in SYNTHETIC:
+                raise SystemExit(f"No High Five template exists for class {class_id} ({key}).")
+            continue
+        chosen = candidates[0]
+        opening_end = chosen.group(0).find(">") + 1
+        opening = chosen.group(0)[:opening_end]
+        if 'profile="' in opening:
+            raise SystemExit(f"Selected template for {key} already has a profile.")
+        updated = re.sub(r'\\s+x="', f' profile="{key}" x="', opening, count=1)
+        if updated == opening:
+            updated = opening[:-1] + f' profile="{key}">'
+        replacements.append((chosen.start(), chosen.start() + opening_end, updated))
+        used_blocks.add(chosen.start())
+
+    # Add the missing profession blueprints by cloning only a compatible gear template.
+    synthetic_blocks = []
+    for class_id, (name, role, class_chain, source_id) in SYNTHETIC.items():
+        if class_id in by_class:
+            continue
+        candidates = by_class.get(source_id, [])
+        if not candidates:
+            raise SystemExit(f"Cannot clone missing class {class_id}: source class {source_id} is absent.")
+        source_block = candidates[0].group(0)
+        opening_end = source_block.find(">") + 1
+        opening = source_block[:opening_end]
+        opening = re.sub(r'\\bname="[^"]+"', f'name="{name}"', opening, count=1)
+        opening = re.sub(r'\\brole="[^"]+"', f'role="{role}"', opening, count=1)
+        opening = re.sub(r'\\bclasses="[^"]+"', f'classes="{class_chain}"', opening, count=1)
+        opening = re.sub(r'\\bprofile="[^"]+"', '', opening, count=1)
+        opening = re.sub(r'\\baliases="[^"]+"', '', opening, count=1)
+        opening = opening[:-1] + f' profile="{next(k for k, _, _, cid in PROFILES if cid == class_id)}">'
+        clone = opening + source_block[opening_end:]
+        synthetic_blocks.append(f'\n\t<!-- Generated High Five personal class blueprint: {class_id}. Gear is a compatible base template and can be refined separately. -->\n\t{clone}')
+        if name.lower() in names:
+            raise SystemExit(f"Synthetic template name collision: {name}")
+        names.add(name.lower())
+
+    for start, end, replacement in sorted(replacements, reverse=True):
+        source = source[:start] + replacement + source[end:]
+    if synthetic_blocks:
+        marker = "</list>"
+        if source.count(marker) != 1:
+            raise SystemExit("Expected exactly one </list> in High Five phantom XML.")
+        source = source.replace(marker, "".join(synthetic_blocks) + "\n" + marker, 1)
+
+    # Verify every requested profile key is present exactly once and every target class exists.
+    for key, _, _, class_id in PROFILES:
+        if source.count(f'profile="{key}"') != 1:
+            raise SystemExit(f"Profile key {key} was not created exactly once.")
+    final_ids = set()
+    for match in re.finditer(r'<phantom\\b([^>]*)>', source):
+        a = attrs(match.group(0))
+        classes = a.get("classes", "").split(",")
+        if classes and classes[-1].strip().isdigit():
+            final_ids.add(int(classes[-1]))
+    required = {cid for _, _, _, cid in PROFILES}
+    missing = required - final_ids
+    if missing:
+        raise SystemExit(f"Missing class templates after expansion: {sorted(missing)}")
+    return source
+
+def transform_catalog(source: str) -> str:
+    entries = []
+    for key, family, label, class_id in PROFILES:
+        entries.append(f'new Profile("{key}", "{family}", PhantomText.tr("{label}"), {class_id})')
+    replacement = "static final List<Profile> PROFILES=List.of(" + ",\n  ".join(entries) + ");"
+    source, count = re.subn(r'static final List<Profile> PROFILES=List\.of\(.*?\);', replacement, source, count=1, flags=re.S)
+    if count != 1:
+        raise SystemExit("Could not locate exactly one PersonalBattleCatalog PROFILES list.")
+    source = source.replace('Set.of("warrior","mage")', 'Set.of("warrior","mage")')
+    source = source.replace('Выбери класс ', 'Выбери профессию ')
+    source = source.replace('family.equals("mage")?PhantomText.tr("мага"):PhantomText.tr("воина")',
+                            'family.equals("mage")?PhantomText.tr("мага и поддержки"):PhantomText.tr("воина")')
+    source = source.replace('Выбрать воина', 'Физические классы')
+    source = source.replace('Выбрать мага', 'Маги и поддержка')
+    source = source.replace('Нет такой группы классов.', 'Нет такой группы профессий.')
+    if "soul_hound_female" not in source or "judicator" not in source:
+        raise SystemExit("Expanded profession catalog did not include all Kamael professions.")
+    return source
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--catalog", type=Path, required=True)
+    parser.add_argument("--xml", type=Path, required=True)
+    parser.add_argument("--output-xml", type=Path, required=True)
+    args = parser.parse_args()
+    catalog = args.catalog.read_text(encoding="utf-8")
+    xml = args.xml.read_text(encoding="utf-8")
+    args.catalog.write_text(transform_catalog(catalog), encoding="utf-8")
+    args.output_xml.parent.mkdir(parents=True, exist_ok=True)
+    args.output_xml.write_text(transform_xml(xml), encoding="utf-8")
+    print(f"Expanded catalog to {len(PROFILES) - 2} unique professions plus 2 Hierophant name variants.")
+    print(f"Wrote High Five companion data: {args.output_xml} ({args.output_xml.stat().st_size} bytes).")
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
