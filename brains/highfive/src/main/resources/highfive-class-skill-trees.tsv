@@ -1970,3 +1970,179 @@
 101	23	923	1	81	false	true	Dual Dagger Mastery
 101	23	928	1	83	true	false	Dual Blow
 101	23	991	1	80	true	false	Throwing Dagger
+56	53	25	2	28	true	false	Summon Mechanic Golem
+56	53	34	1	20	true	false	Bandage
+56	53	100	15	20	true	false	Stun Attack
+56	53	148	2	24	true	false	Vital Force
+56	53	150	2	24	true	false	Weight Limit
+56	53	172	4	20	true	false	Create Item
+56	53	205	8	20	true	false	Sword/Blunt Weapon Mastery
+56	53	211	3	20	true	false	Boost HP
+56	53	212	2	24	true	false	Fast HP Recovery
+56	53	216	8	20	true	false	Polearm Mastery
+56	53	227	13	20	true	false	Light Armor Mastery
+56	53	231	13	20	true	false	Heavy Armor Mastery
+56	53	245	15	20	true	false	Wild Sweep
+56	53	248	1	20	true	false	Crystallize
+35	31	2	4	24	true	false	Confusion
+35	31	16	24	20	true	false	Mortal Blow
+35	31	27	5	20	true	false	Unlock
+35	31	56	24	20	true	false	Power Shot
+35	31	70	16	20	true	false	Drain Health
+35	31	77	2	28	true	false	Attack Aura
+35	31	91	2	20	true	false	Defense Aura
+35	31	96	2	24	true	false	Bleed
+35	31	99	1	32	true	false	Rapid Shot
+35	31	101	3	36	true	false	Stun Shot
+35	31	105	2	36	true	false	Freezing Strike
+35	31	111	1	28	true	false	Ultimate Evasion
+35	31	113	1	20	true	false	Long Shot
+35	31	115	2	32	true	false	Power Break
+35	31	129	1	20	true	false	Poison
+35	31	169	1	28	true	false	Quick Step
+35	31	171	1	36	true	false	Esprit
+35	31	173	1	20	true	false	Acrobatics
+35	31	193	2	24	true	false	Critical Damage
+35	31	195	1	20	true	false	Boost Breath
+35	31	198	1	24	true	false	Boost Evasion
+35	31	208	15	20	true	false	Bow Mastery
+35	31	209	8	20	true	false	Dagger Mastery
+35	31	223	12	24	true	false	Sting
+35	31	225	1	28	true	false	Acrobatic Move
+35	31	233	10	20	true	false	Light Armor Mastery
+35	31	256	1	24	true	false	Accuracy
+35	31	312	5	20	true	false	Vicious Stance
+15	10	146	12	20	true	false	Anti Magic
+15	10	164	2	20	true	false	Quick Recycle
+15	10	212	1	35	true	false	Fast HP Recovery
+15	10	213	2	20	true	false	Boost Mana
+15	10	228	1	25	true	false	Fast Spell Casting
+15	10	229	2	25	true	false	Fast Mana Recovery
+15	10	235	8	20	true	false	Robe Mastery
+15	10	236	8	20	true	false	Light Armor Mastery
+15	10	249	9	20	true	false	Weapon Mastery
+15	10	1011	18	20	true	false	Heal
+15	10	1012	2	35	true	false	Cure Poison
+15	10	1015	15	20	true	false	Battle Heal
+15	10	1016	2	20	true	false	Resurrection
+15	10	1027	15	20	true	false	Group Heal
+15	10	1031	8	20	true	false	Disrupt Undead
+15	10	1035	1	25	true	false	Mental Shield
+15	10	1040	2	25	true	false	Shield
+15	10	1043	1	25	true	false	Holy Weapon
+15	10	1044	1	35	true	false	Regeneration
+15	10	1062	1	35	true	false	Berserker Spirit
+15	10	1068	2	20	true	false	Might
+15	10	1069	9	25	true	false	Sleep
+15	10	1073	1	20	true	false	Kiss of Eva
+15	10	1075	1	35	true	false	Peace
+15	10	1077	1	25	true	false	Focus
+15	10	1078	2	20	true	false	Concentration
+15	10	1085	2	20	true	false	Acumen
+15	10	1191	1	30	true	false	Resist Fire
+15	10	1201	9	25	true	false	Dryad Root
+15	10	1204	2	20	true	false	Wind Walk
+39	38	146	12	20	true	false	Anti Magic
+39	38	164	2	20	true	false	Quick Recycle
+39	38	212	1	35	true	false	Fast HP Recovery
+39	38	213	2	20	true	false	Boost Mana
+39	38	228	1	25	true	false	Fast Spell Casting
+39	38	229	2	25	true	false	Fast Mana Recovery
+39	38	234	8	20	true	false	Robe Mastery
+39	38	249	9	20	true	false	Weapon Mastery
+39	38	285	8	20	true	false	Higher Mana Gain
+39	38	1069	9	25	true	false	Sleep
+39	38	1078	2	20	true	false	Concentration
+39	38	1126	6	25	true	false	Servitor Recharge
+39	38	1127	12	20	true	false	Servitor Heal
+39	38	1128	4	20	true	false	Summon Shadow
+39	38	1146	1	35	true	false	Mighty Servitor
+39	38	1147	6	20	true	false	Vampiric Touch
+39	38	1151	2	30	true	false	Corpse Life Drain
+39	38	1157	1	25	true	false	Body To Mind
+39	38	1160	1	35	true	false	Slow
+39	38	1167	2	25	true	false	Poisonous Cloud
+39	38	1168	3	20	true	false	Curse Poison
+39	38	1172	8	20	true	false	Aura Burn
+39	38	1178	8	20	true	false	Twister
+39	38	1181	3	20	true	false	Flame Strike
+39	38	1184	6	20	true	false	Ice Bolt
+39	38	1206	5	20	true	false	Wind Shackle
+39	38	1222	1	35	true	false	Curse Chaos
+39	38	1224	3	25	true	false	Surrender To Poison
+39	38	1228	4	20	true	false	Summon Silhouette
+39	38	1266	3	25	true	false	Shadow Spark
+19	18	15	15	20	true	false	Charm
+19	18	21	1	20	true	false	Poison Recovery
+19	18	28	12	24	true	false	Aggression
+19	18	58	18	20	true	false	Elemental Heal
+19	18	61	1	24	true	false	Cure Bleeding
+19	18	77	2	28	true	false	Attack Aura
+19	18	91	2	20	true	false	Defense Aura
+19	18	102	1	36	true	false	Entangle
+19	18	110	1	20	true	false	Ultimate Defense
+19	18	112	2	24	true	false	Deflect Arrow
+19	18	147	14	20	true	false	M. Def.
+19	18	153	2	20	true	false	Shield Mastery
+19	18	191	1	36	true	false	Focus Mind
+19	18	217	8	20	true	false	Sword/Blunt Weapon Mastery
+19	18	230	1	32	true	false	Sprint
+19	18	232	15	20	true	false	Heavy Armor Mastery
+29	25	146	12	20	true	false	Anti Magic
+29	25	164	2	20	true	false	Quick Recycle
+29	25	212	1	35	true	false	Fast HP Recovery
+29	25	213	2	20	true	false	Boost Mana
+29	25	228	1	25	true	false	Fast Spell Casting
+29	25	229	2	25	true	false	Fast Mana Recovery
+29	25	235	8	20	true	false	Robe Mastery
+29	25	236	8	20	true	false	Light Armor Mastery
+29	25	249	9	20	true	false	Weapon Mastery
+29	25	1011	18	20	true	false	Heal
+29	25	1012	2	35	true	false	Cure Poison
+29	25	1013	4	30	true	false	Recharge
+29	25	1015	15	20	true	false	Battle Heal
+29	25	1016	2	20	true	false	Resurrection
+29	25	1027	15	20	true	false	Group Heal
+29	25	1031	8	20	true	false	Disrupt Undead
+29	25	1033	1	35	true	false	Resist Poison
+29	25	1035	1	25	true	false	Mental Shield
+29	25	1040	2	25	true	false	Shield
+29	25	1043	1	25	true	false	Holy Weapon
+29	25	1044	1	35	true	false	Regeneration
+29	25	1068	2	20	true	false	Might
+29	25	1069	9	25	true	false	Sleep
+29	25	1073	1	20	true	false	Kiss of Eva
+29	25	1078	2	20	true	false	Concentration
+29	25	1087	1	25	true	false	Agility
+29	25	1201	9	25	true	false	Dryad Root
+29	25	1204	2	20	true	false	Wind Walk
+29	25	1206	5	20	true	false	Wind Shackle
+29	25	1257	1	35	true	false	Decrease Weight
+22	18	15	15	20	true	false	Charm
+22	18	16	24	20	true	false	Mortal Blow
+22	18	21	1	24	true	false	Poison Recovery
+22	18	27	5	20	true	false	Unlock
+22	18	56	24	20	true	false	Power Shot
+22	18	58	18	20	true	false	Elemental Heal
+22	18	61	1	24	true	false	Cure Bleeding
+22	18	77	2	28	true	false	Attack Aura
+22	18	91	2	20	true	false	Defense Aura
+22	18	96	2	24	true	false	Bleed
+22	18	99	1	32	true	false	Rapid Shot
+22	18	101	3	36	true	false	Stun Shot
+22	18	102	1	36	true	false	Entangle
+22	18	111	1	28	true	false	Ultimate Evasion
+22	18	113	1	20	true	false	Long Shot
+22	18	137	1	32	true	false	Critical Chance
+22	18	169	1	28	true	false	Quick Step
+22	18	171	1	36	true	false	Esprit
+22	18	173	1	20	true	false	Acrobatics
+22	18	195	1	20	true	false	Boost Breath
+22	18	198	1	24	true	false	Boost Evasion
+22	18	208	15	20	true	false	Bow Mastery
+22	18	209	8	20	true	false	Dagger Mastery
+22	18	225	1	28	true	false	Acrobatic Move
+22	18	230	1	32	true	false	Sprint
+22	18	233	10	20	true	false	Light Armor Mastery
+22	18	256	1	24	true	false	Accuracy
+22	18	312	5	20	true	false	Vicious Stance
