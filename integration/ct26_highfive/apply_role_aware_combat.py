@@ -506,7 +506,7 @@ def patch_outfit(path: Path) -> None:
         + "\t\t}\n"
         + "\t\telse if (personalCompanion && (player.getPlayerClass().getId() == 113))\n"
         + "\t\t{\n"
-        + "\t\t\tattacks = prioritizeTitanAttacks(attacks);\n"
+        + "\t\t\tattacks = prioritizeTitanAttacks(player, attacks);\n"
         + "\t\t}",
         "Dreadnought AoE attack priority",
     )
@@ -537,10 +537,12 @@ def patch_outfit(path: Path) -> None:
 		return ordered;
 	}"""
     titan_priority_method = r"""
-	private static List<Skill> prioritizeTitanAttacks(List<Skill> attacks)
+	private static List<Skill> prioritizeTitanAttacks(Player player, List<Skill> attacks)
 	{
-		// Titan's normal two-handed weapon skills first; polearm AoE remains a learned fallback.
-		final int[] priority = { 777, 995, 362, 315, 347, 361, 48, 36 };
+		// Titan can use both two-handed weapons and a polearm; choose the rotation from its equipped weapon.
+		final var weapon = player.getActiveWeaponItem();
+		final boolean polearm = (weapon != null) && weapon.getItemType().name().contains("POLE");
+		final int[] priority = polearm ? new int[] { 347, 361, 48, 36, 995, 362, 777, 315 } : new int[] { 777, 995, 362, 315, 347, 361, 48, 36 };
 		final List<Skill> ordered = new ArrayList<>();
 		for (int skillId : priority)
 		{
