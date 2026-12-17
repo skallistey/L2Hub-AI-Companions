@@ -1,0 +1,32 @@
+# High Five profession brains (engine-independent)
+
+This folder contains the first implementation stage requested for the companion project: **the profession brains only**. It is deliberately independent from L2Hub and the game server. No menu, NPC, character creation, database, or server JAR is modified by this module.
+
+## Coverage
+
+36 High Five third professions, class IDs 88–118 plus 131–134 and 136. Each has a role and a tactical style. The policy engine returns ordered intents; it does not cast skills.
+
+## Safety contract
+
+- The future L2Hub adapter supplies facts from live server state: learned skills, cooldown readiness, weapon, range, HP/MP/CP, party threat and active companion mode.
+- A skill intent is emitted only if the adapter reports the skill as both learned and ready. Symbolic abilities must be mapped to the exact CT 2.6 skill data later; numeric IDs are intentionally absent here.
+- STAY is absolute. ASSIST focus is retained except for explicit support/defensive actions.
+- Healers and buffers do not enter the damage rotation while support work is pending.
+- Only four shield-tank professions have the dedicated TANK role. Dreadnought is a party-control tank; Titan and Doombringer remain damage classes with conditional frontline tools.
+- The engine is deterministic, local and has no LLM/network dependency.
+
+## Compile and test
+
+From repository root with JDK 17+:
+
+```sh
+mkdir -p build/brains
+javac -encoding UTF-8 -d build/brains $(find brains/highfive/src -name '*.java')
+java -cp build/brains org.l2jmobius.gameserver.ai.companions.brains.HighFiveProfessionBrainTest
+```
+
+The test is a dependency-free smoke suite. It verifies all 36 unique classes and representative healer, tank, mage, archer, spoiler, mode and fallback decisions.
+
+## Not yet integrated
+
+This is the brain/policy layer only. A separate later task will connect it to the L2Hub runtime, class template chooser and persistence. Before that adapter is written, skill mappings and game-specific APIs must be checked against the pinned High Five datapack and uploaded GameServer.jar.
