@@ -9,7 +9,7 @@ All tests must be performed on a separate High Five server copy. Do not test the
 - [ ] A monster attacks a mage DD; Dreadnought prioritizes the mage threat and attempts Provoke.
 - [ ] Several monsters are attacking party members; Dreadnought uses Provoke (286) rather than repeatedly choosing an ordinary damage target.
 - [ ] Once two or more party-threatening monsters are close to Dreadnought, Shock Stomp (452) is used for crowd control.
-- [ ] Fell Swoop (421) is maintained and learned polearm AoE skills are prioritized in the Dreadnought attack queue.
+- [ ] Battle Roar (121) and Fell Swoop (421) are maintained when learned; learned polearm AoE skills are prioritized in the Dreadnought attack queue.
 - [ ] When Provoke is used, observe nearby neutral monsters: the skill is area-based, so it must not create an unsafe chain-pull at a crowded spot.
 - [ ] If Provoke is unavailable or on cooldown, any learned Aggression/Aura of Hate skill is used only when valid.
 - [ ] If the threat is outside skill range, Dreadnought approaches instead of standing still and repeatedly failing the cast.
