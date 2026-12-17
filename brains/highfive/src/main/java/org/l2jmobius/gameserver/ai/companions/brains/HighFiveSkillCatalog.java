@@ -129,7 +129,7 @@ public final class HighFiveSkillCatalog
             s(1127, "Servitor Heal"), s(1300, "Servitor Cure"));
         add(m, HighFiveProfessionBrain.Ability.SUMMON_BUFF, "Servitor buff candidates.",
             s(1139, "Servitor Magic Shield"), s(1140, "Servitor Physical Shield"), s(1141, "Servitor Haste"), s(1299, "Servitor Empowerment"), s(1301, "Servitor Blessing"), s(1496, "Servitor Barrier"));
-        native(m, HighFiveProfessionBrain.Ability.SUMMON_ATTACK, "Servitor attack is an AI command/target assignment, not a player skill cast.");
+        nativeCommand(m, HighFiveProfessionBrain.Ability.SUMMON_ATTACK, "Servitor attack is an AI command/target assignment, not a player skill cast.");
 
         // Support and utility.
         add(m, HighFiveProfessionBrain.Ability.HEAL_SINGLE, "Single-target heal candidates; select the strongest learned spell that is appropriate for missing HP.",
@@ -170,7 +170,7 @@ public final class HighFiveSkillCatalog
             s(1441, "Soul to Empower"), s(1514, "Soul Barrier"));
         add(m, HighFiveProfessionBrain.Ability.SELF_DEFENCE, "Emergency defensive candidates; skill-specific HP/weapon conditions must be checked.",
             s(110, "Ultimate Defense"), s(139, "Guts"), s(443, "Force Barrier"), s(442, "Sonic Barrier"), s(1514, "Soul Barrier"), s(528, "Shield of Faith"));
-        native(m, HighFiveProfessionBrain.Ability.BASIC_ATTACK, "Basic attack is a native attack command, not a skill ID.");
+        nativeCommand(m, HighFiveProfessionBrain.Ability.BASIC_ATTACK, "Basic attack is a native attack command, not a skill ID.");
         add(m, HighFiveProfessionBrain.Ability.DUELIST_COMBO, "Duelist sonic/charge combo candidates; order and charges are supplied by the class policy.",
             s(5, "Double Sonic Slash"), s(6, "Sonic Blaster"), s(7, "Sonic Storm"), s(9, "Sonic Buster"), s(261, "Triple Sonic Slash"), s(345, "Sonic Rage"), s(919, "Maximum Focus Sonic"));
         add(m, HighFiveProfessionBrain.Ability.TITAN_FRENZY, "Titan conditional attack toggles; server-side skill conditions must remain authoritative.",
@@ -214,7 +214,7 @@ public final class HighFiveSkillCatalog
         put(m, ability, new Binding(BindingKind.SKILL_CANDIDATES, List.of(skills), note));
     }
 
-    private static void native(Map<HighFiveProfessionBrain.Ability, Binding> m,
+    private static void nativeCommand(Map<HighFiveProfessionBrain.Ability, Binding> m,
         HighFiveProfessionBrain.Ability ability, String note)
     {
         put(m, ability, new Binding(BindingKind.NATIVE_COMMAND, List.of(), note));
