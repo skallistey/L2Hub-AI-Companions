@@ -142,31 +142,31 @@ public final class HighFiveProfessionBrainTest
             selectedBow.skillId, bowSituation, selectorState), "pre-cast revalidation rejects a skill that entered cooldown");
 
         selectorState.ready.add(expectedBowSkill);
-        selectorState.costs.put(expectedBowSkill, 100);
+        selectorState.learned.forEach(id -> selectorState.costs.put(id, 100));
         check(HighFiveSkillSelector.select(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
             new HighFiveSkillSelector.Situation(100, 120, 30, 700, HighFiveProfessionBrain.Weapon.BOW, true),
             selectorState).isEmpty(), "selector preserves the configured MP reserve");
-        selectorState.costs.remove(expectedBowSkill);
-        selectorState.minimumRanges.put(expectedBowSkill, 800);
+        selectorState.costs.clear();
+        selectorState.learned.forEach(id -> selectorState.minimumRanges.put(id, 800));
         check(HighFiveSkillSelector.select(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
             bowSituation, selectorState).isEmpty(), "selector rejects skills outside their minimum range");
-        selectorState.minimumRanges.remove(expectedBowSkill);
-        selectorState.minimumHp.put(expectedBowSkill, 60);
+        selectorState.minimumRanges.clear();
+        selectorState.learned.forEach(id -> selectorState.minimumHp.put(id, 60));
         check(HighFiveSkillSelector.select(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
             new HighFiveSkillSelector.Situation(40, 500, 50, 700, HighFiveProfessionBrain.Weapon.BOW, true),
             selectorState).isEmpty(), "selector respects skill-specific HP safety thresholds");
-        selectorState.minimumHp.remove(expectedBowSkill);
-        selectorState.resistedTargets.add(expectedBowSkill);
+        selectorState.minimumHp.clear();
+        selectorState.resistedTargets.addAll(selectorState.learned);
         check(HighFiveSkillSelector.select(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
             bowSituation, selectorState).isEmpty(), "selector rejects skills against resistant or immune targets");
         selectorState.resistedTargets.clear();
-        selectorState.incompatibleWeapons.add(expectedBowSkill);
+        selectorState.incompatibleWeapons.addAll(selectorState.learned);
         check(HighFiveSkillSelector.select(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
             bowSituation, selectorState).isEmpty(), "selector rejects weapon-incompatible skills");
         selectorState.incompatibleWeapons.clear();
-        selectorState.activeEffects.add(expectedBowSkill);
+        selectorState.activeEffects.addAll(selectorState.learned);
         selectorState.activeEffectStrengths.put("BUFF_SLOT", 5);
-        selectorState.candidateEffectStrength.put(expectedBowSkill, 3);
+        selectorState.learned.forEach(id -> selectorState.candidateEffectStrength.put(id, 3));
         check(HighFiveSkillSelector.select(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
             bowSituation, selectorState).isEmpty(), "selector does not replace a stronger active effect");
 
