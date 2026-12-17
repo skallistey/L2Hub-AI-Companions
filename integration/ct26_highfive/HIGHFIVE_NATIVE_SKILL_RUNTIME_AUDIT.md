@@ -14,7 +14,17 @@ The pinned source confirms these native runtime paths:
 - The existing tactical helper `PhantomTactics.usable(Player, int)` reads `Player.getKnownSkill(id)`, rejects disabled skills with `Player.isSkillDisabled(skill)`, and checks the native initial and normal MP consumption before returning the skill.
 - Tactical casts are handed to the existing `PhantomCompat.useMagic(...)` path. The overlay does not replace the server's cast implementation.
 
-## Why the new selector is not yet wired into a real cast
+## Selector integration now implemented for party-threat tactics
+
+A narrow native adapter, `integration/ct26_highfive/native/HighFiveNativeSkillAdapter.java`, now connects `HighFiveSkillSelector` to the existing `PhantomTactics.taunt` path. The adapter reads the live player class, learned skill objects, disabled/reuse state, MP cost, HP, target and distance from L2Hub. It delegates conditions to native `Skill.checkCondition`, uses the server's `PhantomCompat.skillPower` for candidate ranking, and revalidates the exact chosen skill immediately before the existing `PhantomCompat.useMagic` call. The area-hate candidate set includes Provoke (286) and Aura of Hate (18); single-target hate candidates remain Aggression (28) and Provoke (286), with the native condition rejecting incompatible target modes.
+
+The overlay build now compiles and packages the High Five brain classes and their class-skill-tree resource alongside the native companion classes. This makes the selector and its profession tree available at runtime without changing the public APIs of the existing L2Hub classes.
+
+## Remaining native AutoUse boundary
+
+The selector integration above is a real tactical cast path, but it is not a replacement for the native AutoUse attack loop. The internal AutoUse per-cast callback is still not located or patched. Ordinary attack queue behavior remains owned by L2Hub.
+
+## Why a setup-time selector alone is insufficient
 
 `HighFiveSkillSelector` is currently an engine-independent decision layer. Its `DetailedSkillState` deliberately requires live values for learned level, MP cost, range, HP gates, weapon compatibility, target susceptibility, native conditions, effect strength and exclusive groups.
 
@@ -43,4 +53,4 @@ The hook must be limited to personal `.buddy` companions. It must not change ord
 - Add tests proving stale target/cooldown/resource state rejects the selected ID and that fallback preserves the original queue.
 - Run shadow-mode logging and live tests on a separate High Five server copy before production installation.
 
-**Status:** runtime API research completed; the situational selector remains unconnected to the native per-cast path. No claim of live selector integration or live combat validation is made by this audit.
+**Status:** selector integrated into the personal companion party-threat cast path; ordinary native AutoUse attack loop remains unchanged. The exact AutoUse per-cast callback and live server combat validation are still outstanding.
