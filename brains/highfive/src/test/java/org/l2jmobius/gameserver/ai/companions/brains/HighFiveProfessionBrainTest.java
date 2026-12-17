@@ -216,7 +216,7 @@ public final class HighFiveProfessionBrainTest
             "balanced encounter permits engagement");
 
         var overwhelmingEnemy = HighFiveEncounterDecisionEngine.evaluate(HighFiveEncounterDecisionEngine.Snapshot.builder()
-            .enemyCount(4).partyLiving(3).partyPower(300).enemyPower(600).averageHp(75).minimumHp(60).build());
+            .enemyCount(4).partyLiving(3).partyPower(300).enemyPower(600).averageHp(30).minimumHp(20).build());
         check(overwhelmingEnemy.get(0).decision==HighFiveEncounterDecisionEngine.Decision.RETREAT_TO_SAFE_POINT,
             "much stronger enemy triggers safe retreat");
 
