@@ -22,7 +22,7 @@ The role logic is local Java code. No LLM request is made during combat.
 
 Alpha 0.3.0 focuses on the actual class behaviors:
 
-- Dreadnought protection now recognizes High Five **Provoke (286)**, not only Knight skills Aggression/Aura of Hate. Provoke is used for nearby party threats; a single-target hate skill is preferred when available for one isolated attacker.
+- Dreadnought protection now recognizes High Five **Provoke (286)** and **Shock Stomp (452)**, maintains Fell Swoop and prioritizes learned polearm AoE attacks. Provoke is used for nearby party threats; a single-target hate skill is preferred when available for one isolated attacker.
 - Dreadnought checks party threats before selecting its normal damage target and moves toward a threat when it is outside the usable skill range.
 - Mage DD companions stop continuing their attack against a monster currently attacking them when a ready Dreadnought can intercept it.
 - Threat selection prioritizes party mages/support members before other fighters.
