@@ -5,6 +5,9 @@ All notable changes to **L2Hub AI Companions** are documented here.
 ## 0.3.0-alpha — 2026-12-17
 
 ### Added
+- Integrated the High Five situational selector into the native AutoUse per-cast gate for supported companion class styles. A build-time ASM patch injects a narrow policy check into `AutoUseTaskManager$AutoUse.canUseMagic`; lower-ranked queued candidates are skipped and the original native AutoUse loop continues to the next candidate.
+- The hook is limited to personal combat `.buddy` companions and leaves ordinary players, hunters, reapers, support companions and unsupported class styles on the original native path. The cast implementation, native range checks, cooldown checks and skill conditions remain unchanged.
+- The companion party-threat tactic also uses the selector for learned single-target and area-hate candidates, with exact-ID revalidation immediately before its existing cast call.
 - Connected the High Five situational skill selector to the personal companion party-threat cast path through a native adapter. Area-hate resolves learned Aura of Hate / Provoke candidates; single-target hate resolves Aggression / Provoke candidates. The exact selected ID is revalidated against live learned-skill, cooldown, MP, range, target and native condition state immediately before the existing cast call.
 - Packaged the High Five brain classes and class-skill-tree resource into the experimental overlay. The ordinary native AutoUse attack loop remains unchanged; live combat testing is still required.
 - Dreadnought threat handling for High Five Warlord skills **Provoke (286)**, **Shock Stomp (452)** and **Howl (116)**, plus polearm AoE priority, Battle Roar (121), Fell Swoop (421), War Frenzy (424), and emergency Revival/Braveheart use. Out-of-range party threats cause the Dreadnought to approach instead of repeatedly failing casts.
