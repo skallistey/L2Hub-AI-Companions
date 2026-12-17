@@ -8,6 +8,19 @@ public final class HighFiveProfessionBrainTest
 {
     public static void main(String[] args)
     {
+        check(HighFiveProfessionSkillProfile.professionCount() == 36, "skill profiles cover all 36 third professions");
+        check(HighFiveProfessionSkillProfile.declaresSkill(88, 992), "Duelist has Sonic Mastery");
+        check(!HighFiveProfessionSkillProfile.declaresSkill(113, 992), "Titan cannot use Duelist Sonic Mastery");
+        check(HighFiveProfessionSkillProfile.declaresSkill(89, 361), "Dreadnought has Shock Blast");
+        check(HighFiveProfessionSkillProfile.declaresSkill(113, 777), "Titan has Demolition Impact");
+        check(HighFiveProfessionSkillProfile.declaresSkill(114, 776), "Grand Khavatari has Force of Destruction");
+        check(HighFiveProfessionSkillProfile.declaresSkill(97, 1553), "Cardinal has Chain Heal");
+        check(HighFiveProfessionSkillProfile.declaresSkill(117, 537), "Fortune Seeker has Spoil Bomb");
+        check(HighFiveProfessionSkillProfile.canLearnFromTrainer(88, 345), "Duelist Sonic Rage is trainer-learned");
+        check(HighFiveProfessionSkillProfile.canLearnFromForgottenScroll(88, 919), "Maximum Sonic Focus requires Forgotten Scroll");
+        check(HighFiveProfessionSkillProfile.minimumLearnLevel(88, 919) == 83, "Maximum Sonic Focus learn level is 83");
+        check(HighFiveProfessionSkillProfile.maximumSkillLevel(88, 8) == 8, "Duelist Sonic Focus max skill level is 8");
+
         var profiles = HighFiveProfessionBrain.profiles();
         check(profiles.size() == 36, "exactly 36 High Five third professions");
         Set<Integer> ids = new HashSet<>();
