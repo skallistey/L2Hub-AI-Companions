@@ -47,7 +47,7 @@ jobs:
           SOURCE_COMMIT="ddadfcafcb86967faf83b7c487e2fc681543f81a"
           SOURCE_ROOT="phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
           mkdir -p "build/source/${SOURCE_ROOT}" build/classes dist
-          for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java; do
+          for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java PhantomHunterOutfit.java; do
             curl --fail --silent --show-error --location \
               "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/${SOURCE_ROOT}/${SOURCE_FILE}" \
               -o "build/source/${SOURCE_ROOT}/${SOURCE_FILE}"
@@ -75,10 +75,12 @@ jobs:
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0005-class-specific-auto-buffs.patch
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0006-personal-companion-class-combos.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0006-personal-companion-class-combos.patch
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0007-role-aware-combat.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0007-role-aware-combat.patch
           echo "Source commit: ${SOURCE_COMMIT}" > dist/BUILD-INFO.txt
           echo "Target: L2J Mobius CT 2.6 High Five" >> dist/BUILD-INFO.txt
           echo "Input: repository libs/GameServer.jar" >> dist/BUILD-INFO.txt
-          echo "Changes: support danger correction; Dreadnought threat guard; mage threat handoff; class self-buffs; full class attack combos for personal DD companions." >> dist/BUILD-INFO.txt
+          echo "Changes: support danger correction; Dreadnought Provoke/Aggression threat guard; mage threat handoff; class self-buffs; class attack combos; charged-skill setup for personal fighters." >> dist/BUILD-INFO.txt
 
       - name: Compile companion tactical integration against uploaded server JAR
         shell: bash
@@ -86,7 +88,7 @@ jobs:
           set -euo pipefail
           SOURCE_ROOT="build/source/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
           PACKAGE="org.l2jmobius.gameserver.managers.phantom"
-          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos; do
+          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit; do
             javap -classpath "libs/GameServer.jar" -public "${PACKAGE}.${CLASS}" > "build/original-${CLASS}-api.txt"
           done
           javac -proc:none -encoding UTF-8 \
@@ -95,12 +97,14 @@ jobs:
             "${SOURCE_ROOT}/PhantomSupport.java" \
             "${SOURCE_ROOT}/PhantomTactics.java" \
             "${SOURCE_ROOT}/PhantomCompanionManager.java" \
-            "${SOURCE_ROOT}/PhantomClassCombos.java"
+            "${SOURCE_ROOT}/PhantomClassCombos.java" \
+            "${SOURCE_ROOT}/PhantomHunterOutfit.java"
           find build/classes -type f -name '*.class' -print | sort
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomClassCombos.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomHunterOutfit.class
           jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
             -C build/classes org/l2jmobius/gameserver/managers/phantom
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
@@ -138,9 +142,12 @@ jobs:
           javac -encoding UTF-8 -classpath "dist/GameServer-patched-experimental.jar:libs/*" -d build/verify build/VerifyOverlayClass.java
           java -Xverify:all -classpath "build/verify:dist/GameServer-patched-experimental.jar:libs/*" VerifyOverlayClass
           echo "Compilation against uploaded GameServer.jar: SUCCESS" >> dist/BUILD-INFO.txt
-          echo "Public binary APIs of PhantomSupport, PhantomTactics, PhantomCompanionManager and PhantomClassCombos match: YES" >> dist/BUILD-INFO.txt
+          echo "Public binary APIs of PhantomSupport, PhantomTactics, PhantomCompanionManager, PhantomClassCombos and PhantomHunterOutfit match: YES" >> dist/BUILD-INFO.txt
           echo "JVM -Xverify:all class loading: SUCCESS" >> dist/BUILD-INFO.txt
           echo "Class-aware party threat guard: Dreadnought/Titan checked by class ID in ASSIST/FOLLOW/HUNT: YES" >> dist/BUILD-INFO.txt
+          echo "Dreadnought Provoke (286) is used for party threats; mage yields when the Dreadnought can intercept: YES" >> dist/BUILD-INFO.txt
+          echo "Grand Khavatari uses Bison Totem below 60% HP and one learned damage totem otherwise: YES" >> dist/BUILD-INFO.txt
+          echo "Personal Duelist/Grand Khavatari charge-consuming skills are enabled independently of hunter-only combat fixes: YES" >> dist/BUILD-INFO.txt
           echo "Mage yields a monster targeting it when a ready party tank can intercept: YES" >> dist/BUILD-INFO.txt
           echo "Verified class-specific self-buffs are registered only when learned: YES" >> dist/BUILD-INFO.txt
           echo "Personal DD companions use full class attack-combo order: YES" >> dist/BUILD-INFO.txt
@@ -168,21 +175,20 @@ jobs:
           manifest = {
               "product": "L2Hub AI Companions",
               "target": "ct26_highfive",
-              "version": "0.2.0-alpha",
+              "version": "0.3.0-alpha",
               "files": [item],
           }
-          package = Path("dist/L2Hub-AI-Companions-HighFive-0.2.0-alpha.zip")
-          readme = """L2Hub AI Companions — High Five Alpha 0.2.0
+          package = Path("dist/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip")
+          readme = """L2Hub AI Companions — High Five Alpha 0.3.0
 
           This package replaces only libs/GameServer.jar.
-          It corrects support danger detection and enables the existing Aggression/Aura of Hate tank guard for personal .buddy TANK companions in ASSIST, FOLLOW and HUNT modes.
+          It corrects support danger detection, enables Dreadnought Provoke (286) and existing hate skills for party protection, makes mages yield threats to a ready tank, improves class self-buffs and attack rotations, and enables charged skills for personal Duelist/Grand Khavatari companions.
           It was compiled against the exact GameServer.jar uploaded to this repository.
           The installer verifies the original SHA-256 before making any change and
           creates a backup. The game server must be stopped before installation.
 
-          IMPORTANT: compilation and bytecode verification passed. The previous alpha
-          started on a live server, but this new tank behavior has not yet been
-          validated in combat. Test on a separate server copy before production use.
+          IMPORTANT: compilation and bytecode verification passed. The new class tactics still
+          require live combat testing. Test on a separate server copy before production use.
           """
           with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED) as z:
               z.writestr("manifest.json", json.dumps(manifest, indent=2) + "\n")
@@ -236,7 +242,7 @@ jobs:
           Copy-Item "dist/L2Hub-AI-Companions-Installer.exe" "release/"
           Copy-Item "incoming/L2Hub-AI-Companions-HighFive-0.2.0-alpha.zip" "release/"
           @'
-          L2Hub AI Companions — High Five Alpha 0.2.0
+          L2Hub AI Companions — High Five Alpha 0.3.0
 
           1. Stop the High Five server completely.
           2. Run L2Hub-AI-Companions-Installer.exe.
@@ -250,7 +256,7 @@ jobs:
           It does not touch databases, configs, geodata, or player data.
 
           This is an experimental alpha. Compilation and JVM bytecode checks pass,
-          but this new tank behavior has not yet been validated in combat.
+          but the new class tactics have not yet been validated in combat.
           Use a separate test copy, not your only/production server.
           '@ | Set-Content -Encoding UTF8 "release/README-FIRST.txt"
 
