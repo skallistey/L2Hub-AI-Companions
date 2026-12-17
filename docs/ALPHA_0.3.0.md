@@ -21,7 +21,7 @@ This alpha improves the existing `.buddy` professions rather than adding new pro
 2. Threat selection favors mage/support party members. If the threat is out of range, the Dreadnought moves toward it instead of standing still.
 3. Mage DD companions yield their current attacker when a party Dreadnought has a usable interception skill. The handoff is bounded: if aggro is not transferred within the wait window, the mage resumes its own defense and rate-limits another handoff attempt.
 4. Personal DD class-combo ordering is enabled independently of hunter-only settings. Duelist and Grand Khavatari companions also always prepare the relevant force-charge buff/skills.
-5. Class buffs are added only when the companion knows the skill. Mage detection is based on the class family, not a fixed four-ID list. Grand Khavatari chooses Bison at low HP or one learned damage totem otherwise.
+5. Class buffs are added only when the companion knows the skill. Warrior and mage toggles are managed separately with weapon, combat, HP and MP safety checks. Mage detection is based on the class family, not a fixed four-ID list. Grand Khavatari chooses Bison at low HP or one learned damage totem otherwise.
 
 ## Build and installation
 
