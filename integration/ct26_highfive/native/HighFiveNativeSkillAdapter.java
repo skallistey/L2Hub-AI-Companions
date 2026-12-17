@@ -1,0 +1,185 @@
+package org.l2jmobius.gameserver.managers.phantom;
+
+import java.util.Optional;
+
+import org.l2jmobius.gameserver.entity.actor.Creature;
+import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.mechanics.skill.Skill;
+import org.l2jmobius.gameserver.ai.companions.brains.HighFiveProfessionBrain;
+import org.l2jmobius.gameserver.ai.companions.brains.HighFiveSkillSelector;
+
+/**
+ * Narrow adapter from the High Five profession selector to verified native
+ * L2Hub APIs. This first live integration is deliberately limited to hate
+ * skills used by the personal companion party-threat tactic.
+ */
+final class HighFiveNativeSkillAdapter
+{
+    private HighFiveNativeSkillAdapter()
+    {
+    }
+
+    static Skill selectHate(Player player, HighFiveProfessionBrain.Ability ability, Creature target)
+    {
+        if ((player == null) || (target == null))
+        {
+            return null;
+        }
+        final HighFiveSkillSelector.Situation situation = situation(player, target);
+        final HighFiveSkillSelector.DetailedSkillState state = state(player, target, ability);
+        final Optional<HighFiveSkillSelector.Selection> selected =
+            HighFiveSkillSelector.select(player.getPlayerClass().getId(), ability, situation, state);
+        return selected.map(value -> player.getKnownSkill(value.skillId)).orElse(null);
+    }
+
+    static boolean revalidateHate(Player player, HighFiveProfessionBrain.Ability ability,
+        Skill skill, Creature target)
+    {
+        if ((player == null) || (skill == null) || (target == null)
+            || (player.getKnownSkill(skill.getId()) == null))
+        {
+            return false;
+        }
+        return HighFiveSkillSelector.revalidate(player.getPlayerClass().getId(), ability,
+            skill.getId(), situation(player, target), state(player, target, ability));
+    }
+
+    private static HighFiveSkillSelector.Situation situation(Player player, Creature target)
+    {
+        final int hp = (int) ((player.getCurrentHp() * 100) / Math.max(1, player.getMaxHp()));
+        final int distance = (int) Math.ceil(player.calculateDistance2D(target));
+        return new HighFiveSkillSelector.Situation(hp, (int) player.getCurrentMp(), 0,
+            distance, HighFiveProfessionBrain.Weapon.OTHER, true);
+    }
+
+    private static HighFiveSkillSelector.DetailedSkillState state(Player player, Creature target,
+        HighFiveProfessionBrain.Ability ability)
+    {
+        return new HighFiveSkillSelector.DetailedSkillState()
+        {
+            private Skill skill(int skillId)
+            {
+                return player.getKnownSkill(skillId);
+            }
+
+            @Override
+            public boolean isLearned(int skillId)
+            {
+                return skill(skillId) != null;
+            }
+
+            @Override
+            public boolean isReady(int skillId)
+            {
+                final Skill value = skill(skillId);
+                return (value != null) && !player.isSkillDisabled(value)
+                    && (player.getCurrentMp() >= mpCost(skillId, learnedLevel(skillId)));
+            }
+
+            @Override
+            public int learnedLevel(int skillId)
+            {
+                final Skill value = skill(skillId);
+                return value == null ? 0 : value.getLevel();
+            }
+
+            @Override
+            public int mpCost(int skillId, int learnedLevel)
+            {
+                final Skill value = skill(skillId);
+                return value == null ? Integer.MAX_VALUE : (int) Math.ceil(
+                    player.getStat().getMpConsume(value) + player.getStat().getMpInitialConsume(value));
+            }
+
+            @Override
+            public int minRange(int skillId, int learnedLevel)
+            {
+                return 0;
+            }
+
+            @Override
+            public int maxRange(int skillId, int learnedLevel)
+            {
+                final Skill value = skill(skillId);
+                if (value == null)
+                {
+                    return 0;
+                }
+                final int range = (ability == HighFiveProfessionBrain.Ability.HATE_AREA)
+                    ? value.getAffectRange() : value.getCastRange();
+                return range > 0 ? range : Integer.MAX_VALUE;
+            }
+
+            @Override
+            public int minimumHpPercent(int skillId, int learnedLevel)
+            {
+                return 0;
+            }
+
+            @Override
+            public int maximumHpPercent(int skillId, int learnedLevel)
+            {
+                return 100;
+            }
+
+            @Override
+            public boolean weaponCompatible(int skillId, HighFiveProfessionBrain.Weapon weapon)
+            {
+                // Native Skill.checkCondition below remains authoritative for weapon restrictions.
+                return true;
+            }
+
+            @Override
+            public boolean targetEligible(int skillId)
+            {
+                return !target.isAlikeDead();
+            }
+
+            @Override
+            public boolean targetResistantOrImmune(int skillId)
+            {
+                // Hate skills have no debuff/effect stacking policy; native conditions are checked below.
+                return false;
+            }
+
+            @Override
+            public boolean conditionsSatisfied(int skillId)
+            {
+                final Skill value = skill(skillId);
+                return (value != null) && value.checkCondition(player, target, false);
+            }
+
+            @Override
+            public int effectivenessScore(int skillId, int learnedLevel)
+            {
+                final Skill value = skill(skillId);
+                return value == null ? Integer.MIN_VALUE
+                    : (int) Math.round(PhantomCompat.skillPower(value) * 100.0);
+            }
+
+            @Override
+            public String effectGroup(int skillId)
+            {
+                return null;
+            }
+
+            @Override
+            public int activeEffectStrengthForGroup(String effectGroup)
+            {
+                return 0;
+            }
+
+            @Override
+            public int effectStrength(int skillId)
+            {
+                return 0;
+            }
+
+            @Override
+            public boolean exclusiveGroupOccupied(String group, int candidateSkillId)
+            {
+                return false;
+            }
+        };
+    }
+}
