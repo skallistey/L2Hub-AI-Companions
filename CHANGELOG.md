@@ -2,6 +2,16 @@
 
 All notable changes to **L2Hub AI Companions** are documented here.
 
+## 0.4.1-alpha — 2026-12-17
+
+### Fixed
+- Corrected the High Five class progression chains for the seven generated companion templates. Sword Muse now follows Swordsinger, Spectral Dancer follows Bladedancer, both Soul Hounds follow their correct gender-specific Soul Breaker branches, and Judicator follows the female Kamael Inspector branch.
+- Added automated tests for all 36 distinct High Five third-profession class IDs, the seven generated parent chains, and the emitted XML class progression.
+
+### Validation
+- 17 automated tests pass, including a generated-XML progression test.
+- Corrected build package is rebuilt from the same pinned L2Hub High Five source and uploaded GameServer.jar.
+
 ## 0.4.0-alpha — 2026-12-17
 
 ### Added
