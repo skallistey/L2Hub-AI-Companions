@@ -56,3 +56,10 @@ The coordinator deliberately does not invent live state: target eligibility, thr
 `HighFiveTacticalMemory` keeps a bounded rolling window of factual encounter outcomes supplied by the future server adapter. It distinguishes ordinary, elite, raid-boss and player encounters and can isolate observations by opponent class. Repeated skill resistance recommends deprioritizing that skill; repeated interruption recommends changing timing; repeated escapes favor available control or gap-closing options; deaths and party wipes increase defensive caution; resource exhaustion recommends conserving MP; repeated successful control can be reused when valid.
 
 The memory stores at most 128 observations, has no clock, network, database or game-server dependency, and never executes a skill or assumes an alternative is learned. Recommendations are hints only: the adapter must validate skill availability, immunity, cooldown, range and encounter state before acting. Tests cover adaptation thresholds, encounter isolation, interruption timing and the bounded history.
+
+
+## Whole-encounter situational decisions
+
+`HighFiveEncounterDecisionEngine` evaluates a complete encounter snapshot rather than reacting to one event. It combines reported party HP/MP, living/dead members, healer/tank availability, enemy count and nearby adds, estimated party/enemy strength, boss/elite status, environmental hazards, escape-route availability, expected reinforcements and tactical-memory caution. It returns a deterministic decision with a bounded 0–100 risk score and a human-readable explanation.
+
+The decision order respects STAY and owner availability first. Depending on risk and escape safety it can engage, engage cautiously, wait for recovery/reinforcements, disengage and regroup, protect the party when escape is unsafe, or retreat to a safe point. The evaluator never invents world facts: every measurement must come from the future adapter. Risk thresholds are initial policy defaults and should be tuned using shadow-mode logs before live behavior is enabled.
