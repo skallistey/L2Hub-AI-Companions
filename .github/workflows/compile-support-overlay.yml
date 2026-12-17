@@ -41,6 +41,482 @@ jobs:
           grep -F "victimOf(org.l2jmobius.gameserver.entity.actor.instance.Monster)" build-phantom-api.txt
           echo "GameServer.jar and required companion API verified."
 
+      - name: Inspect native AutoUse and skill execution bytecode
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "=== AutoUse-related classes in the exact uploaded GameServer.jar ==="
+          mapfile -t CLASSES < <(jar tf libs/GameServer.jar | grep -E '(^|/)(Auto[^/]*|[^/]*AutoUse[^/]*)\\.class        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE_COMMIT="ddadfcafcb86967faf83b7c487e2fc681543f81a"
+          SOURCE_ROOT="phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
+          mkdir -p "build/source/${SOURCE_ROOT}" build/classes dist
+          for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java PhantomHunterOutfit.java; do
+            curl --fail --silent --show-error --location \
+              "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/${SOURCE_ROOT}/${SOURCE_FILE}" \
+              -o "build/source/${SOURCE_ROOT}/${SOURCE_FILE}"
+          done
+          python3 - "build/source/${SOURCE_ROOT}/PhantomSupport.java" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          old = "final WorldObject target = monster.getTarget();"
+          new = "final WorldObject target = PhantomHunterOutfit.victimOf(monster);"
+          count = source.count(old)
+          if count != 1:
+              raise SystemExit(f"Expected exactly one support danger target lookup, found {count}.")
+          path.write_text(source.replace(old, new, 1), encoding="utf-8")
+          print("Applied support danger target correction.")
+          PY
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0002-personal-tank-guard.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0002-personal-tank-guard.patch
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0003-companion-threat-control.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0003-companion-threat-control.patch
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0004-companion-threat-integration.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0004-companion-threat-integration.patch
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0005-class-specific-auto-buffs.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0005-class-specific-auto-buffs.patch
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0006-personal-companion-class-combos.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0006-personal-companion-class-combos.patch
+          python3 integration/ct26_highfive/apply_role_aware_combat.py --source-root "build/source/${SOURCE_ROOT}"
+          echo "Source commit: ${SOURCE_COMMIT}" > dist/BUILD-INFO.txt
+          echo "Target: L2J Mobius CT 2.6 High Five" >> dist/BUILD-INFO.txt
+          echo "Input: repository libs/GameServer.jar" >> dist/BUILD-INFO.txt
+          echo "Changes: support danger correction; Dreadnought Provoke/Howl/Shock Stomp and polearm AoE; bounded mage threat handoff; weapon-aware warrior rotations; learned self-buffs and safe combat toggles; personal class combos and force-charge setup." >> dist/BUILD-INFO.txt
+
+      - name: Compile companion tactical integration against uploaded server JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE_ROOT="build/source/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
+          PACKAGE="org.l2jmobius.gameserver.managers.phantom"
+          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit; do
+            javap -classpath "libs/GameServer.jar" -public "${PACKAGE}.${CLASS}" > "build/original-${CLASS}-api.txt"
+          done
+          javac -proc:none -encoding UTF-8 \
+            -classpath "libs/*" \
+            -d build/classes \
+            "${SOURCE_ROOT}/PhantomSupport.java" \
+            "${SOURCE_ROOT}/PhantomTactics.java" \
+            "${SOURCE_ROOT}/PhantomCompanionManager.java" \
+            "${SOURCE_ROOT}/PhantomClassCombos.java" \
+            "${SOURCE_ROOT}/PhantomHunterOutfit.java"
+          find build/classes -type f -name '*.class' -print | sort
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomClassCombos.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomHunterOutfit.class
+          jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
+            -C build/classes org/l2jmobius/gameserver/managers/phantom
+          jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
+          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit; do
+            javap -classpath "dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar:libs/GameServer.jar" \
+              -public "${PACKAGE}.${CLASS}" > "dist/COMPILED-${CLASS}-API.txt"
+            diff -u "build/original-${CLASS}-api.txt" "dist/COMPILED-${CLASS}-API.txt"
+          done
+          cp libs/GameServer.jar dist/GameServer-patched-experimental.jar
+          jar --update --file dist/GameServer-patched-experimental.jar \
+            -C build/classes org/l2jmobius/gameserver/managers/phantom
+          jar tf dist/GameServer-patched-experimental.jar >/dev/null
+          python3 - <<'PY'
+          from pathlib import Path
+          classes = []
+          root = Path("build/classes/org/l2jmobius/gameserver/managers/phantom")
+          for path in sorted(root.glob("*.class")):
+              classes.append("org.l2jmobius.gameserver.managers.phantom." + path.stem)
+          source = """public final class VerifyOverlayClass
+          {
+              public static void main(String[] args) throws Exception
+              {
+                  String[] names = {
+          """ + ",\n".join('            "' + name + '"' for name in classes) + """
+                  };
+                  ClassLoader loader = VerifyOverlayClass.class.getClassLoader();
+                  for (String name : names) Class.forName(name, false, loader);
+                  System.out.println("Verified " + names.length + " companion overlay classes with JVM verification.");
+              }
+          }
+          """
+          Path("build/VerifyOverlayClass.java").write_text(source, encoding="utf-8")
+          PY
+          mkdir -p build/verify
+          javac -encoding UTF-8 -classpath "dist/GameServer-patched-experimental.jar:libs/*" -d build/verify build/VerifyOverlayClass.java
+          java -Xverify:all -classpath "build/verify:dist/GameServer-patched-experimental.jar:libs/*" VerifyOverlayClass
+          echo "Compilation against uploaded GameServer.jar: SUCCESS" >> dist/BUILD-INFO.txt
+          echo "Public binary APIs of PhantomSupport, PhantomTactics, PhantomCompanionManager, PhantomClassCombos and PhantomHunterOutfit match: YES" >> dist/BUILD-INFO.txt
+          echo "JVM -Xverify:all class loading: SUCCESS" >> dist/BUILD-INFO.txt
+          echo "Class-aware party threat guard: Dreadnought/Titan checked by class ID in ASSIST/FOLLOW/HUNT: YES" >> dist/BUILD-INFO.txt
+          echo "Dreadnought Provoke (286), Shock Stomp (452), Howl (116), Fell Swoop (421), War Frenzy (424), Revival (181), Braveheart (440) and polearm AoE priorities: YES" >> dist/BUILD-INFO.txt
+          echo "Titan weapon-aware attack priorities and conditional buffs; Grand Khavatari Bison/damage totem selection: YES" >> dist/BUILD-INFO.txt
+          echo "Personal Duelist/Grand Khavatari charge-consuming skills are enabled independently of hunter-only combat fixes: YES" >> dist/BUILD-INFO.txt
+          echo "Mage yields a monster targeting it when a ready party tank can intercept: YES" >> dist/BUILD-INFO.txt
+          echo "Learned class self-buffs plus safe Vicious Stance, Polearm Accuracy, War Frenzy, Fist Fury, Fortitude, Arcane Power and Arcane Agility toggles: YES" >> dist/BUILD-INFO.txt
+          echo "Personal DD class-combo order is independent of hunter-only settings: YES" >> dist/BUILD-INFO.txt
+          echo "Mage handoff has an 8-second wait, 10-second retry cooldown, and excludes STAY/LEAD tanks: YES" >> dist/BUILD-INFO.txt
+          echo "Experimental patched GameServer.jar created; live runtime test still required." >> dist/BUILD-INFO.txt
+
+      - name: Create reversible High Five installation package
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import zipfile
+          from pathlib import Path
+
+          original = Path("libs/GameServer.jar").read_bytes()
+          patched_path = Path("dist/GameServer-patched-experimental.jar")
+          patched = patched_path.read_bytes()
+          item = {
+              "path": "libs/GameServer.jar",
+              "size": len(patched),
+              "sha256": hashlib.sha256(patched).hexdigest(),
+              "expected_original_sha256": hashlib.sha256(original).hexdigest(),
+          }
+          manifest = {
+              "product": "L2Hub AI Companions",
+              "target": "ct26_highfive",
+              "version": "0.3.0-alpha",
+              "files": [item],
+          }
+          package = Path("dist/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip")
+          readme = """L2Hub AI Companions — High Five Alpha 0.3.0
+
+          This package replaces only libs/GameServer.jar.
+          It corrects support danger detection; enables Dreadnought Provoke, Shock Stomp, Howl, War Frenzy, emergency Revival/Braveheart and polearm AoE; gives Titan a weapon-aware attack rotation; makes mages yield threats to a ready tank with timeout recovery; enables learned warrior/mage buffs and safe HP/MP-managed toggles; and keeps class combos and force charges active for personal DD companions.
+          It was compiled against the exact GameServer.jar uploaded to this repository.
+          The installer verifies the original SHA-256 before making any change and
+          creates a backup. The game server must be stopped before installation.
+
+          IMPORTANT: compilation and bytecode verification passed. The new class tactics still
+          require live combat testing. Test on a separate server copy before production use.
+          """
+          with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED) as z:
+              z.writestr("manifest.json", json.dumps(manifest, indent=2) + "\n")
+              z.write(patched_path, "libs/GameServer.jar")
+              z.writestr("README.txt", readme)
+          # Validate the exact package structure and both hashes before publishing.
+          with zipfile.ZipFile(package) as z:
+              data = json.loads(z.read("manifest.json"))
+              assert data["product"] == "L2Hub AI Companions"
+              assert data["target"] == "ct26_highfive"
+              assert hashlib.sha256(z.read("libs/GameServer.jar")).hexdigest() == item["sha256"]
+              assert item["expected_original_sha256"] == hashlib.sha256(original).hexdigest()
+          print(f"Created {package} ({package.stat().st_size} bytes)")
+          print(f"Expected original GameServer.jar SHA-256: {item['expected_original_sha256']}")
+          print(f"Package GameServer.jar SHA-256: {item['sha256']}")
+          PY
+
+      - name: Upload experimental overlay and build report
+        uses: actions/upload-artifact@v4
+        with:
+          name: highfive-phantom-support-overlay-experimental
+          path: |
+            dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
+            dist/GameServer-patched-experimental.jar
+            dist/BUILD-INFO.txt
+            dist/COMPILED-*-API.txt
+            dist/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip
+          if-no-files-found: error
+
+  windows-ready-package:
+    needs: compile-support-overlay
+    runs-on: windows-latest
+    steps:
+      - name: Check out installer source
+        uses: actions/checkout@v4
+
+      - name: Download verified High Five server package
+        uses: actions/download-artifact@v4
+        with:
+          name: highfive-phantom-support-overlay-experimental
+          path: incoming
+
+      - name: Build standalone Windows installer
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pyinstaller
+          python -m PyInstaller --onefile --noconsole --clean --name L2Hub-AI-Companions-Installer installer/install_jars.py
+          if (!(Test-Path "dist/L2Hub-AI-Companions-Installer.exe")) { throw "Installer EXE was not created." }
+          if (!(Test-Path "incoming/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip")) { throw "Verified High Five package is missing." }
+          New-Item -ItemType Directory -Force release | Out-Null
+          Copy-Item "dist/L2Hub-AI-Companions-Installer.exe" "release/"
+          Copy-Item "incoming/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip" "release/"
+          @'
+          L2Hub AI Companions — High Five Alpha 0.3.0
+
+          1. Stop the High Five server completely.
+          2. Run L2Hub-AI-Companions-Installer.exe.
+          3. Choose Yes to install, or No to roll back.
+          4. Select the L2Hub HOME folder (the folder containing profiles and servers).
+          5. For installation, select L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip.
+          6. Read the preview and confirm only if it names the intended High Five server.
+
+          The installer changes only servers/ct26_highfive/server/libs/GameServer.jar.
+          It verifies the original SHA-256 and creates a backup before writing.
+          It does not touch databases, configs, geodata, or player data.
+
+          This is an experimental alpha. Compilation, binary API checks and JVM bytecode
+          verification pass, but the new class tactics have not yet been validated in combat.
+          Use a separate test copy, not your only/production server.
+          '@ | Set-Content -Encoding UTF8 "release/README-FIRST.txt"
+
+      - name: Upload ready-to-download Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: highfive-ready-to-download-windows
+          path: |
+            release/L2Hub-AI-Companions-Installer.exe
+            release/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip
+            release/README-FIRST.txt
+          if-no-files-found: error
+ | sed 's#/#.#g; s#\\.class$##' | sort -u)
+          if [ "${#CLASSES[@]}" -eq 0 ]; then
+            echo "No AutoUse-named classes found; listing classes that reference AutoUseSettingsHolder."
+            jar tf libs/GameServer.jar | grep '\\.class        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE_COMMIT="ddadfcafcb86967faf83b7c487e2fc681543f81a"
+          SOURCE_ROOT="phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
+          mkdir -p "build/source/${SOURCE_ROOT}" build/classes dist
+          for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java PhantomHunterOutfit.java; do
+            curl --fail --silent --show-error --location \
+              "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/${SOURCE_ROOT}/${SOURCE_FILE}" \
+              -o "build/source/${SOURCE_ROOT}/${SOURCE_FILE}"
+          done
+          python3 - "build/source/${SOURCE_ROOT}/PhantomSupport.java" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          old = "final WorldObject target = monster.getTarget();"
+          new = "final WorldObject target = PhantomHunterOutfit.victimOf(monster);"
+          count = source.count(old)
+          if count != 1:
+              raise SystemExit(f"Expected exactly one support danger target lookup, found {count}.")
+          path.write_text(source.replace(old, new, 1), encoding="utf-8")
+          print("Applied support danger target correction.")
+          PY
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0002-personal-tank-guard.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0002-personal-tank-guard.patch
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0003-companion-threat-control.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0003-companion-threat-control.patch
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0004-companion-threat-integration.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0004-companion-threat-integration.patch
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0005-class-specific-auto-buffs.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0005-class-specific-auto-buffs.patch
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0006-personal-companion-class-combos.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0006-personal-companion-class-combos.patch
+          python3 integration/ct26_highfive/apply_role_aware_combat.py --source-root "build/source/${SOURCE_ROOT}"
+          echo "Source commit: ${SOURCE_COMMIT}" > dist/BUILD-INFO.txt
+          echo "Target: L2J Mobius CT 2.6 High Five" >> dist/BUILD-INFO.txt
+          echo "Input: repository libs/GameServer.jar" >> dist/BUILD-INFO.txt
+          echo "Changes: support danger correction; Dreadnought Provoke/Howl/Shock Stomp and polearm AoE; bounded mage threat handoff; weapon-aware warrior rotations; learned self-buffs and safe combat toggles; personal class combos and force-charge setup." >> dist/BUILD-INFO.txt
+
+      - name: Compile companion tactical integration against uploaded server JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE_ROOT="build/source/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
+          PACKAGE="org.l2jmobius.gameserver.managers.phantom"
+          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit; do
+            javap -classpath "libs/GameServer.jar" -public "${PACKAGE}.${CLASS}" > "build/original-${CLASS}-api.txt"
+          done
+          javac -proc:none -encoding UTF-8 \
+            -classpath "libs/*" \
+            -d build/classes \
+            "${SOURCE_ROOT}/PhantomSupport.java" \
+            "${SOURCE_ROOT}/PhantomTactics.java" \
+            "${SOURCE_ROOT}/PhantomCompanionManager.java" \
+            "${SOURCE_ROOT}/PhantomClassCombos.java" \
+            "${SOURCE_ROOT}/PhantomHunterOutfit.java"
+          find build/classes -type f -name '*.class' -print | sort
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomClassCombos.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomHunterOutfit.class
+          jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
+            -C build/classes org/l2jmobius/gameserver/managers/phantom
+          jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
+          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit; do
+            javap -classpath "dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar:libs/GameServer.jar" \
+              -public "${PACKAGE}.${CLASS}" > "dist/COMPILED-${CLASS}-API.txt"
+            diff -u "build/original-${CLASS}-api.txt" "dist/COMPILED-${CLASS}-API.txt"
+          done
+          cp libs/GameServer.jar dist/GameServer-patched-experimental.jar
+          jar --update --file dist/GameServer-patched-experimental.jar \
+            -C build/classes org/l2jmobius/gameserver/managers/phantom
+          jar tf dist/GameServer-patched-experimental.jar >/dev/null
+          python3 - <<'PY'
+          from pathlib import Path
+          classes = []
+          root = Path("build/classes/org/l2jmobius/gameserver/managers/phantom")
+          for path in sorted(root.glob("*.class")):
+              classes.append("org.l2jmobius.gameserver.managers.phantom." + path.stem)
+          source = """public final class VerifyOverlayClass
+          {
+              public static void main(String[] args) throws Exception
+              {
+                  String[] names = {
+          """ + ",\n".join('            "' + name + '"' for name in classes) + """
+                  };
+                  ClassLoader loader = VerifyOverlayClass.class.getClassLoader();
+                  for (String name : names) Class.forName(name, false, loader);
+                  System.out.println("Verified " + names.length + " companion overlay classes with JVM verification.");
+              }
+          }
+          """
+          Path("build/VerifyOverlayClass.java").write_text(source, encoding="utf-8")
+          PY
+          mkdir -p build/verify
+          javac -encoding UTF-8 -classpath "dist/GameServer-patched-experimental.jar:libs/*" -d build/verify build/VerifyOverlayClass.java
+          java -Xverify:all -classpath "build/verify:dist/GameServer-patched-experimental.jar:libs/*" VerifyOverlayClass
+          echo "Compilation against uploaded GameServer.jar: SUCCESS" >> dist/BUILD-INFO.txt
+          echo "Public binary APIs of PhantomSupport, PhantomTactics, PhantomCompanionManager, PhantomClassCombos and PhantomHunterOutfit match: YES" >> dist/BUILD-INFO.txt
+          echo "JVM -Xverify:all class loading: SUCCESS" >> dist/BUILD-INFO.txt
+          echo "Class-aware party threat guard: Dreadnought/Titan checked by class ID in ASSIST/FOLLOW/HUNT: YES" >> dist/BUILD-INFO.txt
+          echo "Dreadnought Provoke (286), Shock Stomp (452), Howl (116), Fell Swoop (421), War Frenzy (424), Revival (181), Braveheart (440) and polearm AoE priorities: YES" >> dist/BUILD-INFO.txt
+          echo "Titan weapon-aware attack priorities and conditional buffs; Grand Khavatari Bison/damage totem selection: YES" >> dist/BUILD-INFO.txt
+          echo "Personal Duelist/Grand Khavatari charge-consuming skills are enabled independently of hunter-only combat fixes: YES" >> dist/BUILD-INFO.txt
+          echo "Mage yields a monster targeting it when a ready party tank can intercept: YES" >> dist/BUILD-INFO.txt
+          echo "Learned class self-buffs plus safe Vicious Stance, Polearm Accuracy, War Frenzy, Fist Fury, Fortitude, Arcane Power and Arcane Agility toggles: YES" >> dist/BUILD-INFO.txt
+          echo "Personal DD class-combo order is independent of hunter-only settings: YES" >> dist/BUILD-INFO.txt
+          echo "Mage handoff has an 8-second wait, 10-second retry cooldown, and excludes STAY/LEAD tanks: YES" >> dist/BUILD-INFO.txt
+          echo "Experimental patched GameServer.jar created; live runtime test still required." >> dist/BUILD-INFO.txt
+
+      - name: Create reversible High Five installation package
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import zipfile
+          from pathlib import Path
+
+          original = Path("libs/GameServer.jar").read_bytes()
+          patched_path = Path("dist/GameServer-patched-experimental.jar")
+          patched = patched_path.read_bytes()
+          item = {
+              "path": "libs/GameServer.jar",
+              "size": len(patched),
+              "sha256": hashlib.sha256(patched).hexdigest(),
+              "expected_original_sha256": hashlib.sha256(original).hexdigest(),
+          }
+          manifest = {
+              "product": "L2Hub AI Companions",
+              "target": "ct26_highfive",
+              "version": "0.3.0-alpha",
+              "files": [item],
+          }
+          package = Path("dist/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip")
+          readme = """L2Hub AI Companions — High Five Alpha 0.3.0
+
+          This package replaces only libs/GameServer.jar.
+          It corrects support danger detection; enables Dreadnought Provoke, Shock Stomp, Howl, War Frenzy, emergency Revival/Braveheart and polearm AoE; gives Titan a weapon-aware attack rotation; makes mages yield threats to a ready tank with timeout recovery; enables learned warrior/mage buffs and safe HP/MP-managed toggles; and keeps class combos and force charges active for personal DD companions.
+          It was compiled against the exact GameServer.jar uploaded to this repository.
+          The installer verifies the original SHA-256 before making any change and
+          creates a backup. The game server must be stopped before installation.
+
+          IMPORTANT: compilation and bytecode verification passed. The new class tactics still
+          require live combat testing. Test on a separate server copy before production use.
+          """
+          with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED) as z:
+              z.writestr("manifest.json", json.dumps(manifest, indent=2) + "\n")
+              z.write(patched_path, "libs/GameServer.jar")
+              z.writestr("README.txt", readme)
+          # Validate the exact package structure and both hashes before publishing.
+          with zipfile.ZipFile(package) as z:
+              data = json.loads(z.read("manifest.json"))
+              assert data["product"] == "L2Hub AI Companions"
+              assert data["target"] == "ct26_highfive"
+              assert hashlib.sha256(z.read("libs/GameServer.jar")).hexdigest() == item["sha256"]
+              assert item["expected_original_sha256"] == hashlib.sha256(original).hexdigest()
+          print(f"Created {package} ({package.stat().st_size} bytes)")
+          print(f"Expected original GameServer.jar SHA-256: {item['expected_original_sha256']}")
+          print(f"Package GameServer.jar SHA-256: {item['sha256']}")
+          PY
+
+      - name: Upload experimental overlay and build report
+        uses: actions/upload-artifact@v4
+        with:
+          name: highfive-phantom-support-overlay-experimental
+          path: |
+            dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
+            dist/GameServer-patched-experimental.jar
+            dist/BUILD-INFO.txt
+            dist/COMPILED-*-API.txt
+            dist/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip
+          if-no-files-found: error
+
+  windows-ready-package:
+    needs: compile-support-overlay
+    runs-on: windows-latest
+    steps:
+      - name: Check out installer source
+        uses: actions/checkout@v4
+
+      - name: Download verified High Five server package
+        uses: actions/download-artifact@v4
+        with:
+          name: highfive-phantom-support-overlay-experimental
+          path: incoming
+
+      - name: Build standalone Windows installer
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pyinstaller
+          python -m PyInstaller --onefile --noconsole --clean --name L2Hub-AI-Companions-Installer installer/install_jars.py
+          if (!(Test-Path "dist/L2Hub-AI-Companions-Installer.exe")) { throw "Installer EXE was not created." }
+          if (!(Test-Path "incoming/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip")) { throw "Verified High Five package is missing." }
+          New-Item -ItemType Directory -Force release | Out-Null
+          Copy-Item "dist/L2Hub-AI-Companions-Installer.exe" "release/"
+          Copy-Item "incoming/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip" "release/"
+          @'
+          L2Hub AI Companions — High Five Alpha 0.3.0
+
+          1. Stop the High Five server completely.
+          2. Run L2Hub-AI-Companions-Installer.exe.
+          3. Choose Yes to install, or No to roll back.
+          4. Select the L2Hub HOME folder (the folder containing profiles and servers).
+          5. For installation, select L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip.
+          6. Read the preview and confirm only if it names the intended High Five server.
+
+          The installer changes only servers/ct26_highfive/server/libs/GameServer.jar.
+          It verifies the original SHA-256 and creates a backup before writing.
+          It does not touch databases, configs, geodata, or player data.
+
+          This is an experimental alpha. Compilation, binary API checks and JVM bytecode
+          verification pass, but the new class tactics have not yet been validated in combat.
+          Use a separate test copy, not your only/production server.
+          '@ | Set-Content -Encoding UTF8 "release/README-FIRST.txt"
+
+      - name: Upload ready-to-download Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: highfive-ready-to-download-windows
+          path: |
+            release/L2Hub-AI-Companions-Installer.exe
+            release/L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip
+            release/README-FIRST.txt
+          if-no-files-found: error
+ | sed 's#/#.#g; s#\\.class$##' | while read -r CLASS; do
+              javap -classpath "libs/GameServer.jar" -p -c "$CLASS" 2>/dev/null | grep -q 'AutoUseSettingsHolder' && echo "$CLASS" || true
+            done
+          else
+            printf '%s\\n' "${CLASSES[@]}"
+            for CLASS in "${CLASSES[@]}"; do
+              echo "=== BYTECODE: $CLASS ==="
+              javap -classpath "libs/GameServer.jar" -p -c "$CLASS" 2>&1 | grep -E -B 5 -A 35 'getNextSkillId|incrementSkillOrder|getAutoSkills|useMagic|castSkill|isSkillDisabled|checkCondition|AutoUse' || true
+            done
+          fi
+          echo "=== End native AutoUse inspection ==="
+
       - name: Fetch pinned L2Hub sources and apply companion corrections
         shell: bash
         run: |
