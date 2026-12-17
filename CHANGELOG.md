@@ -2,57 +2,49 @@
 
 All notable changes to **L2Hub AI Companions** are documented here.
 
-## 0.1.0-alpha — 2026-12-16
+## 0.3.0-alpha — 2026-12-17
 
 ### Added
-- First installable High Five source-patch alpha.
-- Reversible Python installer with compatibility checks against the actual L2Hub source tree.
-- Validation through L2Hub's own byte-exact patch engine, including LF/CRLF handling.
-- Focused support-danger correction using PhantomHunterOutfit.victimOf().
-- Hash-protected install manifest and conservative uninstall.
-- Automated tests for install, uninstall, source mismatch, conflicting files, and modified-patch protection.
-- Alpha release notes and installation guide.
+- Dreadnought threat handling for the High Five Warlord skill **Provoke (286)**, including movement toward out-of-range party threats.
+- Threat prioritization for mage/support party members.
+- Mage threat handoff: a mage DD yields a monster attacking it when a ready party Dreadnought can intercept.
+- Class-aware self-buff setup for Duelist, Dreadnought, Titan, Grand Khavatari and mage DD companions.
+- Grand Khavatari totem selection: Bison at its low-HP threshold, otherwise one learned damage totem.
+- Personal Duelist/Grand Khavatari charge preparation independent of hunter-only combat-fix configuration.
+- Expanded live-test checklist for all companion roles.
 
 ### Changed
-- Removed the unverified shadow-observer hook from the installable patch. Its Java source remains an experimental, non-installed prototype.
+- Mage self-buff setup now uses the mage class family rather than a fixed list of four class IDs.
+- Dreadnought uses Provoke for its class-specific area threat control; Aggression/Aura of Hate remain fallback paths where those skills are actually learned.
+- The High Five overlay compiler now includes PhantomHunterOutfit and verifies its public binary API.
 
 ### Limitations
-- No prebuilt JAR and no claim of successful live-server runtime testing.
-- Active personal-tank taunt behavior is not included.
-- Build the High Five profile through the normal L2Hub builder after installing the source patch.
+- Compilation and JVM verification do not prove live combat behavior. Dreadnought Provoke, charge rotations, conditional class buffs and mage handoff still require in-game validation on a separate server copy.
+- The public L2Hub High Five companion data currently lists four personal mage DD templates. The new mage-family handling does not depend on that fixed template count and can cover additional mage DD templates.
 
 ## 0.2.0-alpha — 2026-12-16
 
 ### Added
-- Personal TANK companions now reuse the existing L2Hub Aggression/Aura of Hate routine to protect party members in ASSIST, FOLLOW and HUNT modes.
+- Personal TANK companions reuse the existing L2Hub Aggression/Aura of Hate routine to protect party members in ASSIST, FOLLOW and HUNT modes.
 - A narrow integration hook in PhantomCompanionManager.think(); STAY, LEAD and autonomous hunters are explicitly excluded.
-- Build-time compilation of PhantomSupport, PhantomTactics and PhantomCompanionManager against the uploaded High Five GameServer.jar.
-- Public binary API checks for all three compiled classes and JVM -Xverify:all verification of the generated overlay classes.
-- In-game test plan for tank protection and regression coverage for other companion roles.
+- Build-time compilation against the uploaded High Five GameServer.jar, public binary API checks and JVM -Xverify:all verification.
 
 ### Changed
 - Pinned the build to the inspected L2Hub source revision ddadfcafcb86967faf83b7c487e2fc681543f81a.
-- The Windows installer package now identifies itself as Alpha 0.2.0.
 
 ### Limitations
-- The previous Alpha 0.1.0 GameServer.jar started on the user's server. The new tank behavior still requires in-game combat validation on a separate server copy.
-- No new UI, social LLM behavior, or replacement of the original companion brain is included.
+- Tank behavior required live combat validation on a separate server copy.
 
-## Unreleased
+## 0.1.0-alpha — 2026-12-16
 
 ### Added
-- Initial safe installer for prebuilt High Five JAR packages, with manifest and SHA-256 validation.
-- Isolated High Five overlay compiler that uses the uploaded `libs/GameServer.jar` and dependencies; no second L2Hub checkout or full server rebuild is required.
-- Experimental patched `GameServer.jar` and SHA-256-guarded ZIP package generation.
-- Binary API comparison between the original and compiled `PhantomSupport` class, plus JVM `-Xverify:all` class-loading verification.
-- Experimental High Five ZIP package with SHA-256 guard against the exact uploaded original `GameServer.jar`.
-- Automatic backup and hash-guarded rollback for replaced or newly added JAR files.
-- Standalone Windows installer executable, packaged together with the verified High Five server ZIP (no separate Python installation required).
-- Guided Windows GUI for both installation and hash-guarded rollback.
-- Correct deployment target: `servers/ct26_highfive/server/libs/GameServer.jar`, matching L2Hub's actual Mobius JAR layout.
+- First installable High Five source-patch alpha.
+- Reversible installer with compatibility checks, backup and conservative rollback.
+- Focused support-danger correction using PhantomHunterOutfit.victimOf().
 
 ### Limitations
-- The focused Java overlay compiles against the uploaded High Five JAR and passes binary API comparison; the package is still experimental because live-server startup and in-game behavior have not yet been tested.
-- The JAR installer requires the existing L2Hub data directory (HOME) and the `ct26_highfive` profile. The server must be stopped before installation.
-- The experimental alpha still requires a separate-copy server startup and in-game smoke test before production use.
+- No visible UI or active new combat behavior.
 
+## Unreleased
+- Further class-specific target selection and situational AoE rotations.
+- Expanded support-role behavior only where the original healer/buffer controllers have verified gaps.
