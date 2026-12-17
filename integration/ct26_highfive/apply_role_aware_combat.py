@@ -513,7 +513,7 @@ def patch_outfit(path: Path) -> None:
     priority_method = r"""
 	private static List<Skill> prioritizeDreadnoughtAttacks(List<Skill> attacks)
 	{
-		// Polearm AoE first; retain the original class-combo order as fallback.
+		// High-level polearm AoE first, then the older area skills and class-combo fallback.
 		final int[] priority = { 361, 347, 995, 48, 36, 921, 920 }; // Whirlwind, Thunder Storm, Shock Blast, Earthquake, Rush Impact, combo attacks.
 		final List<Skill> ordered = new ArrayList<>();
 		for (int skillId : priority)
@@ -569,9 +569,6 @@ def patch_outfit(path: Path) -> None:
         "Titan attack priority",
     )
 
-        priority_method + "\n\tprivate static Skill focusSkill(Player player)",
-        "Dreadnought AoE attack helper",
-    )
     source = source.replace(
         "final Skill focus = PhantomHuntersConfig.HUNTER_COMBAT_FIXES ? focusSkill(player) : null;",
         "final Skill focus = (PhantomHuntersConfig.HUNTER_COMBAT_FIXES || personalCompanion) ? focusSkill(player) : null;",
