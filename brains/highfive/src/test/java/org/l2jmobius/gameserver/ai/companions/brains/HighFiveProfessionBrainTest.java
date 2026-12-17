@@ -120,6 +120,54 @@ public final class HighFiveProfessionBrainTest
         check(normalCombat.get(0).action == HighFiveCombatSituationPlanner.Action.CONTINUE_ROLE_BRAIN,
             "normal situation returns control to profession brain");
 
+
+        var coordinated = HighFivePartyCoordinator.coordinate(new HighFivePartyCoordinator.Snapshot(
+            1,true,false,true,
+            List.of(
+                new HighFivePartyCoordinator.Member(10,90,true,90,80,0,false,false,false,false),
+                new HighFivePartyCoordinator.Member(11,97,true,95,80,0,false,false,false,false),
+                new HighFivePartyCoordinator.Member(12,88,true,80,70,0,false,false,false,false),
+                new HighFivePartyCoordinator.Member(13,92,true,75,70,0,false,false,false,true)),
+            List.of(
+                new HighFivePartyCoordinator.Enemy(201,true,false,true,false,true,false,70,false),
+                new HighFivePartyCoordinator.Enemy(202,true,true,false,false,false,true,90,true))));
+        check(coordinated.size()==4, "coordinator returns one assignment per member");
+        check(coordinated.get(0).action==HighFivePartyCoordinator.Action.TANK_ASSIGNED_THREAT
+            && coordinated.get(0).targetObjectId==201, "dedicated tank owns healer threat");
+        check(coordinated.get(2).targetObjectId==202, "DD focuses marked boss rather than tank's intercepted threat");
+        check(coordinated.get(3).action==HighFivePartyCoordinator.Action.ATTACK_ASSIGNED_TARGET
+            && !coordinated.get(3).aoeAllowed, "AoE is suppressed when allies are inside its area");
+
+        var duplicateHeal = HighFivePartyCoordinator.coordinate(new HighFivePartyCoordinator.Snapshot(
+            1,true,false,true,
+            List.of(
+                new HighFivePartyCoordinator.Member(10,97,true,90,80,0,false,false,false,false),
+                new HighFivePartyCoordinator.Member(11,105,true,90,80,0,false,false,false,false),
+                new HighFivePartyCoordinator.Member(12,88,true,8,50,0,true,false,false,false)),
+            List.of()));
+        long emergencyReservations=duplicateHeal.stream()
+            .filter(a -> a.action==HighFivePartyCoordinator.Action.HEAL_CRITICAL_ALLY && a.supportTargetObjectId==12).count();
+        check(emergencyReservations==1, "only one healer reserves emergency support for the same ally");
+
+        var fallbackFrontline = HighFivePartyCoordinator.coordinate(new HighFivePartyCoordinator.Snapshot(
+            1,true,false,true,
+            List.of(new HighFivePartyCoordinator.Member(20,89,true,80,70,0,false,false,false,false)),
+            List.of(new HighFivePartyCoordinator.Enemy(301,true,false,false,true,true,false,80,false))));
+        check(fallbackFrontline.get(0).action==HighFivePartyCoordinator.Action.FRONTLINE_INTERCEPT,
+            "Dreadnought intercepts when no dedicated tank is present");
+
+        var deathRecovery = HighFivePartyCoordinator.coordinate(new HighFivePartyCoordinator.Snapshot(
+            1,true,true,true,
+            List.of(
+                new HighFivePartyCoordinator.Member(10,90,true,80,70,0,false,false,false,false),
+                new HighFivePartyCoordinator.Member(11,88,true,70,70,0,false,false,false,false),
+                new HighFivePartyCoordinator.Member(12,97,false,0,0,0,false,false,false,false)),
+            List.of()));
+        check(deathRecovery.get(0).action==HighFivePartyCoordinator.Action.PROTECT_PARTY,
+            "tank protects the group during safe revive window");
+        check(deathRecovery.get(2).action==HighFivePartyCoordinator.Action.HOLD_FOR_REVIVE,
+            "dead member receives revive-priority assignment");
+
         System.out.println("PASS: " + profiles.size() + " profession profiles and all tactical smoke tests.");
     }
     private static void check(boolean ok, String label)
