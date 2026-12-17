@@ -74,15 +74,55 @@ class JarInstallerTests(unittest.TestCase):
         MOD.rollback(self.home, confirm=True)
         self.assertFalse((self.server / "libs/added.jar").exists())
 
-    def test_only_approved_jar_paths_allowed(self):
+    def test_only_approved_package_paths_allowed(self):
         self.assertEqual(MOD.safe_rel("libs/GameServer.jar").as_posix(), "libs/GameServer.jar")
         self.assertEqual(MOD.safe_rel("libs/example.jar").as_posix(), "libs/example.jar")
+        self.assertEqual(MOD.safe_rel("game/data/L2HubPhantoms.xml").as_posix(), "game/data/L2HubPhantoms.xml")
         with self.assertRaises(MOD.InstallError):
             MOD.safe_rel("../config/server.ini")
         with self.assertRaises(MOD.InstallError):
             MOD.safe_rel("game/LoginServer.jar")
         with self.assertRaises(MOD.InstallError):
             MOD.safe_rel("game/data/server.ini")
+
+
+    def test_companion_data_is_installed_and_rolled_back_with_game_server(self):
+        data_dir = self.server / "game/data"
+        data_dir.mkdir(parents=True)
+        original_jar = b"original GameServer.jar"
+        patched_jar = b"patched GameServer.jar"
+        original_xml = b"<list><phantom name='old'/></list>"
+        patched_xml = b"<list><phantom name='new' profile='new_class'/></list>"
+        jar_target = self.server / "libs/GameServer.jar"
+        xml_target = data_dir / "L2HubPhantoms.xml"
+        jar_target.write_bytes(original_jar)
+        xml_target.write_bytes(original_xml)
+        package = self.home / "all-professions.zip"
+        files = [
+            {"path": "libs/GameServer.jar", "size": len(patched_jar),
+             "sha256": hashlib.sha256(patched_jar).hexdigest(),
+             "expected_original_sha256": hashlib.sha256(original_jar).hexdigest()},
+            {"path": "game/data/L2HubPhantoms.xml", "size": len(patched_xml),
+             "sha256": hashlib.sha256(patched_xml).hexdigest(),
+             "expected_original_sha256": hashlib.sha256(original_xml).hexdigest()},
+        ]
+        with zipfile.ZipFile(package, "w") as z:
+            z.writestr("manifest.json", json.dumps({
+                "product": MOD.PROJECT, "target": MOD.CHRONICLE,
+                "version": "all-professions-test", "files": files}))
+            z.writestr("libs/GameServer.jar", patched_jar)
+            z.writestr("game/data/L2HubPhantoms.xml", patched_xml)
+
+        self.assertIn("Проверка пройдена", MOD.install(self.home, package))
+        self.assertEqual(jar_target.read_bytes(), original_jar)
+        self.assertEqual(xml_target.read_bytes(), original_xml)
+        self.assertIn("Установлено", MOD.install(self.home, package, confirm=True))
+        self.assertEqual(jar_target.read_bytes(), patched_jar)
+        self.assertEqual(xml_target.read_bytes(), patched_xml)
+        self.assertIn("Проверка отката", MOD.rollback(self.home))
+        self.assertIn("Откат выполнен", MOD.rollback(self.home, confirm=True))
+        self.assertEqual(jar_target.read_bytes(), original_jar)
+        self.assertEqual(xml_target.read_bytes(), original_xml)
 
     def test_game_server_core_install_requires_matching_original_and_rolls_back(self):
         original = b"original GameServer.jar"
