@@ -282,8 +282,13 @@ def patch_tactics(path: Path) -> None:
 				{
 					return false;
 				}
-				final long started = TANK_YIELD_START.getOrDefault(mageId, now);
-				if ((now - started) >= TANK_YIELD_WAIT)
+				final Long started = TANK_YIELD_START.get(mageId);
+				if (started == null)
+				{
+					TANK_YIELD_START.put(mageId, now);
+					TANK_YIELD_RETRY.remove(mageId);
+				}
+				else if ((now - started.longValue()) >= TANK_YIELD_WAIT)
 				{
 					TANK_YIELD_RETRY.put(mageId, now + TANK_YIELD_RETRY_GAP);
 					TANK_YIELD_START.remove(mageId);
