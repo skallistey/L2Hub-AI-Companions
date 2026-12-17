@@ -76,7 +76,7 @@ def attrs(tag: str) -> dict[str, str]:
     return dict(re.findall(r'([A-Za-z][A-Za-z0-9_-]*)="([^"]*)"', tag))
 
 def transform_xml(source: str) -> str:
-    blocks = list(re.finditer(r'<phantom\\b[^>]*>.*?</phantom>', source, re.S))
+    blocks = list(re.finditer(r'<phantom\b[^>]*>.*?</phantom>', source, re.S))
     by_class: dict[int, list[re.Match[str]]] = {}
     names = set()
     for block in blocks:
@@ -115,7 +115,7 @@ def transform_xml(source: str) -> str:
         opening = chosen.group(0)[:opening_end]
         if 'profile="' in opening:
             raise SystemExit(f"Selected template for {key} already has a profile.")
-        updated = re.sub(r'\\s+x="', f' profile="{key}" x="', opening, count=1)
+        updated = re.sub(r'\s+x="', f' profile="{key}" x="', opening, count=1)
         if updated == opening:
             updated = opening[:-1] + f' profile="{key}">'
         replacements.append((chosen.start(), chosen.start() + opening_end, updated))
@@ -132,11 +132,11 @@ def transform_xml(source: str) -> str:
         source_block = candidates[0].group(0)
         opening_end = source_block.find(">") + 1
         opening = source_block[:opening_end]
-        opening = re.sub(r'\\bname="[^"]+"', f'name="{name}"', opening, count=1)
-        opening = re.sub(r'\\brole="[^"]+"', f'role="{role}"', opening, count=1)
-        opening = re.sub(r'\\bclasses="[^"]+"', f'classes="{class_chain}"', opening, count=1)
-        opening = re.sub(r'\\bprofile="[^"]+"', '', opening, count=1)
-        opening = re.sub(r'\\baliases="[^"]+"', '', opening, count=1)
+        opening = re.sub(r'\bname="[^"]+"', f'name="{name}"', opening, count=1)
+        opening = re.sub(r'\brole="[^"]+"', f'role="{role}"', opening, count=1)
+        opening = re.sub(r'\bclasses="[^"]+"', f'classes="{class_chain}"', opening, count=1)
+        opening = re.sub(r'\bprofile="[^"]+"', '', opening, count=1)
+        opening = re.sub(r'\baliases="[^"]+"', '', opening, count=1)
         opening = opening[:-1] + f' profile="{next(k for k, _, _, cid in PROFILES if cid == class_id)}">'
         clone = opening + source_block[opening_end:]
         synthetic_blocks.append(f'\n\t<!-- Generated High Five personal class blueprint: {class_id}. Gear is a compatible base template and can be refined separately. -->\n\t{clone}')
@@ -157,7 +157,7 @@ def transform_xml(source: str) -> str:
         if source.count(f'profile="{key}"') != 1:
             raise SystemExit(f"Profile key {key} was not created exactly once.")
     final_ids = set()
-    for match in re.finditer(r'<phantom\\b([^>]*)>', source):
+    for match in re.finditer(r'<phantom\b([^>]*)>', source):
         a = attrs(match.group(0))
         classes = a.get("classes", "").split(",")
         if classes and classes[-1].strip().isdigit():
