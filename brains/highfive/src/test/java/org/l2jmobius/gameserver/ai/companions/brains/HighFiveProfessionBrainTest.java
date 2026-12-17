@@ -168,6 +168,47 @@ public final class HighFiveProfessionBrainTest
         check(deathRecovery.get(2).action==HighFivePartyCoordinator.Action.HOLD_FOR_REVIVE,
             "dead member receives revive-priority assignment");
 
+
+        var memory = new HighFiveTacticalMemory();
+        memory.record(new HighFiveTacticalMemory.Observation(HighFiveTacticalMemory.EncounterType.RAID_BOSS,
+            HighFiveTacticalMemory.Outcome.ABILITY_RESISTED,HighFiveProfessionBrain.Ability.MAGIC_CONTROL,29001));
+        memory.record(new HighFiveTacticalMemory.Observation(HighFiveTacticalMemory.EncounterType.RAID_BOSS,
+            HighFiveTacticalMemory.Outcome.ABILITY_RESISTED,HighFiveProfessionBrain.Ability.MAGIC_CONTROL,29001));
+        memory.record(new HighFiveTacticalMemory.Observation(HighFiveTacticalMemory.EncounterType.RAID_BOSS,
+            HighFiveTacticalMemory.Outcome.TARGET_ESCAPED,null,29001));
+        memory.record(new HighFiveTacticalMemory.Observation(HighFiveTacticalMemory.EncounterType.RAID_BOSS,
+            HighFiveTacticalMemory.Outcome.TARGET_ESCAPED,null,29001));
+        memory.record(new HighFiveTacticalMemory.Observation(HighFiveTacticalMemory.EncounterType.RAID_BOSS,
+            HighFiveTacticalMemory.Outcome.COMPANION_DIED,null,29001));
+        memory.record(new HighFiveTacticalMemory.Observation(HighFiveTacticalMemory.EncounterType.RAID_BOSS,
+            HighFiveTacticalMemory.Outcome.RESOURCE_EXHAUSTED,null,29001));
+        var learned = memory.advise(HighFiveTacticalMemory.EncounterType.RAID_BOSS,29001);
+        check(learned.stream().anyMatch(a -> a.advice==HighFiveTacticalMemory.Advice.SUPPRESS_REPEATEDLY_RESISTED_ABILITY
+            && a.ability==HighFiveProfessionBrain.Ability.MAGIC_CONTROL), "memory suppresses repeatedly resisted ability");
+        check(learned.stream().anyMatch(a -> a.advice==HighFiveTacticalMemory.Advice.PRIORITIZE_CONTROL_AND_STICKINESS),
+            "memory adapts after repeated target escapes");
+        check(learned.stream().anyMatch(a -> a.advice==HighFiveTacticalMemory.Advice.INCREASE_DEFENSIVE_CAUTION),
+            "memory increases caution after companion death");
+        check(learned.stream().anyMatch(a -> a.advice==HighFiveTacticalMemory.Advice.CONSERVE_MP_AND_OPTIONAL_SKILLS),
+            "memory conserves resources after MP exhaustion");
+        check(memory.advise(HighFiveTacticalMemory.EncounterType.ORDINARY,29001).get(0).advice
+            ==HighFiveTacticalMemory.Advice.CONTINUE_NORMAL_POLICY, "memory isolates unrelated encounter types");
+
+        var interruptedMemory = new HighFiveTacticalMemory();
+        for(int i=0;i<2;i++)
+            interruptedMemory.record(new HighFiveTacticalMemory.Observation(HighFiveTacticalMemory.EncounterType.ELITE,
+                HighFiveTacticalMemory.Outcome.ABILITY_INTERRUPTED,HighFiveProfessionBrain.Ability.MAGIC_NUKE,0));
+        check(interruptedMemory.advise(HighFiveTacticalMemory.EncounterType.ELITE,0).stream()
+            .anyMatch(a -> a.advice==HighFiveTacticalMemory.Advice.CHANGE_SKILL_TIMING),
+            "memory recommends timing change after repeated interruptions");
+
+        var boundedMemory = new HighFiveTacticalMemory();
+        for(int i=0;i<140;i++)
+            boundedMemory.record(new HighFiveTacticalMemory.Observation(HighFiveTacticalMemory.EncounterType.PLAYER,
+                HighFiveTacticalMemory.Outcome.ENCOUNTER_WON,null,0));
+        check(boundedMemory.size()==128 && boundedMemory.observations().size()==128,
+            "tactical memory remains bounded");
+
         System.out.println("PASS: " + profiles.size() + " profession profiles and all tactical smoke tests.");
     }
     private static void check(boolean ok, String label)
