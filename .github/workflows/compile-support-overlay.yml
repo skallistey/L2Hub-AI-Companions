@@ -10,9 +10,6 @@ on:
       - "integration/ct26_highfive/native/**"
       - "brains/highfive/src/main/java/**"
       - "brains/highfive/src/main/resources/**"
-      - "integration/ct26_highfive/native/**"
-      - "brains/highfive/src/main/java/**"
-      - "brains/highfive/src/main/resources/**"
       - "installer/install_jars.py"
       - ".github/workflows/compile-support-overlay.yml"
   workflow_dispatch:
