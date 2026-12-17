@@ -1,6 +1,8 @@
 package org.l2jmobius.gameserver.ai.companions.brains;
 
 import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Set;
 
@@ -77,6 +79,98 @@ public final class HighFiveProfessionBrainTest
         check(HighFiveProfessionBrain.decide(88, nativeBuilder.build()).stream()
             .noneMatch(i -> i.ability == HighFiveProfessionBrain.Ability.MAGIC_NUKE),
             "unlearned magic candidates are not exposed to the profession brain");
+
+        // Situation-aware concrete skill selection.
+        final class DetailedState implements HighFiveSkillSelector.DetailedSkillState
+        {
+            final Set<Integer> learned = new HashSet<>();
+            final Set<Integer> ready = new HashSet<>();
+            final Map<Integer,Integer> levels = new HashMap<>();
+            final Map<Integer,Integer> costs = new HashMap<>();
+            final Map<Integer,Integer> scores = new HashMap<>();
+            final Map<Integer,Integer> minimumRanges = new HashMap<>();
+            final Set<Integer> incompatibleWeapons = new HashSet<>();
+            final Set<Integer> resistedTargets = new HashSet<>();
+            final Set<Integer> activeEffects = new HashSet<>();
+            final Map<Integer,Integer> currentEffectStrength = new HashMap<>();
+            final Map<Integer,Integer> candidateEffectStrength = new HashMap<>();
+            boolean totemGroupOccupied;
+            public boolean isLearned(int id) { return learned.contains(id); }
+            public boolean isReady(int id) { return ready.contains(id); }
+            public int learnedLevel(int id) { return levels.getOrDefault(id, 1); }
+            public int mpCost(int id, int level) { return costs.getOrDefault(id, 10); }
+            public int minRange(int id, int level) { return minimumRanges.getOrDefault(id, 0); }
+            public int maxRange(int id, int level) { return 2000; }
+            public boolean weaponCompatible(int id, HighFiveProfessionBrain.Weapon weapon) { return !incompatibleWeapons.contains(id); }
+            public boolean targetEligible(int id) { return true; }
+            public boolean targetResistantOrImmune(int id) { return resistedTargets.contains(id); }
+            public boolean conditionsSatisfied(int id) { return true; }
+            public int effectivenessScore(int id, int level) { return scores.getOrDefault(id, 0); }
+            public boolean effectAlreadyActive(int id) { return activeEffects.contains(id); }
+            public int activeEffectStrength(int id) { return currentEffectStrength.getOrDefault(id, 0); }
+            public int effectStrength(int id) { return candidateEffectStrength.getOrDefault(id, 1); }
+            public boolean exclusiveGroupOccupied(String group, int id) { return group.equals("FIST_TOTEM") && totemGroupOccupied; }
+        }
+        var selectorState = new DetailedState();
+        var bowCandidates = HighFiveSkillCatalog.binding(HighFiveProfessionBrain.Ability.BOW_ATTACK).skills;
+        int expectedBowSkill = -1;
+        int nextScore = 1;
+        for (var candidate : bowCandidates)
+        {
+            if (HighFiveProfessionSkillProfile.hasClassSkill(92, candidate.id))
+            {
+                selectorState.learned.add(candidate.id);
+                selectorState.ready.add(candidate.id);
+                selectorState.scores.put(candidate.id, nextScore++);
+                expectedBowSkill = candidate.id;
+            }
+        }
+        check(expectedBowSkill > 0, "Sagittarius has at least one catalogued learned bow candidate");
+        var bowSituation = new HighFiveSkillSelector.Situation(100, 500, 50, 700,
+            HighFiveProfessionBrain.Weapon.BOW, true);
+        var selectedBow = HighFiveSkillSelector.select(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
+            bowSituation, selectorState).orElseThrow();
+        check(selectedBow.skillId == expectedBowSkill, "selector chooses the most effective eligible bow candidate");
+        check(HighFiveSkillSelector.revalidate(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
+            selectedBow.skillId, bowSituation, selectorState), "selected skill passes immediate pre-cast revalidation");
+        selectorState.ready.remove(selectedBow.skillId);
+        check(!HighFiveSkillSelector.revalidate(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
+            selectedBow.skillId, bowSituation, selectorState), "pre-cast revalidation rejects a skill that entered cooldown");
+
+        selectorState.ready.add(expectedBowSkill);
+        selectorState.costs.put(expectedBowSkill, 100);
+        check(HighFiveSkillSelector.select(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
+            new HighFiveSkillSelector.Situation(100, 120, 30, 700, HighFiveProfessionBrain.Weapon.BOW, true),
+            selectorState).isEmpty(), "selector preserves the configured MP reserve");
+        selectorState.costs.remove(expectedBowSkill);
+        selectorState.minimumRanges.put(expectedBowSkill, 800);
+        check(HighFiveSkillSelector.select(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
+            bowSituation, selectorState).isEmpty(), "selector rejects skills outside their minimum range");
+        selectorState.minimumRanges.remove(expectedBowSkill);
+        selectorState.resistedTargets.add(expectedBowSkill);
+        check(HighFiveSkillSelector.select(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
+            bowSituation, selectorState).isEmpty(), "selector rejects skills against resistant or immune targets");
+        selectorState.resistedTargets.clear();
+        selectorState.incompatibleWeapons.add(expectedBowSkill);
+        check(HighFiveSkillSelector.select(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
+            bowSituation, selectorState).isEmpty(), "selector rejects weapon-incompatible skills");
+        selectorState.incompatibleWeapons.clear();
+        selectorState.activeEffects.add(expectedBowSkill);
+        selectorState.currentEffectStrength.put(expectedBowSkill, 5);
+        selectorState.candidateEffectStrength.put(expectedBowSkill, 3);
+        check(HighFiveSkillSelector.select(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
+            bowSituation, selectorState).isEmpty(), "selector does not replace a stronger active effect");
+
+        var totemState = new DetailedState();
+        int learnedDamageTotem = HighFiveSkillCatalog.binding(HighFiveProfessionBrain.Ability.FIST_TOTEM_DAMAGE).skills.stream()
+            .mapToInt(skill -> skill.id).filter(id -> HighFiveProfessionSkillProfile.hasClassSkill(114, id)).findFirst().orElse(-1);
+        check(learnedDamageTotem > 0, "Grand Khavatari has a catalogued damage totem");
+        totemState.learned.add(learnedDamageTotem);
+        totemState.ready.add(learnedDamageTotem);
+        totemState.totemGroupOccupied = true;
+        check(HighFiveSkillSelector.select(114, HighFiveProfessionBrain.Ability.FIST_TOTEM_DAMAGE,
+            new HighFiveSkillSelector.Situation(90, 500, 50, 0, HighFiveProfessionBrain.Weapon.FIST, false),
+            totemState).isEmpty(), "selector blocks a second totem while the exclusive totem group is occupied");
 
         var profiles = HighFiveProfessionBrain.profiles();
         check(profiles.size() == 36, "exactly 36 High Five third professions");
