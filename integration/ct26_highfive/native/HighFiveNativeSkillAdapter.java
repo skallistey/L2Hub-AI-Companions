@@ -95,13 +95,13 @@ final class HighFiveNativeSkillAdapter
         return switch (style)
         {
             case SHIELD_TANK -> HighFiveProfessionBrain.Ability.TANK_CONTROL;
-            case POLEARM -> HighFiveProfessionBrain.Ability.POLEARM_AOE;
+            // AoE clustering, dagger positioning and fist/charge state are not yet
+            // available through this narrow adapter; leave those classes to native AutoUse.
+            case POLEARM, FIST, DAGGER -> null;
             case HEAVY_MELEE -> classId == 88
                 ? HighFiveProfessionBrain.Ability.DUELIST_COMBO : HighFiveProfessionBrain.Ability.HEAVY_ATTACK;
-            case FIST -> HighFiveProfessionBrain.Ability.CHARGE_ATTACK;
             case BOW -> HighFiveProfessionBrain.Ability.BOW_ATTACK;
             case CROSSBOW, KAMAEL_RANGED -> HighFiveProfessionBrain.Ability.CROSSBOW_ATTACK;
-            case DAGGER -> HighFiveProfessionBrain.Ability.DAGGER_BURST;
             case MAGE -> HighFiveProfessionBrain.Ability.MAGIC_NUKE;
             case SUMMONER -> HighFiveProfessionBrain.Ability.SUMMONER_NUKE;
             case DWARF -> HighFiveProfessionBrain.Ability.HEAVY_ATTACK;
