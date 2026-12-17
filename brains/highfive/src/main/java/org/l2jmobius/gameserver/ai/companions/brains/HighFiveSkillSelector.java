@@ -26,8 +26,6 @@ public final class HighFiveSkillSelector
         int maxRange(int skillId, int learnedLevel);
         int minimumHpPercent(int skillId, int learnedLevel);
         int maximumHpPercent(int skillId, int learnedLevel);
-        int minimumHpPercent(int skillId, int learnedLevel);
-        int maximumHpPercent(int skillId, int learnedLevel);
         boolean weaponCompatible(int skillId, HighFiveProfessionBrain.Weapon weapon);
         boolean targetEligible(int skillId);
         boolean targetResistantOrImmune(int skillId);
