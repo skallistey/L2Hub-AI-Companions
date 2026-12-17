@@ -151,6 +151,11 @@ public final class HighFiveProfessionBrainTest
         check(HighFiveSkillSelector.select(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
             bowSituation, selectorState).isEmpty(), "selector rejects skills outside their minimum range");
         selectorState.minimumRanges.remove(expectedBowSkill);
+        selectorState.minimumHp.put(expectedBowSkill, 60);
+        check(HighFiveSkillSelector.select(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
+            new HighFiveSkillSelector.Situation(40, 500, 50, 700, HighFiveProfessionBrain.Weapon.BOW, true),
+            selectorState).isEmpty(), "selector respects skill-specific HP safety thresholds");
+        selectorState.minimumHp.remove(expectedBowSkill);
         selectorState.resistedTargets.add(expectedBowSkill);
         check(HighFiveSkillSelector.select(92, HighFiveProfessionBrain.Ability.BOW_ATTACK,
             bowSituation, selectorState).isEmpty(), "selector rejects skills against resistant or immune targets");
