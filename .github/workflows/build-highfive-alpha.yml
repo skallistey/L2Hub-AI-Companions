@@ -1,14 +1,7 @@
-name: Build High Five alpha JAR
+name: Legacy Alpha 0.1.0 source-only build (manual only)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "libs/**"
-      - "integration/ct26_highfive/patches/**"
-      - "installer/install_jars.py"
-      - ".github/workflows/build-highfive-alpha.yml"
 
 permissions:
   contents: read
