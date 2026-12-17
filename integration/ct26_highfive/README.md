@@ -1,41 +1,43 @@
 # High Five integration
 
-Status: **Alpha 0.2.0 build in progress.** This release extends the first runtime-tested correction with active protection behavior for personal tank companions.
+Status: **Alpha 0.3.0 build and live-test preparation.**
 
 Target: public L2Hub High Five profile, `ct26_highfive`.
 
-## Included in Alpha 0.2.0
+## Included in Alpha 0.3.0
 
 1. Support danger detection uses `PhantomHunterOutfit.victimOf(monster)`, avoiding a stale `monster.getTarget()`.
-2. Personal `.buddy` characters with role `TANK` now call the existing L2Hub tank taunt routine from their own companion think cycle.
-3. The guard is restricted to personal companions in `ASSIST`, `FOLLOW`, and `HUNT`. It does not run for `STAY`, `LEAD`, or autonomous hunters.
-4. It reuses the original `Aggression (28)` / `Aura of Hate (18)` selection, skill availability, MP, cooldown and cast path. It does not create a parallel combat engine.
+2. Dreadnought is recognized by its actual class ID and uses High Five `Provoke (286)` for party threat control. Aggression/Aura of Hate remain available as fallbacks when the companion has those skills.
+3. Threat selection prioritizes mage/support members, and a Dreadnought approaches an out-of-range threat instead of repeatedly attempting a failed cast.
+4. Mage DD companions yield a monster currently attacking them when a party Dreadnought has a usable interception skill.
+5. Duelist, Titan, Grand Khavatari and mage DD companions receive learned class self-buffs. Titan's conditional buffs remain governed by their native HP/CP conditions.
+6. Grand Khavatari selects one totem at a time, preferring Bison at its low-HP condition.
+7. Personal Duelist and Grand Khavatari companions prepare charge skills independently of the hunter-only combat-fix setting.
+8. Class combo ordering is enabled for personal DD companions through the existing L2Hub class-combo data.
 
 ## Integration points
 
-- `PhantomTactics.guardCompanion(Player, long)` exposes the existing taunt routine within the phantom package.
-- `PhantomCompanionManager.think()` invokes it after movement/casting barriers and before normal target selection.
-- The High Five build uses the exact source revision pinned in `.github/workflows/compile-support-overlay.yml`.
+- `PhantomTactics.guardCompanion(Player, PhantomTemplate, long)` reuses the original threat-control entry point.
+- `PhantomTactics.yieldMageForTank(...)` prevents a mage DD from needlessly holding a monster when the party tank can intercept.
+- `PhantomCompanionManager.think()` invokes role checks before ordinary target selection.
+- `PhantomHunterOutfit.setupCompanionCombat()` configures charge preparation for personal fighters.
+- The build uses the exact source revision pinned in `.github/workflows/compile-support-overlay.yml`.
 
-## Expected in-game behavior
+## Role boundaries
 
-When a monster is attacking the owner or another nearby party member, a personal TANK buddy should attempt to pull that monster's aggro using its learned and available hate skill. If the skill is unavailable, on cooldown, or lacks MP, the normal companion behavior continues without an attempted cast.
+- Duelist and Grand Khavatari are DD.
+- Titan is DD / durable front-line fighter; it is not treated as a taunt tank unless it actually has a usable hate skill.
+- Dreadnought is DD / Tank and uses Provoke for area threat control.
+- Mage classes are DD unless their companion template is HEALER or BUFFER.
+- Healers and buffers stay on the existing separate `PhantomSupport` controller.
 
 ## Safety boundaries
 
 - No LLM or network request is made from the combat tick.
-- No changes to hunter strategy, AutoPlay, healer/BUFFER logic, target selection, or player data.
-- `STAY` and `LEAD` retain their existing behavior.
-- Only the existing party and visible-monster threat checks are reused.
+- No autonomous hunter strategy or player data is changed.
+- STAY and LEAD are not changed by personal companion threat hooks.
+- Skills are used only if learned and available through the normal server skill checks.
 
 ## Validation still required
 
-The Java build and bytecode verification must pass first. Then test on a separate High Five server copy:
-- tank buddy protects owner;
-- tank buddy protects a second party member;
-- tank does not taunt for a non-party player;
-- STAY and LEAD do not intervene;
-- no taunt without a usable skill or with insufficient MP;
-- existing healer, mage, archer, and non-tank companions behave as before.
-
-Do not install this alpha over the only production server until these combat scenarios pass.
+Compilation, public binary API comparison and JVM verification must pass first. Then run the scenarios in [the Alpha 0.3.0 test plan](../../tests/SHADOW_MODE_TEST_PLAN.md) on a separate High Five server copy. Live combat is not yet confirmed.
