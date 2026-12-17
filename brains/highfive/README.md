@@ -104,3 +104,14 @@ The resource is copied into the test classpath by GitHub Actions. For a local co
 `HighFiveSkillResolver` is the boundary between symbolic tactics and concrete High Five skill IDs. The adapter supplies a snapshot of the individual companion's learned skills and reuse state through `SkillState`. The resolver intersects three sources: the profession's inherited class tree, the symbolic ability's candidate list, and the companion's actual learned/ready state. Native commands (basic attack and servitor command) are kept separate from cast skills; unresolved review bindings remain disabled.
 
 The runtime builds context with `Context.builder().liveSkills(classId, snapshot)`, resolves the intent's concrete ID with `resolveReadySkillId`, and calls `canExecute(classId, ability, skillId, snapshot)` again immediately before casting. The native L2Hub skill-use path remains authoritative for all additional conditions and actual execution. The resolver does not cast skills itself.
+
+
+## Situation-aware concrete skill selection
+
+`HighFiveSkillSelector` resolves a brain's symbolic ability (for example `BOW_ATTACK` or `HEAL_SINGLE`) to one concrete catalogued skill ID. It filters the profession's inherited class tree and the companion's actual learned/ready snapshot, then applies adapter-supplied learned level, exact MP cost and reserve, HP thresholds, min/max range, weapon compatibility, target eligibility, immunity/resistance, native skill conditions and effect conflicts.
+
+Candidates are ranked by the adapter's effectiveness score; ties prefer the higher learned level and then the catalog's explicit order. The adapter supplies the score from real skill power/level data, so the policy does not guess which unrelated skill ID is intrinsically stronger. The selected skill is revalidated immediately before casting.
+
+Mutually exclusive policy groups currently include Grand Khavatari totems and tank stances. Persistent buffs are compared by the native effect/stack slot and strength: an equal or stronger active effect is not overwritten, while an actually stronger candidate may refresh it when the server permits. The adapter must map native effect slots and report active effects accurately.
+
+The selector is deliberately server-independent. It does not calculate skill power, weapon rules, target resistance or native conditions itself. The L2Hub adapter must implement `DetailedSkillState` using live server data and the native `checkCondition`/target APIs. If a required fact is unavailable, the adapter should report the candidate as incompatible/not eligible rather than guessing. This stage provides the deterministic decision boundary and tests; it does not yet replace L2Hub's existing cast loop or activate a new cast path.
