@@ -1,0 +1,33 @@
+name: High Five Profession Brains
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "brains/highfive/**"
+      - ".github/workflows/test-profession-brains.yml"
+  pull_request:
+    paths:
+      - "brains/highfive/**"
+      - ".github/workflows/test-profession-brains.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Compile profession brain and tests
+        run: |
+          mkdir -p build/brains
+          javac -encoding UTF-8 -Xlint:all -Werror -d build/brains $(find brains/highfive/src -name '*.java' -print)
+      - name: Run tactical smoke tests
+        run: java -cp build/brains org.l2jmobius.gameserver.ai.companions.brains.HighFiveProfessionBrainTest
