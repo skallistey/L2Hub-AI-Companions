@@ -1,9 +1,7 @@
 package org.l2jmobius.gameserver.ai.companions.brains;
 
-import java.util.EnumSet;
 import java.util.Objects;
 import java.util.OptionalInt;
-import java.util.Set;
 
 /**
  * Bridges profession skill policy to a live companion skill snapshot.
@@ -115,20 +113,19 @@ public final class HighFiveSkillResolver
     }
 
     /** Revalidate the exact selected skill immediately before the native cast call. */
-    public static boolean canExecute(int classId, int skillId, SkillState state)
+    public static boolean canExecute(int classId, HighFiveProfessionBrain.Ability ability, int skillId, SkillState state)
     {
+        Objects.requireNonNull(ability, "ability");
         Objects.requireNonNull(state, "state");
-        return HighFiveProfessionBrain.profile(classId) != null
-            && HighFiveProfessionSkillProfile.hasClassSkill(classId, skillId)
-            && isCatalogCandidate(skillId)
+        if (HighFiveProfessionBrain.profile(classId) == null
+            || !HighFiveProfessionSkillProfile.hasClassSkill(classId, skillId))
+        {
+            return false;
+        }
+        final HighFiveSkillCatalog.Binding binding = HighFiveSkillCatalog.binding(ability);
+        return binding.kind == HighFiveSkillCatalog.BindingKind.SKILL_CANDIDATES
+            && binding.skills.stream().anyMatch(skill -> skill.id == skillId)
             && state.isLearned(skillId)
             && state.isReady(skillId);
-    }
-
-    private static boolean isCatalogCandidate(int skillId)
-    {
-        return HighFiveSkillCatalog.all().values().stream()
-            .filter(binding -> binding.kind == HighFiveSkillCatalog.BindingKind.SKILL_CANDIDATES)
-            .anyMatch(binding -> binding.skills.stream().anyMatch(skill -> skill.id == skillId));
     }
 }
