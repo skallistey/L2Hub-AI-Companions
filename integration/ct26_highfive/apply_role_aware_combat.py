@@ -472,11 +472,11 @@ def patch_outfit(path: Path) -> None:
     source = replace_once(
         source,
         "final List<Skill> attacks = PhantomClassCombos.order(player, attackList(player, focus));",
-        "List<Skill> attacks = PhantomClassCombos.order(player, attackList(player, focus));\\n"
-        + "\\t\\tif (personalCompanion && (player.getPlayerClass().getId() == 89))\\n"
-        + "\\t\\t{\\n"
-        + "\\t\\t\\tattacks = prioritizeDreadnoughtAttacks(attacks);\\n"
-        + "\\t\\t}",
+        "List<Skill> attacks = PhantomClassCombos.order(player, attackList(player, focus));\n"
+        + "\t\tif (personalCompanion && (player.getPlayerClass().getId() == 89))\n"
+        + "\t\t{\n"
+        + "\t\t\tattacks = prioritizeDreadnoughtAttacks(attacks);\n"
+        + "\t\t}",
         "Dreadnought AoE attack priority",
     )
     priority_method = r"""
@@ -507,8 +507,8 @@ def patch_outfit(path: Path) -> None:
 	}"""
     source = replace_once(
         source,
-        "\\tprivate static Skill focusSkill(Player player)",
-        priority_method + "\\n\\tprivate static Skill focusSkill(Player player)",
+        "\tprivate static Skill focusSkill(Player player)",
+        priority_method + "\n\tprivate static Skill focusSkill(Player player)",
         "Dreadnought AoE attack helper",
     )
     source = source.replace(
