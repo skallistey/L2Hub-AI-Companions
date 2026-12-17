@@ -5,7 +5,7 @@ All notable changes to **L2Hub AI Companions** are documented here.
 ## 0.3.0-alpha — 2026-12-17
 
 ### Added
-- Dreadnought threat handling for the High Five Warlord skill **Provoke (286)**, including movement toward out-of-range party threats.
+- Dreadnought threat handling for High Five Warlord skills **Provoke (286)** and **Shock Stomp (452)**, plus polearm AoE priority and Fell Swoop (421). Out-of-range party threats cause the Dreadnought to approach instead of repeatedly failing casts.
 - Threat prioritization for mage/support party members.
 - Mage threat handoff: a mage DD yields a monster attacking it when a ready party Dreadnought can intercept.
 - Class-aware self-buff setup for Duelist, Dreadnought, Titan, Grand Khavatari and mage DD companions.
