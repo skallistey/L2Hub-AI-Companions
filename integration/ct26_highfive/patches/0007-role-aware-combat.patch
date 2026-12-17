@@ -1,0 +1,273 @@
+--- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.java
++++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.java
+@@ -31,6 +31,7 @@ final class PhantomTactics
+ 	/** Перетянуть агро: Aggression — один моб, Aura of Hate — все вокруг танка. */
+ 	private static final int AGGRESSION = 28;
+ 	private static final int AURA_OF_HATE = 18;
++	/** Provoke — массовая провокация Warlord/Dreadnought (в High Five доступна Warlord). */
++	private static final int PROVOKE = 286;
+ 	private static final int AURA_RANGE = 200;
+@@ -83,37 +84,93 @@ final class PhantomTactics
+ 	private static boolean taunt(Player tank, long now)
+ 	{
+ 		if (!tank.isInParty())
+ 		{
+ 			return false;
+ 		}
++		Monster threat = null;
++		Player protectedMember = null;
++		int bestPriority = -1;
++		double bestDistance = Double.MAX_VALUE;
+ 		for (Player member : tank.getParty().getMembers())
+ 		{
+ 			if ((member == tank) || member.isDead() || (tank.calculateDistance2D(member) > GUARD_RANGE))
+ 			{
+ 				continue;
+ 			}
+ 			for (Monster monster : World.getVisibleObjectsInRange(member, Monster.class, THREAT_RANGE))
+ 			{
+-				if (monster.isAlikeDead() || (PhantomHunterOutfit.victimOf(monster) != member))
++				if (monster.isAlikeDead() || !monster.isInCombat() || (PhantomHunterOutfit.victimOf(monster) != member))
+ 				{
+ 					continue;
+ 				}
+-				final Skill aura = usable(tank, AURA_OF_HATE);
+-				final Skill skill = (aura != null) && (tank.calculateDistance2D(monster) <= AURA_RANGE) ? aura : usable(tank, AGGRESSION);
+-				if (skill == null)
++				// Сначала спасаем магов и саппортов: у них меньше шансов пережить фокус мобов.
++				final int priority = member.isMageClass() ? 2 : 1;
++				final double distance = tank.calculateDistance2D(monster);
++				if ((priority > bestPriority) || ((priority == bestPriority) && (distance < bestDistance)))
+ 				{
+-					return false;
++					threat = monster;
++					protectedMember = member;
++					bestPriority = priority;
++					bestDistance = distance;
+ 				}
+-				tank.setTarget(skill == aura ? tank : monster);
+-				if (!PhantomCompat.useMagic(tank, skill, false, false))
+-				{
+-					return false;
+-				}
+-				note(tank, "pulls " + monster.getName() + " off " + member.getName() + " (" + skill.getName() + ")", now);
+-				return true;
+ 			}
+ 		}
+-		return false;
++		if (threat == null)
++		{
++			return false;
++		}
++
++		final Skill provoke = usable(tank, PROVOKE);
++		final Skill aura = usable(tank, AURA_OF_HATE);
++		final Skill aggression = usable(tank, AGGRESSION);
++		final int provokeRange = (provoke == null) ? 0 : Math.max(0, provoke.getAffectRange());
++		final int partyThreats = partyThreatCount(tank, Math.max(AURA_RANGE, provokeRange));
++		final boolean aggressionInRange = (aggression != null) && PhantomCompanionManager.inReach(tank, threat, Math.max(0, aggression.getCastRange()));
++
++		// Provoke — главный инструмент Dreadnought против нескольких мобов; если одиночной
++		// Aggression нет, он также остаётся его штатным способом перехватить одну цель.
++		if ((provoke != null) && ((partyThreats > 1) || (aggression == null) || !aggressionInRange)
++			&& (provokeRange > 0) && PhantomCompanionManager.inReach(tank, threat, provokeRange))
++		{
++			tank.setTarget(tank); // Provoke — SELF/AURA.
++			if (!PhantomCompat.useMagic(tank, provoke, false, false))
++			{
++				return false;
++			}
++			note(tank, "uses " + provoke.getName() + " to pull threats off " + protectedMember.getName(), now);
++			return true;
++		}
++
++		// Aura of Hate полезна, когда несколько нападающих уже подошли вплотную.
++		if ((aura != null) && (partyThreats > 1) && PhantomCompanionManager.inReach(tank, threat, AURA_RANGE))
++		{
++			tank.setTarget(tank);
++			if (!PhantomCompat.useMagic(tank, aura, false, false))
++			{
++				return false;
++			}
++			note(tank, "uses " + aura.getName() + " to protect " + protectedMember.getName(), now);
++			return true;
++		}
++
++		// Для одиночной угрозы не собираем лишних мобов: используем точечную Aggression.
++		if (aggression != null)
++		{
++			final int range = Math.max(0, aggression.getCastRange());
++			if ((range > 0) && !PhantomCompanionManager.inReach(tank, threat, range))
++			{
++				return moveToThreat(tank, threat, range, now);
++			}
++			tank.setTarget(threat);
++			if (!PhantomCompat.useMagic(tank, aggression, false, false))
++			{
++				return false;
++			}
++			note(tank, "pulls " + threat.getName() + " off " + protectedMember.getName() + " (" + aggression.getName() + ")", now);
++			return true;
++		}
++
++		// У Warlord/Dreadnought Provoke может быть единственным изученным умением агрессии.
++		if (provoke != null)
++		{
++			if ((provokeRange > 0) && !PhantomCompanionManager.inReach(tank, threat, provokeRange))
++			{
++				return moveToThreat(tank, threat, provokeRange, now);
++			}
++			tank.setTarget(tank);
++			if (!PhantomCompat.useMagic(tank, provoke, false, false))
++			{
++				return false;
++			}
++			note(tank, "uses " + provoke.getName() + " to pull " + threat.getName() + " off " + protectedMember.getName(), now);
++			return true;
++		}
++
++		if (aura != null)
++		{
++			if (!PhantomCompanionManager.inReach(tank, threat, AURA_RANGE))
++			{
++				return moveToThreat(tank, threat, AURA_RANGE, now);
++			}
++			tank.setTarget(tank);
++			if (!PhantomCompat.useMagic(tank, aura, false, false))
++			{
++				return false;
++			}
++			note(tank, "uses " + aura.getName() + " to protect " + protectedMember.getName(), now);
++			return true;
++		}
++		return false;
+ 	}
++
++	/** @return сколько видимых мобов сейчас атакуют участников этой пати в радиусе */
++	private static int partyThreatCount(Player tank, int range)
++	{
++		int count = 0;
++		for (Monster monster : World.getVisibleObjectsInRange(tank, Monster.class, range))
++		{
++			if (monster.isAlikeDead() || !monster.isInCombat())
++			{
++				continue;
++			}
++			final var victim = PhantomHunterOutfit.victimOf(monster);
++			if ((victim instanceof Player) && tank.getParty().containsPlayer((Player) victim))
++			{
++				count++;
++			}
++		}
++		return count;
++	}
++
++	/** Танку не нужно стоять на месте, если угроза пока вне дальности его умения. */
++	private static boolean moveToThreat(Player tank, Monster threat, int range, long now)
++	{
++		if (!tank.isMoving() || (tank.getTarget() != threat))
++		{
++			tank.setTarget(threat);
++			tank.setRunning();
++			tank.getAI().setIntentionMoveTo(threat);
++		}
++		note(tank, "moves to intercept " + threat.getName(), now);
++		return true;
++	}
+@@ -162,7 +218,8 @@ final class PhantomTactics
+-				if (((aura != null) && (member.calculateDistance2D(monster) <= AURA_RANGE)) || (single != null))
++				final Skill provoke = usable(member, PROVOKE);
++				if ((provoke != null) || ((aura != null) && (member.calculateDistance2D(monster) <= AURA_RANGE)) || (single != null))
+ 				{
+ 					tankReady = true;
+ 					break;
+@@ -195,6 +252,8 @@ final class PhantomTactics
+-			case 88: // Duelist: class attack-speed buff and general PvE attack buff.
++			case 88: // Duelist: learned self-buffs plus the class-specific attack enhancement.
++				addCompanionAutoBuff(player, 78); // War Cry (inherited Warrior buff).
+ 				addCompanionAutoBuff(player, 297); // Duelist Spirit
+ 				addCompanionAutoBuff(player, 360); // Eye of Slayer
+ 				break;
+-			case 89: // Dreadnought: attack enhancement; hate skills are handled by taunt().
++			case 89: // Dreadnought: physical attack and PvE damage enhancements; Provoke is handled by taunt().
++				addCompanionAutoBuff(player, 78); // War Cry
+ 				addCompanionAutoBuff(player, 360); // Eye of Slayer
+ 				break;
+-			case 113: // Titan: conditional offensive/defensive buffs; never enable Zealot's heal penalty automatically.
++			case 113: // Titan: native HP/CP conditions decide when the emergency buffs are usable.
++				addCompanionAutoBuff(player, 78); // War Cry, if learned by this server's H5 skill tree.
+ 				addCompanionAutoBuff(player, 536); // Over the Body (CP condition is checked by the skill).
+ 				addCompanionAutoBuff(player, 139); // Guts (HP condition is checked by the skill).
+ 				addCompanionAutoBuff(player, 176); // Frenzy (HP condition is checked by the skill).
++				addCompanionAutoBuff(player, 420); // Zealot (native HP condition is checked by the skill).
+ 				break;
+-			case 114: // Grand Khavatari: choose one best learned fist totem, not all mutually exclusive totems.
+-				addFirstCompanionAutoBuff(player, 425, 282, 109, 76, 298); // Hawk, Puma, Ogre, Bear, Rabbit
++			case 114: // Grand Khavatari: Bison at low HP, otherwise the best learned damage totem.
++				configureGrandKhavatariTotem(player);
+ 				break;
+-			case 94:
+-			case 95:
+-			case 103:
+-			case 110:
+-				addCompanionAutoBuff(player, 1532); // Enlightenment (wizard version).
+-				if (classId == 95)
+-				{
+-					addCompanionAutoBuff(player, 434); // Necromancy
+-				}
+-				break;
+ 			default:
+ 				break;
+ 		}
++		// Любой личный маг-ДД получает своё усиление; это также покрывает дополнительные
++		// магические классы/ветки без ручного перечисления каждого classId.
++		if (player.isMageClass())
++		{
++			addCompanionAutoBuff(player, 1532); // Enlightenment (wizard version), if learned.
++			if (classId == 95)
++			{
++				addCompanionAutoBuff(player, 434); // Necromancy.
++			}
++		}
+ 	}
+ 
+-	private static void addFirstCompanionAutoBuff(Player player, int... skillIds)
++	private static void configureGrandKhavatariTotem(Player player)
+ 	{
+-		for (int skillId : skillIds)
++		final int hp = (int) ((player.getCurrentHp() * 100) / Math.max(1, player.getMaxHp()));
++		final int[] totems = { 292, 425, 282, 109, 76, 298 }; // Bison, Hawk, Puma, Ogre, Bear, Rabbit.
++		int selected = 0;
++		if ((hp < 60) && (player.getKnownSkill(292) != null))
+ 		{
+-			if (player.getKnownSkill(skillId) != null)
+-			{
+-				addCompanionAutoBuff(player, skillId);
+-				return;
+-			}
++			selected = 292;
++		}
++		else
++		{
++			for (int skillId : new int[] { 425, 282, 109, 76, 298 })
++			{
++				if (player.getKnownSkill(skillId) != null)
++				{
++					selected = skillId;
++					break;
++				}
++			}
++		}
++		final var autoBuffs = player.getAutoUseSettings().getAutoBuffs();
++		for (int skillId : totems)
++		{
++			if (skillId != selected)
++			{
++				autoBuffs.remove(Integer.valueOf(skillId));
++			}
++		}
++		if (selected > 0)
++		{
++			addCompanionAutoBuff(player, selected);
+ 		}
+ 	}
