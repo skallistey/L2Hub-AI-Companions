@@ -144,7 +144,7 @@ public final class HighFivePartyCoordinator
                 continue;
             }
 
-            if (profile.role==HighFiveProfessionBrain.Role.HEALER || profile.role==HighFiveProfessionBrain.Role.BUFFER)
+            if (profile.role==HighFiveProfessionBrain.Role.HEALER)
             {
                 Member critical=chooseSupportTarget(living, m, true, supportReservations);
                 if (critical!=null)
@@ -271,12 +271,12 @@ public final class HighFivePartyCoordinator
     private static int score(Enemy e, Map<Integer,Integer> load, int currentTargetId)
     {
         int score=0;
-        if (e.attackingHealer) score-=1000;
-        else if (e.attackingOwner || e.attackingParty) score-=500;
-        if (e.ownerMarked) score-=300;
-        if (e.boss) score-=100;
+        if (e.attackingHealer) score-=700;
+        else if (e.attackingOwner || e.attackingParty) score-=400;
+        if (e.ownerMarked) score-=1000;
+        if (e.boss) score-=150;
         if (e.hpPercent<=15) score+=250; // avoid piling onto an almost-defeated target
-        score+=load.getOrDefault(e.objectId,0)*120;
+        score+=load.getOrDefault(e.objectId,0)*500;
         if (e.objectId==currentTargetId) score-=20;
         return score;
     }
