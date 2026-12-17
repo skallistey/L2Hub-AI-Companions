@@ -40,4 +40,4 @@ The High Five build is compiled against the already uploaded `libs/GameServer.ja
 - The installer changes only the High Five `GameServer.jar`, with SHA-256 validation and backup/rollback.
 - The alpha is not considered production-ready until the Dreadnought, mage, warrior, healer and buffer scenarios pass on a separate server copy.
 
-See [Alpha 0.3.0 notes](docs/ALPHA_0.3.0.md), [in-game test plan](tests/SHADOW_MODE_TEST_PLAN.md), and [JAR installer guide](installer/JAR_INSTALLER.md).
+See [the class tactics audit](docs/HIGHFIVE_CLASS_TACTICS.md), [Alpha 0.3.0 notes](docs/ALPHA_0.3.0.md), [in-game test plan](tests/SHADOW_MODE_TEST_PLAN.md), and [JAR installer guide](installer/JAR_INSTALLER.md).
