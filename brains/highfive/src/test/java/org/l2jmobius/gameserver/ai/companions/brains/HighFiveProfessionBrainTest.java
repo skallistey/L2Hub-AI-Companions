@@ -372,6 +372,29 @@ public final class HighFiveProfessionBrainTest
             .allMatch(a -> a.action == HighFivePartyMovementPlanner.Action.WAIT_FOR_PARTY),
             "planner waits rather than assigning unsafe or duplicate slots");
 
+        check(HighFiveSkillCatalog.all().size() == HighFiveProfessionBrain.Ability.values().length,
+            "every symbolic ability has an explicit skill binding classification");
+        check(java.util.Arrays.stream(HighFiveSkillCatalog.binding(HighFiveProfessionBrain.Ability.HATE_SINGLE).skillIds())
+            .anyMatch(id -> id == 286), "Provoke is mapped to High Five skill 286");
+        check(java.util.Arrays.stream(HighFiveSkillCatalog.binding(HighFiveProfessionBrain.Ability.TITAN_GUTS).skillIds())
+            .anyMatch(id -> id == 139), "Guts is mapped to High Five skill 139");
+        check(java.util.Arrays.stream(HighFiveSkillCatalog.binding(HighFiveProfessionBrain.Ability.FIST_FURY).skillIds())
+            .anyMatch(id -> id == 222), "Fury Fists is mapped to High Five skill 222");
+        check(HighFiveSkillCatalog.binding(HighFiveProfessionBrain.Ability.BASIC_ATTACK).kind
+            == HighFiveSkillCatalog.BindingKind.NATIVE_COMMAND,
+            "basic attack is correctly classified as a native command, not a cast skill");
+        check(HighFiveSkillCatalog.binding(HighFiveProfessionBrain.Ability.KAMAEL_TRANSFORM).kind
+            == HighFiveSkillCatalog.BindingKind.CLASS_SPECIFIC_REVIEW,
+            "unverified Kamael transformation is not assigned a guessed skill ID");
+        for (var entry : HighFiveSkillCatalog.all().entrySet())
+        {
+            var ids = entry.getValue().skillIds();
+            check(java.util.Arrays.stream(ids).allMatch(id -> id > 0),
+                "skill IDs are positive for " + entry.getKey());
+            check(java.util.Arrays.stream(ids).distinct().count() == ids.length,
+                "skill IDs are unique within binding " + entry.getKey());
+        }
+
         System.out.println("PASS: " + profiles.size() + " profession profiles and all tactical smoke tests.");
     }
     private static void check(boolean ok, String label)
