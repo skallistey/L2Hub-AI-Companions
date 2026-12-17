@@ -27,6 +27,7 @@ All tests must be performed on a separate High Five server copy. Do not test the
 - [ ] Mage does not yield to a Dreadnought companion in STAY or LEAD, because those modes do not run the party guard.
 - [ ] Mage without a ready party tank retains its normal survival/peel behavior and does not freeze indefinitely.
 - [ ] All mage DD class families, including an additional mage template not in the current public persona list, receive the mage self-enhancement setup when the skill is learned.
+- [ ] Arcane Power (337) and Arcane Agility (338) are activated during combat only above the HP threshold and disabled before their HP drain becomes dangerous.
 - [ ] Summoner mage companions retain their existing servitor summon, support and buff lifecycle.
 
 ## Warrior DD and DD / Tank
@@ -36,17 +37,22 @@ All tests must be performed on a separate High Five server copy. Do not test the
 - [ ] Personal DD class combos remain enabled even if the hunter-only HunterClassCombos setting is disabled; autonomous hunters keep their own setting.
 - [ ] Sonic Focus / charge preparation is enabled for the personal companion even when HunterCombatFixes is false.
 - [ ] Learned Duelist Spirit and Eye of Slayer self-buffs are registered and used when valid.
+- [ ] Vicious Stance (312) is enabled only during combat with enough MP and is disabled below the MP reserve.
 
 ### Titan
 - [ ] Titan prioritizes learned Demolition Impact, Rush Impact and Armor Crush with a two-handed sword/blunt; polearm AoE skills are used only if valid for its equipped weapon.
 - [ ] Titan uses its class attack skills and does not attempt Dreadnought Provoke if it has not learned it.
 - [ ] Battle Roar, Over the Body, Guts, Frenzy and Zealot are registered only when learned; native HP/CP conditions decide when they can activate.
+- [ ] Vicious Stance (312) and Fortitude (335) use MP thresholds and do not drain Titan dry.
 - [ ] Titan remains a durable damage dealer and does not replace Dreadnought's actual hate role.
+- [ ] Vicious Stance (312) and Fortitude (335) are MP-gated and switch off before MP is exhausted.
 
 ### Grand Khavatari
 - [ ] Grand Khavatari prepares its force charges and uses charge-consuming attack skills.
 - [ ] Only one mutually exclusive totem is queued at a time.
 - [ ] Bison Spirit Totem is selected below its HP threshold when learned.
+- [ ] Fury Fists (222) is active only with fist weapons and safe HP; it turns off before HP becomes unsafe.
+- [ ] Fortitude (335) turns off before MP becomes unsafe.
 - [ ] At higher HP, the best available learned damage totem is selected.
 
 ## Healer and Buffer
