@@ -148,12 +148,12 @@ public final class HighFiveSkillCatalog
             s(1040, "Shield"), s(1240, "Guidance"), s(1243, "Bless Shield"), s(312, "Vicious Stance"), s(424, "War Frenzy"));
         add(m, HighFiveProfessionBrain.Ability.BUFF_MAGICAL, "Magical support buff candidates.",
             s(1036, "Magic Barrier"), s(1035, "Mental Shield"), s(1059, "Empower"), s(1303, "Wild Magic"), s(337, "Arcane Power"));
-        add(m, HighFiveProfessionBrain.Ability.BUFF_GROUP, "Generic party buff is a policy request, not one universal skill ID; choose from the learned buff set.");
+        review(m, HighFiveProfessionBrain.Ability.BUFF_GROUP, "Generic party buff is a policy request, not one universal skill ID; choose from the learned buff set.");
         add(m, HighFiveProfessionBrain.Ability.SONG, "Song candidates; choose only the class's learned song set and avoid duplicate active songs.",
             s(264, "Song of Earth"), s(265, "Song of Life"), s(266, "Song of Water"), s(267, "Song of Warding"), s(268, "Song of Wind"), s(269, "Song of Hunter"), s(270, "Song of Invocation"), s(304, "Song of Vitality"), s(305, "Song of Vengeance"), s(306, "Song of Flame Guard"), s(308, "Song of Storm Guard"), s(349, "Song of Renewal"), s(363, "Song of Meditation"), s(364, "Song of Champion"), s(437, "Song of Silence"));
         add(m, HighFiveProfessionBrain.Ability.DANCE, "Dance candidates; choose only the class's learned dance set and avoid conflicting dances.",
             s(271, "Dance of the Warrior"), s(272, "Dance of Inspiration"), s(273, "Dance of the Mystic"), s(274, "Dance of Fire"), s(275, "Dance of Fury"), s(276, "Dance of Concentration"), s(277, "Dance of Light"), s(307, "Dance of Aqua Guard"), s(309, "Dance of Earth Guard"), s(310, "Dance of the Vampire"), s(311, "Dance of Protection"), s(365, "Dance of Siren"), s(366, "Dance of Shadows"), s(367, "Dance of Medusa"));
-        add(m, HighFiveProfessionBrain.Ability.DEBUFF_GROUP, "No universal group-debuff skill; resolve from class-specific learned debuffs.");
+        review(m, HighFiveProfessionBrain.Ability.DEBUFF_GROUP, "No universal group-debuff skill; resolve from class-specific learned debuffs.");
         add(m, HighFiveProfessionBrain.Ability.SPOIL, "Dwarf spoil skill.",
             s(254, "Spoil"));
         add(m, HighFiveProfessionBrain.Ability.SWEEP, "Dwarf sweep skills.",
@@ -179,7 +179,7 @@ public final class HighFiveSkillCatalog
             s(139, "Guts"));
         add(m, HighFiveProfessionBrain.Ability.DAGGER_FINISHER, "Dagger finisher candidates; exact learned skill and target HP threshold are checked by policy.",
             s(344, "Lethal Blow"), s(580, "Death Blow"), s(986, "Deadly Strike"));
-        add(m, HighFiveProfessionBrain.Ability.MAGE_FINISHER, "No separate universal mage finisher ID; use the learned MAGIC_NUKE candidate list and target-state policy.");
+        review(m, HighFiveProfessionBrain.Ability.MAGE_FINISHER, "No separate universal mage finisher ID; use the learned MAGIC_NUKE candidate list and target-state policy.");
         add(m, HighFiveProfessionBrain.Ability.BOW_FINISHER, "Ranged finisher candidates.",
             s(343, "Lethal Shot"), s(990, "Death Shot"), s(924, "Seven Arrow"));
         add(m, HighFiveProfessionBrain.Ability.SUMMONER_NUKE, "Summoner personal attack candidate; class tree and target range must be checked.",
