@@ -1,10 +1,10 @@
 # High Five integration
 
-Status: **Alpha 0.4.0 build and live-test preparation.**
+Status: **Alpha 0.4.1 build and live-test preparation.**
 
 Target: public L2Hub High Five profile, `ct26_highfive`.
 
-## Included in Alpha 0.4.0
+## Included in Alpha 0.4.1
 
 1. Support danger detection uses `PhantomHunterOutfit.victimOf(monster)`, avoiding a stale `monster.getTarget()`.
 2. Dreadnought is recognized by its actual class ID and uses High Five `Provoke (286)` for party threat control. It maintains Battle Roar/Fell Swoop/War Frenzy, prioritizes learned polearm AoE attacks, uses Shock Stomp (452) and Howl (116) against a close group already threatening the party, and reserves Revival/Braveheart for critical HP/CP.
@@ -15,7 +15,7 @@ Target: public L2Hub High Five profile, `ct26_highfive`.
 7. Personal Duelist and Grand Khavatari companions prepare charge skills independently of the hunter-only combat-fix setting.
 8. Class combo ordering is enabled for personal DD companions through the existing L2Hub class-combo data.
 
-## All-profession hire roster\n\nThe hire catalog now exposes all 36 High Five third-profession classes. Existing class blueprints are registered as personal profiles; seven missing blueprints (Sword Muse, Spectral Dancer, Dominator, Doomcryer, male/female Soul Hound and Judicator) are generated from nearby equipment archetypes with explicit class progression IDs. Their gear is provisional and requires in-game equip validation. The installer updates both `GameServer.jar` and `game/data/L2HubPhantoms.xml` with hash checks and rollback.\n\n## Integration points
+## All-profession hire roster\n\nThe hire catalog now exposes all 36 High Five third-profession classes. Existing class blueprints are registered as personal profiles; seven missing blueprints (Sword Muse, Spectral Dancer, Dominator, Doomcryer, male/female Soul Hound and Judicator) are generated from nearby equipment archetypes with explicit class progression IDs. Their class progression chains are checked against the High Five parent-class tree; gear is provisional and requires in-game equip validation. The installer updates both `GameServer.jar` and `game/data/L2HubPhantoms.xml` with hash checks and rollback.\n\n## Integration points
 
 - `PhantomTactics.guardCompanion(Player, PhantomTemplate, long)` reuses the original threat-control entry point.
 - `PhantomTactics.yieldMageForTank(...)` prevents a mage DD from needlessly holding a monster when the party tank can intercept.
@@ -40,7 +40,7 @@ Target: public L2Hub High Five profile, `ct26_highfive`.
 
 ## Validation still required
 
-Compilation, public binary API comparison and JVM verification must pass first. Then run the scenarios in [the Alpha 0.4.0 test plan](../../tests/SHADOW_MODE_TEST_PLAN.md) on a separate High Five server copy. Live combat is not yet confirmed.
+Compilation, public binary API comparison and JVM verification must pass first. Then run the scenarios in [the Alpha 0.4.1 test plan](../../tests/SHADOW_MODE_TEST_PLAN.md) on a separate High Five server copy. Live combat is not yet confirmed.
 
 
 ## Native skill selector integration status
