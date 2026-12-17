@@ -1,0 +1,342 @@
+#!/usr/bin/env python3
+"""Apply the reviewed High Five role-aware companion changes to pinned L2Hub sources."""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+
+def replace_once(source: str, old: str, new: str, label: str) -> str:
+    count = source.count(old)
+    if count != 1:
+        raise SystemExit(f"{label}: expected one exact match, found {count}.")
+    return source.replace(old, new, 1)
+
+
+def replace_method(source: str, signature: str, replacement: str, label: str) -> str:
+    start = source.find(signature)
+    if start < 0 or source.find(signature, start + 1) >= 0:
+        raise SystemExit(f"{label}: expected one method signature.")
+    brace = source.find("{", start)
+    if brace < 0:
+        raise SystemExit(f"{label}: method body not found.")
+    depth = 0
+    end = -1
+    for index in range(brace, len(source)):
+        if source[index] == "{":
+            depth += 1
+        elif source[index] == "}":
+            depth -= 1
+            if depth == 0:
+                end = index + 1
+                break
+    if end < 0:
+        raise SystemExit(f"{label}: unbalanced method body.")
+    return source[:start] + replacement + source[end:]
+
+
+def patch_tactics(path: Path) -> None:
+    source = path.read_text(encoding="utf-8")
+    source = replace_once(
+        source,
+        "\tprivate static final int AURA_OF_HATE = 18;\n",
+        "\tprivate static final int AURA_OF_HATE = 18;\n"
+        "\t/** Provoke — массовая провокация Warlord/Dreadnought в High Five. */\n"
+        "\tprivate static final int PROVOKE = 286;\n",
+        "Provoke constant",
+    )
+
+    taunt = r"""
+	private static boolean taunt(Player tank, long now)
+	{
+		if (!tank.isInParty())
+		{
+			return false;
+		}
+		Monster threat = null;
+		Player protectedMember = null;
+		int bestPriority = -1;
+		double bestDistance = Double.MAX_VALUE;
+		for (Player member : tank.getParty().getMembers())
+		{
+			if ((member == tank) || member.isDead() || (tank.calculateDistance2D(member) > GUARD_RANGE))
+			{
+				continue;
+			}
+			for (Monster monster : World.getVisibleObjectsInRange(member, Monster.class, THREAT_RANGE))
+			{
+				if (monster.isAlikeDead() || !monster.isInCombat() || (PhantomHunterOutfit.victimOf(monster) != member))
+				{
+					continue;
+				}
+				// Сначала спасаем магов и саппортов: у них меньше шансов пережить фокус мобов.
+				final int priority = member.isMageClass() ? 2 : 1;
+				final double distance = tank.calculateDistance2D(monster);
+				if ((priority > bestPriority) || ((priority == bestPriority) && (distance < bestDistance)))
+				{
+					threat = monster;
+					protectedMember = member;
+					bestPriority = priority;
+					bestDistance = distance;
+				}
+			}
+		}
+		if (threat == null)
+		{
+			return false;
+		}
+
+		final Skill provoke = usable(tank, PROVOKE);
+		final Skill aura = usable(tank, AURA_OF_HATE);
+		final Skill aggression = usable(tank, AGGRESSION);
+		final int provokeRange = (provoke == null) ? 0 : Math.max(0, provoke.getAffectRange());
+		final int partyThreats = partyThreatCount(tank, Math.max(AURA_RANGE, provokeRange));
+		final boolean aggressionInRange = (aggression != null) && PhantomCompanionManager.inReach(tank, threat, Math.max(0, aggression.getCastRange()));
+
+		// Provoke — главный инструмент Dreadnought против нескольких мобов; если одиночной
+		// Aggression нет или она не достаёт, Provoke остаётся штатным способом перехвата.
+		if ((provoke != null) && ((partyThreats > 1) || (aggression == null) || !aggressionInRange)
+			&& (provokeRange > 0) && PhantomCompanionManager.inReach(tank, threat, provokeRange))
+		{
+			tank.setTarget(tank); // Provoke — SELF/AURA.
+			if (!PhantomCompat.useMagic(tank, provoke, false, false))
+			{
+				return false;
+			}
+			note(tank, "uses " + provoke.getName() + " to pull threats off " + protectedMember.getName(), now);
+			return true;
+		}
+
+		// Aura of Hate полезна, когда несколько нападающих уже подошли вплотную.
+		if ((aura != null) && (partyThreats > 1) && PhantomCompanionManager.inReach(tank, threat, AURA_RANGE))
+		{
+			tank.setTarget(tank);
+			if (!PhantomCompat.useMagic(tank, aura, false, false))
+			{
+				return false;
+			}
+			note(tank, "uses " + aura.getName() + " to protect " + protectedMember.getName(), now);
+			return true;
+		}
+
+		// Для одиночной угрозы не собираем лишних мобов: используем точечную Aggression.
+		if (aggression != null)
+		{
+			final int range = Math.max(0, aggression.getCastRange());
+			if ((range > 0) && !PhantomCompanionManager.inReach(tank, threat, range))
+			{
+				return moveToThreat(tank, threat, range, now);
+			}
+			tank.setTarget(threat);
+			if (!PhantomCompat.useMagic(tank, aggression, false, false))
+			{
+				return false;
+			}
+			note(tank, "pulls " + threat.getName() + " off " + protectedMember.getName() + " (" + aggression.getName() + ")", now);
+			return true;
+		}
+
+		// У Warlord/Dreadnought Provoke может быть единственным изученным умением агрессии.
+		if (provoke != null)
+		{
+			if ((provokeRange > 0) && !PhantomCompanionManager.inReach(tank, threat, provokeRange))
+			{
+				return moveToThreat(tank, threat, provokeRange, now);
+			}
+			tank.setTarget(tank);
+			if (!PhantomCompat.useMagic(tank, provoke, false, false))
+			{
+				return false;
+			}
+			note(tank, "uses " + provoke.getName() + " to pull " + threat.getName() + " off " + protectedMember.getName(), now);
+			return true;
+		}
+
+		if (aura != null)
+		{
+			if (!PhantomCompanionManager.inReach(tank, threat, AURA_RANGE))
+			{
+				return moveToThreat(tank, threat, AURA_RANGE, now);
+			}
+			tank.setTarget(tank);
+			if (!PhantomCompat.useMagic(tank, aura, false, false))
+			{
+				return false;
+			}
+			note(tank, "uses " + aura.getName() + " to protect " + protectedMember.getName(), now);
+			return true;
+		}
+		return false;
+	}"""
+    helpers = r"""
+
+	/** @return сколько видимых мобов сейчас атакуют участников этой пати в радиусе */
+	private static int partyThreatCount(Player tank, int range)
+	{
+		int count = 0;
+		for (Monster monster : World.getVisibleObjectsInRange(tank, Monster.class, range))
+		{
+			if (monster.isAlikeDead() || !monster.isInCombat())
+			{
+				continue;
+			}
+			final var victim = PhantomHunterOutfit.victimOf(monster);
+			if ((victim instanceof Player) && tank.getParty().containsPlayer((Player) victim))
+			{
+				count++;
+			}
+		}
+		return count;
+	}
+
+	/** Танку не нужно стоять на месте, если угроза пока вне дальности его умения. */
+	private static boolean moveToThreat(Player tank, Monster threat, int range, long now)
+	{
+		if (!tank.isMoving() || (tank.getTarget() != threat))
+		{
+			tank.setTarget(threat);
+			tank.setRunning();
+			tank.getAI().setIntentionMoveTo(threat);
+		}
+		note(tank, "moves to intercept " + threat.getName(), now);
+		return true;
+	}"""
+    source = replace_method(source, "private static boolean taunt(Player tank, long now)", taunt + helpers, "Dreadnought threat routine")
+
+    old_yield = r"""				final Skill aura = usable(member, AURA_OF_HATE);
+				final Skill single = usable(member, AGGRESSION);
+				if (((aura != null) && (member.calculateDistance2D(monster) <= AURA_RANGE)) || (single != null))"""
+    new_yield = r"""				final Skill aura = usable(member, AURA_OF_HATE);
+				final Skill single = usable(member, AGGRESSION);
+				final Skill provoke = usable(member, PROVOKE);
+				if ((provoke != null) || ((aura != null) && (member.calculateDistance2D(monster) <= AURA_RANGE)) || (single != null))"""
+    source = replace_once(source, old_yield, new_yield, "Mage tank-readiness check")
+
+    buff_method = r"""
+	static void configureCompanionClassBuffs(Player player, PhantomTemplate template)
+	{
+		if ((player == null) || (template == null) || template.isHunter() || template.isReaper() || PhantomSupport.isSupport(template))
+		{
+			return;
+		}
+
+		final int classId = player.getPlayerClass().getId();
+		switch (classId)
+		{
+			case 88: // Duelist.
+				addCompanionAutoBuff(player, 78); // War Cry.
+				addCompanionAutoBuff(player, 297); // Duelist Spirit.
+				addCompanionAutoBuff(player, 360); // Eye of Slayer.
+				break;
+			case 89: // Dreadnought.
+				addCompanionAutoBuff(player, 78); // War Cry.
+				addCompanionAutoBuff(player, 360); // Eye of Slayer.
+				break;
+			case 113: // Titan.
+				addCompanionAutoBuff(player, 78); // War Cry, if present in this H5 skill tree.
+				addCompanionAutoBuff(player, 536); // Over the Body; native CP condition.
+				addCompanionAutoBuff(player, 139); // Guts; native HP condition.
+				addCompanionAutoBuff(player, 176); // Frenzy; native HP condition.
+				addCompanionAutoBuff(player, 420); // Zealot; native HP condition.
+				break;
+			case 114: // Grand Khavatari.
+				configureGrandKhavatariTotem(player);
+				break;
+			default:
+				break;
+		}
+		// Family-based handling covers any mage DD class, not only the four current templates.
+		if (player.isMageClass())
+		{
+			addCompanionAutoBuff(player, 1532); // Enlightenment, if learned.
+			if (classId == 95)
+			{
+				addCompanionAutoBuff(player, 434); // Necromancy.
+			}
+		}
+	}"""
+    source = replace_method(source, "static void configureCompanionClassBuffs(Player player, PhantomTemplate template)", buff_method, "Class-specific companion buffs")
+
+    totem_method = r"""
+	private static void configureGrandKhavatariTotem(Player player)
+	{
+		final int hp = (int) ((player.getCurrentHp() * 100) / Math.max(1, player.getMaxHp()));
+		final int[] totems = { 292, 425, 282, 109, 76, 298 }; // Bison, Hawk, Puma, Ogre, Bear, Rabbit.
+		int selected = 0;
+		if ((hp < 60) && (player.getKnownSkill(292) != null))
+		{
+			selected = 292;
+		}
+		else
+		{
+			for (int skillId : new int[] { 425, 282, 109, 76, 298 })
+			{
+				if (player.getKnownSkill(skillId) != null)
+				{
+					selected = skillId;
+					break;
+				}
+			}
+		}
+		final var autoBuffs = player.getAutoUseSettings().getAutoBuffs();
+		for (int skillId : totems)
+		{
+			if (skillId != selected)
+			{
+				autoBuffs.remove(Integer.valueOf(skillId));
+			}
+		}
+		if (selected > 0)
+		{
+			addCompanionAutoBuff(player, selected);
+		}
+	}"""
+    source = replace_method(source, "private static void addFirstCompanionAutoBuff(Player player, int... skillIds)", totem_method, "Grand Khavatari totem selection")
+
+    path.write_text(source, encoding="utf-8")
+
+
+def patch_outfit(path: Path) -> None:
+    source = path.read_text(encoding="utf-8")
+    setup_companion = r"""
+	static void setupCompanionCombat(Player player)
+	{
+		// Личные бойцы всегда подготавливают заряды, даже если HunterCombatFixes выключен.
+		setupCombat(player, true);
+	}"""
+    source = replace_method(source, "static void setupCompanionCombat(Player player)", setup_companion, "Personal companion combat setup")
+
+    source = replace_once(
+        source,
+        "\tprivate static void setupCombat(Player player)\n\t{",
+        "\tprivate static void setupCombat(Player player)\n\t{\n\t\tsetupCombat(player, false);\n\t}\n\n\tprivate static void setupCombat(Player player, boolean personalCompanion)\n\t{",
+        "Separate hunter and personal combat setup",
+    )
+    source = replace_once(
+        source,
+        "final Skill focus = PhantomHuntersConfig.HUNTER_COMBAT_FIXES ? focusSkill(player) : null;",
+        "final Skill focus = (PhantomHuntersConfig.HUNTER_COMBAT_FIXES || personalCompanion) ? focusSkill(player) : null;",
+        "Personal force-charge preparation",
+    )
+    source = replace_once(
+        source,
+        "for (Skill skill : autoAttacks(attacks, (caster || (focus != null)) ? 3 : 2))",
+        "for (Skill skill : autoAttacks(attacks, (personalCompanion || caster || (focus != null)) ? 3 : 2))",
+        "Three-skill personal DD rotation",
+    )
+    path.write_text(source, encoding="utf-8")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source-root", type=Path, required=True)
+    args = parser.parse_args()
+    tactics = args.source_root / "PhantomTactics.java"
+    outfit = args.source_root / "PhantomHunterOutfit.java"
+    patch_tactics(tactics)
+    patch_outfit(outfit)
+    print("Applied role-aware Dreadnought, mage, warrior and class-buff changes.")
+
+
+if __name__ == "__main__":
+    main()
