@@ -4,9 +4,9 @@ An independent add-on that improves the existing personal `.buddy` companions in
 
 This is not a replacement for L2Hub and not a fork. It does not require a second L2Hub installation.
 
-## Current focus: make existing professions play their roles correctly
+## Current focus: all High Five professions are now hireable
 
-The current High Five companion group is divided into:
+The personal companion hire catalog now includes all 36 High Five third professions. The two hire groups are physical classes and mage/support classes. Their tactical depth is being expanded class by class; hire availability does not mean every class rotation is already fully automated.
 
 | Role | Professions | Combat responsibility |
 |---|---|---|
@@ -18,9 +18,9 @@ The current High Five companion group is divided into:
 
 The role logic is local Java code. No LLM request is made during combat.
 
-## Alpha 0.3.0
+## Alpha 0.4.0
 
-Alpha 0.3.0 focuses on the actual class behaviors:
+Alpha 0.4.0 expands the hire roster and retains the combat improvements from Alpha 0.3.0:
 
 - Dreadnought protection now recognizes High Five **Provoke (286)** and **Shock Stomp (452)**, maintains Fell Swoop and prioritizes learned polearm AoE attacks. Provoke is used for nearby party threats; a single-target hate skill is preferred when available for one isolated attacker.
 - Dreadnought checks party threats before selecting its normal damage target and moves toward a threat when it is outside the usable skill range.
@@ -31,16 +31,16 @@ Alpha 0.3.0 focuses on the actual class behaviors:
 - Mage self-enhancement setup is class-family based rather than hard-coded to only four mage class IDs, so additional mage DD professions are not silently excluded.
 - Existing healer and buffer controllers remain separate from damage rotations.
 
-The High Five build is compiled against the already uploaded `libs/GameServer.jar` and the exact L2Hub source revision recorded in the build report. It does not download or install another L2Hub server.
+The hire catalog now exposes all 36 third professions. Seven missing blueprints—Sword Muse, Spectral Dancer, Dominator, Doomcryer, male/female Soul Hound and Judicator—are added with explicit class progression IDs. Their starter gear is copied from nearby archetypes and still needs in-game equipment review. The build is compiled against the uploaded `libs/GameServer.jar` and pinned L2Hub source; no second L2Hub installation is required.
 
 ## Safety and validation
 
 - Original L2Hub remains responsible for party lifecycle, AutoPlay, skill execution, support controllers and server rules.
 - Combat decisions are deterministic and do not call the external AI service.
-- The installer changes only the High Five `GameServer.jar`, with SHA-256 validation and backup/rollback.
+- The installer updates only the High Five `GameServer.jar` and `game/data/L2HubPhantoms.xml`, with SHA-256 validation and per-file backup/rollback.
 - The alpha is not considered production-ready until the Dreadnought, mage, warrior, healer and buffer scenarios pass on a separate server copy.
 
-See [the class tactics audit](docs/HIGHFIVE_CLASS_TACTICS.md), [Alpha 0.3.0 notes](docs/ALPHA_0.3.0.md), [in-game test plan](tests/SHADOW_MODE_TEST_PLAN.md), and [JAR installer guide](installer/JAR_INSTALLER.md).
+See [the class tactics audit](docs/HIGHFIVE_CLASS_TACTICS.md), [Alpha 0.4.0 notes](docs/ALPHA_0.4.0.md), [in-game test plan](tests/SHADOW_MODE_TEST_PLAN.md), and [JAR installer guide](installer/JAR_INSTALLER.md).
 ## Full High Five profession coverage
 
-The complete design matrix for all 36 High Five third professions, including role assignments, class tactics, dynamic profile requirements and validation scenarios, is documented in [HIGHFIVE_ALL_PROFESSIONS_TACTICS.md](docs/HIGHFIVE_ALL_PROFESSIONS_TACTICS.md). This is the implementation specification; it does not claim that the full profession chooser is already shipped.
+The complete design matrix for all 36 High Five third professions, including role assignments, class tactics, dynamic profile requirements and validation scenarios, is documented in [HIGHFIVE_ALL_PROFESSIONS_TACTICS.md](docs/HIGHFIVE_ALL_PROFESSIONS_TACTICS.md). The 36-profession chooser is shipped in Alpha 0.4.0. The matrix remains the tactical design reference; some advanced class-specific rotations and all seven generated gear sets still need in-game validation.
