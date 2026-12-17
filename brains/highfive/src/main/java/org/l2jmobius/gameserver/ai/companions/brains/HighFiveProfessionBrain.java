@@ -16,7 +16,7 @@ import java.util.Set;
  */
 public final class HighFiveProfessionBrain
 {
-    public enum Role { TANK, DAMAGE, HEALER, BUFFER, SUMMONER, SPOILER }
+    public enum Role { TANK, FRONTLINE, DAMAGE, HEALER, BUFFER, SUMMONER, SPOILER }
     public enum Style { SHIELD_TANK, POLEARM, HEAVY_MELEE, FIST, BOW, CROSSBOW, DAGGER, MAGE, SUMMONER, HEALER, BUFFER, SONG, DANCE, DWARF, KAMAEL_MELEE, KAMAEL_HYBRID, KAMAEL_RANGED, KAMAEL_SUPPORT }
     public enum Mode { ASSIST, FOLLOW, HUNT, STAY, LEAD }
     public enum Weapon { NONE, SWORD, DUAL_SWORD, BLUNT, TWO_HAND, POLEARM, FIST, DAGGER, BOW, CROSSBOW, OTHER }
@@ -125,7 +125,7 @@ public final class HighFiveProfessionBrain
     }
 
     private static final Profile[] PROFILES = {
-        p(88,"Duelist",Role.DAMAGE,Style.HEAVY_MELEE), p(89,"Dreadnought",Role.TANK,Style.POLEARM),
+        p(88,"Duelist",Role.DAMAGE,Style.HEAVY_MELEE), p(89,"Dreadnought",Role.FRONTLINE,Style.POLEARM),
         p(90,"Phoenix Knight",Role.TANK,Style.SHIELD_TANK), p(91,"Hell Knight",Role.TANK,Style.SHIELD_TANK),
         p(92,"Sagittarius",Role.DAMAGE,Style.BOW), p(93,"Adventurer",Role.DAMAGE,Style.DAGGER),
         p(94,"Archmage",Role.DAMAGE,Style.MAGE), p(95,"Soultaker",Role.DAMAGE,Style.MAGE),
@@ -161,6 +161,7 @@ public final class HighFiveProfessionBrain
         {
             case HEALER -> healer(c,out);
             case BUFFER -> buffer(p,c,out);
+            case FRONTLINE -> frontline(p,c,out);
             case SUMMONER -> summoner(c,out);
             case TANK -> tank(p,c,out);
             case SPOILER -> spoiler(c,out);
@@ -186,7 +187,9 @@ public final class HighFiveProfessionBrain
     }
     private static void buffer(Profile p,Context c,List<Intent> o)
     {
-        if(c.allyCritical||c.cleanseNeeded){healer(c,o);if(!o.isEmpty())return;}
+        if(c.allyCritical)add(o,c,Action.EMERGENCY_HEAL,Ability.HEAL_MAJOR,"Emergency support when a party member is about to die.");
+        if(c.cleanseNeeded)add(o,c,Action.CLEANSE_ALLY,Ability.CLEANSE,"Remove a dangerous removable effect.");
+        if(!o.isEmpty())return;
         if(p.style==Style.SONG&&c.songsDue)add(o,c,Action.MAINTAIN_SONGS,Ability.SONG,"Refresh the required song set without duplicating active songs.");
         if(p.style==Style.DANCE&&c.dancesDue)add(o,c,Action.MAINTAIN_DANCES,Ability.DANCE,"Refresh the required dance set without conflicting dances.");
         if(c.buffsDue)add(o,c,Action.APPLY_BUFFS,Ability.BUFF_GROUP,"Choose buffs from actual party composition and avoid replacing stronger effects.");
@@ -221,6 +224,17 @@ public final class HighFiveProfessionBrain
         if(!o.isEmpty())return;
         add(o,c,Action.USE_CLASS_SKILL,Ability.SHIELD_DEFENCE,"Use a class defensive skill only when ready and appropriate.");
         if(c.focusExists)add(o,c,Action.ATTACK_FOCUS,Ability.BASIC_ATTACK,"Maintain the owner's focus while retaining tank readiness.");
+    }
+    private static void frontline(Profile p,Context c,List<Intent> o)
+    {
+        // Dreadnought protects the group under pressure, then returns to polearm damage.
+        if(c.partyThreatened)tank(p,c,o);
+        if(!c.partyThreatened || o.isEmpty())
+        {
+            if(c.multiplePartyThreats)add(o,c,Action.CONTROL_THREATS,Ability.POLEARM_STUN,"Control nearby attackers without pulling distant monsters.");
+            add(o,c,Action.USE_CLASS_SKILL,Ability.POLEARM_AOE,"Use polearm area damage against grouped enemies.");
+            if(c.focusExists)add(o,c,Action.ATTACK_FOCUS,Ability.BASIC_ATTACK,"Keep the owner's focus target after threat response.");
+        }
     }
     private static void spoiler(Context c,List<Intent> o)
     {
