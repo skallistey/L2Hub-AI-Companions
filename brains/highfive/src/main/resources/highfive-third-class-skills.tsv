@@ -505,3 +505,278 @@
 102	24	946	1	81	Silent Mind
 102	24	987	1	82	Multiple Shot
 102	24	990	1	83	Death Shot
+103	27	328	1	76	Wisdom
+103	27	331	1	77	Skill Mastery
+103	27	337	1	78	Arcane Power
+103	27	433	1	78	Arcane Roar
+103	27	755	1	82	Protection of Rune
+103	27	756	1	82	Protection of Elemental
+103	27	757	1	82	Protection of Alignment
+103	27	925	1	76	Sigil Mastery
+103	27	945	1	81	Magician Will
+103	27	1338	1	78	Arcane Chaos
+103	27	1340	1	77	Ice Vortex
+103	27	1342	1	76	Light Vortex
+103	27	1421	1	80	Raging Waves
+103	27	1453	1	79	Ice Vortex Crusher
+103	27	1454	1	79	Diamond Dust
+103	27	1455	1	79	Throne of Ice
+103	27	1468	1	81	Star Fall
+103	27	1493	1	83	Frost Armor
+103	27	1532	1	81	Enlightement
+103	27	1554	1	81	Aura Blast
+103	27	1555	1	82	Aura Cannon
+103	27	1556	1	83	Arcane Shield
+90	5	328	1	76	Wisdom
+90	5	329	1	76	Health
+90	5	335	1	76	Fortitude
+90	5	341	1	78	Touch of Life
+90	5	350	1	78	Physical Mirror
+90	5	353	1	77	Shield Slam
+90	5	368	1	77	Vengeance
+90	5	429	1	78	Knighthood
+90	5	438	1	79	Soul of the Phoenix
+90	5	454	1	80	Symbol of Defense
+90	5	527	1	79	Iron Shield
+90	5	528	1	79	Shield of Faith
+90	5	755	1	82	Protection of Rune
+90	5	756	1	82	Protection of Elemental
+90	5	757	1	82	Protection of Alignment
+90	5	758	1	81	Fighters Will
+90	5	759	1	81	Archers Will
+90	5	760	1	81	Anti-magic Armor
+90	5	766	1	81	Sixth Sense
+90	5	784	1	83	Spirit of Phoenix
+90	5	785	1	83	Flame Icon
+90	5	912	1	83	Summon Imperial Phoenix
+90	5	913	1	81	Deflect Magic
+90	5	984	25	76	Shield Strike
+90	5	985	1	83	Challenge for Fate
+92	9	328	1	76	Wisdom
+92	9	330	1	77	Skill Mastery
+92	9	334	1	78	Focus Skill Mastery
+92	9	343	1	76	Lethal Shot
+92	9	354	1	77	Hamstring Shot
+92	9	431	1	78	Archery
+92	9	459	1	80	Symbol of the Sniper
+92	9	534	1	79	Counter Dash
+92	9	535	1	79	Counter Mind
+92	9	755	1	82	Protection of Rune
+92	9	756	1	82	Protection of Elemental
+92	9	757	1	82	Protection of Alignment
+92	9	758	1	81	Fighters Will
+92	9	759	1	81	Archers Will
+92	9	771	1	83	Flame Hawk
+92	9	924	1	81	Seven Arrow
+92	9	946	1	81	Silent Mind
+92	9	987	1	82	Multiple Shot
+92	9	990	1	83	Death Shot
+112	43	328	1	76	Wisdom
+112	43	329	1	76	Health
+112	43	331	1	77	Skill Mastery
+112	43	336	1	78	Arcane Wisdom
+112	43	436	1	78	Divine Lore
+112	43	755	1	82	Protection of Rune
+112	43	756	1	82	Protection of Elemental
+112	43	757	1	82	Protection of Alignment
+112	43	926	1	76	Sigil Mastery
+112	43	945	1	81	Magician Will
+112	43	1354	1	76	Arcane Protection
+112	43	1357	1	78	Prophecy of Wind
+112	43	1358	1	77	Block Shield
+112	43	1428	1	80	Mass Recharge
+112	43	1460	1	79	Mana Gain
+112	43	1507	1	83	Lord of Vampire
+112	43	1508	1	80	Thorn Root
+112	43	1533	1	81	Enlightement
+112	43	1540	1	81	Turn Stone
+112	43	1550	1	76	Mass Cure Poison
+112	43	1551	1	76	Mass Purify
+112	43	1553	1	83	Chain Heal
+106	33	328	1	76	Wisdom
+106	33	329	1	76	Health
+106	33	335	1	76	Fortitude
+106	33	342	1	78	Touch of Death
+106	33	351	1	78	Magical Mirror
+106	33	352	1	77	Shield Bash
+106	33	368	1	77	Vengeance
+106	33	429	1	78	Knighthood
+106	33	454	1	80	Symbol of Defense
+106	33	527	1	79	Iron Shield
+106	33	528	1	79	Shield of Faith
+106	33	755	1	82	Protection of Rune
+106	33	756	1	82	Protection of Elemental
+106	33	757	1	82	Protection of Alignment
+106	33	758	1	81	Fighters Will
+106	33	759	1	81	Archers Will
+106	33	760	1	81	Anti-magic Armor
+106	33	766	1	81	Sixth Sense
+106	33	780	1	80	Summon Smart Cubic
+106	33	788	1	83	Pain of Shilen
+106	33	789	1	83	Spirit of Shilen
+106	33	913	1	81	Deflect Magic
+106	33	984	25	76	Shield Strike
+106	33	985	1	83	Challenge for Fate
+95	13	328	1	76	Wisdom
+95	13	329	1	76	Health
+95	13	331	1	77	Skill Mastery
+95	13	337	1	78	Arcane Power
+95	13	434	1	78	Necromancy
+95	13	755	1	82	Protection of Rune
+95	13	756	1	82	Protection of Elemental
+95	13	757	1	82	Protection of Alignment
+95	13	925	1	76	Sigil Mastery
+95	13	945	1	81	Magician Will
+95	13	1336	1	77	Curse of Doom
+95	13	1337	1	78	Curse of Abyss
+95	13	1343	1	76	Dark Vortex
+95	13	1344	1	77	Mass Warrior Bane
+95	13	1345	1	78	Mass Mage Bane
+95	13	1422	1	80	Day of Doom
+95	13	1423	1	80	Gehenna
+95	13	1467	1	81	Meteor
+95	13	1495	1	83	Vampiric Mist
+95	13	1532	1	81	Enlightement
+95	13	1557	1	83	Servitor Share
+107	34	328	1	76	Wisdom
+107	34	329	1	76	Health
+107	34	365	1	78	Dance of Siren
+107	34	366	1	77	Dance of Shadows
+107	34	367	1	77	Dance of Medusa
+107	34	428	1	78	Inner Rhythm
+107	34	455	1	80	Symbol of Noise
+107	34	530	1	79	Dance of Alignment
+107	34	755	1	82	Protection of Rune
+107	34	756	1	82	Protection of Elemental
+107	34	757	1	82	Protection of Alignment
+107	34	758	1	81	Fighters Will
+107	34	759	1	81	Archers Will
+107	34	765	1	76	Dance of Blade Storm
+107	34	766	1	81	Sixth Sense
+107	34	913	1	81	Deflect Magic
+107	34	915	1	83	Dance of Berserker
+107	34	986	25	76	Deadly Strike
+111	41	328	1	76	Wisdom
+111	41	329	1	76	Health
+111	41	331	1	77	Skill Mastery
+111	41	338	1	78	Arcane Agility
+111	41	435	1	78	Summon Lore
+111	41	755	1	82	Protection of Rune
+111	41	756	1	82	Protection of Elemental
+111	41	757	1	82	Protection of Alignment
+111	41	783	1	80	Summon Smart Cubic
+111	41	930	1	83	Spirit of the Demon
+111	41	934	1	76	Sigil Mastery
+111	41	945	1	81	Magician Will
+111	41	1348	1	77	Assassin Servitor
+111	41	1349	1	78	Final Servitor
+111	41	1351	1	77	Mage Bane
+111	41	1408	1	79	Summon Spectral Lord
+111	41	1424	1	80	Anti-Summoning Field
+111	41	1496	1	81	Servitor Barrier
+111	41	1497	1	81	Excessive Loyalty
+111	41	1498	1	81	Mutual Response
+111	41	1557	1	83	Servitor Share
+111	41	1558	24	76	Dimension Spiral
+110	40	328	1	76	Wisdom
+110	40	329	1	76	Health
+110	40	331	1	77	Skill Mastery
+110	40	337	1	78	Arcane Power
+110	40	433	1	78	Arcane Roar
+110	40	755	1	82	Protection of Rune
+110	40	756	1	82	Protection of Elemental
+110	40	757	1	82	Protection of Alignment
+110	40	925	1	76	Sigil Mastery
+110	40	945	1	81	Magician Will
+110	40	1338	1	78	Arcane Chaos
+110	40	1341	1	77	Wind Vortex
+110	40	1343	1	76	Dark Vortex
+110	40	1420	1	80	Cyclone
+110	40	1456	1	79	Wind Vortex Slug
+110	40	1457	1	79	Empowering Echo
+110	40	1458	1	79	Throne of Wind
+110	40	1468	1	81	Star Fall
+110	40	1494	1	83	Hurricane Armor
+110	40	1532	1	81	Enlightement
+110	40	1554	1	81	Aura Blast
+110	40	1555	1	82	Aura Cannon
+110	40	1556	1	83	Arcane Shield
+100	21	328	1	76	Wisdom
+100	21	329	1	76	Health
+100	21	349	1	77	Song of Renewal
+100	21	363	1	77	Song of Meditation
+100	21	364	1	78	Song of Champion
+100	21	428	1	78	Inner Rhythm
+100	21	437	1	79	Song of Silence
+100	21	455	1	80	Symbol of Noise
+100	21	529	1	79	Song of Elemental
+100	21	755	1	82	Protection of Rune
+100	21	756	1	82	Protection of Elemental
+100	21	757	1	82	Protection of Alignment
+100	21	758	1	81	Fighters Will
+100	21	759	1	81	Archers Will
+100	21	764	1	76	Song of Wind Storm
+100	21	766	1	81	Sixth Sense
+100	21	913	1	81	Deflect Magic
+100	21	914	1	83	Song of Purification
+100	21	986	25	76	Deadly Strike
+113	46	328	1	76	Wisdom
+113	46	329	1	76	Health
+113	46	330	1	77	Skill Mastery
+113	46	335	1	76	Fortitude
+113	46	339	1	78	Parry Stance
+113	46	347	1	78	Earthquake
+113	46	362	1	77	Armor Crush
+113	46	430	1	78	Master of Combat
+113	46	440	1	78	Braveheart
+113	46	456	1	80	Symbol of Resistance
+113	46	536	1	79	Over the Body
+113	46	755	1	82	Protection of Rune
+113	46	756	1	82	Protection of Elemental
+113	46	757	1	82	Protection of Alignment
+113	46	758	1	81	Fighters Will
+113	46	759	1	81	Archers Will
+113	46	767	1	81	Expose Weak Point
+113	46	777	1	83	Demolition Impact
+113	46	917	1	81	Final Secret
+113	46	995	1	83	Rush Impact
+134	130	328	1	76	Wisdom
+134	130	329	1	76	Health
+134	130	330	1	77	Skill Mastery
+134	130	334	1	78	Focus Skill Mastery
+134	130	538	1	79	Final Form
+134	130	755	1	82	Protection of Rune
+134	130	756	1	82	Protection of Elemental
+134	130	757	1	82	Protection of Alignment
+134	130	758	1	81	Fighters Will
+134	130	759	1	81	Archers Will
+134	130	766	1	81	Sixth Sense
+134	130	790	1	83	Wild Shot
+134	130	792	1	78	Betrayal Mark
+134	130	939	1	78	Soul Rage
+134	130	987	1	82	Multiple Shot
+134	130	990	1	83	Death Shot
+134	130	1470	1	78	Prahnah
+101	23	328	1	76	Wisdom
+101	23	330	1	77	Skill Mastery
+101	23	334	1	78	Focus Skill Mastery
+101	23	344	1	76	Lethal Blow
+101	23	355	1	78	Focus Death
+101	23	356	1	78	Focus Chance
+101	23	358	1	77	Bluff
+101	23	432	1	78	Assassination
+101	23	446	1	79	Dodge
+101	23	460	1	80	Symbol of the Assassin
+101	23	531	1	79	Critical Wound
+101	23	755	1	82	Protection of Rune
+101	23	756	1	82	Protection of Elemental
+101	23	757	1	82	Protection of Alignment
+101	23	758	1	81	Fighters Will
+101	23	759	1	81	Archers Will
+101	23	766	1	81	Sixth Sense
+101	23	767	1	81	Expose Weak Point
+101	23	769	1	83	Wind Riding
+101	23	922	1	81	Hide
+101	23	923	1	81	Dual Dagger Mastery
+101	23	928	1	83	Dual Blow
+101	23	991	1	80	Throwing Dagger
