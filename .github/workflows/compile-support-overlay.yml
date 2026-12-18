@@ -86,7 +86,7 @@ jobs:
           SOURCE_COMMIT="5a6b0900c44e0a4b4bbf2c84ce3e447f451474fe"
           SOURCE_ROOT="phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
           mkdir -p "build/source/${SOURCE_ROOT}" build/classes dist
-          for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java PhantomHunterOutfit.java PersonalBattleCatalog.java; do
+          for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java PhantomHunterOutfit.java PhantomOutfit.java PersonalBattleCatalog.java; do
             curl --fail --silent --show-error --location \
               "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/${SOURCE_ROOT}/${SOURCE_FILE}" \
               -o "build/source/${SOURCE_ROOT}/${SOURCE_FILE}"
@@ -114,6 +114,8 @@ jobs:
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0005-class-specific-auto-buffs.patch
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0006-personal-companion-class-combos.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0006-personal-companion-class-combos.patch
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0007-preserve-personal-companion-inventory.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0007-preserve-personal-companion-inventory.patch
           python3 integration/ct26_highfive/apply_role_aware_combat.py --source-root "build/source/${SOURCE_ROOT}"
           mkdir -p build/source/data dist/game/data
           curl --fail --silent --show-error --location \
