@@ -56,15 +56,24 @@ PROFILES = [
 ]
 
 SYNTHETIC = {
-    100: ("SwordMuseAI", "BUFFER", "18,19,20,100", 101),
-    107: ("SpectralDanceAI", "BUFFER", "31,32,35,107", 88),
+    100: ("SwordMuseAI", "BUFFER", "18,19,21,100", 101),
+    107: ("SpectralDanceAI", "BUFFER", "31,32,34,107", 88),
     115: ("DominatorAI", "BUFFER", "49,50,51,115", 113),
     116: ("DoomcryerAI", "BUFFER", "49,50,52,116", 113),
-    132: ("SoulHoundMale", "DAMAGE", "123,125,127,132", 131),
-    133: ("SoulHoundFemale", "DAMAGE", "124,126,130,133", 131),
-    136: ("JudicatorAI", "BUFFER", "123,125,135,136", 131),
+    132: ("SoulHoundMale", "DAMAGE", "123,125,128,132", 131),
+    133: ("SoulHoundFemale", "DAMAGE", "124,126,129,133", 131),
+    136: ("JudicatorAI", "BUFFER", "124,126,135,136", 131),
 }
 
+EXPECTED_CLASS_CHAINS = {
+    100: (18, 19, 21, 100),
+    107: (31, 32, 34, 107),
+    115: (49, 50, 51, 115),
+    116: (49, 50, 52, 116),
+    132: (123, 125, 128, 132),
+    133: (124, 126, 129, 133),
+    136: (124, 126, 135, 136),
+}
 ROLE_BY_CLASS = {
     90: "TANK", 91: "TANK", 99: "TANK", 106: "TANK",
     97: "HEALER", 105: "HEALER", 112: "HEALER",
@@ -120,6 +129,16 @@ def transform_xml(source: str) -> str:
             updated = opening[:-1] + f' profile="{key}">'
         replacements.append((chosen.start(), chosen.start() + opening_end, updated))
         used_blocks.add(chosen.start())
+
+    # Validate generated progression against the High Five ClassId parent tree.
+    for class_id, (_, _, class_chain, _) in SYNTHETIC.items():
+        actual_chain = tuple(int(value) for value in class_chain.split(","))
+        expected_chain = EXPECTED_CLASS_CHAINS[class_id]
+        if actual_chain != expected_chain:
+            raise SystemExit(
+                f"Invalid High Five class progression for {class_id}: "
+                f"expected {expected_chain}, got {actual_chain}."
+            )
 
     # Add the missing profession blueprints by cloning only a compatible gear template.
     synthetic_blocks = []
