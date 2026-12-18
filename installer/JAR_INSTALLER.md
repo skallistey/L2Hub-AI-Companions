@@ -1,58 +1,26 @@
-# Установка готового пакета JAR — High Five
+# High Five package — internal installer details
 
-Этот путь предназначен для пользователя уже установленного L2Hub. Он не требует второй копии L2Hub, открытия исходников или запуска штатного сборщика. Пакет собирается в GitHub Actions против JAR-файлов, уже загруженных в `libs/` этого репозитория.
+The supported user-facing entry point is the portable **L2Hub AI Companions Updater** described in [README.md](README.md). Do not distribute or ask users to run \`install_jars.py\` directly.
 
-## Как выглядит установка
+The updater downloads the current \`latest.json\` manifest from the GitHub \`latest\` release. The manifest contains independent app and component versions, HTTPS asset URLs, and SHA-256 hashes. The updater verifies every downloaded asset before use.
 
-1. Скачать GitHub Actions artifact `highfive-ready-to-download-windows` со страницы успешной сборки и распаковать его один раз.
-2. В распакованной папке будут `L2Hub-AI-Companions-Installer.exe`, ZIP серверного пакета и `README-FIRST.txt`.
-3. Запустить EXE — Python отдельно устанавливать не нужно.
-4. В первом окне выбрать установку (Да) или откат (Нет).
-5. Выбрать папку данных L2Hub (HOME), в которой лежат `profiles` и `servers`.
-6. Для установки выбрать `L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip`.
-7. Проверить предварительный отчёт и подтвердить операцию.
+## Component install transaction
 
-Сервер High Five должен быть остановлен до установки. Установщик читает `profiles/ct26_highfive.json` и использует заданный там путь `server`. Он не ищет папки сервера по случайным совпадениям.
+- \`install_jars.py\` validates the ZIP manifest, product, chronicle, file allowlist, sizes, and SHA-256 values.
+- It resolves the existing L2Hub HOME through \`profiles/ct26_highfive.json\`; it never guesses a server folder.
+- It validates the previous install state, installed-file hashes, and backup hashes before an upgrade.
+- On upgrade it restores the original pre-addon files from the verified previous backup, then installs the new package and creates a fresh backup.
+- If the server files were manually changed or a backup is missing/corrupt, it stops without overwriting those files.
+- Manual rollback remains a separate action in the updater UI.
 
-## Какие пути разрешены
+The allowed server payload is restricted to JAR files under \`libs/\`, \`game/GameServer.jar\`, and \`game/data/L2HubPhantoms.xml\`. The package currently replaces \`libs/GameServer.jar\` and \`game/data/L2HubPhantoms.xml\`.
 
-Установщик разрешает только JAR-файлы внутри `server/libs/` и ровно один серверный файл `server/libs/GameServer.jar`.
+## Update channel
 
-Для High Five Alpha 0.3.0 пакет содержит только `libs/GameServer.jar`. Это полный JAR сервера с обновлёнными классами поддержки, тактики напарников, менеджера напарников, классовых связок и боевого набора. Это не отдельный addon JAR. Сборка использует уже загруженный `libs/GameServer.jar` и не требует второго L2Hub.
+The Windows workflow builds \`L2Hub-AI-Companions.exe\`, calculates SHA-256 for the updater and High Five package, creates \`latest.json\`, and publishes all assets to the GitHub release tagged \`latest\`. The updater uses the manifest as the source of truth; it does not scrape the Actions artifact page.
 
-Перед установкой проверяется SHA-256 исходного `GameServer.jar`. Если серверный файл отличается от того, против которого собиралась альфа, установка остановится без изменений. Перед заменой создаётся резервная копия в:
+The app version is defined by \`APP_VERSION\` in \`installer/app.py\`. The server component version is defined by the root \`VERSION\` file. They can advance independently.
 
-`<server>/.l2hub-ai-companions/backups/<timestamp>/libs/GameServer.jar`
+## Build and tests
 
-Не изменяются `LoginServer.jar`, библиотеки, конфиги, `game/data`, `login/data`, база данных, геодата и пользовательские настройки.
-
-## Откат
-
-Запустить:
-
-```powershell
-py -3 install_jars.py rollback --home "C:\путь\к\L2Hub_HOME" --yes
-```
-
-Перед откатом проверяется, что установленный JAR не изменялся после установки, а резервная копия совпадает с сохранённой SHA-256. Если файл изменён, откат остановится и не затрёт его.
-
-## Создание пакета
-
-После успешной компиляции workflow создаёт архив `L2Hub-AI-Companions-HighFive-0.3.0-alpha.zip`. Внутри:
-
-- `manifest.json` — контрольная сумма нового JAR и ожидаемая контрольная сумма исходного JAR;
-- `libs/GameServer.jar` — готовый серверный JAR;
-- `README.txt` — ограничения альфа-сборки.
-
-## Сборка Windows-пакета
-
-После успешной компиляции отдельный Windows job собирает автономный EXE через PyInstaller и объединяет его с проверенным ZIP сервера. Пользователю не нужен установленный Python. В GitHub Actions artifact находятся EXE, серверный ZIP и `README-FIRST.txt` напрямую; скачанный artifact достаточно распаковать один раз.
-
-## Ограничения альфы
-
-Альфа компилируется под Java 27 против загруженного `libs/GameServer.jar`. CI проверяет компиляцию, совпадение публичного бинарного API затронутых классов и загрузку всех собранных классов JVM с `-Xverify:all`. Это не заменяет запуск на отдельной копии игрового сервера и проверку поведения в игре. Provoke Dreadnought, передача угрозы магом, классовые бафы и комбинации атак ещё должны пройти живые испытания. Пока такие испытания не пройдены, пакет считается экспериментальным. Не устанавливайте его на единственный рабочий сервер.
-
-
-## Обновление версии
-
-При установке нового пакета установщик проверяет манифест предыдущей установки, контрольные суммы текущих файлов и резервной копии. Если пакет собран для той же исходной версии сервера, предыдущие файлы автоматически восстанавливаются, после чего новая версия устанавливается с созданием новой резервной копии. При несовпадении или ручном изменении файлов операция останавливается. Ручной откат через отдельный пункт меню «Нет» остаётся доступен.
+The CI runs the Python regression suite, compiles the overlay against the repository's uploaded High Five server JAR, builds the verified component ZIP, packages the portable Windows EXE with PyInstaller, and publishes the update channel. The first live update and server-side install still need to be exercised on a separate test server before production use.
