@@ -27,7 +27,7 @@ class CompanionRosterTests(unittest.TestCase):
                 f'face="0" hairStyle="0" hairColor="0" classes="{class_id}" x="1" y="2" z="3">'
                 '<gear grade="NONE" minLevel="1" rhand="1" /></phantom>'
             )
-        for class_id, chain in ((117, "53,56,57,117"), (118, "53,56,57,118")):
+        for class_id, chain in ((117, "53,56,57,117"), (118, "53,54,55,118")):
             nodes.append(
                 f'<phantom name="Hunter{class_id}" kind="hunter" role="DAMAGE" female="false" '
                 f'face="0" hairStyle="0" hairColor="0" classes="{chain}" x="1" y="2" z="3">'
