@@ -210,7 +210,7 @@ def transform_xml(source: str) -> str:
             raise SystemExit("Expected exactly one </list> in High Five phantom XML.")
         source = source.replace(marker, "".join(synthetic_blocks) + "\n" + marker, 1)
 
-    # Verify every requested profile key is present exactly once and every target class exists.
+    # Validate game character names before the XML can reach the server parser.\n    # Verify every requested profile key is present exactly once and every target class exists.
     for key, _, _, class_id in PROFILES:
         if source.count(f'profile="{key}"') != 1:
             raise SystemExit(f"Profile key {key} was not created exactly once.")
