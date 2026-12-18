@@ -13,6 +13,7 @@ on:
       - "brains/highfive/src/main/resources/**"
       - "installer/install_jars.py"
       - "installer/app.py"
+      - "VERSION"
       - "tests/**"
       - ".github/workflows/compile-support-overlay.yml"
   workflow_dispatch:
@@ -332,13 +333,14 @@ jobs:
       - name: Build standalone Windows installer
         shell: pwsh
         run: |
+          $componentVersion = (Get-Content "VERSION" -Raw).Trim()
           python -m pip install --upgrade pyinstaller
           python -m PyInstaller --onefile --noconsole --clean --name L2Hub-AI-Companions --paths installer installer/app.py
           if (!(Test-Path "dist/L2Hub-AI-Companions.exe")) { throw "Updater EXE was not created." }
-          if (!(Test-Path "incoming/L2Hub-AI-Companions-HighFive-0.4.2-alpha.zip")) { throw "Verified High Five package is missing." }
+          if (!(Test-Path "incoming/L2Hub-AI-Companions-HighFive-$componentVersion.zip")) { throw "Verified High Five package is missing for version $componentVersion." }
           New-Item -ItemType Directory -Force release | Out-Null
           Copy-Item "dist/L2Hub-AI-Companions.exe" "release/"
-          Copy-Item "incoming/L2Hub-AI-Companions-HighFive-0.4.2-alpha.zip" "release/"
+          Copy-Item "incoming/L2Hub-AI-Companions-HighFive-$componentVersion.zip" "release/"
           @'
           L2Hub AI Companions — High Five Alpha 0.4.2
 
@@ -391,7 +393,7 @@ jobs:
       - name: Publish latest updater and component packages
         shell: pwsh
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           $repo = $env:GITHUB_REPOSITORY
           $tag = "latest"
@@ -416,7 +418,8 @@ jobs:
         with:
           name: highfive-ready-to-download-windows
           path: |
-            release/L2Hub-AI-Companions-Installer.exe
-            release/L2Hub-AI-Companions-HighFive-0.4.2-alpha.zip
+            release/L2Hub-AI-Companions.exe
+            release/L2Hub-AI-Companions-HighFive.zip
+            release/latest.json
             release/README-FIRST.txt
           if-no-files-found: error
