@@ -2,19 +2,17 @@
 
 All notable changes to **L2Hub AI Companions** are documented here.
 
-## 0.5.0-alpha — 2026-12-18
+## 0.5.1-alpha — 2026-12-18
 
-### Updated
-- Rebased the High Five companion overlay on the L2Hub 1.2.26 source commit `5a6b0900c44e0a4b4bbf2c84ce3e447f451474fe`, matching the newly uploaded server libraries.
-- Preserves upstream 1.2.26 PhantomCompanionManager changes, including reserved raid-party seats and far-party hunter scanning.
-- Preserves upstream PhantomHunterOutfit scroll-stock and crafting-order behavior.
-- Preserves the expanded upstream personal battle catalog, including Elven Elder, Shillien Elder and the two buffer profiles.
-- Reapplies companion-specific tank threat, mage threat handoff, class buff, class-combo and native AutoUse overlay patches on top of the new upstream source rather than copying old classes over the new server.
-- Build compiles against the exact uploaded `libs/GameServer.jar`; the installer verifies the original JAR hash before applying it.
+### Fixed
+- Added a safe migration path when L2Hub itself has replaced a previously patched GameServer.jar and companion XML. The updater adopts the new base only when every target exactly matches the new package's expected pristine SHA-256.
+- Archives the superseded installation record under `.l2hub-ai-companions/superseded/` and retains all previous backups. A fresh rollback baseline is then created for the new L2Hub 1.2.26 files.
+- If any current server file differs from the exact expected L2Hub 1.2.26 base, installation remains blocked without modifying the server.
+- Added regression tests for successful exact-base adoption and refusal of modified or unrecognized server files.
 
 ### Compatibility
-- Target baseline: L2Hub 1.2.26 / L2J Mobius CT 2.6 High Five.
-- This package must not be installed on a different GameServer.jar build.
+- Target baseline remains L2Hub 1.2.26 / L2J Mobius CT 2.6 High Five.
+- This update is intended for servers whose libraries and companion XML match the uploaded repository build.
 
 ## 1.0.0-alpha — portable updater
 
