@@ -169,6 +169,17 @@ def _check_upgrade_base(server: Path, payload: dict[str, bytes], meta: dict,
             continue
 
 
+def _matches_expected_base(server: Path, payload: dict[str, bytes], meta: dict) -> bool:
+    """True only when every packaged target is already the exact pristine base for this build."""
+    manifest_files = {item["path"]: item for item in meta["files"]}
+    for name in payload:
+        expected = manifest_files[name].get("expected_original_sha256")
+        target = server / safe_rel(name)
+        if (not expected) or (not target.is_file()) or (digest(target.read_bytes()) != expected):
+            return False
+    return True
+
+
 def install(home: Path, package: Path, confirm: bool = False) -> str:
     meta, payload = load_package(package)
     server = resolve_server(home)
@@ -176,7 +187,30 @@ def install(home: Path, package: Path, confirm: bool = False) -> str:
     previous = None
     previous_backup = None
     if state.exists():
-        previous, previous_backup = _validated_install_state(server)
+        try:
+            previous, previous_backup = _validated_install_state(server)
+        except InstallError:
+            # L2Hub itself may have been upgraded after the previous overlay was installed.
+            # Adopt the new upstream files only when every target exactly matches this
+            # package's expected pristine hash; otherwise preserve the normal hard stop.
+            if not _matches_expected_base(server, payload, meta):
+                raise
+            archive = server / STATE_DIR / "superseded" / (
+                "installed-jars-" + datetime.now().strftime("%Y%m%d-%H%M%S-%f") + ".json"
+            )
+            if not confirm:
+                return (
+                    f"Обнаружена новая чистая основа L2Hub для пакета {meta['version']}: {server}.\n"
+                    "Текущие GameServer.jar и данные точно совпадают с исходными контрольными суммами нового пакета.\n"
+                    "Старая запись дополнения будет перенесена в .l2hub-ai-companions/superseded; старые резервные копии останутся на месте. "
+                    "Новая резервная копия будет создана уже для L2Hub 1.2.26.\n"
+                    "Продолжить можно только после остановки LoginServer и GameServer. "
+                    "База данных, конфигурации, геоданные и персонажи не затрагиваются."
+                )
+            archive.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(state), str(archive))
+            return install(home, package, confirm=True)
+
         _check_upgrade_base(server, payload, meta, previous, previous_backup)
         if not confirm:
             return (
