@@ -2,6 +2,23 @@
 
 All notable changes to **L2Hub AI Companions** are documented here.
 
+## 1.0.0-alpha — portable updater
+
+### Added
+- Replaced the one-shot installer UI with a persistent Windows updater application.
+- Checks the updater executable and High Five component package independently at startup.
+- Downloads new assets over HTTPS and verifies SHA-256 before replacing the application or installing components.
+- Self-update stages the replacement executable, waits for the running process to exit, preserves the previous EXE, replaces the program and relaunches it.
+- Saves the selected L2Hub HOME in \`settings.json\` beside the EXE, so the user selects the server folder only on first setup.
+- Adds separate GUI actions to check updates, install/update components and manually roll back components.
+- Publishes a stable GitHub \`latest\` release channel with \`latest.json\` containing independent app/component versions and asset hashes.
+
+### Safety
+- Component updates continue to use the existing ZIP allowlist, original-file compatibility checks, verified backups and automatic previous-version rollback.
+- Manual rollback remains available.
+- The updater asks the user to stop LoginServer and GameServer before changing server files.
+- If the update service is unavailable, the installed updater remains usable and can retry later.
+
 ## 0.4.1-alpha — 2026-12-17
 
 ### Fixed
