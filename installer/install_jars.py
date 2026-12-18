@@ -120,7 +120,7 @@ def _validated_install_state(server: Path) -> tuple[dict, Path]:
         raise InstallError("Запись установки повреждена. Автоматический откат остановлен.") from exc
     if data.get("product") != PROJECT or data.get("target") != CHRONICLE:
         raise InstallError("Запись установки принадлежит другому продукту.")
-    backup = (server / data.get("backup", "")).resolve()
+    backup = (server / STATE_DIR / data.get("backup", "")).resolve()
     base = (server / STATE_DIR / "backups").resolve()
     if not backup.is_relative_to(base) or not backup.is_dir():
         raise InstallError("Резервная копия не найдена или путь в записи некорректен.")
