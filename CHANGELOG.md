@@ -92,3 +92,13 @@ All notable changes to **L2Hub AI Companions** are documented here.
 - Dependency-free tests cover class mismatch, learned-but-cooling-down skills, ready skill ID resolution and stale readiness rejection.
 - Further class-specific target selection and situational AoE rotations.
 - Expanded support-role behavior only where the original healer/buffer controllers have verified gaps.
+
+
+## 0.4.2-alpha — исправление загрузки пешек и безопасное обновление
+
+- Исправлен генератор каталога: шаблоны охотников и reaper больше не выбираются для персональных профилей.
+- Для Fortune Seeker добавлен отдельный персональный шаблон с цепочкой классов `53,56,57,118`; существующие пешки-охотники класса 118 остаются нетронутыми.
+- Добавлена проверка, запрещающая выпуск XML с персональным профилем на шаблоне hunter/reaper.
+- Установщик автоматически откатывает предыдущую версию перед установкой новой после проверки всех резервных копий и контрольных сумм.
+- Ручной откат сохранён.
+- Добавлены регрессионные тесты для конфликта Fortune Seeker и обновления с v1 на v2.
