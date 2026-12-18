@@ -246,6 +246,9 @@ jobs:
           import zipfile
           from pathlib import Path
 
+          component_version = Path("VERSION").read_text(encoding="utf-8").strip()
+          if not component_version:
+              raise SystemExit("VERSION is empty.")
           original = Path("libs/GameServer.jar").read_bytes()
           patched_path = Path("dist/GameServer-patched-experimental.jar")
           patched = patched_path.read_bytes()
