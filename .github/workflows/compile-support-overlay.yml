@@ -267,11 +267,11 @@ jobs:
           manifest = {
               "product": "L2Hub AI Companions",
               "target": "ct26_highfive",
-              "version": "0.4.2-alpha",
+              "version": component_version,
               "files": [item, data_item],
           }
-          package = Path("dist/L2Hub-AI-Companions-HighFive-0.4.2-alpha.zip")
-          readme = """L2Hub AI Companions — High Five Alpha 0.4.2
+          package = Path(f"dist/L2Hub-AI-Companions-HighFive-{component_version}.zip")
+          readme = f"""L2Hub AI Companions — High Five Alpha {component_version}
 
           This package updates libs/GameServer.jar and game/data/L2HubPhantoms.xml.
           The hire menu now offers all 36 High Five third professions, including dedicated personal templates for classes that previously existed only as hunters,
@@ -314,7 +314,7 @@ jobs:
             dist/GameServer-patched-experimental.jar
             dist/BUILD-INFO.txt
             dist/COMPILED-*-API.txt
-            dist/L2Hub-AI-Companions-HighFive-0.4.2-alpha.zip
+            dist/L2Hub-AI-Companions-HighFive-*.zip
           if-no-files-found: error
 
   windows-ready-package:
@@ -342,14 +342,13 @@ jobs:
           Copy-Item "dist/L2Hub-AI-Companions.exe" "release/"
           Copy-Item "incoming/L2Hub-AI-Companions-HighFive-$componentVersion.zip" "release/"
           @'
-          L2Hub AI Companions — High Five Alpha 0.4.2
+          L2Hub AI Companions — High Five component package
 
-          1. Stop the High Five server completely.
-          2. Run L2Hub-AI-Companions-Installer.exe.
-          3. Choose Yes to install, or No to roll back.
-          4. Select the L2Hub HOME folder (the folder containing profiles and servers).
-          5. For installation, select L2Hub-AI-Companions-HighFive-0.4.2-alpha.zip.
-          6. Read the preview and confirm only if it names the intended High Five server.
+          1. Run L2Hub-AI-Companions.exe.
+          2. Select the L2Hub HOME folder if this is the first installation.
+          3. The updater downloads and verifies the component package automatically.
+          4. Stop LoginServer and GameServer before confirming the component installation.
+          5. Manual component rollback remains available in the updater.
 
           The installer updates servers/ct26_highfive/server/libs/GameServer.jar and
           servers/ct26_highfive/server/game/data/L2HubPhantoms.xml. It verifies both original
