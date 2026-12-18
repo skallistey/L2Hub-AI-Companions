@@ -1,0 +1,393 @@
+2026.12.18 06:13:43,318	INFO	3	org.l2jmobius.commons.util.IXmlReader	Network Config: ipconfig.xml exists, using manual configuration...
+2026.12.18 06:13:43,520	INFO	3	org.l2jmobius.gameserver.config.ServerConfig	Loaded 6 Filter Words.
+2026.12.18 06:13:43,644	INFO	3	org.l2jmobius.gameserver.GameServer	------------------------------------------------=[ Database ]
+2026.12.18 06:13:44,015	INFO	3	org.l2jmobius.commons.database.DatabaseFactory	Database: HikariCP pool initialized successfully.
+2026.12.18 06:13:44,385	INFO	3	org.l2jmobius.commons.database.DatabaseFactory	Database: Initialized with a valid connection.
+2026.12.18 06:13:44,401	INFO	3	org.l2jmobius.gameserver.GameServer	----------------------------------------------=[ ThreadPool ]
+2026.12.18 06:13:44,402	INFO	3	org.l2jmobius.commons.threads.ThreadPool	ThreadPool: Initializing.
+2026.12.18 06:13:44,405	INFO	3	org.l2jmobius.commons.threads.ThreadPool	...scheduled pool executor with 8 high priority threads.
+2026.12.18 06:13:44,420	INFO	3	org.l2jmobius.commons.threads.ThreadPool	...scheduled pool executor with 32 total threads.
+2026.12.18 06:13:44,421	INFO	3	org.l2jmobius.commons.threads.ThreadPool	...instant pool executor with 16 total threads.
+2026.12.18 06:13:44,449	INFO	3	org.l2jmobius.gameserver.GameServer	-----------------------------------------------=[ IdManager ]
+2026.12.18 06:13:44,542	INFO	3	org.l2jmobius.gameserver.managers.DatabaseIdManager	DatabaseIdManager: Cleaned 0 elements in 0 seconds.
+2026.12.18 06:13:44,552	INFO	3	org.l2jmobius.gameserver.managers.DatabaseIdManager	DatabaseIdManager: Updated character online status.
+2026.12.18 06:13:44,581	INFO	3	org.l2jmobius.gameserver.managers.DatabaseIdManager	DatabaseIdManager: Cleaned 37 expired timestamps.
+2026.12.18 06:13:44,698	INFO	3	org.l2jmobius.gameserver.managers.IdManager	IdManager: 925824 ids available.
+2026.12.18 06:13:44,698	INFO	3	org.l2jmobius.gameserver.GameServer	----------------------------------------=[ Scripting Engine ]
+2026.12.18 06:13:44,936	INFO	3	org.l2jmobius.gameserver.scripting.ScriptEngine	Loaded 435 files to exclude.
+2026.12.18 06:13:44,936	INFO	3	org.l2jmobius.gameserver.GameServer	---------------------------------------------------=[ World ]
+2026.12.18 06:13:44,947	INFO	3	org.l2jmobius.commons.util.IXmlReader	InstanceManager: Multiverse Instance created.
+2026.12.18 06:13:44,948	INFO	3	org.l2jmobius.commons.util.IXmlReader	InstanceManager: Universe Instance created.
+2026.12.18 06:13:44,985	INFO	3	org.l2jmobius.commons.util.IXmlReader	InstanceManager: Loaded 160 instance names.
+2026.12.18 06:13:45,972	INFO	3	org.l2jmobius.commons.util.IXmlReader	InstanceManager: Loaded 142 instance templates.
+2026.12.18 06:13:47,647	INFO	3	org.l2jmobius.gameserver.entity.World	World: (256 by 272) World Region Grid set up.
+2026.12.18 06:13:47,761	INFO	3	org.l2jmobius.gameserver.data.xml.MapRegionData	MapRegionData: Loaded 57 map regions.
+2026.12.18 06:13:47,776	INFO	3	org.l2jmobius.gameserver.managers.GlobalVariablesManager	GlobalVariablesManager: Loaded 30 variables.
+2026.12.18 06:13:47,777	INFO	3	org.l2jmobius.gameserver.GameServer	----------------------------------------------------=[ Data ]
+2026.12.18 06:13:47,820	INFO	3	org.l2jmobius.gameserver.data.xml.CategoryData	CategoryData: Loaded 180 categories.
+2026.12.18 06:13:47,902	INFO	3	org.l2jmobius.gameserver.data.xml.CubicData	CubicData: Loaded 109 cubic templates.
+2026.12.18 06:13:47,917	INFO	3	org.l2jmobius.commons.util.IXmlReader	SecondaryAuthData: Loaded 328 forbidden passwords.
+2026.12.18 06:13:47,917	INFO	3	org.l2jmobius.gameserver.GameServer	--------------------------------------------------=[ Skills ]
+2026.12.18 06:13:51,486	INFO	3	handlers.EffectMasterHandler	EffectMasterHandler: Loaded 165 effect handlers.
+2026.12.18 06:13:51,516	INFO	3	org.l2jmobius.commons.util.IXmlReader	EnchantSkillGroupsData: Loaded 4 groups and 90 routes.
+2026.12.18 06:13:52,289	INFO	3	org.l2jmobius.commons.util.IXmlReader	SkillTreeData: Loaded 17176 Class Skills for 103 class skill trees.
+2026.12.18 06:13:52,289	INFO	3	org.l2jmobius.commons.util.IXmlReader	SkillTreeData: Loaded 76 sub-class skills.
+2026.12.18 06:13:52,290	INFO	3	org.l2jmobius.commons.util.IXmlReader	SkillTreeData: Loaded 77 transfer skills for 3 transfer skill trees.
+2026.12.18 06:13:52,290	INFO	3	org.l2jmobius.commons.util.IXmlReader	SkillTreeData: Loaded 117 fishing skills, 8 Dwarven only fishing skills.
+2026.12.18 06:13:52,291	INFO	3	org.l2jmobius.commons.util.IXmlReader	SkillTreeData: Loaded 3 collect skills.
+2026.12.18 06:13:52,294	INFO	3	org.l2jmobius.commons.util.IXmlReader	SkillTreeData: Loaded 94 clan skills, 64 for clan and 30 residential.
+2026.12.18 06:13:52,295	INFO	3	org.l2jmobius.commons.util.IXmlReader	SkillTreeData: Loaded 18 sub-pledge skills.
+2026.12.18 06:13:52,295	INFO	3	org.l2jmobius.commons.util.IXmlReader	SkillTreeData: Loaded 32 transform skills.
+2026.12.18 06:13:52,295	INFO	3	org.l2jmobius.commons.util.IXmlReader	SkillTreeData: Loaded 8 noble skills.
+2026.12.18 06:13:52,295	INFO	3	org.l2jmobius.commons.util.IXmlReader	SkillTreeData: Loaded 5 hero skills.
+2026.12.18 06:13:52,296	INFO	3	org.l2jmobius.commons.util.IXmlReader	SkillTreeData: Loaded 46 game master skills.
+2026.12.18 06:13:52,296	INFO	3	org.l2jmobius.commons.util.IXmlReader	SkillTreeData: Loaded 46 game master aura skills.
+2026.12.18 06:13:56,964	INFO	3	org.l2jmobius.gameserver.data.xml.SkillData	SkillData: Loaded 65966 Skill templates from XML files.
+2026.12.18 06:13:57,022	INFO	3	org.l2jmobius.gameserver.data.xml.PetSkillData	PetSkillData: Loaded 881 skills.
+2026.12.18 06:13:57,022	INFO	3	org.l2jmobius.gameserver.GameServer	---------------------------------------------------=[ Items ]
+2026.12.18 06:13:58,236	INFO	3	org.l2jmobius.gameserver.data.xml.ItemData	ItemData: Highest item id used: 50000
+2026.12.18 06:13:58,243	INFO	3	org.l2jmobius.gameserver.data.xml.ItemData	ItemData: Loaded 11485 etc items.
+2026.12.18 06:13:58,243	INFO	3	org.l2jmobius.gameserver.data.xml.ItemData	ItemData: Loaded 3825 armor items.
+2026.12.18 06:13:58,244	INFO	3	org.l2jmobius.gameserver.data.xml.ItemData	ItemData: Loaded 3893 weapon items.
+2026.12.18 06:13:58,244	INFO	3	org.l2jmobius.gameserver.data.xml.ItemData	ItemData: Loaded 19203 items in total.
+2026.12.18 06:13:58,250	INFO	3	org.l2jmobius.commons.util.IXmlReader	EnchantItemGroupsData: Loaded 4 item group templates.
+2026.12.18 06:13:58,250	INFO	3	org.l2jmobius.commons.util.IXmlReader	EnchantItemGroupsData: Loaded 1 scroll group templates.
+2026.12.18 06:13:58,250	INFO	3	org.l2jmobius.commons.util.IXmlReader	EnchantItemGroupsData: Max weapon enchant is set to 16.
+2026.12.18 06:13:58,250	INFO	3	org.l2jmobius.commons.util.IXmlReader	EnchantItemGroupsData: Max armor enchant is set to 16.
+2026.12.18 06:13:58,250	INFO	3	org.l2jmobius.commons.util.IXmlReader	EnchantItemGroupsData: Max accessory enchant is set to 16.
+2026.12.18 06:13:58,259	INFO	3	org.l2jmobius.commons.util.IXmlReader	EnchantItemData: Loaded 63 enchant scrolls.
+2026.12.18 06:13:58,259	INFO	3	org.l2jmobius.commons.util.IXmlReader	EnchantItemData: Loaded 20 support items.
+2026.12.18 06:13:59,622	INFO	3	org.l2jmobius.gameserver.data.xml.OptionData	OptionData: Loaded 24985 options.
+2026.12.18 06:13:59,636	INFO	3	org.l2jmobius.commons.util.IXmlReader	EnchantItemOptionsData: Loaded 23 items and 1093 options.
+2026.12.18 06:13:59,642	INFO	3	org.l2jmobius.commons.util.IXmlReader	ElementalAttributeData: Loaded 30 elemental attribute items.
+2026.12.18 06:13:59,654	INFO	3	org.l2jmobius.commons.util.IXmlReader	EnchantItemHPBonusData: Loaded 6 enchant HP bonuses.
+2026.12.18 06:13:59,657	INFO	3	org.l2jmobius.gameserver.data.MerchantPriceConfigTable	MerchantPriceConfigTable: Loaded 28 merchant price configs.
+2026.12.18 06:14:01,420	INFO	3	org.l2jmobius.gameserver.data.xml.BuyListData	BuyListData: Loaded 760 buyLists.
+2026.12.18 06:14:02,515	INFO	3	org.l2jmobius.commons.util.IXmlReader	MultisellData: Loaded 375 multisell lists.
+2026.12.18 06:14:02,604	INFO	3	org.l2jmobius.commons.util.IXmlReader	RecipeData: Loaded 1000 recipes.
+2026.12.18 06:14:02,673	INFO	3	org.l2jmobius.commons.util.IXmlReader	ArmorSetData: Loaded 204 armor sets.
+2026.12.18 06:14:02,687	INFO	3	org.l2jmobius.commons.util.IXmlReader	FishData: Loaded 278 fishes.
+2026.12.18 06:14:02,691	INFO	3	org.l2jmobius.commons.util.IXmlReader	FishingMonstersData: Loaded 8 fishing monsters.
+2026.12.18 06:14:02,694	INFO	3	org.l2jmobius.commons.util.IXmlReader	FishingRodsData: Loaded 6 fishing rods.
+2026.12.18 06:14:02,725	INFO	3	org.l2jmobius.commons.util.IXmlReader	HennaData: Loaded 180 henna data.
+2026.12.18 06:14:02,726	INFO	3	org.l2jmobius.gameserver.GameServer	----------------------------------------------=[ Characters ]
+2026.12.18 06:14:02,732	INFO	3	org.l2jmobius.gameserver.data.xml.ClassListData	ClassListData: Loaded 103 class data.
+2026.12.18 06:14:02,740	INFO	3	org.l2jmobius.gameserver.data.xml.InitialEquipmentData	InitialEquipmentData: Loaded 11 initial equipment data.
+2026.12.18 06:14:02,747	INFO	3	org.l2jmobius.gameserver.data.xml.InitialShortcutData	InitialShortcutData: Loaded 11 initial global shortcut data.
+2026.12.18 06:14:02,747	INFO	3	org.l2jmobius.gameserver.data.xml.InitialShortcutData	InitialShortcutData: Loaded 4 initial shortcut data.
+2026.12.18 06:14:02,748	INFO	3	org.l2jmobius.gameserver.data.xml.InitialShortcutData	InitialShortcutData: Loaded 32 macro presets.
+2026.12.18 06:14:02,751	INFO	3	org.l2jmobius.gameserver.data.xml.ExperienceData	ExperienceData: Loaded 86 levels.
+2026.12.18 06:14:02,752	INFO	3	org.l2jmobius.gameserver.data.xml.ExperienceData	ExperienceData: Max Player Level is 85.
+2026.12.18 06:14:02,752	INFO	3	org.l2jmobius.gameserver.data.xml.ExperienceData	ExperienceData: Max Pet Level is 85.
+2026.12.18 06:14:02,756	INFO	3	org.l2jmobius.gameserver.data.xml.ExperienceLossData	ExperienceLossData: Loaded 85 levels.
+2026.12.18 06:14:02,759	INFO	3	org.l2jmobius.gameserver.data.xml.KarmaLossData	KarmaLossData: Loaded 85 modifiers.
+2026.12.18 06:14:02,762	INFO	3	org.l2jmobius.commons.util.IXmlReader	HitConditionBonusData: Loaded hit condition bonuses.
+2026.12.18 06:14:03,163	INFO	3	org.l2jmobius.gameserver.data.xml.PlayerTemplateData	PlayerTemplateData: Loaded 103 player templates.
+2026.12.18 06:14:03,164	INFO	3	org.l2jmobius.gameserver.data.xml.PlayerTemplateData	PlayerTemplateData: Loaded 52530 level up gain records.
+2026.12.18 06:14:03,181	INFO	3	org.l2jmobius.gameserver.data.sql.CharInfoTable	CharInfoTable: Loaded 367 char names.
+2026.12.18 06:14:03,192	INFO	3	org.l2jmobius.gameserver.data.xml.AdminData	AdminData: Loaded 10 access levels.
+2026.12.18 06:14:03,202	INFO	3	org.l2jmobius.gameserver.data.xml.AdminData	AdminData: Loaded 471 access commands.
+2026.12.18 06:14:03,219	INFO	3	org.l2jmobius.gameserver.managers.RaidBossPointsManager	RaidBossPointsManager: Loaded 48 Characters Raid Points.
+2026.12.18 06:14:03,839	INFO	3	org.l2jmobius.commons.util.IXmlReader	PetDataTable: Loaded 49 pets.
+2026.12.18 06:14:03,848	INFO	3	org.l2jmobius.gameserver.GameServer	---------------------------------------------------=[ Clans ]
+2026.12.18 06:14:03,880	INFO	3	org.l2jmobius.gameserver.communitybbs.Manager.ForumsBBSManager	ForumsBBSManager: Loaded 5 forums. Last forum id used: 5
+2026.12.18 06:14:04,114	INFO	3	org.l2jmobius.gameserver.data.sql.ClanTable	ClanTable: Restored 20 clans from the database.
+2026.12.18 06:14:04,124	INFO	3	org.l2jmobius.gameserver.managers.CHSiegeManager	CHSiegeManager: Loaded 6 conquerable clan halls.
+2026.12.18 06:14:04,224	INFO	3	org.l2jmobius.gameserver.managers.ClanHallAuctionManager	ClanHallAuctionManager: Loaded 38 auction(s)
+2026.12.18 06:14:04,226	INFO	3	org.l2jmobius.gameserver.data.sql.ClanHallTable	ClanHallTable: Loaded 0 clan halls
+2026.12.18 06:14:04,226	INFO	3	org.l2jmobius.gameserver.data.sql.ClanHallTable	ClanHallTable: Loaded 38 free clan halls
+2026.12.18 06:14:04,227	INFO	3	org.l2jmobius.gameserver.GameServer	-------------------------------------------------=[ Geodata ]
+2026.12.18 06:14:06,125	INFO	3	org.l2jmobius.gameserver.geoengine.GeoEngine	GeoEngine: Loaded 203 regions.
+2026.12.18 06:14:06,126	INFO	3	org.l2jmobius.gameserver.GameServer	----------------------------------------------------=[ NPCs ]
+2026.12.18 06:14:06,180	INFO	3	org.l2jmobius.gameserver.managers.ZoneManager	ZoneManager 17 by 18 Zone Region Grid set up.
+2026.12.18 06:14:10,009	INFO	3	org.l2jmobius.commons.util.IXmlReader	NpcData: Loaded 10461 NPCs.
+2026.12.18 06:14:10,394	INFO	3	org.l2jmobius.commons.util.IXmlReader	NpcData: Loaded 544 custom NPCs.
+2026.12.18 06:14:10,404	INFO	3	org.l2jmobius.commons.util.IXmlReader	SkillLearnData: Loaded 256 skill learn data.
+2026.12.18 06:14:10,413	INFO	3	org.l2jmobius.gameserver.managers.GrandBossManager	GrandBossManager: Gigantic Chaos Golem(25512) status is 0.
+2026.12.18 06:14:10,413	INFO	3	org.l2jmobius.gameserver.managers.GrandBossManager	GrandBossManager: Queen Ant(29001) status is 1.
+2026.12.18 06:14:10,424	INFO	3	org.l2jmobius.gameserver.managers.GrandBossManager	GrandBossManager: Next spawn date of Queen Ant is Thu Dec 17 13:47:07 EET 2026.
+2026.12.18 06:14:10,424	INFO	3	org.l2jmobius.gameserver.managers.GrandBossManager	GrandBossManager: Core(29006) status is 1.
+2026.12.18 06:14:10,424	INFO	3	org.l2jmobius.gameserver.managers.GrandBossManager	GrandBossManager: Next spawn date of Core is Thu Dec 17 15:34:29 EET 2026.
+2026.12.18 06:14:10,425	INFO	3	org.l2jmobius.gameserver.managers.GrandBossManager	GrandBossManager: Orfen(29014) status is 1.
+2026.12.18 06:14:10,425	INFO	3	org.l2jmobius.gameserver.managers.GrandBossManager	GrandBossManager: Next spawn date of Orfen is Thu Dec 17 20:31:07 EET 2026.
+2026.12.18 06:14:10,425	INFO	3	org.l2jmobius.gameserver.managers.GrandBossManager	GrandBossManager: Baium(29020) status is 0.
+2026.12.18 06:14:10,426	INFO	3	org.l2jmobius.gameserver.managers.GrandBossManager	GrandBossManager: Valakas(29028) status is 0.
+2026.12.18 06:14:10,426	INFO	3	org.l2jmobius.gameserver.managers.GrandBossManager	GrandBossManager: Antharas(29068) status is 0.
+2026.12.18 06:14:10,426	INFO	3	org.l2jmobius.gameserver.managers.GrandBossManager	GrandBossManager: Beleth(29118) status is 0.
+2026.12.18 06:14:10,426	INFO	3	org.l2jmobius.gameserver.managers.GrandBossManager	GrandBossManager: Loaded 8 Instances
+2026.12.18 06:14:10,765	INFO	3	org.l2jmobius.gameserver.managers.ZoneManager	ZoneManager: Loaded 32 zone classes and 2860 zones.
+2026.12.18 06:14:10,772	INFO	3	org.l2jmobius.gameserver.managers.ZoneManager	ZoneManager: Last static id 200224.
+2026.12.18 06:14:11,078	INFO	3	org.l2jmobius.commons.util.IXmlReader	DoorData: Loaded 1301 doors.
+2026.12.18 06:14:11,089	INFO	3	FenceData	FenceData: Loaded 1 fences.
+2026.12.18 06:14:11,117	INFO	3	org.l2jmobius.gameserver.data.xml.LevelUpCrystalData	Soul crystal data : Loaded 54
+2026.12.18 06:14:11,117	INFO	3	org.l2jmobius.gameserver.data.xml.LevelUpCrystalData	Npc leveling crystal data : Loaded 240
+2026.12.18 06:14:11,119	INFO	3	org.l2jmobius.gameserver.data.xml.FakePlayerData	FakePlayerData: Loaded 205 templates.
+2026.12.18 06:14:11,125	INFO	3	org.l2jmobius.gameserver.managers.FakePlayerChatManager	FakePlayerChatManager: Loaded 19 chat templates.
+2026.12.18 06:14:12,887	INFO	3	org.l2jmobius.gameserver.managers.WalkingManager	WalkingManager: Loaded 123 walking routes.
+2026.12.18 06:14:12,900	INFO	3	org.l2jmobius.commons.util.IXmlReader	StaticObjectData: Loaded 51 static object templates.
+2026.12.18 06:14:12,929	INFO	3	org.l2jmobius.gameserver.entity.item.auction.ItemAuctionInstance	ItemAuctionInstance: Loaded 82 item(s) and registered 1 auction(s) for instance 32320.
+2026.12.18 06:14:12,935	INFO	3	org.l2jmobius.gameserver.entity.item.auction.ItemAuctionInstance	ItemAuctionInstance: Schedule next auction 1 on 17:00:00 18.12.26 for instance 32320
+2026.12.18 06:14:12,939	INFO	3	org.l2jmobius.gameserver.entity.item.auction.ItemAuctionInstance	ItemAuctionInstance: Loaded 82 item(s) and registered 1 auction(s) for instance 32321.
+2026.12.18 06:14:12,939	INFO	3	org.l2jmobius.gameserver.entity.item.auction.ItemAuctionInstance	ItemAuctionInstance: Schedule next auction 2 on 17:00:00 21.12.26 for instance 32321
+2026.12.18 06:14:12,944	INFO	3	org.l2jmobius.gameserver.entity.item.auction.ItemAuctionInstance	ItemAuctionInstance: Loaded 82 item(s) and registered 2 auction(s) for instance 32322.
+2026.12.18 06:14:12,946	INFO	3	org.l2jmobius.gameserver.entity.item.auction.ItemAuctionInstance	ItemAuctionInstance: Schedule next auction 4 on 17:00:00 23.12.26 for instance 32322
+2026.12.18 06:14:12,946	INFO	3	org.l2jmobius.gameserver.managers.ItemAuctionManager	ItemAuctionManager: Loaded 3 instance(s).
+2026.12.18 06:14:12,974	INFO	3	org.l2jmobius.gameserver.managers.CastleManager	CastleManager: Loaded 9 castles
+2026.12.18 06:14:12,989	INFO	3	org.l2jmobius.gameserver.data.SchemeBufferTable	SchemeBufferTable: Loaded 14 categories and 465 entries.
+2026.12.18 06:14:12,990	INFO	3	org.l2jmobius.gameserver.data.SchemeBufferTable	SchemeBufferTable: Loaded 0 scheme entries from database.
+2026.12.18 06:14:12,991	INFO	3	org.l2jmobius.gameserver.data.SchemeBufferTable	SchemeBufferTable: Loaded 0 players and 105 available skills.
+2026.12.18 06:14:12,992	INFO	3	org.l2jmobius.gameserver.managers.GrandBossManager	GrandBossManager: Initialized 8 Grand Boss Zones
+2026.12.18 06:14:12,993	INFO	3	org.l2jmobius.gameserver.GameServer	------------------------------------------------=[ Olympiad ]
+2026.12.18 06:14:13,000	INFO	3	org.l2jmobius.gameserver.mechanics.olympiad.Olympiad	Disabled.
+2026.12.18 06:14:13,004	INFO	3	org.l2jmobius.gameserver.GameServer	---------------------------------------------=[ Seven Signs ]
+2026.12.18 06:14:13,020	INFO	3	org.l2jmobius.gameserver.mechanics.sevensigns.SevenSigns	SevenSigns: Currently in the Competition (Quest Event) period!
+2026.12.18 06:14:13,020	INFO	3	org.l2jmobius.gameserver.mechanics.sevensigns.SevenSigns	SevenSigns: The Seal of Avarice remains unclaimed.
+2026.12.18 06:14:13,020	INFO	3	org.l2jmobius.gameserver.mechanics.sevensigns.SevenSigns	SevenSigns: The Seal of Gnosis remains unclaimed.
+2026.12.18 06:14:13,021	INFO	3	org.l2jmobius.gameserver.mechanics.sevensigns.SevenSigns	SevenSigns: The Seal of Strife remains unclaimed.
+2026.12.18 06:14:13,021	INFO	3	org.l2jmobius.gameserver.mechanics.sevensigns.SevenSigns	SevenSigns: The Lords of Dawn are in the lead this week.
+2026.12.18 06:14:13,021	INFO	3	org.l2jmobius.gameserver.mechanics.sevensigns.SevenSigns	SevenSigns: Next period change set to Mon Dec 21 18:00:13 EET 2026
+2026.12.18 06:14:13,022	INFO	3	org.l2jmobius.gameserver.mechanics.sevensigns.SevenSigns	SevenSigns: Next period begins in 3 days, 11 hours, 45 minutes, 59 seconds, 986 milliseconds
+2026.12.18 06:14:13,022	INFO	3	org.l2jmobius.gameserver.GameServer	---------------------------------------------------=[ Cache ]
+2026.12.18 06:14:13,024	INFO	3	org.l2jmobius.gameserver.cache.HtmCache	Cache[HTML]: Running lazy cache.
+2026.12.18 06:14:13,028	INFO	3	org.l2jmobius.gameserver.data.sql.CrestTable	CrestTable: Loaded 0 Crests.
+2026.12.18 06:14:13,619	INFO	3	org.l2jmobius.gameserver.data.xml.TeleporterData	TeleporterData: Loaded 195 npc teleporters.
+2026.12.18 06:14:13,745	INFO	3	org.l2jmobius.gameserver.data.AugmentationData	AugmentationData: Loaded 33960 augmentations.
+2026.12.18 06:14:13,745	INFO	3	org.l2jmobius.gameserver.data.AugmentationData	AugmentationData: Loaded 2754 accessory augmentations.
+2026.12.18 06:14:13,752	INFO	3	org.l2jmobius.gameserver.entity.actor.holders.player.CursedWeapon	Blood Sword Akamanah being removed offline.
+2026.12.18 06:14:14,164	INFO	3	org.l2jmobius.gameserver.managers.CursedWeaponsManager	CursedWeaponsManager: Loaded : 2 cursed weapon(s).
+2026.12.18 06:14:14,809	INFO	3	org.l2jmobius.commons.util.IXmlReader	TransformData: Loaded 111 transform templates.
+2026.12.18 06:14:14,814	INFO	3	org.l2jmobius.gameserver.data.BotReportTable	BotReportTable: Loaded 0 bot reports
+2026.12.18 06:14:14,819	INFO	3	org.l2jmobius.gameserver.network.SystemMessageId	SystemMessageId: Loaded localisations for [el].
+2026.12.18 06:14:14,823	INFO	3	org.l2jmobius.gameserver.network.NpcStringId	NpcStringId: Loaded localisations for [el].
+2026.12.18 06:14:14,828	INFO	3	org.l2jmobius.gameserver.data.xml.SendMessageLocalisationData	SendMessageLocalisationData: Loaded localisations for [el].
+2026.12.18 06:14:14,833	INFO	3	org.l2jmobius.gameserver.data.xml.NpcNameLocalisationData	NpcNameLocalisationData: Loaded localisations for [el].
+2026.12.18 06:14:14,833	INFO	3	org.l2jmobius.gameserver.GameServer	-------------------------------------------------=[ Scripts ]
+2026.12.18 06:14:14,841	INFO	3	org.l2jmobius.gameserver.managers.AirShipManager	AirShipManager: Loaded 0 private airships
+2026.12.18 06:14:14,843	INFO	3	org.l2jmobius.gameserver.managers.SeedOfDestructionManager	Seed of Destruction Manager: Loaded. Current stage is: 1
+2026.12.18 06:14:14,844	INFO	3	org.l2jmobius.gameserver.managers.SeedOfInfinityManager	Seed of Infinity Manager: Loaded. Current stage is: 1
+2026.12.18 06:14:14,845	INFO	3	org.l2jmobius.gameserver.GameServer	Loading server scripts...
+2026.12.18 06:14:33,884	INFO	3	handlers.MasterHandler	Loading Handlers...
+2026.12.18 06:14:34,023	INFO	3	handlers.MasterHandler	ActionClickHandler: Loaded 10 handlers.
+2026.12.18 06:14:34,025	INFO	3	handlers.MasterHandler	ActionShiftHandler: Loaded 6 handlers.
+2026.12.18 06:14:34,025	INFO	3	handlers.MasterHandler	AdminCommandHandler: Loaded 483 handlers.
+2026.12.18 06:14:34,026	INFO	3	handlers.MasterHandler	BypassHandler: Loaded 53 handlers.
+2026.12.18 06:14:34,026	INFO	3	handlers.MasterHandler	ChatHandler: Loaded 14 handlers.
+2026.12.18 06:14:34,026	INFO	3	handlers.MasterHandler	CommunityBoardHandler: Loaded 44 handlers.
+2026.12.18 06:14:34,026	INFO	3	handlers.MasterHandler	ItemHandler: Loaded 31 handlers.
+2026.12.18 06:14:34,026	INFO	3	handlers.MasterHandler	PunishmentHandler: Loaded 3 handlers.
+2026.12.18 06:14:34,026	INFO	3	handlers.MasterHandler	UserCommandHandler: Loaded 17 handlers.
+2026.12.18 06:14:34,026	INFO	3	handlers.MasterHandler	VoicedCommandHandler: Loaded 25 handlers.
+2026.12.18 06:14:34,027	INFO	3	handlers.MasterHandler	TargetHandler: Loaded 34 handlers.
+2026.12.18 06:14:34,027	INFO	3	handlers.MasterHandler	Handlers Loaded...
+2026.12.18 06:15:07,260	INFO	3	org.l2jmobius.gameserver.mechanics.script.Quest	Handy's Block Checker Event is enabled
+2026.12.18 06:15:07,263	INFO	3	org.l2jmobius.gameserver.mechanics.script.Quest	Fantasy Isle: Parade starting at 2026/12/18 09:20 and is scheduled each next 1 hours.
+2026.12.18 06:15:07,266	INFO	3	org.l2jmobius.gameserver.mechanics.script.Quest	Fantasy Isle: MC show script starting at 18/12/2026 13:15:07 and is scheduled each next 4 hours.
+2026.12.18 06:15:07,329	INFO	3	ai.areas.Gracia.GraciaLoader	GraciaLoader: Loading Gracia related scripts.
+2026.12.18 06:15:07,414	INFO	3	ai.areas.Hellbound.HellboundLoader	HellboundLoader: Loading Hellbound related scripts:
+2026.12.18 06:15:07,418	INFO	3	org.l2jmobius.commons.util.IXmlReader	HellboundPointData: Loaded 47 trust point reward data.
+2026.12.18 06:15:07,439	INFO	3	org.l2jmobius.commons.util.IXmlReader	HellboundSpawns: Loaded 598 Hellbound spawns.
+2026.12.18 06:15:07,441	INFO	3	org.l2jmobius.gameserver.mechanics.script.Quest	HellboundEngine: Level: 11
+2026.12.18 06:15:07,441	INFO	3	org.l2jmobius.gameserver.mechanics.script.Quest	HellboundEngine: Trust: 4000000
+2026.12.18 06:15:07,442	INFO	3	org.l2jmobius.gameserver.mechanics.script.Quest	HellboundEngine: Status: unlocked.
+2026.12.18 06:15:07,580	INFO	3	org.l2jmobius.gameserver.managers.RaidBossSpawnManager	RaidBossSpawnManager: Loaded 168 Instances
+2026.12.18 06:15:07,580	INFO	3	org.l2jmobius.gameserver.managers.RaidBossSpawnManager	RaidBossSpawnManager: Scheduled 20 Instances
+2026.12.18 06:15:07,639	INFO	3	ai.areas.ImperialTomb.FourSepulchers.FourSepulchers	[Four Sepulchers] Loaded 762 spawn zones data.
+2026.12.18 06:15:07,698	INFO	3	org.l2jmobius.gameserver.managers.GrandBossManager	GrandBossManager: Updated Core(29006) status to 0
+2026.12.18 06:15:07,717	INFO	3	org.l2jmobius.gameserver.managers.GrandBossManager	GrandBossManager: Updated Orfen(29014) status to 0
+2026.12.18 06:15:07,725	INFO	3	org.l2jmobius.gameserver.managers.GrandBossManager	GrandBossManager: Updated Queen Ant(29001) status to 0
+2026.12.18 06:15:07,789	INFO	3	ai.others.ClassMaster.ClassMaster	ClassMaster: Loaded 3 class change options.
+2026.12.18 06:15:07,863	INFO	3	org.l2jmobius.commons.util.IXmlReader	NpcBuffersData: Loaded 33 buffers data.
+2026.12.18 06:15:07,979	CONFIG	3	conquerablehalls.BanditStronghold.BanditStronghold	Bandit StrongHold siege scheduled for Mon Dec 28 12:00:00 EET 2026.
+2026.12.18 06:15:07,985	CONFIG	3	conquerablehalls.DevastatedCastle.DevastatedCastle	Devastated Castle siege scheduled for Mon Dec 28 12:00:00 EET 2026.
+2026.12.18 06:15:07,989	CONFIG	3	conquerablehalls.FortressOfResistance.FortressOfResistance	Fortress of Resistance siege scheduled for Mon Dec 28 12:00:00 EET 2026.
+2026.12.18 06:15:07,995	CONFIG	3	conquerablehalls.FortressOfTheDead.FortressOfTheDead	Fortress of the Dead siege scheduled for Mon Dec 28 12:00:00 EET 2026.
+2026.12.18 06:15:08,002	CONFIG	3	conquerablehalls.RainbowSpringsChateau.RainbowSpringsChateau	Rainbow Springs siege scheduled for Mon Dec 28 12:00:00 EET 2026.
+2026.12.18 06:15:08,008	CONFIG	3	conquerablehalls.WildBeastReserve.WildBeastReserve	Beast Farm siege scheduled for Mon Dec 28 12:00:00 EET 2026.
+2026.12.18 06:15:08,121	INFO	3	custom.L2HubChronicle.L2HubChronicle	L2HubChronicle: летопись мира — .\log\L2HubChronicle.json, записей из прошлых запусков: 200.
+2026.12.18 06:15:08,164	INFO	3	custom.L2HubPvpEvents.L2HubPvpEvents	L2HubPvpEvents: TvT — следующий старт 18/12/2026 09:00:00
+2026.12.18 06:15:08,166	INFO	3	custom.L2HubPvpEvents.L2HubPvpEvents	L2HubPvpEvents: Deathmatch — следующий старт 18/12/2026 07:00:00
+2026.12.18 06:15:08,170	INFO	3	custom.L2HubPvpEvents.L2HubPvpEvents	L2HubPvpEvents: CtF — следующий старт 18/12/2026 08:00:00
+2026.12.18 06:15:08,239	INFO	3	custom.L2HubTownFakes.L2HubTownFakes	L2HubTownFakes: городов 17, фейков 22 (плотность 10 %), реплики — ru, пишут мозги.
+2026.12.18 06:15:08,254	INFO	3	org.l2jmobius.gameserver.managers.phantom.PhantomMarketMemory	PhantomMarketMemory: on, known items 126.
+2026.12.18 06:15:08,259	INFO	3	custom.L2HubWorldInfo.L2HubWorldInfo	L2HubWorldInfo: .world — мир сейчас (суперчемпионы, сезонные события, расписание ивентов), .\log\L2HubWorld.json раз в минуту.
+2026.12.18 06:15:08,301	INFO	3	org.l2jmobius.gameserver.mechanics.script.Quest	Event Freya Celebration active till Fri Jan 01 00:00:00 EET 2027
+2026.12.18 06:15:08,310	INFO	3	org.l2jmobius.gameserver.mechanics.script.Quest	Event Gift of Vitality has passed... Ignored 
+2026.12.18 06:15:08,317	INFO	3	org.l2jmobius.gameserver.mechanics.script.Quest	Event Heavy Medal has passed... Ignored 
+2026.12.18 06:15:08,326	INFO	3	org.l2jmobius.gameserver.mechanics.script.Quest	Event L2 Day has passed... Ignored 
+2026.12.18 06:15:08,331	INFO	3	org.l2jmobius.gameserver.mechanics.script.Quest	Event Love Your Gatekeeper has passed... Ignored 
+2026.12.18 06:15:08,341	INFO	3	org.l2jmobius.gameserver.mechanics.script.Quest	Event Master of Enchanting has passed... Ignored 
+2026.12.18 06:15:08,350	INFO	3	org.l2jmobius.gameserver.mechanics.script.Quest	Event Saving Santa has passed... Ignored 
+2026.12.18 06:15:08,357	INFO	3	org.l2jmobius.gameserver.mechanics.script.Quest	Event Valentine Event has passed... Ignored 
+2026.12.18 06:15:08,369	INFO	3	org.l2jmobius.gameserver.mechanics.script.Quest	Event Watermelon Ninja has passed... Ignored 
+2026.12.18 06:15:08,529	INFO	70	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Chimera of Fire (81) at 2591, 236727, -3424 — Легендарный чемпион Chimera of Fire (81 ур.) появился у Southern Wasteland!
+2026.12.18 06:15:08,546	INFO	70	org.l2jmobius.gameserver.mechanics.script.Quest	HellboundEngine: Spawned 424 NPCs.
+2026.12.18 06:15:09,082	INFO	3	org.l2jmobius.gameserver.mechanics.script.Quest	TerritoryWarSuperClass: Siege date: Sun Dec 20 22:00:00 EET 2026
+2026.12.18 06:15:09,128	INFO	3	org.l2jmobius.gameserver.data.xml.SpawnData	SpawnData: Initializing spawns...
+2026.12.18 06:15:09,150	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Hames Orc Footman (71) at 141098, -13369, -4400 — Легендарный чемпион Hames Orc Footman (71 ур.) появился у Aden Castle Town!
+2026.12.18 06:15:09,452	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Warrior of Ancient Times (75) at 180573, 51835, -5944 — Легендарный чемпион Warrior of Ancient Times (75 ур.) появился у Aden Castle Town!
+2026.12.18 06:15:10,086	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Lilim Knight Commander (72) at 86669, 209141, -5432 — Легендарный чемпион Lilim Knight Commander (72 ур.) появился у Heine Town!
+2026.12.18 06:15:10,416	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Breka Orc Warrior (33) at 92944, 126083, -2656 — Легендарный чемпион Breka Orc Warrior (33 ур.) появился у Hunters Village!
+2026.12.18 06:15:10,855	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Grazing Elder Kookaburra (78) at 144231, -75720, -4656 — Легендарный чемпион Grazing Elder Kookaburra (78 ур.) появился у Goddard Town!
+2026.12.18 06:15:11,195	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Mucrokian Fanatic (83) at 76461, 189804, -3048 — Легендарный чемпион Mucrokian Fanatic (83 ур.) появился у Heine Town!
+2026.12.18 06:15:11,456	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Baar Dre Vanul (20) at 8429, -118835, -1744 — Легендарный чемпион Baar Dre Vanul (20 ур.) появился у Orc Town!
+2026.12.18 06:15:11,545	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Sel Mahum Recruit (83) at 80919, 63038, -3680 — Легендарный чемпион Sel Mahum Recruit (83 ур.) появился у Oren Castle Town!
+2026.12.18 06:15:11,775	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Tumran Bugbear Warrior (24) at -44793, 113905, -3792 — Легендарный чемпион Tumran Bugbear Warrior (24 ур.) появился у Gludio Castle Town!
+2026.12.18 06:15:11,864	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Temple Guard (78) at -19439, -54339, -11112 — Легендарный чемпион Temple Guard (78 ур.) появился у Rune Town!
+2026.12.18 06:15:12,291	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Riba (48) at 44721, 16866, -4392 — Легендарный чемпион Riba (48 ур.) появился у Oren Castle Town!
+2026.12.18 06:15:12,320	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Ol Mahum Guerilla (26) at 41846, 118870, -2096 — Легендарный чемпион Ol Mahum Guerilla (26 ур.) появился у Dion Castle Town!
+2026.12.18 06:15:12,400	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Pavel Safety Device (72) at 93783, -123072, -4536 — Легендарный чемпион Pavel Safety Device (72 ур.) появился у Town of Schuttgart!
+2026.12.18 06:15:12,408	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Ragna Orc Healer (81) at 67677, -107852, -1160 — Легендарный чемпион Ragna Orc Healer (81 ур.) появился у Town of Schuttgart!
+2026.12.18 06:15:12,411	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Ragna Orc Seer (82) at 67871, -115740, -2168 — Легендарный чемпион Ragna Orc Seer (82 ур.) появился у Town of Schuttgart!
+2026.12.18 06:15:12,430	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Horrifying Jackhammer Golem (73) at 92385, -120762, -4520 — Легендарный чемпион Horrifying Jackhammer Golem (73 ур.) появился у Town of Schuttgart!
+2026.12.18 06:15:12,557	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Tanta Lizardman Berserker (84) at 87555, 77690, -3472 — Легендарный чемпион Tanta Lizardman Berserker (84 ур.) появился у Oren Castle Town!
+2026.12.18 06:15:12,965	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Harit Lizardman Grunt (51) at 148773, 81023, -3624 — Легендарный чемпион Harit Lizardman Grunt (51 ур.) появился у Hunters Village!
+2026.12.18 06:15:13,196	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Knight of Destruction (78) at 188015, -110578, -3288 — Легендарный чемпион Knight of Destruction (78 ур.) появился у Goddard Town!
+2026.12.18 06:15:13,260	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Harit Lizardman Warrior (53) at 164021, 84907, -2368 — Легендарный чемпион Harit Lizardman Warrior (53 ур.) появился у Hunters Village!
+2026.12.18 06:15:13,754	INFO	3	org.l2jmobius.gameserver.data.xml.SpawnData	SpawnData: 429 spawn groups initialized.
+2026.12.18 06:15:13,754	INFO	3	org.l2jmobius.gameserver.data.xml.SpawnData	SpawnData: 189 spawn files parsed.
+2026.12.18 06:15:13,754	INFO	3	org.l2jmobius.gameserver.data.xml.SpawnData	SpawnData: 57649 spawns have been initialized!
+2026.12.18 06:15:13,756	INFO	3	org.l2jmobius.gameserver.managers.DayNightSpawnManager	DayNightSpawnManager: Removed 0 night creatures
+2026.12.18 06:15:13,779	INFO	3	org.l2jmobius.gameserver.managers.DayNightSpawnManager	DayNightSpawnManager: Spawned 661 day creatures
+2026.12.18 06:15:13,784	INFO	3	org.l2jmobius.gameserver.managers.DimensionalRiftManager	DimensionalRiftManager: Loaded 7 room types with 56 rooms.
+2026.12.18 06:15:13,789	INFO	3	org.l2jmobius.gameserver.managers.DimensionalRiftManager	DimensionalRiftManager: Loaded 462 dimensional rift spawns, 0 errors.
+2026.12.18 06:15:13,789	INFO	3	org.l2jmobius.gameserver.GameServer	---------------------------------------------------=[ Siege ]
+2026.12.18 06:15:13,798	INFO	3	org.l2jmobius.gameserver.data.xml.SiegeScheduleData	SiegeScheduleData: Loaded 9 siege schedulers.
+2026.12.18 06:15:13,799	INFO	3	org.l2jmobius.gameserver.mechanics.siege.Siege	Siege of Gludio: Sun Dec 20 16:00:00 EET 2026
+2026.12.18 06:15:13,801	INFO	3	org.l2jmobius.gameserver.mechanics.siege.Siege	Siege of Dion: Sun Dec 20 20:00:00 EET 2026
+2026.12.18 06:15:13,802	INFO	3	org.l2jmobius.gameserver.mechanics.siege.Siege	Siege of Giran: Sun Dec 20 16:00:00 EET 2026
+2026.12.18 06:15:13,803	INFO	3	org.l2jmobius.gameserver.mechanics.siege.Siege	Siege of Oren: Sun Dec 20 20:00:00 EET 2026
+2026.12.18 06:15:13,804	INFO	3	org.l2jmobius.gameserver.mechanics.siege.Siege	Siege of Aden: Sun Dec 20 16:00:00 EET 2026
+2026.12.18 06:15:13,805	INFO	3	org.l2jmobius.gameserver.mechanics.siege.Siege	Siege of Innadril: Sun Dec 20 20:00:00 EET 2026
+2026.12.18 06:15:13,806	INFO	3	org.l2jmobius.gameserver.mechanics.siege.Siege	Siege of Goddard: Sun Dec 20 16:00:00 EET 2026
+2026.12.18 06:15:13,807	INFO	3	org.l2jmobius.gameserver.mechanics.siege.Siege	Siege of Rune: Sun Dec 20 20:00:00 EET 2026
+2026.12.18 06:15:13,807	INFO	3	org.l2jmobius.gameserver.mechanics.siege.Siege	Siege of Schuttgart: Sun Dec 20 16:00:00 EET 2026
+2026.12.18 06:15:13,918	INFO	3	org.l2jmobius.gameserver.managers.FortManager	FortManager: Loaded 21 fortress
+2026.12.18 06:15:14,039	INFO	3	org.l2jmobius.gameserver.managers.CastleManorManager	CastleManorManager: Loaded 258 seeds.
+2026.12.18 06:15:14,046	INFO	3	org.l2jmobius.gameserver.managers.CastleManorManager	CastleManorManager: Manor data loaded.
+2026.12.18 06:15:14,049	INFO	3	org.l2jmobius.gameserver.managers.MercTicketManager	MercTicketManager: Loaded 0 Mercenary Tickets
+2026.12.18 06:15:14,050	INFO	3	org.l2jmobius.gameserver.managers.ScriptManager	ScriptManager: Loaded 539 quests.
+2026.12.18 06:15:14,050	INFO	3	org.l2jmobius.gameserver.managers.ScriptManager	ScriptManager: Loaded 310 scripts.
+2026.12.18 06:15:14,053	INFO	3	org.l2jmobius.gameserver.managers.games.MonsterRaceManager	MonsterRace: loaded 52 records, currently on race #53
+2026.12.18 06:15:14,108	INFO	3	org.l2jmobius.gameserver.mechanics.sevensigns.SevenSignsFestival	SevenSignsFestival: The first Festival of Darkness cycle begins in 2 minute(s).
+2026.12.18 06:15:14,109	INFO	3	org.l2jmobius.gameserver.GameServer	AutoSpawnHandler: Loaded 129 handlers in total.
+2026.12.18 06:15:14,117	INFO	3	org.l2jmobius.gameserver.managers.games.KrateisCubeManager	KrateisCubeManager: Loaded 3 arena templates.
+2026.12.18 06:15:14,123	INFO	3	org.l2jmobius.gameserver.managers.games.UndergroundColiseumManager	UndergroundColiseumManager: Loaded 5 coliseum arenas.
+2026.12.18 06:15:14,123	INFO	3	org.l2jmobius.gameserver.managers.games.UndergroundColiseumManager	UndergroundColiseumManager: Starts at 18/12/2026 21:00:00
+2026.12.18 06:15:14,125	INFO	3	org.l2jmobius.gameserver.managers.DailyResetManager	DailyResetManager: Next schedule at 18/12/2026 06:30:00.
+2026.12.18 06:15:14,130	INFO	3	org.l2jmobius.gameserver.managers.MailManager	MailManager: Loaded 0 messages.
+2026.12.18 06:15:14,133	INFO	3	org.l2jmobius.gameserver.managers.PunishmentManager	PunishmentManager: Loaded 0 active and 0 expired punishments.
+2026.12.18 06:15:14,134	INFO	3	org.l2jmobius.gameserver.GameServer	IdManager: Free ObjectID's remaining: 1878970506
+2026.12.18 06:15:14,136	INFO	3	org.l2jmobius.gameserver.data.sql.OfflineTraderTable	OfflineTraderTable: Loading offline traders...
+2026.12.18 06:15:14,137	INFO	3	org.l2jmobius.gameserver.data.sql.OfflineTraderTable	OfflineTraderTable: Loaded 0 offline traders.
+2026.12.18 06:15:14,146	INFO	3	org.l2jmobius.gameserver.managers.world.SmallWorldClans	SmallWorldClans: clan members per level 6: 30 -> 10, 7: 50 -> 15, 8: 80 -> 20, 9: 120 -> 30, 10: 140 -> 40, 11: 170 -> 50.
+2026.12.18 06:15:14,150	WARNING	3	org.l2jmobius.commons.util.ConfigReader	Config 'DefenceMinimumRewardPercent' not found in file 'L2HubX10.ini', using default: 20.
+2026.12.18 06:15:14,151	WARNING	3	org.l2jmobius.commons.util.ConfigReader	Config 'DefenceHitPercent' not found in file 'L2HubX10.ini', using default: 0.25.
+2026.12.18 06:15:14,211	INFO	3	org.l2jmobius.gameserver.managers.GlobalVariablesManager	GlobalVariablesManager: Stored 30 variables.
+2026.12.18 06:15:14,241	INFO	3	org.l2jmobius.gameserver.entity.actor.SuperChampion	SuperChampion: Doom Guard (61) at 188492, -21005, -1376 — Легендарный чемпион Doom Guard (61 ур.) появился у Aden Castle Town!
+2026.12.18 06:15:14,289	INFO	3	org.l2jmobius.gameserver.managers.world.X10FarmSpots	X10 farm catalogue loaded: 31 areas; 1260 extra monsters active.
+2026.12.18 06:15:14,292	INFO	3	org.l2jmobius.gameserver.managers.world.X10World	X10 world enabled: wallet ready; battle events=true, contracts=true, ordinary coin drop=true
+2026.12.18 06:15:15,188	INFO	3	org.l2jmobius.gameserver.managers.phantom.PhantomPopulation	PhantomPopulation: pack western, renamed 1013 of 1076 pawns.
+2026.12.18 06:15:15,190	WARNING	3	org.l2jmobius.commons.util.IXmlReader	Error parsing L2HubPhantoms.xml
+2026.12.18 06:15:15,195	WARNING	3	org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool	Could not restore personal instance tyrant.2; identity retained
+2026.12.18 06:15:15,197	WARNING	3	org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool	Could not restore personal instance destroyer.2; identity retained
+2026.12.18 06:15:15,197	WARNING	3	org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool	Could not restore personal instance warlord.2; identity retained
+2026.12.18 06:15:15,198	WARNING	3	org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool	Could not restore personal instance necromancer.2; identity retained
+2026.12.18 06:15:15,199	WARNING	3	org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool	Could not restore personal instance healer.3; identity retained
+2026.12.18 06:15:15,200	WARNING	3	org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool	Could not restore personal instance healer.2; identity retained
+2026.12.18 06:15:15,200	INFO	3	org.l2jmobius.gameserver.managers.phantom.PhantomData	PhantomData: Loaded 0 phantom companions and 0 hunters.
+2026.12.18 06:15:15,203	INFO	3	org.l2jmobius.gameserver.managers.phantom.PhantomOfflineWorld	PhantomOfflineWorld: server was down 1088 min.
+2026.12.18 06:15:15,206	WARNING	3	org.l2jmobius.gameserver.managers.phantom.PhantomManager	PhantomManager: Active phantom Bulat is not in L2HubPhantoms.xml, dropped.
+2026.12.18 06:15:15,247	INFO	3	org.l2jmobius.gameserver.managers.GlobalVariablesManager	GlobalVariablesManager: Stored 30 variables.
+2026.12.18 06:15:15,247	WARNING	3	org.l2jmobius.gameserver.managers.phantom.PhantomManager	PhantomManager: Active phantom AmberClaws is not in L2HubPhantoms.xml, dropped.
+2026.12.18 06:15:15,295	INFO	3	org.l2jmobius.gameserver.managers.GlobalVariablesManager	GlobalVariablesManager: Stored 30 variables.
+2026.12.18 06:15:15,295	WARNING	3	org.l2jmobius.gameserver.managers.phantom.PhantomManager	PhantomManager: Active phantom MochiPaws is not in L2HubPhantoms.xml, dropped.
+2026.12.18 06:15:15,342	INFO	3	org.l2jmobius.gameserver.managers.GlobalVariablesManager	GlobalVariablesManager: Stored 30 variables.
+2026.12.18 06:15:15,342	WARNING	3	org.l2jmobius.gameserver.managers.phantom.PhantomManager	PhantomManager: Active phantom PepperPouncer is not in L2HubPhantoms.xml, dropped.
+2026.12.18 06:15:15,389	INFO	3	org.l2jmobius.gameserver.managers.GlobalVariablesManager	GlobalVariablesManager: Stored 30 variables.
+2026.12.18 06:15:15,389	WARNING	3	org.l2jmobius.gameserver.managers.phantom.PhantomManager	PhantomManager: Active phantom Plamya is not in L2HubPhantoms.xml, dropped.
+2026.12.18 06:15:15,433	INFO	3	org.l2jmobius.gameserver.managers.GlobalVariablesManager	GlobalVariablesManager: Stored 30 variables.
+2026.12.18 06:15:15,433	WARNING	3	org.l2jmobius.gameserver.managers.phantom.PhantomManager	PhantomManager: Active phantom PearlPaws is not in L2HubPhantoms.xml, dropped.
+2026.12.18 06:15:15,481	INFO	3	org.l2jmobius.gameserver.managers.GlobalVariablesManager	GlobalVariablesManager: Stored 30 variables.
+2026.12.18 06:15:15,481	WARNING	3	org.l2jmobius.gameserver.managers.phantom.PhantomManager	PhantomManager: Active phantom LunarClaws is not in L2HubPhantoms.xml, dropped.
+2026.12.18 06:15:15,525	INFO	3	org.l2jmobius.gameserver.managers.GlobalVariablesManager	GlobalVariablesManager: Stored 30 variables.
+2026.12.18 06:15:15,525	WARNING	3	org.l2jmobius.gameserver.managers.phantom.PhantomManager	PhantomManager: Active phantom Ineya is not in L2HubPhantoms.xml, dropped.
+2026.12.18 06:15:15,567	INFO	3	org.l2jmobius.gameserver.managers.GlobalVariablesManager	GlobalVariablesManager: Stored 30 variables.
+2026.12.18 06:15:15,568	INFO	3	org.l2jmobius.gameserver.managers.phantom.PhantomManager	PhantomManager: Restored 0 phantoms.
+2026.12.18 06:15:15,583	INFO	3	org.l2jmobius.gameserver.managers.phantom.PhantomHunterManager	PhantomHunterManager: No hunters in L2HubPhantoms.xml.
+2026.12.18 06:15:15,588	INFO	3	org.l2jmobius.gameserver.managers.phantom.PhantomWelcome	PhantomWelcome: welcome on, from 60 min away.
+2026.12.18 06:15:15,601	INFO	112	org.l2jmobius.gameserver.util.DeadlockWatcher	DeadlockWatcher: Thread started.
+2026.12.18 06:15:21,004	INFO	3	org.l2jmobius.gameserver.GameServer	GameServer: Started, using 3020 of 8192 MB total memory.
+2026.12.18 06:15:21,005	INFO	3	org.l2jmobius.gameserver.GameServer	GameServer: Maximum number of connected players is 2000.
+2026.12.18 06:15:21,005	INFO	3	org.l2jmobius.gameserver.GameServer	GameServer: Server loaded in 97 seconds.
+2026.12.18 06:15:21,025	INFO	114	org.l2jmobius.gameserver.LoginServerThread	LoginServerThread: Connecting to login on 127.0.0.1:9014
+2026.12.18 06:15:21,089	INFO	114	org.l2jmobius.gameserver.LoginServerThread	LoginServerThread: Registered on login as Server 2: Sieghardt
+2026.12.18 06:15:23,200	INFO	45	custom.L2HubTown.L2HubTown	L2HubTown: TownNoblesse = True — мастер дворянства у гейткиперов: 17 NPC.
+2026.12.18 06:15:24,340	INFO	53	org.l2jmobius.gameserver.managers.GlobalVariablesManager	GlobalVariablesManager: Stored 30 variables.
+2026.12.18 06:15:28,242	INFO	63	custom.L2HubTownFakes.L2HubTownFakes	L2HubTownFakes: утро и день — в городах фейков 9.
+2026.12.18 06:15:49,848	WARNING	138	org.l2jmobius.gameserver.entity.actor.Creature	Master access level set for character Gnomi4ka! Just a warning to be careful ;)
+2026.12.18 06:16:04,355	INFO	67	org.l2jmobius.gameserver.managers.phantom.HuntSpotData	HuntSpotData: Loaded 1421 hunting spots.
+2026.12.18 06:16:08,416	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: 25 из 26 в порядке.
+2026.12.18 06:16:08,417	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Баффер у гейткиперов — в мире 17 из 17
+2026.12.18 06:16:08,417	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: GM-шоп у гейткиперов — в мире 17 из 17
+2026.12.18 06:16:08,417	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Мастер дворянства — в мире 17 (бафферов 17), дворянство с 76-го уровня за 10 000 000 адены
+2026.12.18 06:16:08,417	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: GM-шоп: мультиселлы — списков в окнах 167, все загружены
+2026.12.18 06:16:08,417	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Баффер: бафы на максимуме — бафов 105, все на максимальном уровне
+2026.12.18 06:16:08,417	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Бафы на 3 часа — в SkillDurationList 124 скиллов, все бафы баффера — 3 часа
+2026.12.18 06:16:08,417	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Чемпионы — монстров в мире 61394, синих 1321, красных 486
+2026.12.18 06:16:08,417	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Доска Alt+B — L2HubBoard зарегистрирована, главная — HomeBoard, CustomCommunityBoard вкл
+2026.12.18 06:16:08,417	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Команды .buddy и .hunters — .buddy есть, .hunters есть
+2026.12.18 06:16:08,417	WARNING	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Живой мир: .daily и .raid — .daily есть, .raid нет, рейды пешек вкл
+2026.12.18 06:16:08,418	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Окно моба по Shift+клику — AltGameViewNpc вкл, окно по-русски
+2026.12.18 06:16:08,418	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Фантомы — фантомов в мире 0, из них пешек 0, живых игроков 1
+2026.12.18 06:16:08,418	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Сезонные события — загружено 9, идёт: FreyaCelebration по 31.12.2026
+2026.12.18 06:16:08,418	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Суперчемпионы — вкл, шанс 0.04 %, живых в мире 22
+2026.12.18 06:16:08,418	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Мир сейчас: .world — .world есть, L2HubWorld.json обновлён 29 с назад
+2026.12.18 06:16:08,418	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Нашествие эльпи — выключено (Elpies = False в L2HubEvents.ini)
+2026.12.18 06:16:08,418	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Летопись мира — log/L2HubChronicle.json доступен для записи, записей 200
+2026.12.18 06:16:08,418	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Олимпиада малого мира — выключена (OlympiadEnabled = False в Olympiad.ini); матч, как только записались: по классу 2, без класса 2; период героев WEEK
+2026.12.18 06:16:08,418	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Семь печатей малого мира — катакомбы — открыты всем, некрополи — открыты всем, Фестиваль тьмы — от 2; сейчас соревнование, до смены 3 дн. 11 ч
+2026.12.18 06:16:08,418	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Эпики малого мира — вкл: респаун — 25 % официального (Антарас — раз в 30 ч вместо 120), ожидание Антараса и Валакаса — 5 мин, к Белету — от 2; живы: Antharas, Core, Orfen, Queen Ant, Valakas
+2026.12.18 06:16:08,418	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Фейки в городах — в мире 9 из 200 по расписанию (плотность 10 %; утром, вечером и ночью выходят не все)
+2026.12.18 06:16:08,419	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Гробницы малого мира — вкл: пати от 2, квест 620 и пропуск — только у живых; менеджеров гробниц в мире 4 из 4
+2026.12.18 06:16:08,419	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Разлом малого мира — вкл: фрагменты платят только живые; пати от 2, вход новичков — 18 фрагментов; Rift Post в мире: 6
+2026.12.18 06:16:08,419	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Рейды без уровневых штрафов — эпики — вкл, все РБ — вкл; Soulless Wild Boar (59): разница уровней для дропа 0, проклятие персонажу на 20 выше — нет
+2026.12.18 06:16:08,419	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Виды свитков в GM-шопе — ограничение — выкл; свитков по видам: {NORMAL=10, BLESSED=10, ENHANCED=10, ANCIENT=16, DIVINE=6, SPECIAL=11}; списков GM-шопа 170, запрещённых товаров в них нет
+2026.12.18 06:16:08,419	INFO	62	custom.L2HubSelfTest.L2HubSelfTest	L2Hub проверка модов: Автолут — живым — вкл, травы — выкл, рейды — выкл
+2026.12.18 06:16:34,350	INFO	54	org.l2jmobius.gameserver.managers.GlobalVariablesManager	GlobalVariablesManager: Stored 30 variables.
+2026.12.18 06:17:44,344	INFO	63	org.l2jmobius.gameserver.managers.GlobalVariablesManager	GlobalVariablesManager: Stored 30 variables.
+2026.12.18 06:18:54,335	INFO	46	org.l2jmobius.gameserver.managers.GlobalVariablesManager	GlobalVariablesManager: Stored 30 variables.
+2026.12.18 06:20:04,345	INFO	61	org.l2jmobius.gameserver.managers.GlobalVariablesManager	GlobalVariablesManager: Stored 30 variables.
+2026.12.18 06:21:11,798	INFO	111	org.l2jmobius.gameserver.managers.GlobalVariablesManager	GlobalVariablesManager: Stored 30 variables.
+2026.12.18 06:21:11,843	INFO	110	org.l2jmobius.gameserver.Shutdown	All players disconnected and saved(108ms).
+2026.12.18 06:21:11,843	INFO	110	org.l2jmobius.gameserver.Shutdown	Game Time Task Manager: Thread interruped(0ms).
+2026.12.18 06:21:11,843	INFO	110	org.l2jmobius.commons.threads.ThreadPool	ThreadPool: Shutting down all thread pools.
+2026.12.18 06:21:11,846	INFO	110	org.l2jmobius.gameserver.Shutdown	Thread Pool Manager: Manager has been shut down(3ms).
+2026.12.18 06:21:11,846	INFO	110	org.l2jmobius.gameserver.Shutdown	Login Server Thread: Thread interruped(0ms).
+2026.12.18 06:21:11,846	INFO	110	org.l2jmobius.gameserver.Shutdown	SIGTERM received. Shutting down NOW!
+2026.12.18 06:21:11,852	INFO	110	org.l2jmobius.gameserver.Shutdown	SevenSignsFestival: Festival data saved(6ms).
+2026.12.18 06:21:11,960	INFO	110	org.l2jmobius.gameserver.Shutdown	SevenSigns: Seven Signs data saved(108ms).
+2026.12.18 06:21:11,964	INFO	110	org.l2jmobius.gameserver.Shutdown	SevenSigns: Seven Signs status saved(3ms).
+2026.12.18 06:21:12,048	INFO	110	org.l2jmobius.gameserver.Shutdown	RaidBossSpawnManager: All raidboss info saved(85ms).
+2026.12.18 06:21:12,055	INFO	110	org.l2jmobius.gameserver.Shutdown	GrandBossManager: All Grand Boss info saved(7ms).
+2026.12.18 06:21:12,055	INFO	110	org.l2jmobius.gameserver.Shutdown	Item Auction Manager: All tasks stopped(0ms).
+2026.12.18 06:21:12,056	INFO	110	org.l2jmobius.gameserver.Shutdown	Olympiad System: Data saved(1ms).
+2026.12.18 06:21:12,057	INFO	110	org.l2jmobius.gameserver.Shutdown	Hero System: Data saved(1ms).
+2026.12.18 06:21:12,078	INFO	110	org.l2jmobius.gameserver.Shutdown	Clan System: Data saved(21ms).
+2026.12.18 06:21:12,080	INFO	110	org.l2jmobius.gameserver.Shutdown	Cursed Weapons Manager: Data saved(2ms).
+2026.12.18 06:21:12,082	INFO	110	org.l2jmobius.gameserver.Shutdown	Castle Manor Manager: Data saved(2ms).
+2026.12.18 06:21:12,083	CONFIG	110	conquerablehalls.FortressOfTheDead.FortressOfTheDead	FortressOfTheDead: Successfully saved attackers to database.
+2026.12.18 06:21:12,084	CONFIG	110	conquerablehalls.DevastatedCastle.DevastatedCastle	DevastatedCastle: Successfully saved attackers to database.
+2026.12.18 06:21:12,084	CONFIG	110	conquerablehalls.BanditStronghold.BanditStronghold	BanditStronghold: Successfully saved attackers to database.
+2026.12.18 06:21:12,085	CONFIG	110	conquerablehalls.FortressOfResistance.FortressOfResistance	FortressOfResistance: Successfully saved attackers to database.
+2026.12.18 06:21:12,086	CONFIG	110	conquerablehalls.RainbowSpringsChateau.RainbowSpringsChateau	RainbowSpringsChateau: Successfully saved attackers to database.
+2026.12.18 06:21:12,086	CONFIG	110	conquerablehalls.WildBeastReserve.WildBeastReserve	WildBeastReserve: Successfully saved attackers to database.
+2026.12.18 06:21:12,087	INFO	110	org.l2jmobius.gameserver.Shutdown	CHSiegeManager: Siegable hall attacker lists saved!
+2026.12.18 06:21:12,087	INFO	110	org.l2jmobius.gameserver.Shutdown	Script Manager: Data saved(5ms).
+2026.12.18 06:21:12,131	INFO	110	org.l2jmobius.gameserver.managers.GlobalVariablesManager	GlobalVariablesManager: Stored 30 variables.
+2026.12.18 06:21:12,131	INFO	110	org.l2jmobius.gameserver.Shutdown	Global Variables Manager: Variables saved(44ms).
+2026.12.18 06:21:12,133	INFO	110	org.l2jmobius.gameserver.Shutdown	Fishing Championship Manager: Data saved(2ms).
+2026.12.18 06:21:12,139	INFO	110	org.l2jmobius.gameserver.Shutdown	SchemeBufferTable: Data saved(6ms).
+2026.12.18 06:21:12,140	INFO	110	org.l2jmobius.gameserver.Shutdown	Bot Report Table: Successfully saved reports to database!
+2026.12.18 06:21:17,146	INFO	110	org.l2jmobius.commons.database.DatabaseFactory	Database: HikariCP pool closed successfully.
+2026.12.18 06:21:17,147	INFO	110	org.l2jmobius.gameserver.Shutdown	Database Factory: Database connection has been shut down(4ms).
+2026.12.18 06:21:17,147	INFO	110	org.l2jmobius.gameserver.Shutdown	The server has been successfully shut down in 5seconds.
