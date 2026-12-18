@@ -84,3 +84,25 @@ All tests must be performed on a separate High Five server copy. Do not test the
 ## Pass criteria
 
 Every scenario must match the expected role behavior. Any unexpected Provoke, mage freeze, support attack, interference in STAY/LEAD, server exception or change to non-party targets blocks release.
+
+
+## Personal companion inventory and ground loot (new overlay behavior)
+
+- [ ] Give a personal .buddy an ordinary item and adena; dismiss and summon again; both remain.
+- [ ] Repeat after a full game-server restart.
+- [ ] Relevel the companion; no personal item or adena is destroyed.
+- [ ] Summon an existing companion repeatedly; inventory does not duplicate or disappear.
+- [ ] If the right-hand slot is already occupied, rebuild does not issue/equip a replacement starter set.
+- [ ] If the right-hand slot is empty, starter gear is issued once and the existing inventory is retained.
+- [ ] A personal companion in FOLLOW/ASSIST/HUNT picks up nearby eligible ground items and adena.
+- [ ] A personal companion in STAY picks up only an eligible item within 70 units and does not move away to collect it.
+- [ ] During attack or casting, pickup does not interrupt combat/casting.
+- [ ] At/above the existing inventory-capacity threshold, pickup stops.
+- [ ] Protected loot belonging to another player/party remains untouched.
+- [ ] Ignored item IDs and items in another instance remain untouched.
+- [ ] Unreachable items behind invalid GeoEngine paths are not collected.
+- [ ] Autonomous hunters retain their existing pickup behavior.
+- [ ] A normal player’s pickup behavior is unchanged.
+- [ ] No extra world scan is added to the 200 ms cast pacing loop.
+
+**Important:** these are required live-server checks, not claims that the runtime scenarios have already passed. The first patch intentionally preserves existing equipment instead of trying to identify and replace legacy template-issued item instances.
