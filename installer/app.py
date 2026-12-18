@@ -262,6 +262,8 @@ class UpdaterWindow:
                     self.install_app_update()
                     return
             self.set_status(f"Программа {APP_VERSION}. Последняя версия программы: {latest_app}.")
+            # Allow the component-update action invoked by the next check.
+            self.busy = False
             self.check_component_version()
         except Exception as exc:
             self.log(f"Update check failed: {exc}")
