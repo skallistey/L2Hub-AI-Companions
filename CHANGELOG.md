@@ -2,16 +2,19 @@
 
 All notable changes to **L2Hub AI Companions** are documented here.
 
-## 0.4.3-alpha — 2026-12-18
+## 0.5.0-alpha — 2026-12-18
 
-### Fixed
-- Corrected generated High Five personal companion names that exceeded L2Hub's 1–16 character Latin-letter/digit limit. Moonlight Sentinel, Elemental Master and Shillien Templar now receive valid internal names while retaining their stable profile keys and class IDs.
-- Added generator-side validation so an invalid name in any personal profile fails the package build instead of breaking the entire `L2HubPhantoms.xml` load at server startup.
-- Added regression tests that generate the missing class templates and validate every personal profile name.
+### Updated
+- Rebased the High Five companion overlay on the L2Hub 1.2.26 source commit `5a6b0900c44e0a4b4bbf2c84ce3e447f451474fe`, matching the newly uploaded server libraries.
+- Preserves upstream 1.2.26 PhantomCompanionManager changes, including reserved raid-party seats and far-party hunter scanning.
+- Preserves upstream PhantomHunterOutfit scroll-stock and crafting-order behavior.
+- Preserves the expanded upstream personal battle catalog, including Elven Elder, Shillien Elder and the two buffer profiles.
+- Reapplies companion-specific tank threat, mage threat handoff, class buff, class-combo and native AutoUse overlay patches on top of the new upstream source rather than copying old classes over the new server.
+- Build compiles against the exact uploaded `libs/GameServer.jar`; the installer verifies the original JAR hash before applying it.
 
-### Impact
-- Fixes the XML parsing failure that prevented PhantomData from loading, which in turn stopped both ordinary phantom spawning and personal companion restoration.
-- Existing persistent companion identity records are retained; no character or identity data needs to be deleted.
+### Compatibility
+- Target baseline: L2Hub 1.2.26 / L2J Mobius CT 2.6 High Five.
+- This package must not be installed on a different GameServer.jar build.
 
 ## 1.0.0-alpha — portable updater
 
