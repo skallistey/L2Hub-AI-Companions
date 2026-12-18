@@ -110,15 +110,88 @@ def resolve_server(home: Path) -> Path:
     return server
 
 
+def _validated_install_state(server: Path) -> tuple[dict, Path]:
+    state = server / STATE_FILE
+    if not state.is_file():
+        raise InstallError("Не найдена запись установки дополнения — откатывать нечего.")
+    try:
+        data = json.loads(state.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise InstallError("Запись установки повреждена. Автоматический откат остановлен.") from exc
+    if data.get("product") != PROJECT or data.get("target") != CHRONICLE:
+        raise InstallError("Запись установки принадлежит другому продукту.")
+    backup = (server / data.get("backup", "")).resolve()
+    base = (server / STATE_DIR / "backups").resolve()
+    if not backup.is_relative_to(base) or not backup.is_dir():
+        raise InstallError("Резервная копия не найдена или путь в записи некорректен.")
+    files = data.get("files")
+    if not isinstance(files, list) or not files:
+        raise InstallError("В записи установки нет корректного списка файлов.")
+    for item in files:
+        if not isinstance(item, dict) or not isinstance(item.get("path"), str):
+            raise InstallError("Повреждён список файлов предыдущей установки.")
+        rel = safe_rel(item["path"])
+        current = server / rel
+        saved = backup / rel
+        if item.get("existed"):
+            if not saved.is_file() or digest(saved.read_bytes()) != item.get("old_sha256"):
+                raise InstallError(f"Резервная копия повреждена: {rel.as_posix()}")
+        if not current.is_file() or digest(current.read_bytes()) != item.get("new_sha256"):
+            raise InstallError(f"Файл изменён после установки; он не будет перезаписан: {rel.as_posix()}")
+    return data, backup
+
+
+def _check_upgrade_base(server: Path, payload: dict[str, bytes], meta: dict,
+                        previous: dict, backup: Path) -> None:
+    previous_files = {item["path"]: item for item in previous["files"]}
+    manifest_files = {item["path"]: item for item in meta["files"]}
+    for name in payload:
+        expected = manifest_files[name].get("expected_original_sha256")
+        prior = previous_files.get(name)
+        if prior is not None:
+            if prior.get("existed"):
+                baseline = backup / safe_rel(name)
+                actual = digest(baseline.read_bytes())
+            else:
+                actual = None
+        else:
+            target = server / safe_rel(name)
+            actual = digest(target.read_bytes()) if target.is_file() else None
+        if expected is not None and actual != expected:
+            raise InstallError(
+                f"Новая версия собрана для другой исходной версии файла {name}. "
+                "Резервная копия предыдущей установки не совпадает с ожидаемой базой. "
+                "Ничего не изменено."
+            )
+        if expected is None and prior is not None and prior.get("existed"):
+            # The new package deliberately has no base hash, so retain the usual
+            # protection against silently replacing an unrelated pre-existing file.
+            continue
+
+
 def install(home: Path, package: Path, confirm: bool = False) -> str:
     meta, payload = load_package(package)
     server = resolve_server(home)
     state = server / STATE_FILE
+    previous = None
+    previous_backup = None
     if state.exists():
-        raise InstallError(
-            "Уже есть запись предыдущей установки. Сначала выполните откат предыдущего пакета; "
-            "автоматическое наложение версий запрещено."
-        )
+        previous, previous_backup = _validated_install_state(server)
+        _check_upgrade_base(server, payload, meta, previous, previous_backup)
+        if not confirm:
+            return (
+                f"Проверка обновления пройдена. Сервер: {server}\n"
+                f"Установлена версия: {previous.get('version', 'неизвестно')}; новая версия: {meta['version']}.\n"
+                "Установщик автоматически восстановит исходные файлы предыдущей версии из проверенной резервной копии, "
+                "затем создаст новую резервную копию и установит пакет. "
+                "Ручной откат останется доступен через отдельный пункт меню.\n"
+                f"Новый пакет: {len(payload)} файлов. База данных, конфигурации, геоданные и персонажи не затрагиваются."
+            )
+        # Restore the pristine pre-addon files first. This removes the old install
+        # state only after every installed file and every backup has been verified.
+        rollback(home, confirm=True)
+        return install(home, package, confirm=True)
+
     # A newer build may introduce an additional library JAR. New files are tracked too,
     # so rollback can remove them only if they still match the installed hash.
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
@@ -153,7 +226,7 @@ def install(home: Path, package: Path, confirm: bool = False) -> str:
             f"Проверка пройдена. Сервер: {server}\n"
             f"Пакет: {meta['version']} ({len(payload)} файлов).\n"
             "Будет создана резервная копия каждого заменяемого файла. "
-            "Обновятся GameServer.jar и L2HubPhantoms.xml; база данных, конфигурации, геоданные и персонажи не затрагиваются."
+            "База данных, конфигурации, геоданные и персонажи не затрагиваются."
         )
     backup.mkdir(parents=True, exist_ok=False)
     try:
@@ -165,6 +238,7 @@ def install(home: Path, package: Path, confirm: bool = False) -> str:
                 shutil.copy2(server / name, saved)
         for name, data in payload.items():
             target = server / name
+            target.parent.mkdir(parents=True, exist_ok=True)
             temp = target.with_name(target.name + ".ai-companions.tmp")
             temp.write_bytes(data)
             os.replace(temp, target)
@@ -182,44 +256,22 @@ def install(home: Path, package: Path, confirm: bool = False) -> str:
             elif not item["existed"]:
                 (server / name).unlink(missing_ok=True)
         raise
-    return f"Установлено: {meta['version']} ({len(payload)} JAR-файлов). Резервная копия: {backup}"
+    return f"Установлено: {meta['version']} ({len(payload)} файлов). Резервная копия: {backup}"
 
 
 def rollback(home: Path, confirm: bool = False) -> str:
     server = resolve_server(home)
-    state = server / STATE_FILE
-    if not state.is_file():
-        raise InstallError("Не найдена запись установки дополнения — откатывать нечего.")
-    try:
-        data = json.loads(state.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
-        raise InstallError("Запись установки повреждена. Автоматический откат остановлен.") from exc
-    if data.get("product") != PROJECT or data.get("target") != CHRONICLE:
-        raise InstallError("Запись установки принадлежит другому продукту.")
-    backup = (server / STATE_DIR / data.get("backup", "")).resolve()
-    base = (server / STATE_DIR / "backups").resolve()
-    if not backup.is_relative_to(base) or not backup.is_dir():
-        raise InstallError("Резервная копия не найдена или путь в записи некорректен.")
-    for item in data.get("files", []):
-        rel = safe_rel(item["path"])
-        current = server / rel
-        saved = backup / rel
-        if item.get("existed"):
-            if not saved.is_file() or digest(saved.read_bytes()) != item.get("old_sha256"):
-                raise InstallError(f"Резервная копия повреждена: {rel.as_posix()}")
-        if not current.is_file() or digest(current.read_bytes()) != item.get("new_sha256"):
-            raise InstallError(f"Файл изменён после установки; он не будет перезаписан: {rel.as_posix()}")
+    data, backup = _validated_install_state(server)
     if not confirm:
-        return f"Проверка отката пройдена. Будут восстановлены {len(data['files'])} JAR-файлов из {backup}."
+        return f"Проверка отката пройдена. Будут восстановлены {len(data['files'])} файлов из {backup}."
     for item in data["files"]:
         rel = safe_rel(item["path"])
         if item.get("existed"):
             shutil.copy2(backup / rel, server / rel)
         else:
             (server / rel).unlink()
-    state.unlink()
+    (server / STATE_FILE).unlink()
     return "Откат выполнен. Исходные файлы сервера восстановлены."
-
 
 def gui() -> int:
     import tkinter as tk
