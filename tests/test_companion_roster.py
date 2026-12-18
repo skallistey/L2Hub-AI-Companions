@@ -82,7 +82,7 @@ class CompanionRosterTests(unittest.TestCase):
                 if seen_98 > 3:
                     continue
             templates.append(
-                f'<phantom name="Template{class_id}_{seen_98}" role="DAMAGE" female="false" '
+                f'<phantom name="Template{class_id}{seen_98}" role="DAMAGE" female="false" '
                 f'face="0" hairStyle="0" hairColor="0" classes="{class_id}" x="1" y="2" z="3">'
                 '<gear grade="NONE" minLevel="1" rhand="1" /></phantom>'
             )
