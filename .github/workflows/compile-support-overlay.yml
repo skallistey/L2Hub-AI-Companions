@@ -132,7 +132,7 @@ jobs:
           echo "Input: repository libs/GameServer.jar" >> dist/BUILD-INFO.txt
           echo "Changes: support danger correction; Dreadnought Provoke/Howl/Shock Stomp and polearm AoE; bounded mage threat handoff; weapon-aware warrior rotations; learned self-buffs and safe combat toggles; personal class combos and force-charge setup." >> dist/BUILD-INFO.txt
           echo "Personal companion inventory preservation: full inventory wipe removed from ordinary rebuild; starter gear is only issued when no right-hand weapon is equipped. In-game regression tests required." >> dist/BUILD-INFO.txt
-          echo "Personal companion ground loot: existing DropProtection, GeoEngine, ignored-item and native doPickupItem checks reused; STAY only picks items within 70 units, other personal modes may approach within existing pickup range." >> dist/BUILD-INFO.txt
+          echo "Personal companion ground loot: existing DropProtection, GeoEngine, ignored-item and native doPickupItem checks reused; FOLLOW/ASSIST/HUNT/LEAD may approach within existing pickup range; STAY does not leave its hold position to loot." >> dist/BUILD-INFO.txt
 
       - name: Compile companion tactical integration against uploaded server JAR
         shell: bash
