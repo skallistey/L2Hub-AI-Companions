@@ -17,6 +17,32 @@ class CompanionRosterTests(unittest.TestCase):
         self.assertEqual(len(class_ids), 36)
         self.assertEqual(len(ROSTER.PROFILES), 38)  # two extra Hierophant name variants
 
+    def test_fortune_seeker_does_not_promote_hunter_template(self):
+        nodes = []
+        for key, _, _, class_id in ROSTER.PROFILES:
+            if class_id == 118:
+                continue
+            if class_id in ROSTER.SYNTHETIC:
+                continue
+            nodes.append(
+                f'<phantom name="Companion{class_id}" role="DAMAGE" female="false" '
+                f'face="0" hairStyle="0" hairColor="0" classes="{class_id}" x="1" y="2" z="3">'
+                '<gear grade="NONE" minLevel="1" rhand="1" /></phantom>'
+            )
+        nodes.append(
+            '<phantom name="HunterFortune" kind="hunter" role="DAMAGE" female="false" '
+            'face="0" hairStyle="0" hairColor="0" classes="53,56,57,118" x="1" y="2" z="3">'
+            '<gear grade="NONE" minLevel="1" rhand="1" /></phantom>'
+        )
+        source = "<list>" + "".join(nodes) + "</list>"
+        result = ROSTER.transform_xml(source)
+        hunter_opening = re.search(r'<phantom\b[^>]*name="HunterFortune"[^>]*>', result).group(0)
+        self.assertNotIn('profile="fortune_seeker"', hunter_opening)
+        personal = re.search(r'<phantom\b[^>]*profile="fortune_seeker"[^>]*>', result)
+        self.assertIsNotNone(personal)
+        self.assertIn('name="FortuneSeekerAI"', personal.group(0))
+        self.assertNotIn('kind="hunter"', personal.group(0))
+
     def test_synthetic_professions_use_real_high_five_parent_chains(self):
         for class_id, (_, _, chain, _) in ROSTER.SYNTHETIC.items():
             self.assertEqual(tuple(map(int, chain.split(","))), ROSTER.EXPECTED_CLASS_CHAINS[class_id])
