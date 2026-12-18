@@ -1,7 +1,7 @@
-груд. 18, 2026 6:15:15 ДП org.l2jmobius.commons.util.IXmlReader parseFile
+груд. 18, 2026 6:54:01 ДП org.l2jmobius.commons.util.IXmlReader parseFile
 WARNING: Error parsing L2HubPhantoms.xml
-java.lang.IllegalArgumentException: Personal profile key on non-personal template: fortune_seeker
-	at org.l2jmobius.gameserver.managers.phantom.PersonalCompanionNames.prepare(PersonalCompanionNames.java:44)
+java.lang.IllegalArgumentException: Invalid personal name for moonlight_sentinel
+	at org.l2jmobius.gameserver.managers.phantom.PersonalCompanionNames.prepare(PersonalCompanionNames.java:47)
 	at org.l2jmobius.gameserver.managers.phantom.PersonalCompanionNames.prepare(PersonalCompanionNames.java:38)
 	at org.l2jmobius.gameserver.managers.phantom.PhantomData.parseDocument(PhantomData.java:48)
 	at org.l2jmobius.commons.util.IXmlReader.parseFile(IXmlReader.java:93)
@@ -14,7 +14,7 @@ java.lang.IllegalArgumentException: Personal profile key on non-personal templat
 	at org.l2jmobius.gameserver.GameServer.<init>(GameServer.java:454)
 	at org.l2jmobius.gameserver.GameServer.main(GameServer.java:534)
 
-груд. 18, 2026 6:15:15 ДП org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool restore
+груд. 18, 2026 6:54:01 ДП org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool restore
 WARNING: Could not restore personal instance tyrant.2; identity retained
 java.lang.IllegalArgumentException: Missing base profile tyrant
 	at org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool.restore(PersonalCompanionPool.java:44)
@@ -26,7 +26,7 @@ java.lang.IllegalArgumentException: Missing base profile tyrant
 	at org.l2jmobius.gameserver.GameServer.<init>(GameServer.java:454)
 	at org.l2jmobius.gameserver.GameServer.main(GameServer.java:534)
 
-груд. 18, 2026 6:15:15 ДП org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool restore
+груд. 18, 2026 6:54:01 ДП org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool restore
 WARNING: Could not restore personal instance destroyer.2; identity retained
 java.lang.IllegalArgumentException: Missing base profile destroyer
 	at org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool.restore(PersonalCompanionPool.java:44)
@@ -38,7 +38,7 @@ java.lang.IllegalArgumentException: Missing base profile destroyer
 	at org.l2jmobius.gameserver.GameServer.<init>(GameServer.java:454)
 	at org.l2jmobius.gameserver.GameServer.main(GameServer.java:534)
 
-груд. 18, 2026 6:15:15 ДП org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool restore
+груд. 18, 2026 6:54:01 ДП org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool restore
 WARNING: Could not restore personal instance warlord.2; identity retained
 java.lang.IllegalArgumentException: Missing base profile warlord
 	at org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool.restore(PersonalCompanionPool.java:44)
@@ -50,7 +50,7 @@ java.lang.IllegalArgumentException: Missing base profile warlord
 	at org.l2jmobius.gameserver.GameServer.<init>(GameServer.java:454)
 	at org.l2jmobius.gameserver.GameServer.main(GameServer.java:534)
 
-груд. 18, 2026 6:15:15 ДП org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool restore
+груд. 18, 2026 6:54:01 ДП org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool restore
 WARNING: Could not restore personal instance necromancer.2; identity retained
 java.lang.IllegalArgumentException: Missing base profile necromancer
 	at org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool.restore(PersonalCompanionPool.java:44)
@@ -62,7 +62,7 @@ java.lang.IllegalArgumentException: Missing base profile necromancer
 	at org.l2jmobius.gameserver.GameServer.<init>(GameServer.java:454)
 	at org.l2jmobius.gameserver.GameServer.main(GameServer.java:534)
 
-груд. 18, 2026 6:15:15 ДП org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool restore
+груд. 18, 2026 6:54:01 ДП org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool restore
 WARNING: Could not restore personal instance healer.3; identity retained
 java.lang.IllegalArgumentException: Missing base profile healer
 	at org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool.restore(PersonalCompanionPool.java:44)
@@ -74,7 +74,7 @@ java.lang.IllegalArgumentException: Missing base profile healer
 	at org.l2jmobius.gameserver.GameServer.<init>(GameServer.java:454)
 	at org.l2jmobius.gameserver.GameServer.main(GameServer.java:534)
 
-груд. 18, 2026 6:15:15 ДП org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool restore
+груд. 18, 2026 6:54:01 ДП org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool restore
 WARNING: Could not restore personal instance healer.2; identity retained
 java.lang.IllegalArgumentException: Missing base profile healer
 	at org.l2jmobius.gameserver.managers.phantom.PersonalCompanionPool.restore(PersonalCompanionPool.java:44)

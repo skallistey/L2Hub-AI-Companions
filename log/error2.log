@@ -1,0 +1,18 @@
+груд. 17, 2026 12:04:09 ПП org.l2jmobius.gameserver.managers.phantom.PhantomRestartHint check
+WARNING: PhantomRestartHint: check failed.
+java.nio.file.AccessDeniedException: .\log\L2HubHeap.json.tmp -> .\log\L2HubHeap.json
+	at java.base/sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:89)
+	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:104)
+	at java.base/sun.nio.fs.WindowsFileCopy.move(WindowsFileCopy.java:310)
+	at java.base/sun.nio.fs.WindowsFileSystemProvider.move(WindowsFileSystemProvider.java:288)
+	at java.base/java.nio.file.Files.move(Files.java:1323)
+	at org.l2jmobius.gameserver.managers.phantom.PhantomRestartHint.write(PhantomRestartHint.java:135)
+	at org.l2jmobius.gameserver.managers.phantom.PhantomRestartHint.check(PhantomRestartHint.java:84)
+	at org.l2jmobius.commons.threads.ThreadPool$RunnableWrapper.run(ThreadPool.java:289)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:371)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:310)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1527)
+
