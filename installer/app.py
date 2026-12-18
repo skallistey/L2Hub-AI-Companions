@@ -13,8 +13,11 @@ import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
-from tkinter import filedialog, messagebox, ttk
-import tkinter as tk
+try:
+    from tkinter import filedialog, messagebox, ttk
+    import tkinter as tk
+except ImportError:  # Allows the updater core tests to run on headless build agents.
+    filedialog = messagebox = ttk = tk = None
 
 from install_jars import InstallError, install, rollback, resolve_server, STATE_FILE
 
@@ -148,7 +151,7 @@ try {{
 
 
 class UpdaterWindow:
-    def __init__(self, root: tk.Tk):
+    def __init__(self, root):
         self.root = root
         self.base = app_directory()
         self.settings_path = self.base / "settings.json"
@@ -374,6 +377,8 @@ class UpdaterWindow:
 
 
 def main() -> int:
+    if tk is None:
+        raise RuntimeError("Для графического интерфейса требуется Python/Tk или готовая Windows EXE-сборка.")
     root = tk.Tk()
     UpdaterWindow(root)
     root.mainloop()
