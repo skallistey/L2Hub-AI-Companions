@@ -129,6 +129,7 @@ jobs:
           echo "Target: L2J Mobius CT 2.6 High Five / L2Hub 1.2.26" >> dist/BUILD-INFO.txt
           echo "Input: repository libs/GameServer.jar" >> dist/BUILD-INFO.txt
           echo "Changes: support danger correction; Dreadnought Provoke/Howl/Shock Stomp and polearm AoE; bounded mage threat handoff; weapon-aware warrior rotations; learned self-buffs and safe combat toggles; personal class combos and force-charge setup." >> dist/BUILD-INFO.txt
+          echo "Personal companion inventory preservation: full inventory wipe removed from ordinary rebuild; starter gear is only issued when no right-hand weapon is equipped. In-game regression tests required." >> dist/BUILD-INFO.txt
 
       - name: Compile companion tactical integration against uploaded server JAR
         shell: bash
@@ -152,6 +153,7 @@ jobs:
             "${SOURCE_ROOT}/PhantomCompanionManager.java" \
             "${SOURCE_ROOT}/PhantomClassCombos.java" \
             "${SOURCE_ROOT}/PhantomHunterOutfit.java" \
+            "${SOURCE_ROOT}/PhantomOutfit.java" \
             "${SOURCE_ROOT}/PersonalBattleCatalog.java"
           cp brains/highfive/src/main/resources/highfive-class-skill-trees.tsv build/classes/
           find build/classes -type f -name '*.class' -print | sort
