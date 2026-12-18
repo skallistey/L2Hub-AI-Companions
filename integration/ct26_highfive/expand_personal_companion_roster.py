@@ -2,9 +2,9 @@
 """Expand the High Five personal-companion hire roster to every third profession.
 
 The source XML is taken from the exact L2Hub revision pinned by the build. Existing
-class blueprints are promoted to personal profiles; the seven missing High Five
-third-profession blueprints are cloned from the closest compatible equipment
-template and receive explicit class progression IDs.
+existing personal class blueprints keep their stable profile keys; missing personal
+blueprints are cloned from compatible equipment templates and receive explicit
+High Five class progression IDs. Hunter and reaper templates are never promoted.
 """
 from __future__ import annotations
 
