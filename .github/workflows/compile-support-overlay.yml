@@ -12,12 +12,13 @@ on:
       - "brains/highfive/src/main/java/**"
       - "brains/highfive/src/main/resources/**"
       - "installer/install_jars.py"
+      - "installer/app.py"
       - "tests/**"
       - ".github/workflows/compile-support-overlay.yml"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   compile-support-overlay:
@@ -332,11 +333,11 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install --upgrade pyinstaller
-          python -m PyInstaller --onefile --noconsole --clean --name L2Hub-AI-Companions-Installer installer/install_jars.py
-          if (!(Test-Path "dist/L2Hub-AI-Companions-Installer.exe")) { throw "Installer EXE was not created." }
+          python -m PyInstaller --onefile --noconsole --clean --name L2Hub-AI-Companions --paths installer installer/app.py
+          if (!(Test-Path "dist/L2Hub-AI-Companions.exe")) { throw "Updater EXE was not created." }
           if (!(Test-Path "incoming/L2Hub-AI-Companions-HighFive-0.4.2-alpha.zip")) { throw "Verified High Five package is missing." }
           New-Item -ItemType Directory -Force release | Out-Null
-          Copy-Item "dist/L2Hub-AI-Companions-Installer.exe" "release/"
+          Copy-Item "dist/L2Hub-AI-Companions.exe" "release/"
           Copy-Item "incoming/L2Hub-AI-Companions-HighFive-0.4.2-alpha.zip" "release/"
           @'
           L2Hub AI Companions — High Five Alpha 0.4.2
@@ -357,6 +358,58 @@ jobs:
           verification pass, but the new class tactics have not yet been validated in combat.
           Use a separate test copy, not your only/production server.
           '@ | Set-Content -Encoding UTF8 "release/README-FIRST.txt"
+
+      - name: Prepare version manifest and stable release assets
+        shell: pwsh
+        run: |
+          $componentVersion = (Get-Content "VERSION" -Raw).Trim()
+          $appSource = Get-Content "installer/app.py" -Raw
+          if ($appSource -notmatch 'APP_VERSION\s*=\s*"([^"]+)"') { throw "APP_VERSION not found in updater source." }
+          $appVersion = $Matches[1]
+          Copy-Item "incoming/L2Hub-AI-Companions-HighFive-$componentVersion.zip" "release/L2Hub-AI-Companions-HighFive.zip"
+          $appHash = (Get-FileHash "release/L2Hub-AI-Companions.exe" -Algorithm SHA256).Hash.ToLower()
+          $componentHash = (Get-FileHash "release/L2Hub-AI-Companions-HighFive.zip" -Algorithm SHA256).Hash.ToLower()
+          $manifest = @{
+            product = "L2Hub AI Companions"
+            app_version = $appVersion
+            app_url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/latest/L2Hub-AI-Companions.exe"
+            app_sha256 = $appHash
+            component_version = $componentVersion
+            component_url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/latest/L2Hub-AI-Companions-HighFive.zip"
+            component_sha256 = $componentHash
+          } | ConvertTo-Json -Depth 4
+          Set-Content -Path "release/latest.json" -Value $manifest -Encoding UTF8
+          @"
+          L2Hub AI Companions Updater $appVersion
+
+          Run L2Hub-AI-Companions.exe. It checks for updater and High Five component updates.
+          The updater stores settings.json beside itself and remembers your L2Hub HOME.
+          Stop LoginServer and GameServer before installing or rolling back components.
+          Manual component rollback remains available in the application.
+          "@ | Set-Content -Path "release/README-FIRST.txt" -Encoding UTF8
+
+      - name: Publish latest updater and component packages
+        shell: pwsh
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          $repo = $env:GITHUB_REPOSITORY
+          $tag = "latest"
+          $tagExists = $true
+          gh api "repos/$repo/git/ref/tags/$tag" 2>$null | Out-Null
+          if ($LASTEXITCODE -ne 0) { $tagExists = $false }
+          if ($tagExists) {
+            gh api --method PATCH "repos/$repo/git/refs/tags/$tag" -f "sha=$env:GITHUB_SHA" -F "force=true" | Out-Null
+          } else {
+            gh api --method POST "repos/$repo/git/refs" -f "ref=refs/tags/$tag" -f "sha=$env:GITHUB_SHA" | Out-Null
+          }
+          gh release view $tag --repo $repo 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            gh release edit $tag --repo $repo --title "Latest L2Hub AI Companions" --notes "Automatically maintained update channel. Download latest.json for verified updater and High Five component versions."
+          } else {
+            gh release create $tag --repo $repo --title "Latest L2Hub AI Companions" --notes "Automatically maintained update channel. Download latest.json for verified updater and High Five component versions." --prerelease
+          }
+          gh release upload $tag --repo $repo release/L2Hub-AI-Companions.exe release/L2Hub-AI-Companions-HighFive.zip release/latest.json release/README-FIRST.txt --clobber
 
       - name: Upload ready-to-download Windows package
         uses: actions/upload-artifact@v4
