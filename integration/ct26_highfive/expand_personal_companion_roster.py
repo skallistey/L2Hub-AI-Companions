@@ -56,26 +56,56 @@ PROFILES = [
 ]
 
 SYNTHETIC = {
-    100: ("SwordMuseAI", "BUFFER", "18,19,21,100", 101),
-    107: ("SpectralDanceAI", "BUFFER", "31,32,34,107", 88),
-    115: ("DominatorAI", "BUFFER", "49,50,51,115", 113),
-    116: ("DoomcryerAI", "BUFFER", "49,50,52,116", 113),
+    90: ("PhoenixKnightAI", "TANK", "0,4,5,90", 89),
+    91: ("HellKnightAI", "TANK", "0,4,6,91", 89),
+    92: ("SagittariusAI", "DAMAGE", "0,7,8,92", 88),
+    93: ("AdventurerAI", "DAMAGE", "0,7,9,93", 88),
+    96: ("ArcanaLordAI", "DAMAGE", "10,11,14,96", 94),
+    99: ("EvasTemplarAI", "TANK", "18,19,20,99", 89),
+    100: ("SwordMuseAI", "BUFFER", "18,19,21,100", 98),
+    101: ("WindRiderAI", "DAMAGE", "22,23,24,101", 88),
+    102: ("MoonlightSentinelAI", "DAMAGE", "22,23,25,102", 88),
+    104: ("ElementalMasterAI", "DAMAGE", "25,26,28,104", 94),
+    106: ("ShillienTemplarAI", "TANK", "31,32,33,106", 89),
+    107: ("SpectralDanceAI", "BUFFER", "31,32,34,107", 98),
+    108: ("GhostHunterAI", "DAMAGE", "31,35,36,108", 88),
+    109: ("GhostSentinelAI", "DAMAGE", "31,35,37,109", 88),
+    111: ("SpectralMasterAI", "DAMAGE", "38,41,42,111", 94),
+    115: ("DominatorAI", "BUFFER", "49,50,51,115", 98),
+    116: ("DoomcryerAI", "BUFFER", "49,50,52,116", 98),
     117: ("MaestroAI", "DAMAGE", "53,56,57,117", 113),
     118: ("FortuneSeekerAI", "DAMAGE", "53,54,55,118", 113),
-    132: ("SoulHoundMale", "DAMAGE", "123,125,128,132", 131),
-    133: ("SoulHoundFemale", "DAMAGE", "124,126,129,133", 131),
-    136: ("JudicatorAI", "BUFFER", "124,126,135,136", 131),
+    131: ("DoombringerAI", "DAMAGE", "123,125,127,131", 113),
+    132: ("SoulHoundMale", "DAMAGE", "123,125,128,132", 113),
+    133: ("SoulHoundFemale", "DAMAGE", "124,126,129,133", 113),
+    134: ("TricksterAI", "DAMAGE", "124,126,130,134", 88),
+    136: ("JudicatorAI", "BUFFER", "124,126,135,136", 98),
 }
 
 EXPECTED_CLASS_CHAINS = {
+    90: (0, 4, 5, 90),
+    91: (0, 4, 6, 91),
+    92: (0, 7, 8, 92),
+    93: (0, 7, 9, 93),
+    96: (10, 11, 14, 96),
+    99: (18, 19, 20, 99),
     100: (18, 19, 21, 100),
+    101: (22, 23, 24, 101),
+    102: (22, 23, 25, 102),
+    104: (25, 26, 28, 104),
+    106: (31, 32, 33, 106),
     107: (31, 32, 34, 107),
+    108: (31, 35, 36, 108),
+    109: (31, 35, 37, 109),
+    111: (38, 41, 42, 111),
     115: (49, 50, 51, 115),
     116: (49, 50, 52, 116),
     117: (53, 56, 57, 117),
     118: (53, 54, 55, 118),
+    131: (123, 125, 127, 131),
     132: (123, 125, 128, 132),
     133: (124, 126, 129, 133),
+    134: (124, 126, 130, 134),
     136: (124, 126, 135, 136),
 }
 ROLE_BY_CLASS = {
@@ -154,7 +184,7 @@ def transform_xml(source: str) -> str:
     for class_id, (name, role, class_chain, source_id) in SYNTHETIC.items():
         if any(is_personal_candidate(block) for block in by_class.get(class_id, [])):
             continue
-        candidates = by_class.get(source_id, [])
+        candidates = [block for block in by_class.get(source_id, []) if is_personal_candidate(block)]
         if not candidates:
             raise SystemExit(f"Cannot clone missing class {class_id}: source class {source_id} is absent.")
         source_block = candidates[0].group(0)
