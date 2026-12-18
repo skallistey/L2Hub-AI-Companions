@@ -83,7 +83,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          SOURCE_COMMIT="ddadfcafcb86967faf83b7c487e2fc681543f81a"
+          SOURCE_COMMIT="5a6b0900c44e0a4b4bbf2c84ce3e447f451474fe"
           SOURCE_ROOT="phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
           mkdir -p "build/source/${SOURCE_ROOT}" build/classes dist
           for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java PhantomHunterOutfit.java PersonalBattleCatalog.java; do
@@ -123,8 +123,8 @@ jobs:
             --catalog "build/source/${SOURCE_ROOT}/PersonalBattleCatalog.java" \
             --xml build/source/data/L2HubPhantoms.xml \
             --output-xml dist/game/data/L2HubPhantoms.xml
-          echo "Source commit: ${SOURCE_COMMIT}" > dist/BUILD-INFO.txt
-          echo "Target: L2J Mobius CT 2.6 High Five" >> dist/BUILD-INFO.txt
+          echo "Source commit: ${SOURCE_COMMIT} (L2Hub 1.2.26 baseline)" > dist/BUILD-INFO.txt
+          echo "Target: L2J Mobius CT 2.6 High Five / L2Hub 1.2.26" >> dist/BUILD-INFO.txt
           echo "Input: repository libs/GameServer.jar" >> dist/BUILD-INFO.txt
           echo "Changes: support danger correction; Dreadnought Provoke/Howl/Shock Stomp and polearm AoE; bounded mage threat handoff; weapon-aware warrior rotations; learned self-buffs and safe combat toggles; personal class combos and force-charge setup." >> dist/BUILD-INFO.txt
 
