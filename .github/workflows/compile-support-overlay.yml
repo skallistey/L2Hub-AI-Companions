@@ -175,6 +175,7 @@ jobs:
             -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
             -C build/classes highfive-class-skill-trees.tsv
           curl --fail --silent --show-error --location \
+            --retry 8 --retry-all-errors --retry-delay 3 --retry-max-time 120 \
             "https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.11.1/asm-9.11.1.jar" \
             -o build/asm-9.11.1.jar
           mkdir -p build/patcher
