@@ -95,7 +95,7 @@ Every scenario must match the expected role behavior. Any unexpected Provoke, ma
 - [ ] If the right-hand slot is already occupied, rebuild does not issue/equip a replacement starter set.
 - [ ] If the right-hand slot is empty, starter gear is issued once and the existing inventory is retained.
 - [ ] A personal companion in FOLLOW/ASSIST/HUNT picks up nearby eligible ground items and adena.
-- [ ] A personal companion in STAY picks up only an eligible item within 70 units and does not move away to collect it.
+- [ ] A personal companion in STAY does not initiate ground-loot pickup and does not move away from its hold position.
 - [ ] During attack or casting, pickup does not interrupt combat/casting.
 - [ ] At/above the existing inventory-capacity threshold, pickup stops.
 - [ ] Protected loot belonging to another player/party remains untouched.
