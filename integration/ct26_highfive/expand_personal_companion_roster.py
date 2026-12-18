@@ -60,6 +60,7 @@ SYNTHETIC = {
     107: ("SpectralDanceAI", "BUFFER", "31,32,34,107", 88),
     115: ("DominatorAI", "BUFFER", "49,50,51,115", 113),
     116: ("DoomcryerAI", "BUFFER", "49,50,52,116", 113),
+    118: ("FortuneSeekerAI", "DAMAGE", "53,56,57,118", 117),
     132: ("SoulHoundMale", "DAMAGE", "123,125,128,132", 131),
     133: ("SoulHoundFemale", "DAMAGE", "124,126,129,133", 131),
     136: ("JudicatorAI", "BUFFER", "124,126,135,136", 131),
@@ -70,6 +71,7 @@ EXPECTED_CLASS_CHAINS = {
     107: (31, 32, 34, 107),
     115: (49, 50, 51, 115),
     116: (49, 50, 52, 116),
+    118: (53, 56, 57, 118),
     132: (123, 125, 128, 132),
     133: (124, 126, 129, 133),
     136: (124, 126, 135, 136),
@@ -96,6 +98,11 @@ def transform_xml(source: str) -> str:
         if classes and classes[-1].strip().isdigit():
             by_class.setdefault(int(classes[-1]), []).append(block)
 
+    def is_personal_candidate(block: re.Match[str]) -> bool:
+        opening = block.group(0).split(">", 1)[0] + ">"
+        kind = attrs(opening).get("kind", "companion").strip().lower()
+        return kind not in {"hunter", "reaper"}
+
     profile_to_block: dict[int, re.Match[str]] = {}
     used_blocks: set[int] = set()
     existing_profile_keys = set()
@@ -114,7 +121,7 @@ def transform_xml(source: str) -> str:
     for key, family, label, class_id in PROFILES:
         if key in existing_profile_keys:
             continue
-        candidates = [b for b in by_class.get(class_id, []) if b.start() not in used_blocks]
+        candidates = [b for b in by_class.get(class_id, []) if b.start() not in used_blocks and is_personal_candidate(b)]
         if not candidates:
             if class_id not in SYNTHETIC:
                 raise SystemExit(f"No High Five template exists for class {class_id} ({key}).")
@@ -143,7 +150,7 @@ def transform_xml(source: str) -> str:
     # Add the missing profession blueprints by cloning only a compatible gear template.
     synthetic_blocks = []
     for class_id, (name, role, class_chain, source_id) in SYNTHETIC.items():
-        if class_id in by_class:
+        if any(is_personal_candidate(block) for block in by_class.get(class_id, [])):
             continue
         candidates = by_class.get(source_id, [])
         if not candidates:
@@ -181,6 +188,10 @@ def transform_xml(source: str) -> str:
         classes = a.get("classes", "").split(",")
         if classes and classes[-1].strip().isdigit():
             final_ids.add(int(classes[-1]))
+    for match in re.finditer(r'<phantom\b[^>]*>', source):
+        a = attrs(match.group(0))
+        if a.get("profile") and a.get("kind", "companion").strip().lower() in {"hunter", "reaper"}:
+            raise SystemExit(f'Personal profile {a["profile"]} was assigned to non-personal template {a.get("name")}.')
     required = {cid for _, _, _, cid in PROFILES}
     missing = required - final_ids
     if missing:
