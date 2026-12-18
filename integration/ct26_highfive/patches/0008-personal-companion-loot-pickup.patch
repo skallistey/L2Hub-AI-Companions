@@ -1,0 +1,29 @@
+--- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.java
++++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.java
+@@ -1334,7 +1334,7 @@
+-		if (companion.hunter && pickUp(phantom))
++		if ((companion.hunter && pickUp(phantom)) || (!companion.hunter && pickUp(phantom, companion.mode != Mode.STAY)))
+ 		{
+ 			return;
+ 		}
+@@ -2091,7 +2091,12 @@
+ 	 */
+ 	private static boolean pickUp(Player phantom)
++	{
++		return pickUp(phantom, true);
++	}
++
++	private static boolean pickUp(Player phantom, boolean allowMove)
+ 	{
+ 		if (phantom.isCastingNow() || phantom.isAttackingNow() || !phantom.isInventoryUnder90(false))
+ 		{
+@@ -2110,6 +2115,11 @@
+ 			final double distance = phantom.calculateDistance2D(item);
++			// В режиме STAY можно подобрать только то, что лежит непосредственно рядом: не нарушаем приказ оставаться на месте.
++			if (!allowMove && (distance > 70))
++			{
++				continue;
++			}
+ 			if (distance < nearestDistance)
+ 			{
+ 				nearest = item;
