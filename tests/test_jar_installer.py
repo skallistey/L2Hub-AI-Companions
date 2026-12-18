@@ -74,6 +74,74 @@ class JarInstallerTests(unittest.TestCase):
         MOD.rollback(self.home, confirm=True)
         self.assertFalse((self.server / "libs/added.jar").exists())
 
+    def test_new_version_automatically_restores_previous_base_then_installs(self):
+        original = b"pristine server jar"
+        first = b"version one"
+        second = b"version two"
+        target = self.server / "libs/example.jar"
+        target.write_bytes(original)
+
+        def make_package(path, version, payload):
+            manifest = {
+                "product": MOD.PROJECT, "target": MOD.CHRONICLE, "version": version,
+                "files": [{
+                    "path": "libs/example.jar", "size": len(payload),
+                    "sha256": hashlib.sha256(payload).hexdigest(),
+                    "expected_original_sha256": hashlib.sha256(original).hexdigest(),
+                }],
+            }
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr("manifest.json", json.dumps(manifest))
+                z.writestr("libs/example.jar", payload)
+
+        first_package = self.home / "v1.zip"
+        second_package = self.home / "v2.zip"
+        make_package(first_package, "1.0", first)
+        make_package(second_package, "2.0", second)
+
+        MOD.install(self.home, first_package, confirm=True)
+        self.assertEqual(target.read_bytes(), first)
+        preview = MOD.install(self.home, second_package, confirm=False)
+        self.assertIn("автоматически восстановит", preview)
+        self.assertEqual(target.read_bytes(), first)
+        result = MOD.install(self.home, second_package, confirm=True)
+        self.assertIn("Установлено: 2.0", result)
+        self.assertEqual(target.read_bytes(), second)
+        self.assertEqual(json.loads((self.server / MOD.STATE_FILE).read_text())["version"], "2.0")
+
+        # The ordinary manual rollback remains available after an automatic upgrade.
+        MOD.rollback(self.home, confirm=True)
+        self.assertEqual(target.read_bytes(), original)
+
+    def test_upgrade_refuses_modified_previous_install(self):
+        original = b"pristine"
+        first = b"installed v1"
+        target = self.server / "libs/example.jar"
+        target.write_bytes(original)
+
+        def package(path, version, payload):
+            manifest = {
+                "product": MOD.PROJECT, "target": MOD.CHRONICLE, "version": version,
+                "files": [{
+                    "path": "libs/example.jar", "size": len(payload),
+                    "sha256": hashlib.sha256(payload).hexdigest(),
+                    "expected_original_sha256": hashlib.sha256(original).hexdigest(),
+                }],
+            }
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr("manifest.json", json.dumps(manifest))
+                z.writestr("libs/example.jar", payload)
+
+        v1 = self.home / "v1.zip"
+        v2 = self.home / "v2.zip"
+        package(v1, "1.0", first)
+        package(v2, "2.0", b"installed v2")
+        MOD.install(self.home, v1, confirm=True)
+        target.write_bytes(b"manual user change")
+        with self.assertRaises(MOD.InstallError):
+            MOD.install(self.home, v2, confirm=True)
+        self.assertEqual(target.read_bytes(), b"manual user change")
+
     def test_only_approved_package_paths_allowed(self):
         self.assertEqual(MOD.safe_rel("libs/GameServer.jar").as_posix(), "libs/GameServer.jar")
         self.assertEqual(MOD.safe_rel("libs/example.jar").as_posix(), "libs/example.jar")
