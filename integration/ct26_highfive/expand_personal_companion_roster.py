@@ -64,9 +64,9 @@ SYNTHETIC = {
     99: ("EvasTemplarAI", "TANK", "18,19,20,99", 89),
     100: ("SwordMuseAI", "BUFFER", "18,19,21,100", 98),
     101: ("WindRiderAI", "DAMAGE", "22,23,24,101", 88),
-    102: ("MoonlightSentinelAI", "DAMAGE", "22,23,25,102", 88),
-    104: ("ElementalMasterAI", "DAMAGE", "25,26,28,104", 94),
-    106: ("ShillienTemplarAI", "TANK", "31,32,33,106", 89),
+    102: ("MoonSentinel", "DAMAGE", "22,23,25,102", 88),
+    104: ("ElementMaster", "DAMAGE", "25,26,28,104", 94),
+    106: ("ShillienGuard", "TANK", "31,32,33,106", 89),
     107: ("SpectralDanceAI", "BUFFER", "31,32,34,107", 98),
     108: ("GhostHunterAI", "DAMAGE", "31,35,36,108", 88),
     109: ("GhostSentinelAI", "DAMAGE", "31,35,37,109", 88),
@@ -222,6 +222,8 @@ def transform_xml(source: str) -> str:
             final_ids.add(int(classes[-1]))
     for match in re.finditer(r'<phantom\b[^>]*>', source):
         a = attrs(match.group(0))
+        if a.get("profile") and not re.fullmatch(r"[A-Za-z0-9]{1,16}", a.get("name", "")):
+            raise SystemExit(f'Invalid personal companion name for profile {a["profile"]}: {a.get("name")!r}; names must be 1-16 Latin letters/digits.')
         if a.get("profile") and a.get("kind", "companion").strip().lower() in {"hunter", "reaper"}:
             raise SystemExit(f'Personal profile {a["profile"]} was assigned to non-personal template {a.get("name")}.')
     required = {cid for _, _, _, cid in PROFILES}
