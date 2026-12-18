@@ -52,6 +52,20 @@ class CompanionRosterTests(unittest.TestCase):
         fortune = re.search(r'<phantom\b[^>]*profile="fortune_seeker"[^>]*>', result).group(0)
         self.assertIn('classes="53,54,55,118"', fortune)
 
+    def test_existing_personal_profile_keys_remain_stable(self):
+        expected = {
+            94: "sorcerer",
+            95: "necromancer",
+            97: "healer",
+            103: "spellsinger",
+            110: "spellhowler",
+            113: "destroyer",
+            114: "tyrant",
+        }
+        actual = {class_id: key for key, _, _, class_id in ROSTER.PROFILES}
+        for class_id, key in expected.items():
+            self.assertEqual(actual[class_id], key)
+
     def test_synthetic_professions_use_real_high_five_parent_chains(self):
         for class_id, (_, _, chain, _) in ROSTER.SYNTHETIC.items():
             self.assertEqual(tuple(map(int, chain.split(","))), ROSTER.EXPECTED_CLASS_CHAINS[class_id])
