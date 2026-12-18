@@ -272,8 +272,8 @@ jobs:
           readme = """L2Hub AI Companions — High Five Alpha 0.4.2
 
           This package updates libs/GameServer.jar and game/data/L2HubPhantoms.xml.
-          The hire menu now offers all 36 High Five third professions, including seven
-          missing class blueprints with explicit class progression IDs and compatible gear.
+          The hire menu now offers all 36 High Five third professions, including dedicated personal templates for classes that previously existed only as hunters,
+          with explicit High Five class progression IDs and compatible base gear.
           It corrects support danger detection; enables Dreadnought Provoke, Shock Stomp, Howl, War Frenzy, emergency Revival/Braveheart and polearm AoE; gives Titan a weapon-aware attack rotation; makes mages yield threats to a ready tank with timeout recovery; enables learned warrior/mage buffs and safe HP/MP-managed toggles; and keeps class combos and force charges active for personal DD companions.
           It was compiled against the exact GameServer.jar uploaded to this repository.
           The installer verifies both original SHA-256 hashes and backs up both files.
