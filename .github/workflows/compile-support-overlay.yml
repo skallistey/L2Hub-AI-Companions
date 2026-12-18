@@ -269,7 +269,7 @@ jobs:
               "files": [item, data_item],
           }
           package = Path("dist/L2Hub-AI-Companions-HighFive-0.4.2-alpha.zip")
-          readme = """L2Hub AI Companions — High Five Alpha 0.4.1
+          readme = """L2Hub AI Companions — High Five Alpha 0.4.2
 
           This package updates libs/GameServer.jar and game/data/L2HubPhantoms.xml.
           The hire menu now offers all 36 High Five third professions, including seven
@@ -339,7 +339,7 @@ jobs:
           Copy-Item "dist/L2Hub-AI-Companions-Installer.exe" "release/"
           Copy-Item "incoming/L2Hub-AI-Companions-HighFive-0.4.2-alpha.zip" "release/"
           @'
-          L2Hub AI Companions — High Five Alpha 0.4.1
+          L2Hub AI Companions — High Five Alpha 0.4.2
 
           1. Stop the High Five server completely.
           2. Run L2Hub-AI-Companions-Installer.exe.
