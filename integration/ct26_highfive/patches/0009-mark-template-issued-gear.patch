@@ -1,0 +1,12 @@
+--- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomOutfit.java
++++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomOutfit.java
+@@ -204,6 +204,10 @@
+ 
+ 			final Item item = player.getInventory().addItem(ItemProcessType.REWARD, itemId, 1, player, null);
++			if (item != null)
++			{
++				PersonalGearRegistry.markTemplateIssued(item, player);
++			}
+ 			if ((item != null) && item.isEquipable())
+ 			{
+ 				player.getInventory().equipItem(item);
