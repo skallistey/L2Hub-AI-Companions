@@ -58,6 +58,7 @@ for name in (
         text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
     )
     lines += ["", "=" * 88, name + " BYTECODE", "=" * 88, result.stdout.rstrip()]
+    print("\\n".join(["", "=" * 88, name + " BYTECODE", "=" * 88, result.stdout.rstrip()]))
 OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
 print("Updated bytecode details:")
 print("\n".join(line for line in lines if "BYTECODE" in line or line.startswith("public ") or line.startswith("  public ")))
