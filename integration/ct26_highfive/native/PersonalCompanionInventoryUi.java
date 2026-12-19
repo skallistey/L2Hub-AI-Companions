@@ -9,7 +9,7 @@ import org.l2jmobius.gameserver.entity.item.instance.Item;
 
 /**
  * Owner-only inventory screen for an active personal companion.
- * First rollout is deliberately non-destructive: inspect items and equip/unequip only.
+ * Initial rollout is deliberately non-destructive: inspect items and equip/unequip only; no item destruction or transfer.
  */
 public final class PersonalCompanionInventoryUi
 {
