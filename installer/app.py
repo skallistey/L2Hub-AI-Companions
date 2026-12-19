@@ -154,7 +154,7 @@ def apply_update_helper(args: list[str]) -> int:
     def write_log(message: str) -> None:
         try:
             with log.open("a", encoding="utf-8") as stream:
-                stream.write(message + "\\n")
+                stream.write(message + "\n")
         except OSError:
             pass
 
