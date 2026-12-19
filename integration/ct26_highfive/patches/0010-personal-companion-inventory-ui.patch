@@ -1,0 +1,42 @@
+--- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomUi.java
++++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomUi.java
+@@ -57,6 +57,14 @@
+ 	public static String handle(Player player, String action, String key)
+ 	{
++		if ("inventory".equalsIgnoreCase(action))
++		{
++			return PersonalCompanionInventoryUi.open(player, key);
++		}
++		if (action.toLowerCase().startsWith("inv"))
++		{
++			return PersonalCompanionInventoryUi.handle(player, action, key);
++		}
+ 		// Личная пачка (PersonalSavedParty, PersonalBattleCatalog): свой состав, выбор класса, страницы списка.
+ 		if ("squad".equalsIgnoreCase(action))
+ 		{
+@@ -160,6 +168,11 @@
+ 	 */
+ 	public static String render(Player player, String bypass)
+ 	{
++		final String inventory = PersonalCompanionInventoryUi.render(player, bypass);
++		if (inventory != null)
++		{
++			return inventory;
++		}
+ 		if (PersonalSavedParty.open(player))
+ 		{
+ 			return PersonalSavedParty.board(player, bypass);
+@@ -276,6 +289,12 @@
+ 		}
+ 		sb.append("</tr>");
+ 
++		if ((phantom != null) && partied && companions.isOwner(player, template))
++		{
++			sb.append("<tr>");
++			cell(sb, bypass, tr("Инвентарь"), "inventory", name);
++			sb.append("<td></td><td></td></tr>");
++		}
++
+ 		if (partied)
+ 		{
+ 			// Хилер и баффер не дерутся: вместо «Бей мою цель» — их работа по кнопке.
