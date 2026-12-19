@@ -23,7 +23,7 @@ from install_jars import InstallError, install, rollback, resolve_server, STATE_
 
 PRODUCT = "L2Hub AI Companions"
 REPOSITORY = "skallistey/L2Hub-AI-Companions"
-APP_VERSION = "1.0.0-alpha"
+APP_VERSION = "1.0.1-alpha"
 LATEST_MANIFEST_URL = (
     "https://github.com/skallistey/L2Hub-AI-Companions/releases/download/latest/latest.json"
 )
@@ -385,5 +385,17 @@ def main() -> int:
     return 0
 
 
+def self_test() -> int:
+    """Smoke-test the frozen runtime and Tk GUI without touching server files."""
+    root = tk.Tk()
+    root.withdraw()
+    root.update_idletasks()
+    root.destroy()
+    print(f"{PRODUCT} {APP_VERSION}: embedded Python, imports and Tk runtime OK")
+    return 0
+
+
 if __name__ == "__main__":
+    if "--self-test" in sys.argv:
+        raise SystemExit(self_test())
     raise SystemExit(main())
