@@ -22,6 +22,7 @@ targets = [
     "org.l2jmobius.gameserver.entity.itemcontainer.Inventory",
     "org.l2jmobius.gameserver.entity.itemcontainer.PlayerInventory",
     "org.l2jmobius.gameserver.entity.actor.Player",
+    "org.l2jmobius.gameserver.entity.item.enums.ItemProcessType",
 ]
 targets.extend(n for n in interesting if any(
     token in n.rsplit(".", 1)[-1].lower()
