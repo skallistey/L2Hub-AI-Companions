@@ -8,6 +8,10 @@ import app
 
 
 class UpdaterTests(unittest.TestCase):
+    def test_current_updater_version_is_1_0_2_1(self):
+        self.assertEqual(app.APP_VERSION, "1.0.2.1")
+        self.assertGreater(app.version_key("1.0.2.1"), app.version_key("1.0.2"))
+
     def test_semver_orders_prerelease_before_final(self):
         self.assertLess(app.version_key("1.0.0-alpha"), app.version_key("1.0.0"))
         self.assertLess(app.version_key("1.0.0"), app.version_key("1.0.1"))
