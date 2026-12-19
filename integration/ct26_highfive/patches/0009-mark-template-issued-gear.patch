@@ -1,6 +1,6 @@
 --- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomOutfit.java
 +++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomOutfit.java
-@@ -204,6 +204,10 @@
+@@ -244,6 +244,10 @@
  
  			final Item item = player.getInventory().addItem(ItemProcessType.REWARD, itemId, 1, player, null);
 +			if (item != null)
