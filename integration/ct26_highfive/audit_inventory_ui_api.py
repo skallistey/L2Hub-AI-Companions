@@ -46,5 +46,18 @@ for name in targets:
         text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
     )
     lines += ["", "=" * 88, name, "=" * 88, result.stdout.rstrip()]
+
+# Client packet implementations are inspected as bytecode references only. The companion UI
+# must reproduce their validation rules or delegate to the same native handler path.
+for name in (
+    "org.l2jmobius.gameserver.network.clientpackets.UseItem",
+    "org.l2jmobius.gameserver.network.clientpackets.RequestUnEquipItem",
+):
+    result = subprocess.run(
+        ["javap", "-classpath", "libs/*", "-p", "-c", name],
+        text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    )
+    lines += ["", "=" * 88, name + " BYTECODE", "=" * 88, result.stdout.rstrip()]
 OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-print(OUT.read_text(encoding="utf-8"))
+print("Updated bytecode details:")
+print("\n".join(line for line in lines if "BYTECODE" in line or line.startswith("public ") or line.startswith("  public ")))
