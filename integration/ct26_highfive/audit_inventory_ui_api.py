@@ -23,6 +23,8 @@ targets = [
     "org.l2jmobius.gameserver.entity.itemcontainer.PlayerInventory",
     "org.l2jmobius.gameserver.entity.actor.Player",
     "org.l2jmobius.gameserver.entity.item.enums.ItemProcessType",
+    "org.l2jmobius.gameserver.network.serverpackets.GMViewItemList",
+    "org.l2jmobius.gameserver.network.serverpackets.GameServerPacket",
 ]
 targets.extend(n for n in interesting if any(
     token in n.rsplit(".", 1)[-1].lower()
@@ -51,6 +53,7 @@ for name in targets:
 # Client packet implementations are inspected as bytecode references only. The companion UI
 # must reproduce their validation rules or delegate to the same native handler path.
 for name in (
+    "org.l2jmobius.gameserver.network.serverpackets.GMViewItemList",
     "org.l2jmobius.gameserver.network.clientpackets.UseItem",
     "org.l2jmobius.gameserver.network.clientpackets.RequestUnEquipItem",
 ):
