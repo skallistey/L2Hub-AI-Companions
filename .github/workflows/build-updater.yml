@@ -39,8 +39,8 @@ jobs:
       - name: Smoke-test the packaged Python runtime
         shell: pwsh
         run: |
-          & "dist/L2Hub-AI-Companions.exe" --self-test
-          if ($LASTEXITCODE -ne 0) { throw "Frozen EXE runtime test failed with exit code $LASTEXITCODE" }
+          $process = Start-Process -FilePath (Resolve-Path "dist/L2Hub-AI-Companions.exe") -ArgumentList "--self-test" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Frozen EXE runtime test failed with exit code $($process.ExitCode)" }
 
       - name: Refresh latest release updater asset and manifest
         shell: pwsh
