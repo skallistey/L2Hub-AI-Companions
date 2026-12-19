@@ -1,32 +1,55 @@
 #!/usr/bin/env python3
-"""Dump the exact item/inventory persistence API exposed by the uploaded High Five JAR."""
+"""Audit exact item identity and persistent per-item variable APIs from the uploaded High Five JAR."""
 from pathlib import Path
 import subprocess
 
-CLASSPATH = "libs/*"
 CLASSES = [
-    "org.l2jmobius.gameserver.model.items.instance.Item",
-    "org.l2jmobius.gameserver.model.items.Inventory",
-    "org.l2jmobius.gameserver.model.items.ItemInstance",
-    "org.l2jmobius.gameserver.model.actor.Player",
-    "org.l2jmobius.gameserver.model.items.ItemTemplate",
-    "org.l2jmobius.gameserver.data.xml.ItemData",
-    "org.l2jmobius.gameserver.database.DatabaseFactory",
+    "org.l2jmobius.gameserver.entity.item.instance.Item",
+    "org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer",
+    "org.l2jmobius.gameserver.entity.itemcontainer.Inventory",
+    "org.l2jmobius.gameserver.entity.itemcontainer.PlayerInventory",
+    "org.l2jmobius.gameserver.entity.actor.Player",
+    "org.l2jmobius.gameserver.mechanics.variables.ItemVariables",
+    "org.l2jmobius.gameserver.mechanics.variables.AbstractVariables",
+    "org.l2jmobius.commons.database.DatabaseFactory",
 ]
 OUT = Path("dist/INVENTORY-API-AUDIT.txt")
 OUT.parent.mkdir(parents=True, exist_ok=True)
 parts = [
     "L2Hub AI Companions — exact GameServer.jar inventory API audit",
-    "Purpose: identify safe persistent identity/ownership hooks for template-issued gear.",
-    "The report is generated from the repository's uploaded libs/GameServer.jar.",
+    "Purpose: verify objectId identity, inventory lookup, and persistent item_variables storage.",
+    "Source: repository's uploaded libs/GameServer.jar; no guessed legacy package names.",
 ]
+failed = False
 for name in CLASSES:
     result = subprocess.run(
-        ["javap", "-classpath", CLASSPATH, "-p", name],
+        ["javap", "-classpath", "libs/*", "-p", name],
         text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
     )
     parts += ["", "=" * 88, name, "=" * 88, result.stdout.rstrip()]
     if result.returncode:
+        failed = True
         parts.append(f"[javap exit code: {result.returncode}]")
+    elif name.endswith(".Item"):
+        required = ["getObjectId()", "getId()", "getOwnerId()", "getVariables()"]
+        missing = [method for method in required if method not in result.stdout]
+        if missing:
+            failed = True
+            parts.append("MISSING REQUIRED ITEM API: " + ", ".join(missing))
+    elif name.endswith(".ItemVariables"):
+        required = ["restoreMe()", "storeMe()", "saveNow()"]
+        missing = [method for method in required if method not in result.stdout]
+        if missing:
+            failed = True
+            parts.append("MISSING REQUIRED PERSISTENCE API: " + ", ".join(missing))
+    elif name.endswith(".ItemContainer"):
+        required = ["getItemByObjectId(int)", "getItems()"]
+        missing = [method for method in required if method not in result.stdout]
+        if missing:
+            failed = True
+            parts.append("MISSING REQUIRED INVENTORY API: " + ", ".join(missing))
+parts += ["", "Audit result: " + ("FAILED" if failed else "PASS")]
 OUT.write_text("\n".join(parts) + "\n", encoding="utf-8")
 print(OUT.read_text(encoding="utf-8"))
+if failed:
+    raise SystemExit("Required item identity or persistence APIs are missing.")
