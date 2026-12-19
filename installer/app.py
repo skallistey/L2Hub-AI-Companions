@@ -111,11 +111,13 @@ def download_verified(url: str, expected_sha256: str, destination: Path) -> Path
 
 
 def schedule_self_update(new_exe: Path, current_exe: Path, pid: int) -> None:
-    """Replace a running Windows EXE from a detached PowerShell helper, then relaunch."""
+    """Replace a running Windows EXE, verify relaunch, then remove temporary files."""
     if os.name != "nt":
         raise RuntimeError("Автоматическая замена EXE сейчас поддерживается в Windows-сборке.")
+
     def ps_quote(value: str) -> str:
         return "'" + value.replace("'", "''") + "'"
+
     backup = current_exe.with_suffix(".previous.exe")
     script = current_exe.parent / "apply-program-update.ps1"
     body = f"""$ErrorActionPreference = 'Stop'
@@ -123,6 +125,8 @@ $pidToWait = {int(pid)}
 $current = {ps_quote(str(current_exe))}
 $newFile = {ps_quote(str(new_exe))}
 $backup = {ps_quote(str(backup))}
+$scriptFile = $PSCommandPath
+$log = Join-Path (Split-Path $current) 'updater.log'
 try {{
   while (Get-Process -Id $pidToWait -ErrorAction SilentlyContinue) {{ Start-Sleep -Milliseconds 400 }}
   if (Test-Path $backup) {{ Remove-Item -LiteralPath $backup -Force }}
@@ -133,10 +137,26 @@ try {{
     Move-Item -LiteralPath $backup -Destination $current -Force
     throw
   }}
-  Start-Process -FilePath $current
+
+  # Keep the old EXE until the replacement has actually stayed running.
+  $started = Start-Process -FilePath $current -PassThru
+  Start-Sleep -Seconds 3
+  if (!(Get-Process -Id $started.Id -ErrorAction SilentlyContinue)) {{
+    throw 'The updated updater exited immediately after launch.'
+  }}
+
+  # The new program is running: these files are no longer needed.
+  Remove-Item -LiteralPath $backup -Force -ErrorAction SilentlyContinue
+  if (Test-Path $newFile) {{ Remove-Item -LiteralPath $newFile -Force -ErrorAction SilentlyContinue }}
+  Remove-Item -LiteralPath $scriptFile -Force -ErrorAction SilentlyContinue
 }} catch {{
-  Add-Content -LiteralPath (Join-Path (Split-Path $current) 'updater.log') -Value $_
-  if ((Test-Path $backup) -and !(Test-Path $current)) {{ Move-Item -LiteralPath $backup -Destination $current -Force }}
+  Add-Content -LiteralPath $log -Value ("Self-update failed: " + $_)
+  # If the replacement failed, restore the previous executable.
+  if (Test-Path $backup) {{
+    if (Test-Path $current) {{ Remove-Item -LiteralPath $current -Force -ErrorAction SilentlyContinue }}
+    Move-Item -LiteralPath $backup -Destination $current -Force
+    Start-Process -FilePath $current
+  }}
   exit 1
 }}
 """
@@ -148,7 +168,6 @@ try {{
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         close_fds=True,
     )
-
 
 class UpdaterWindow:
     def __init__(self, root):
