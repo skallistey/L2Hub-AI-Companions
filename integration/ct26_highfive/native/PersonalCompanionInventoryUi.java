@@ -15,7 +15,7 @@ public final class PersonalCompanionInventoryUi
 {
     private static final ConcurrentMap<Integer, String> OPEN = new ConcurrentHashMap<>();
     private static final int MAX_ITEMS = 24;
-    private static final String BUTTON = "<button value=\"%s\" action=\"bypass voice .buddy %s %s\" width=90 height=21 back=\"" + PhantomCompat.BUTTON_BACK + "\" fore=\"" + PhantomCompat.BUTTON_FORE + "\">";
+    private static final String BUTTON = "<button value=\"%s\" action=\"%s %s %s\" width=90 height=21 back=\"" + PhantomCompat.BUTTON_BACK + "\" fore=\"" + PhantomCompat.BUTTON_FORE + "\">";
 
     private PersonalCompanionInventoryUi()
     {
