@@ -5,6 +5,7 @@ import subprocess
 
 CLASSES = [
     "org.l2jmobius.gameserver.entity.item.instance.Item",
+    "org.l2jmobius.gameserver.entity.WorldObject",
     "org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer",
     "org.l2jmobius.gameserver.entity.itemcontainer.Inventory",
     "org.l2jmobius.gameserver.entity.itemcontainer.PlayerInventory",
@@ -31,11 +32,17 @@ for name in CLASSES:
         failed = True
         parts.append(f"[javap exit code: {result.returncode}]")
     elif name.endswith(".Item"):
-        required = ["getObjectId()", "getId()", "getOwnerId()", "getVariables()"]
+        required = ["getId()", "getOwnerId()", "setOwnerId(int)", "getVariables()"]
         missing = [method for method in required if method not in result.stdout]
         if missing:
             failed = True
             parts.append("MISSING REQUIRED ITEM API: " + ", ".join(missing))
+    elif name.endswith(".WorldObject"):
+        required = ["getObjectId()"]
+        missing = [method for method in required if method not in result.stdout]
+        if missing:
+            failed = True
+            parts.append("MISSING REQUIRED OBJECT ID API: " + ", ".join(missing))
     elif name.endswith(".ItemVariables"):
         required = ["restoreMe()", "storeMe()", "saveNow()"]
         missing = [method for method in required if method not in result.stdout]
