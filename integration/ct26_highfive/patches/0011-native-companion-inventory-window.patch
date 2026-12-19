@@ -1,0 +1,21 @@
+--- a/handlers/chat/commands/voiced/Buddy.java
++++ b/handlers/chat/commands/voiced/Buddy.java
+@@ -5,6 +5,7 @@
+ import org.l2jmobius.gameserver.entity.actor.Player;
+ import org.l2jmobius.gameserver.handler.IVoicedCommandHandler;
+ import org.l2jmobius.gameserver.managers.phantom.PhantomUi;
++import org.l2jmobius.gameserver.managers.phantom.PersonalCompanionInventoryUi;
+ import org.l2jmobius.gameserver.network.serverpackets.NpcHtmlMessage;
+ import static org.l2jmobius.gameserver.managers.phantom.PhantomText.tr;
+@@ -39,6 +40,11 @@
+ 			{
+ 				player.sendMessage(error);
+ 			}
++			// Native inventory packets open the client's item window; do not overwrite it with Buddy HTML.
++			if (PersonalCompanionInventoryUi.isNativeInventoryAction(args[0]))
++			{
++				return true;
++			}
+ 		}
+ 		else
+ 		{

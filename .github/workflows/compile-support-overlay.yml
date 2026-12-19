@@ -105,6 +105,12 @@ jobs:
               "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/${SOURCE_ROOT}/${SOURCE_FILE}" \
               -o "build/source/${SOURCE_ROOT}/${SOURCE_FILE}"
           done
+          mkdir -p build/source/handlers/chat/commands/voiced
+          curl --fail --silent --show-error --location \
+            "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/phantoms/core/dist/game/data/scripts/handlers/chat/commands/voiced/Buddy.java" \
+            -o build/source/handlers/chat/commands/voiced/Buddy.java
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0011-native-companion-inventory-window.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0011-native-companion-inventory-window.patch
           python3 - "build/source/${SOURCE_ROOT}/PhantomSupport.java" <<'PY'
           from pathlib import Path
           import sys
@@ -151,7 +157,7 @@ jobs:
           echo "Changes: support danger correction; Dreadnought Provoke/Howl/Shock Stomp and polearm AoE; bounded mage threat handoff; weapon-aware warrior rotations; learned self-buffs and safe combat toggles; personal class combos and force-charge setup." >> dist/BUILD-INFO.txt
           echo "Template-issued equipment now receives a persistent item_variables provenance marker keyed by item objectId and companion charId; no automatic deletion/replacement is enabled yet." >> dist/BUILD-INFO.txt
           echo "Personal companion inventory preservation: full inventory wipe removed from ordinary rebuild; starter gear is only issued when no right-hand weapon is equipped. In-game regression tests required." >> dist/BUILD-INFO.txt
-          echo "Personal companion inventory UI: owner-only .buddy screen; item-instance IDs are revalidated; equip/unequip uses Player.useEquippableItem; destructive actions and transfers are not exposed yet." >> dist/BUILD-INFO.txt
+          echo "Personal companion inventory UI: owner-only .buddy opens native High Five GMViewItemList using the companion Player inventory, delivered to the owner; custom HTML inventory removed." >> dist/BUILD-INFO.txt
           echo "Personal companion ground loot: existing DropProtection, GeoEngine, ignored-item and native doPickupItem checks reused; FOLLOW/ASSIST/HUNT/LEAD may approach within existing pickup range; STAY does not leave its hold position to loot." >> dist/BUILD-INFO.txt
 
       - name: Compile companion tactical integration against uploaded server JAR
@@ -180,7 +186,8 @@ jobs:
             "${SOURCE_ROOT}/PhantomHunterOutfit.java" \
             "${SOURCE_ROOT}/PhantomOutfit.java" \
             "${SOURCE_ROOT}/PersonalBattleCatalog.java" \
-            "${SOURCE_ROOT}/PhantomUi.java"
+            "${SOURCE_ROOT}/PhantomUi.java" \\
+            build/source/handlers/chat/commands/voiced/Buddy.java
           cp brains/highfive/src/main/resources/highfive-class-skill-trees.tsv build/classes/
           find build/classes -type f -name '*.class' -print | sort
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.class
@@ -193,7 +200,8 @@ jobs:
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalCompanionInventoryUi.class
           jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
             -C build/classes org/l2jmobius/gameserver/managers/phantom \
-            -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
+            -C build/classes org/l2jmobius/gameserver/ai/companions/brains \\
+            -C build/classes handlers/chat/commands/voiced/Buddy.class \\
             -C build/classes highfive-class-skill-trees.tsv
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
           for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit; do
