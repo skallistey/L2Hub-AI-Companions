@@ -141,7 +141,7 @@ public final class PersonalCompanionInventoryUi
             html.append("<tr><td><font color=808080>Показано ").append(shown).append(" из ").append(total).append(" предметов.</font></td></tr>");
         }
         html.append("</table><br><table width=280><tr><td>")
-            .append(String.format(BUTTON, "Назад", "invback", "0"))
+            .append(String.format(BUTTON, "Назад", bypass, "invback", "0"))
             .append("</td></tr></table>");
         return html.toString();
     }
@@ -158,7 +158,7 @@ public final class PersonalCompanionInventoryUi
         html.append("</td><td>");
         if (item.isEquipable())
         {
-            html.append(String.format(BUTTON, equipped ? "Снять" : "Надеть", "invtoggle", Integer.toString(item.getObjectId())));
+            html.append(String.format(BUTTON, equipped ? "Снять" : "Надеть", bypass, "invtoggle", Integer.toString(item.getObjectId())));
         }
         html.append("</td></tr>");
     }
