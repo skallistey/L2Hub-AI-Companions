@@ -235,3 +235,16 @@ Workflow обновлён: он получает `PhantomOutfit.java`, прим�
 **Ограничение первого внедрения:** шаблонная экипировка пока не ведётся по objectId. Это намеренно консервативный шаг: не удаляем пользовательские предметы и не пытаемся угадать, какие старые вещи были выданы шаблоном. При смене класса/уровня прежний предмет в правой руке может остаться; полноценная управляемая замена комплекта — следующий отдельный шаг после проверки API предметов и успешной сборки.
 
 **Статус проверки:** патчи закоммичены в `main`; GitHub Actions build запущен, результат компиляции и JVM verification ещё требуется подтвердить. Ни один серверный runtime-тест не заявляется как пройденный.
+
+
+## 12. Persistent provenance marker — implementation step 2 (2026-12-19)
+
+- Added `PersonalGearRegistry` to the High Five overlay.
+- Every item newly created by `PhantomOutfit.dress()` receives a marker in the native `item_variables` table.
+- The marker is keyed by the item's unique `objectId` through Mobius `ItemVariables`, and stores the companion's character ID (`Player.getId()`).
+- Exposed checks to identify whether an exact item instance was issued to a given companion, plus an explicit marker-clear operation.
+- The marker is attached only after the inventory returns the newly created item instance; it is not based on item ID, item name, or equipment slot.
+- The feature does not remove, replace, transfer, or otherwise mutate existing items. It does not touch loot, trades, enchantment, augmentation, elemental attributes, or existing inventory contents.
+- The exact API audit now checks the actual CT 2.6 High Five packages: `entity.item.instance.Item`, `entity.itemcontainer.*`, `entity.actor.Player`, `mechanics.variables.ItemVariables`, and `commons.database.DatabaseFactory`.
+- Automatic gear replacement remains disabled until transfer semantics and item modification state are fully guarded. This is intentional: a provenance marker alone is not sufficient permission to destroy an item.
+- Required runtime verification: summon/despawn/restart preserves marker; two identical item IDs remain distinguishable by objectId; traded or dropped marked items are never removed by this step; marker does not change enchant/augmentation/elemental data.
