@@ -100,7 +100,7 @@ jobs:
           SOURCE_COMMIT="5a6b0900c44e0a4b4bbf2c84ce3e447f451474fe"
           SOURCE_ROOT="phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
           mkdir -p "build/source/${SOURCE_ROOT}" build/classes dist
-          for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java PhantomHunterOutfit.java PhantomOutfit.java PersonalBattleCatalog.java; do
+          for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java PhantomHunterOutfit.java PhantomOutfit.java PersonalBattleCatalog.java PhantomUi.java; do
             curl --fail --silent --show-error --location \
               "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/${SOURCE_ROOT}/${SOURCE_FILE}" \
               -o "build/source/${SOURCE_ROOT}/${SOURCE_FILE}"
@@ -134,6 +134,8 @@ jobs:
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0008-personal-companion-loot-pickup.patch
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0009-mark-template-issued-gear.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0009-mark-template-issued-gear.patch
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0010-personal-companion-inventory-ui.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0010-personal-companion-inventory-ui.patch
           python3 integration/ct26_highfive/apply_role_aware_combat.py --source-root "build/source/${SOURCE_ROOT}"
           mkdir -p build/source/data dist/game/data
           curl --fail --silent --show-error --location \
@@ -149,6 +151,7 @@ jobs:
           echo "Changes: support danger correction; Dreadnought Provoke/Howl/Shock Stomp and polearm AoE; bounded mage threat handoff; weapon-aware warrior rotations; learned self-buffs and safe combat toggles; personal class combos and force-charge setup." >> dist/BUILD-INFO.txt
           echo "Template-issued equipment now receives a persistent item_variables provenance marker keyed by item objectId and companion charId; no automatic deletion/replacement is enabled yet." >> dist/BUILD-INFO.txt
           echo "Personal companion inventory preservation: full inventory wipe removed from ordinary rebuild; starter gear is only issued when no right-hand weapon is equipped. In-game regression tests required." >> dist/BUILD-INFO.txt
+          echo "Personal companion inventory UI: owner-only .buddy screen; item-instance IDs are revalidated; equip/unequip uses Player.useEquippableItem; destructive actions and transfers are not exposed yet." >> dist/BUILD-INFO.txt
           echo "Personal companion ground loot: existing DropProtection, GeoEngine, ignored-item and native doPickupItem checks reused; FOLLOW/ASSIST/HUNT/LEAD may approach within existing pickup range; STAY does not leave its hold position to loot." >> dist/BUILD-INFO.txt
 
       - name: Compile companion tactical integration against uploaded server JAR
@@ -169,13 +172,15 @@ jobs:
             integration/ct26_highfive/native/HighFiveNativeSkillAdapter.java \
             integration/ct26_highfive/native/HighFiveAutoUseHook.java \
             integration/ct26_highfive/native/PersonalGearRegistry.java \
+            integration/ct26_highfive/native/PersonalCompanionInventoryUi.java \
             "${SOURCE_ROOT}/PhantomSupport.java" \
             "${SOURCE_ROOT}/PhantomTactics.java" \
             "${SOURCE_ROOT}/PhantomCompanionManager.java" \
             "${SOURCE_ROOT}/PhantomClassCombos.java" \
             "${SOURCE_ROOT}/PhantomHunterOutfit.java" \
             "${SOURCE_ROOT}/PhantomOutfit.java" \
-            "${SOURCE_ROOT}/PersonalBattleCatalog.java"
+            "${SOURCE_ROOT}/PersonalBattleCatalog.java" \
+            "${SOURCE_ROOT}/PhantomUi.java"
           cp brains/highfive/src/main/resources/highfive-class-skill-trees.tsv build/classes/
           find build/classes -type f -name '*.class' -print | sort
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.class
@@ -184,6 +189,8 @@ jobs:
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomClassCombos.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomHunterOutfit.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalBattleCatalog.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomUi.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalCompanionInventoryUi.class
           jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
             -C build/classes org/l2jmobius/gameserver/managers/phantom \
             -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
