@@ -119,8 +119,8 @@ def schedule_self_update(new_exe: Path, current_exe: Path, pid: int) -> None:
     """Start a copy of this EXE as a helper; no PowerShell or script files are used."""
     if os.name != "nt":
         raise RuntimeError("Автоматическая замена EXE поддерживается только в Windows.")
-    helper = current_exe.parent / "L2Hub-AI-Companions-update-helper.exe"
-    backup = current_exe.with_suffix(".previous.exe")
+    helper = current_exe.parent / f"L2Hub-AI-Companions-update-helper-{pid}.exe"
+    backup = current_exe.with_name(f"{current_exe.stem}.previous-{pid}.exe")
     marker = current_exe.parent / "update-success.marker"
     marker.unlink(missing_ok=True)
     import shutil
@@ -193,6 +193,7 @@ def apply_update_helper(args: list[str]) -> int:
         for _ in range(40):
             if marker.exists():
                 backup.unlink(missing_ok=True)
+                current.with_suffix(".previous.exe").unlink(missing_ok=True)
                 return 0
             if launched.poll() is not None:
                 raise RuntimeError("Новая версия завершилась до подтверждения запуска.")
