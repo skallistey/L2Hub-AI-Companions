@@ -51,6 +51,12 @@ jobs:
           grep -F "victimOf(org.l2jmobius.gameserver.entity.actor.instance.Monster)" build-phantom-api.txt
           echo "GameServer.jar and required companion API verified."
 
+      - name: Audit exact item and inventory persistence API
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 integration/ct26_highfive/audit_inventory_api.py
+
       - name: Locate the native AutoUse pre-cast decision point
         shell: bash
         run: |
@@ -324,6 +330,7 @@ jobs:
             dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
             dist/GameServer-patched-experimental.jar
             dist/BUILD-INFO.txt
+            dist/INVENTORY-API-AUDIT.txt
             dist/COMPILED-*-API.txt
             dist/L2Hub-AI-Companions-HighFive-*.zip
           if-no-files-found: error
