@@ -8,6 +8,7 @@ on:
       - "integration/ct26_highfive/patches/**"
       - "integration/ct26_highfive/apply_role_aware_combat.py"
       - "integration/ct26_highfive/expand_personal_companion_roster.py"
+      - "integration/ct26_highfive/audit_inventory_api.py"
       - "integration/ct26_highfive/native/**"
       - "brains/highfive/src/main/java/**"
       - "brains/highfive/src/main/resources/**"
