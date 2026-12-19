@@ -69,7 +69,7 @@ public final class PersonalCompanionInventoryUi
         }
 
         final Item item = companion.player().getInventory().getItemByObjectId(objectId);
-        if ((item == null) || (item.getOwnerId() != companion.player().getObjectId()))
+        if ((item == null) || (item.getOwnerId() != companion.player().getId()))
         {
             return "Предмет уже перемещён или больше не принадлежит напарнику.";
         }
