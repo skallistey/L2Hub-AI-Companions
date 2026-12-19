@@ -23,7 +23,7 @@ from install_jars import InstallError, install, rollback, resolve_server, STATE_
 
 PRODUCT = "L2Hub AI Companions"
 REPOSITORY = "skallistey/L2Hub-AI-Companions"
-APP_VERSION = "1.0.2-alpha"
+APP_VERSION = "1.0.2.1"
 LATEST_MANIFEST_URL = (
     "https://github.com/skallistey/L2Hub-AI-Companions/releases/download/latest/latest.json"
 )
@@ -79,7 +79,7 @@ def fetch_manifest(url: str = LATEST_MANIFEST_URL) -> dict:
     return validate_manifest(json.loads(raw.decode("utf-8-sig")))
 
 
-def download_verified(url: str, expected_sha256: str, destination: Path) -> Path:
+def download_verified(url: str, expected_sha256: str, destination: Path, progress=None) -> Path:
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme != "https" or not parsed.hostname:
         raise ValueError("Скачивание разрешено только по HTTPS.")
@@ -92,6 +92,9 @@ def download_verified(url: str, expected_sha256: str, destination: Path) -> Path
     total = 0
     try:
         with urllib.request.urlopen(request, timeout=60) as response, temp.open("wb") as out:
+            expected_size = int(response.headers.get("Content-Length", "0") or 0)
+            if progress:
+                progress(0, expected_size)
             while True:
                 chunk = response.read(1024 * 1024)
                 if not chunk:
@@ -101,6 +104,8 @@ def download_verified(url: str, expected_sha256: str, destination: Path) -> Path
                     raise ValueError("Размер обновления превышает допустимый лимит.")
                 sha.update(chunk)
                 out.write(chunk)
+                if progress:
+                    progress(total, expected_size)
         if sha.hexdigest().lower() != expected_sha256.lower():
             raise ValueError("SHA-256 скачанного файла не совпадает. Установка отменена.")
         os.replace(temp, destination)
@@ -111,63 +116,118 @@ def download_verified(url: str, expected_sha256: str, destination: Path) -> Path
 
 
 def schedule_self_update(new_exe: Path, current_exe: Path, pid: int) -> None:
-    """Replace a running Windows EXE, verify relaunch, then remove temporary files."""
+    """Start a copy of this EXE as a helper; no PowerShell or script files are used."""
     if os.name != "nt":
-        raise RuntimeError("Автоматическая замена EXE сейчас поддерживается в Windows-сборке.")
-
-    def ps_quote(value: str) -> str:
-        return "'" + value.replace("'", "''") + "'"
-
+        raise RuntimeError("Автоматическая замена EXE поддерживается только в Windows.")
+    helper = current_exe.parent / "L2Hub-AI-Companions-update-helper.exe"
     backup = current_exe.with_suffix(".previous.exe")
-    script = current_exe.parent / "apply-program-update.ps1"
-    body = f"""$ErrorActionPreference = 'Stop'
-$pidToWait = {int(pid)}
-$current = {ps_quote(str(current_exe))}
-$newFile = {ps_quote(str(new_exe))}
-$backup = {ps_quote(str(backup))}
-$scriptFile = $PSCommandPath
-$log = Join-Path (Split-Path $current) 'updater.log'
-try {{
-  while (Get-Process -Id $pidToWait -ErrorAction SilentlyContinue) {{ Start-Sleep -Milliseconds 400 }}
-  if (Test-Path $backup) {{ Remove-Item -LiteralPath $backup -Force }}
-  Move-Item -LiteralPath $current -Destination $backup -Force
-  try {{
-    Move-Item -LiteralPath $newFile -Destination $current -Force
-  }} catch {{
-    Move-Item -LiteralPath $backup -Destination $current -Force
-    throw
-  }}
-
-  # Keep the old EXE until the replacement has actually stayed running.
-  $started = Start-Process -FilePath $current -PassThru
-  Start-Sleep -Seconds 3
-  if (!(Get-Process -Id $started.Id -ErrorAction SilentlyContinue)) {{
-    throw 'The updated updater exited immediately after launch.'
-  }}
-
-  # The new program is running: these files are no longer needed.
-  Remove-Item -LiteralPath $backup -Force -ErrorAction SilentlyContinue
-  if (Test-Path $newFile) {{ Remove-Item -LiteralPath $newFile -Force -ErrorAction SilentlyContinue }}
-  Remove-Item -LiteralPath $scriptFile -Force -ErrorAction SilentlyContinue
-}} catch {{
-  Add-Content -LiteralPath $log -Value ("Self-update failed: " + $_)
-  # If the replacement failed, restore the previous executable.
-  if (Test-Path $backup) {{
-    if (Test-Path $current) {{ Remove-Item -LiteralPath $current -Force -ErrorAction SilentlyContinue }}
-    Move-Item -LiteralPath $backup -Destination $current -Force
-    Start-Process -FilePath $current
-  }}
-  exit 1
-}}
-"""
-    script.write_text(body, encoding="utf-8")
+    marker = current_exe.parent / "update-success.marker"
+    marker.unlink(missing_ok=True)
+    import shutil
+    shutil.copy2(current_exe, helper)
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
-    subprocess.Popen(
-        ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
-        cwd=str(current_exe.parent), creationflags=flags,
-        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        close_fds=True,
-    )
+    try:
+        subprocess.Popen(
+            [str(helper), "--apply-update", str(current_exe), str(new_exe),
+             str(backup), str(pid), str(marker), str(helper)],
+            cwd=str(current_exe.parent), creationflags=flags,
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, close_fds=True,
+        )
+    except Exception:
+        helper.unlink(missing_ok=True)
+        raise
+
+
+def apply_update_helper(args: list[str]) -> int:
+    """Wait for the GUI to exit, swap EXEs, and roll back unless the new GUI confirms startup."""
+    if os.name != "nt" or len(args) != 6:
+        return 2
+    current, new_file, backup = map(Path, args[:3])
+    try:
+        pid = int(args[3])
+    except ValueError:
+        return 2
+    marker, helper = Path(args[4]), Path(args[5])
+    log = current.parent / "updater.log"
+
+    def write_log(message: str) -> None:
+        try:
+            with log.open("a", encoding="utf-8") as stream:
+                stream.write(message + "\\n")
+        except OSError:
+            pass
+
+    import ctypes
+    PROCESS_SYNCHRONIZE = 0x00100000
+    WAIT_TIMEOUT = 0x00000102
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.OpenProcess.restype = ctypes.c_void_p
+    kernel32.OpenProcess.argtypes = [ctypes.c_ulong, ctypes.c_int, ctypes.c_ulong]
+    kernel32.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+    kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+    handle = kernel32.OpenProcess(PROCESS_SYNCHRONIZE, False, pid)
+    if handle:
+        try:
+            if kernel32.WaitForSingleObject(handle, 30000) == WAIT_TIMEOUT:
+                write_log("Updater process did not close within 30 seconds.")
+                return 3
+        finally:
+            kernel32.CloseHandle(handle)
+
+    launched = None
+    try:
+        backup.unlink(missing_ok=True)
+        os.replace(current, backup)
+        try:
+            os.replace(new_file, current)
+        except Exception:
+            os.replace(backup, current)
+            raise
+        launched = subprocess.Popen(
+            [str(current), f"--update-success-marker={marker}",
+             f"--update-helper={helper}"],
+            cwd=str(current.parent)
+        )
+        import time
+        for _ in range(40):
+            if marker.exists():
+                backup.unlink(missing_ok=True)
+                return 0
+            if launched.poll() is not None:
+                raise RuntimeError("Новая версия завершилась до подтверждения запуска.")
+            time.sleep(0.5)
+        raise RuntimeError("Новая версия не подтвердила успешный запуск за 20 секунд.")
+    except Exception as exc:
+        write_log(f"Self-update failed: {exc}")
+        try:
+            if launched is not None and launched.poll() is None:
+                launched.terminate()
+                launched.wait(timeout=5)
+        except Exception:
+            pass
+        try:
+            if backup.exists():
+                current.unlink(missing_ok=True)
+                os.replace(backup, current)
+                subprocess.Popen([str(current)], cwd=str(current.parent))
+        except Exception as rollback_error:
+            write_log(f"Self-update rollback failed: {rollback_error}")
+        return 1
+    finally:
+        marker.unlink(missing_ok=True)
+
+
+def cleanup_update_helper(helper: Path) -> None:
+    """Delete the helper after its process has exited."""
+    def attempt(remaining: int = 20) -> None:
+        try:
+            helper.unlink(missing_ok=True)
+        except OSError:
+            if remaining > 0 and tk and tk._default_root:
+                tk._default_root.after(500, lambda: attempt(remaining - 1))
+    if tk and tk._default_root:
+        tk._default_root.after(1000, attempt)
 
 class UpdaterWindow:
     def __init__(self, root):
@@ -178,6 +238,7 @@ class UpdaterWindow:
         self.settings = self._load_settings()
         self.manifest: dict | None = None
         self.busy = False
+        self.progress_window = None
 
         root.title("L2Hub AI Companions")
         root.geometry("650x390")
@@ -294,22 +355,67 @@ class UpdaterWindow:
         finally:
             self.busy = False
 
+    def show_update_progress(self, latest: str):
+        win = tk.Toplevel(self.root)
+        win.title("Обновление L2Hub AI Companions")
+        win.geometry("440x150")
+        win.resizable(False, False)
+        win.transient(self.root)
+        win.grab_set()
+        label = tk.StringVar(value=f"Подготовка обновления до {latest}…")
+        ttk.Label(win, textvariable=label, wraplength=400).pack(
+            fill="x", padx=18, pady=(18, 10)
+        )
+        bar = ttk.Progressbar(win, mode="determinate", maximum=100)
+        bar.pack(fill="x", padx=18, pady=6)
+        percent = tk.StringVar(value="Ожидание загрузки…")
+        ttk.Label(win, textvariable=percent).pack(anchor="e", padx=18)
+        win.protocol("WM_DELETE_WINDOW", lambda: None)
+        self.progress_window = (win, label, bar, percent)
+        self.root.update_idletasks()
+        return self.progress_window
+
     def install_app_update(self) -> None:
         current = Path(sys.executable).resolve() if getattr(sys, "frozen", False) else None
         if current is None:
             messagebox.showinfo("Обновление программы", "Автозамена доступна в собранной Windows EXE-версии.")
             return
-        self.set_status("Скачиваю новую версию программы…")
+        latest = self.manifest["app_version"]
+        win, label, bar, percent = self.show_update_progress(latest)
+        self.set_status(f"Обновляю программу до {latest}…")
         target = self.download_dir / (APP_EXE_NAME + ".new")
-        download_verified(self.manifest["app_url"], self.manifest["app_sha256"], target)
-        if target.stat().st_size < 100_000:
-            raise ValueError("Скачанный EXE слишком мал и не похож на программу.")
-        staged = current.parent / (APP_EXE_NAME + ".new")
-        if target.resolve() != staged.resolve():
-            os.replace(target, staged)
-        schedule_self_update(staged, current, os.getpid())
-        self.set_status("Обновление скачано. Программа сейчас перезапустится…")
-        self.root.after(300, self.root.destroy)
+
+        def progress(done: int, total: int) -> None:
+            if total > 0:
+                value = min(100, done * 100 / total)
+                bar.configure(value=value)
+                percent.set(f"{done / 1024 / 1024:.1f} / {total / 1024 / 1024:.1f} МБ ({value:.0f}%)")
+            else:
+                percent.set(f"Загружено {done / 1024 / 1024:.1f} МБ")
+            label.set("Скачиваю обновление и проверяю SHA-256…")
+            win.update_idletasks()
+
+        try:
+            download_verified(
+                self.manifest["app_url"], self.manifest["app_sha256"],
+                target, progress=progress
+            )
+            if target.stat().st_size < 100_000:
+                raise ValueError("Скачанный EXE слишком мал и не похож на программу.")
+            staged = current.parent / (APP_EXE_NAME + ".new")
+            if target.resolve() != staged.resolve():
+                os.replace(target, staged)
+            label.set("Файл проверен. Перезапускаю программу…")
+            percent.set("Подготовка безопасной замены EXE")
+            win.update_idletasks()
+            schedule_self_update(staged, current, os.getpid())
+            self.set_status("Обновление подготовлено. Программа перезапустится автоматически…")
+            self.root.after(300, self.root.destroy)
+        except Exception:
+            win.grab_release()
+            win.destroy()
+            self.progress_window = None
+            raise
 
     def check_component_version(self) -> None:
         home_text = self.home_var.get().strip()
@@ -396,10 +502,20 @@ class UpdaterWindow:
 
 
 def main() -> int:
+    helper_args = next((i for i, value in enumerate(sys.argv) if value == "--apply-update"), None)
+    if helper_args is not None:
+        return apply_update_helper(sys.argv[helper_args + 1:])
     if tk is None:
         raise RuntimeError("Для графического интерфейса требуется Python/Tk или готовая Windows EXE-сборка.")
+    marker_arg = next((v.split("=", 1)[1] for v in sys.argv if v.startswith("--update-success-marker=")), None)
+    helper_arg = next((v.split("=", 1)[1] for v in sys.argv if v.startswith("--update-helper=")), None)
     root = tk.Tk()
     UpdaterWindow(root)
+    if marker_arg:
+        marker = Path(marker_arg)
+        root.after(5000, lambda: marker.write_text("ok", encoding="ascii"))
+    if helper_arg:
+        cleanup_update_helper(Path(helper_arg))
     root.mainloop()
     return 0
 
