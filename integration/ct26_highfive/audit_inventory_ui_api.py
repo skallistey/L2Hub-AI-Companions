@@ -54,10 +54,12 @@ for name in (
     "org.l2jmobius.gameserver.network.clientpackets.RequestUnEquipItem",
 ):
     result = subprocess.run(
-        ["javap", "-classpath", "libs/*", "-p", "-c", name],
+        ["javap", "-classpath", "libs/GameServer.jar", "-p", "-c", name],
         text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
     )
-    lines += ["", "=" * 88, name + " BYTECODE", "=" * 88, result.stdout.rstrip()]
+    lines += ["", "=" * 88, name + " BYTECODE", "=" * 88, f"javap exit code: {result.returncode}", result.stdout.rstrip()]
+    if result.returncode != 0 or not result.stdout.strip():
+        raise SystemExit(f"Could not inspect native packet bytecode for {name}: {result.stdout}")
     print("\\n".join(["", "=" * 88, name + " BYTECODE", "=" * 88, result.stdout.rstrip()]))
 OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
 print("Updated bytecode details:")
