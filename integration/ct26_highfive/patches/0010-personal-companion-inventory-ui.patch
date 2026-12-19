@@ -1,6 +1,6 @@
 --- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomUi.java
 +++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomUi.java
-@@ -57,6 +57,14 @@
+@@ -57,5 +57,13 @@
  	public static String handle(Player player, String action, String key)
  	{
 +		if ("inventory".equalsIgnoreCase(action))
@@ -26,7 +26,7 @@
  		if (PersonalSavedParty.open(player))
  		{
  			return PersonalSavedParty.board(player, bypass);
-@@ -276,6 +289,12 @@
+@@ -276,5 +289,13 @@
  		}
  		sb.append("</tr>");
  
