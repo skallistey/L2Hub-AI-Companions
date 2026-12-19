@@ -26,7 +26,7 @@
  		if (PersonalSavedParty.open(player))
  		{
  			return PersonalSavedParty.board(player, bypass);
-@@ -276,6 +289,14 @@
+@@ -276,6 +289,13 @@
  		}
  		sb.append("</tr>");
  
