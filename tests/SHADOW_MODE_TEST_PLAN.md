@@ -106,3 +106,14 @@ Every scenario must match the expected role behavior. Any unexpected Provoke, ma
 - [ ] No extra world scan is added to the 200 ms cast pacing loop.
 
 **Important:** these are required live-server checks, not claims that the runtime scenarios have already passed. The first patch intentionally preserves existing equipment instead of trying to identify and replace legacy template-issued item instances.
+
+
+## Persistent provenance for template-issued companion gear
+
+- [ ] Newly issued template weapon/armor receives a marker stored by item objectId.
+- [ ] Marker resolves to the issuing companion character ID, not the player's runtime objectId.
+- [ ] Two copies of the same itemId retain independent markers and objectIds.
+- [ ] Marker survives companion despawn/spawn and server restart.
+- [ ] Existing loot and manually transferred gear receive no template marker.
+- [ ] Enchant, augmentation, elemental attributes, count, and ownership remain unchanged.
+- [ ] No automatic item deletion/replacement occurs in this implementation step.
