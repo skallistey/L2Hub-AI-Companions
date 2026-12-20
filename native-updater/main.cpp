@@ -26,7 +26,7 @@
 #pragma comment(lib, "shlwapi.lib")
 
 namespace fs = std::filesystem;
-static constexpr wchar_t APP_VERSION[] = L"1.1.0.6";
+static constexpr wchar_t APP_VERSION[] = L"1.1.0.7";
 static constexpr wchar_t PRODUCT[] = L"L2Hub AI Companions";
 static constexpr wchar_t REPO[] = L"skallistey/L2Hub-AI-Companions";
 static constexpr wchar_t MANIFEST_URL[] = L"https://github.com/skallistey/L2Hub-AI-Companions/releases/download/latest/latest.json";
@@ -143,21 +143,54 @@ static bool httpGet(const std::wstring& url, std::vector<unsigned char>& bytes, 
     return ok;
 }
 static std::wstring sha256(const fs::path& file) {
-    std::ifstream in(file,std::ios::binary); if(!in) return {};
-    BCRYPT_ALG_HANDLE alg{}; BCRYPT_HASH_HANDLE hash{};
+    // Keep the read buffer on the heap. A 1 MiB local array can exhaust
+    // the default Windows thread stack before BCrypt starts hashing.
+    std::ifstream in(file,std::ios::binary);
+    if(!in) { logLine(L"SHA256 cannot open: "+file.wstring()); return {}; }
+
+    BCRYPT_ALG_HANDLE alg{};
+    BCRYPT_HASH_HANDLE hash{};
     DWORD objLen=0, got=0, hashLen=0;
-    if(BCryptOpenAlgorithmProvider(&alg,BCRYPT_SHA256_ALGORITHM,nullptr,0)<0) return {};
-    BCryptGetProperty(alg,BCRYPT_OBJECT_LENGTH,(PUCHAR)&objLen,sizeof(objLen),&got,0);
-    BCryptGetProperty(alg,BCRYPT_HASH_LENGTH,(PUCHAR)&hashLen,sizeof(hashLen),&got,0);
+    NTSTATUS status=BCryptOpenAlgorithmProvider(&alg,BCRYPT_SHA256_ALGORITHM,nullptr,0);
+    if(status<0) { logLine(L"SHA256 BCryptOpenAlgorithmProvider failed: "+std::to_wstring((unsigned long)status)); return {}; }
+
+    status=BCryptGetProperty(alg,BCRYPT_OBJECT_LENGTH,(PUCHAR)&objLen,sizeof(objLen),&got,0);
+    if(status>=0) status=BCryptGetProperty(alg,BCRYPT_HASH_LENGTH,(PUCHAR)&hashLen,sizeof(hashLen),&got,0);
+    if(status<0 || objLen==0 || hashLen!=32) {
+        logLine(L"SHA256 BCryptGetProperty failed: "+std::to_wstring((unsigned long)status));
+        BCryptCloseAlgorithmProvider(alg,0);
+        return {};
+    }
+
     std::vector<UCHAR> obj(objLen), digest(hashLen);
-    if(BCryptCreateHash(alg,&hash,obj.data(),objLen,nullptr,0,0)<0) {BCryptCloseAlgorithmProvider(alg,0);return {};}
-    char buf[1024*1024];
-    while(in) {in.read(buf,sizeof(buf)); auto n=(ULONG)in.gcount(); if(n && BCryptHashData(hash,(PUCHAR)buf,n,0)<0) break;}
-    bool good=in.eof() && BCryptFinishHash(hash,digest.data(),hashLen,0)>=0;
-    BCryptDestroyHash(hash); BCryptCloseAlgorithmProvider(alg,0);
-    if(!good) return {};
-    std::wstringstream out; out<<std::hex<<std::setfill(L'0');
-    for(auto c:digest) out<<std::setw(2)<<(unsigned)c;
+    status=BCryptCreateHash(alg,&hash,obj.data(),objLen,nullptr,0,0);
+    if(status<0) {
+        logLine(L"SHA256 BCryptCreateHash failed: "+std::to_wstring((unsigned long)status));
+        BCryptCloseAlgorithmProvider(alg,0);
+        return {};
+    }
+
+    std::vector<UCHAR> buffer(64*1024);
+    bool readOk=true;
+    while(in) {
+        in.read(reinterpret_cast<char*>(buffer.data()),static_cast<std::streamsize>(buffer.size()));
+        const std::streamsize count=in.gcount();
+        if(count>0) {
+            status=BCryptHashData(hash,buffer.data(),static_cast<ULONG>(count),0);
+            if(status<0) { readOk=false; break; }
+        }
+    }
+    const bool good=readOk && in.eof() && BCryptFinishHash(hash,digest.data(),hashLen,0)>=0;
+    BCryptDestroyHash(hash);
+    BCryptCloseAlgorithmProvider(alg,0);
+    if(!good) {
+        logLine(L"SHA256 hashing failed: "+file.filename().wstring());
+        return {};
+    }
+
+    std::wstringstream out;
+    out<<std::hex<<std::setfill(L'0');
+    for(const auto byte:digest) out<<std::setw(2)<<(unsigned)byte;
     return out.str();
 }
 static bool download(const std::wstring& url,const std::wstring& expected,const fs::path& dest) {
