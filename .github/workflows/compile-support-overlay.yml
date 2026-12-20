@@ -296,11 +296,13 @@ jobs:
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomUi.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalCompanionInventoryUi.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalArmorSetManager.class
+          test -s build/classes/highfive-armor-set-preferences.tsv
           jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
             -C build/classes org/l2jmobius/gameserver/managers/phantom \
             -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
             -C build/classes handlers/chat/commands/voiced/Buddy.class \
             -C build/classes highfive-class-skill-trees.tsv
+            -C build/classes highfive-armor-set-preferences.tsv
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
           for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit PhantomPartyRules; do
             javap -classpath "dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar:libs/GameServer.jar" \
@@ -312,6 +314,7 @@ jobs:
             -C build/classes org/l2jmobius/gameserver/managers/phantom \
             -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
             -C build/classes highfive-class-skill-trees.tsv
+            -C build/classes highfive-armor-set-preferences.tsv
           curl --fail --silent --show-error --location --retry 6 --retry-all-errors --retry-delay 2 \
             --retry 8 --retry-all-errors --retry-delay 3 --retry-max-time 120 \
             "https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.11.1/asm-9.11.1.jar" \
