@@ -1,6 +1,7 @@
 #define UNICODE
 #define _UNICODE
 #define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
 #include <windows.h>
 #include <commctrl.h>
 #include <shlobj.h>
@@ -318,7 +319,7 @@ static bool checkManifest() {
             setStatus(L"Загружаю обновление программы…",L"Проверяю SHA-256 перед заменой.");
             if(!download(au,jsonString(g_manifest,L"app_sha256"),staged)||fs::file_size(staged)<100000){MessageBoxW(g_window,L"Загрузка или проверка EXE не удалась.",PRODUCT,MB_ICONERROR);return false;}
             fs::path current=g_base/APP_ASSET,helper=g_base/L"UpdaterSwap.exe",backup=g_base/L"Updater.previous.exe";
-            std::wstring cmd=L"/c ping 127.0.0.1 -n 3 >nul & move /y \\""+current.wstring()+L"\\" \\""+backup.wstring()+L"\\" >nul && move /y \\""+staged.wstring()+L"\\" \\""+current.wstring()+L"\\" >nul && start \\"\\" \\""+current.wstring()+L"\\" || move /y \\""+backup.wstring()+L"\\" \\""+current.wstring()+L"\\" >nul";
+            std::wstring cmd=L"/c ping 127.0.0.1 -n 3 >nul & move /y \""+current.wstring()+L"\" \""+backup.wstring()+L"\" >nul && move /y \""+staged.wstring()+L"\" \""+current.wstring()+L"\" >nul && start \"\" \""+current.wstring()+L"\" || move /y \""+backup.wstring()+L"\" \""+current.wstring()+L"\" >nul";
             // The helper command is a short-lived Windows built-in; it does not require PowerShell or Python.
             SHELLEXECUTEINFOW sei{sizeof(sei)};sei.fMask=SEE_MASK_NOCLOSEPROCESS;sei.lpVerb=L"open";sei.lpFile=L"cmd.exe";sei.lpParameters=cmd.c_str();sei.nShow=SW_HIDE;
             if(ShellExecuteExW(&sei)){PostQuitMessage(0);return true;}
