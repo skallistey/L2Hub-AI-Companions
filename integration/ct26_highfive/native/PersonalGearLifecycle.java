@@ -1,0 +1,154 @@
+package org.l2jmobius.gameserver.managers.phantom;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.l2jmobius.gameserver.data.xml.ItemData;
+import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.item.ItemTemplate;
+import org.l2jmobius.gameserver.entity.item.enums.BodyPart;
+import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
+import org.l2jmobius.gameserver.entity.item.instance.Item;
+import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
+
+/**
+ * Safe progression of personal companion template equipment.
+ * Only exact template-issued instances may be retired; acquired items remain in the bag.
+ */
+public final class PersonalGearLifecycle
+{
+    private PersonalGearLifecycle()
+    {
+    }
+
+    public static void applyTemplateGear(Player companion, PhantomTemplate.Gear gear)
+    {
+        if ((companion == null) || (gear == null))
+        {
+            return;
+        }
+
+        boolean changed = false;
+        for (int itemId : gear.items())
+        {
+            if (itemId <= 0)
+            {
+                continue;
+            }
+
+            final ItemTemplate candidateTemplate = ItemData.getInstance().getTemplate(itemId);
+            if (candidateTemplate == null)
+            {
+                continue;
+            }
+
+            final SlotChoice choice = chooseSlot(companion, candidateTemplate);
+            if ((choice == null) || ((choice.current() != null) && (choice.current().getId() == itemId)))
+            {
+                continue;
+            }
+
+            final Item candidate = companion.getInventory().addItem(ItemProcessType.REWARD, itemId, 1, companion, null);
+            if ((candidate == null) || !candidate.isEquipable())
+            {
+                continue;
+            }
+
+            PersonalGearRegistry.markTemplateIssued(candidate, companion);
+            if (choice.current() != null)
+            {
+                companion.getInventory().unEquipItemInSlot(choice.slot());
+            }
+            companion.getInventory().equipItem(candidate);
+
+            if (!candidate.isEquipped())
+            {
+                if (choice.current() != null)
+                {
+                    companion.getInventory().equipItem(choice.current());
+                }
+                companion.getInventory().destroyItem(ItemProcessType.DESTROY, candidate, companion, null);
+                PersonalGearRegistry.clearTemplateMarker(candidate);
+                continue;
+            }
+
+            changed = true;
+            final Item old = choice.current();
+            if ((old != null) && PersonalGearRegistry.isTemplateIssuedTo(old, companion))
+            {
+                PersonalGearRegistry.sellTemplateIssued(old, companion);
+            }
+            // Unmarked acquired/transferred items are deliberately retained in the inventory.
+        }
+
+        if (changed)
+        {
+            PhantomCompat.refreshOverloaded(companion);
+            PhantomCompat.refreshExpertisePenalty(companion);
+            companion.broadcastUserInfo();
+        }
+    }
+
+    private static SlotChoice chooseSlot(Player companion, ItemTemplate candidate)
+    {
+        final int[] slots = slotsFor(candidate.getBodyPart());
+        if (slots.length == 0)
+        {
+            return null;
+        }
+
+        Item weakest = null;
+        int weakestSlot = -1;
+        for (int slot : slots)
+        {
+            final Item worn = companion.getInventory().getPaperdollItem(slot);
+            if (worn == null)
+            {
+                return new SlotChoice(slot, null);
+            }
+            if ((weakest == null) || weaker(worn, weakest))
+            {
+                weakest = worn;
+                weakestSlot = slot;
+            }
+        }
+
+        return (weakest != null) && weaker(weakest, candidate) ? new SlotChoice(weakestSlot, weakest) : null;
+    }
+
+    private static int[] slotsFor(BodyPart part)
+    {
+        if (part == BodyPart.NECK)
+        {
+            return new int[] { Inventory.PAPERDOLL_NECK };
+        }
+        if ((part == BodyPart.R_EAR) || (part == BodyPart.L_EAR) || (part == BodyPart.LR_EAR))
+        {
+            return new int[] { Inventory.PAPERDOLL_LEAR, Inventory.PAPERDOLL_REAR };
+        }
+        if ((part == BodyPart.R_FINGER) || (part == BodyPart.L_FINGER) || (part == BodyPart.LR_FINGER))
+        {
+            return new int[] { Inventory.PAPERDOLL_LFINGER, Inventory.PAPERDOLL_RFINGER };
+        }
+        final int slot = BodyPart.getPaperdollIndex(part);
+        return slot < 0 ? new int[0] : new int[] { slot };
+    }
+
+    private static boolean weaker(Item left, Item right)
+    {
+        final int leftGrade = left.getTemplate().getCrystalType().getLevel();
+        final int rightGrade = right.getTemplate().getCrystalType().getLevel();
+        return (leftGrade < rightGrade) || ((leftGrade == rightGrade) && (left.getTemplate().getReferencePrice() < right.getTemplate().getReferencePrice()));
+    }
+
+    private static boolean weaker(Item worn, ItemTemplate candidate)
+    {
+        final int wornGrade = worn.getTemplate().getCrystalType().getLevel();
+        final int candidateGrade = candidate.getCrystalType().getLevel();
+        return (wornGrade < candidateGrade) || ((wornGrade == candidateGrade) && (worn.getTemplate().getReferencePrice() < candidate.getReferencePrice()));
+    }
+
+    private record SlotChoice(int slot, Item current)
+    {
+    }
+}
