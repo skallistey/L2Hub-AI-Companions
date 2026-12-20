@@ -62,8 +62,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           New-Item -ItemType Directory -Force -Path "dist/release" | Out-Null
-          gh release download latest --repo ${{ github.repository }} --pattern latest.json --dir dist/release
-          if (!(Test-Path "dist/release/latest.json")) { throw "Existing latest.json manifest was not downloaded" }
+          # The release can be updated by another workflow at the same time.
+          # Retry briefly instead of failing the EXE build on a transient asset race.
+          $manifestReady = $false
+          for ($attempt = 1; $attempt -le 10; $attempt++) {
+            Remove-Item "dist/release/latest.json" -Force -ErrorAction SilentlyContinue
+            gh release download latest --repo ${{ github.repository }} --pattern latest.json --dir dist/release
+            if ($LASTEXITCODE -eq 0 -and (Test-Path "dist/release/latest.json")) {
+              $manifestReady = $true
+              break
+            }
+            Start-Sleep -Seconds 3
+          }
+          if (!$manifestReady) { throw "Could not retrieve latest.json from the latest release after 10 attempts." }
           $hash = (Get-FileHash "L2Hub-AI-Companions.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
           $manifest = Get-Content "dist/release/latest.json" -Raw | ConvertFrom-Json
           $manifest.app_version = "1.1.0.5"
