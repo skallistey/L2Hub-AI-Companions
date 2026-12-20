@@ -18,6 +18,30 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Download official Lineage II Steam shortcut icon
+        shell: pwsh
+        run: |
+          $urls = @(
+            "https://steamcdn-a.akamaihd.net/steamcommunity/public/images/apps/373700/bb95e6543f509ddec329c27c9b5a93fa1877b460.ico",
+            "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/373700/bb95e6543f509ddec329c27c9b5a93fa1877b460.ico"
+          )
+          $icon = "native-updater/lineage2.ico"
+          $downloaded = $false
+          foreach ($url in $urls) {
+            try {
+              Invoke-WebRequest -Uri $url -OutFile $icon -TimeoutSec 30
+              $bytes = [System.IO.File]::ReadAllBytes((Resolve-Path $icon))
+              if ($bytes.Length -ge 6 -and $bytes[0] -eq 0 -and $bytes[1] -eq 0 -and $bytes[2] -eq 1 -and $bytes[3] -eq 0) {
+                $downloaded = $true
+                break
+              }
+              Remove-Item $icon -Force -ErrorAction SilentlyContinue
+            } catch {
+              Remove-Item $icon -Force -ErrorAction SilentlyContinue
+            }
+          }
+          if (!$downloaded) { throw "Could not download and validate the official Lineage II ICO from Steam CDN." }
+
       - name: Configure native C++ build
         run: cmake -S native-updater -B build/native-updater -A x64
 
@@ -42,7 +66,7 @@ jobs:
           if (!(Test-Path "dist/release/latest.json")) { throw "Existing latest.json manifest was not downloaded" }
           $hash = (Get-FileHash "L2Hub-AI-Companions.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
           $manifest = Get-Content "dist/release/latest.json" -Raw | ConvertFrom-Json
-          $manifest.app_version = "1.1.0"
+          $manifest.app_version = "1.1.0.1"
           $manifest.app_url = "https://github.com/${{ github.repository }}/releases/download/latest/L2Hub-AI-Companions.exe"
           $manifest.app_sha256 = $hash
           $manifest | ConvertTo-Json -Depth 10 | Set-Content "dist/release/latest.json" -Encoding utf8
