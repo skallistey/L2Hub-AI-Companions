@@ -244,5 +244,37 @@ class JarInstallerTests(unittest.TestCase):
         self.assertEqual((self.server / "libs/GameServer.jar").read_bytes(), original)
 
 
+    def test_community_board_memo_script_is_installed_and_rolled_back(self):
+        relative = "game/data/scripts/handlers/bypass/communityboard/MemoBoard.java"
+        target = self.server / relative
+        target.parent.mkdir(parents=True)
+        original = b"original MemoBoard handler"
+        replacement = b"personal companions MemoBoard handler"
+        target.write_bytes(original)
+        package = self.home / "memo-board.zip"
+        manifest = {
+            "product": MOD.PROJECT,
+            "target": MOD.CHRONICLE,
+            "version": "memo-board-test",
+            "files": [{
+                "path": relative,
+                "size": len(replacement),
+                "sha256": hashlib.sha256(replacement).hexdigest(),
+                "expected_original_sha256": None,
+            }],
+        }
+        with zipfile.ZipFile(package, "w") as z:
+            z.writestr("manifest.json", json.dumps(manifest))
+            z.writestr(relative, replacement)
+
+        self.assertIn("Проверка пройдена", MOD.install(self.home, package))
+        self.assertEqual(target.read_bytes(), original)
+        MOD.install(self.home, package, confirm=True)
+        self.assertEqual(target.read_bytes(), replacement)
+        self.assertIn("Проверка отката", MOD.rollback(self.home))
+        MOD.rollback(self.home, confirm=True)
+        self.assertEqual(target.read_bytes(), original)
+
+
 if __name__ == "__main__":
     unittest.main()
