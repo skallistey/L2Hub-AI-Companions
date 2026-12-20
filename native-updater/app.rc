@@ -1,11 +1,27 @@
 #include <windows.h>
 #include "resource.h"
 
+IDD_ABOUT DIALOGEX 0, 0, 270, 190
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "О программе"
+FONT 9, "Segoe UI"
+BEGIN
+    ICON IDI_APP, IDC_ABOUT_ICON, 122, 10, 26, 26
+    LTEXT "L2Hub AI Companions Updater", IDC_ABOUT_TITLE, 20, 43, 230, 16, SS_CENTER
+    LTEXT "Автор: skallistey", IDC_ABOUT_AUTHOR, 20, 64, 230, 12, SS_CENTER
+    LTEXT "github.com/skallistey/L2Hub-AI-Companions", IDC_ABOUT_REPO, 12, 82, 246, 14, SS_CENTER | SS_NOTIFY
+    LTEXT "Версия 1.1.0.4", IDC_ABOUT_VERSION, 20, 102, 230, 14, SS_CENTER
+    LTEXT "Нажмите кнопку, чтобы проверить наличие новой версии.", IDC_ABOUT_STATUS, 12, 122, 246, 22, SS_CENTER
+    PUSHBUTTON "Проверить обновления", IDC_ABOUT_CHECK, 62, 151, 146, 22
+    PUSHBUTTON "Закрыть", IDC_ABOUT_CLOSE, 104, 175, 62, 12
+END
+
+
 IDI_APP ICON "lineage2.ico"
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 1,1,0,3
- PRODUCTVERSION 1,1,0,3
+ FILEVERSION 1,1,0,4
+ PRODUCTVERSION 1,1,0,4
  FILEFLAGSMASK 0x3fL
  FILEFLAGS 0
  FILEOS VOS_NT_WINDOWS32
@@ -18,7 +34,7 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "L2Hub AI Companions"
       VALUE "FileDescription", "L2Hub AI Companions Updater"
-      VALUE "FileVersion", "1.1.0.3"
+      VALUE "FileVersion", "1.1.0.4"
       VALUE "InternalName", "L2Hub-AI-Companions"
       VALUE "OriginalFilename", "L2Hub-AI-Companions.exe"
       VALUE "ProductName", "L2Hub AI Companions"
