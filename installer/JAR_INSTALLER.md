@@ -9,8 +9,11 @@ The updater downloads the current \`latest.json\` manifest from the GitHub \`lat
 - \`install_jars.py\` validates the ZIP manifest, product, chronicle, file allowlist, sizes, and SHA-256 values.
 - It resolves the existing L2Hub HOME through \`profiles/ct26_highfive.json\`; it never guesses a server folder.
 - It validates the previous install state, installed-file hashes, and backup hashes before an upgrade.
-- On upgrade it restores the original pre-addon files from the verified previous backup, then installs the new package and creates a fresh backup.
-- If the server files were manually changed or a backup is missing/corrupt, it stops without overwriting those files.
+- On upgrade it verifies the currently installed component against the previous install-state hashes, then replaces the component files in place. It does not require a clean L2Hub GameServer.jar and does not roll back before upgrading.
+- The first-install clean L2Hub backup is preserved across every component upgrade, so the manual rollback button still restores the original files.
+- A separate transaction snapshot protects the currently installed version if an upgrade fails part-way through.
+- If installed files were manually changed, or the preserved original backup is missing/corrupt, it stops without overwriting those files.
+- The native updater uses a small non-recursive JSON reader for the package/state manifests; it no longer uses std::regex while processing installer manifests.
 - Manual rollback remains a separate action in the updater UI.
 
 The allowed server payload is restricted to JAR files under \`libs/\`, \`game/GameServer.jar\`, and \`game/data/L2HubPhantoms.xml\`. The package currently replaces \`libs/GameServer.jar\` and \`game/data/L2HubPhantoms.xml\`.
