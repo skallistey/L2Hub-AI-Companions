@@ -1,6 +1,8 @@
 package org.l2jmobius.gameserver.managers.phantom;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 
 import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -11,8 +13,9 @@ import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
 
 /**
- * Safe progression of personal companion template equipment.
- * Only exact template-issued instances may be retired; acquired items remain in the bag.
+ * Safe progression of personal companion equipment.
+ * Armor is changed only as a complete High Five armor set. Only exact template-issued
+ * instances may be retired; acquired items remain in the bag.
  */
 public final class PersonalGearLifecycle
 {
@@ -41,21 +44,21 @@ public final class PersonalGearLifecycle
                 continue;
             }
 
+            // Stage every template armor piece in the native inventory first.
+            // The set manager will equip them only after all server-required pieces exist.
+            if (isArmorSetPiece(candidateTemplate))
+            {
+                ensureTemplateItem(companion, itemId);
+                continue;
+            }
+
             final SlotChoice choice = chooseSlot(companion, candidateTemplate);
             if ((choice == null) || ((choice.current() != null) && (choice.current().getId() == itemId)))
             {
                 continue;
             }
 
-            Item candidate = null;
-            for (Item existing : companion.getInventory().getItems())
-            {
-                if ((existing.getId() == itemId) && !existing.isEquipped())
-                {
-                    candidate = existing;
-                    break;
-                }
-            }
+            Item candidate = findUnEquipped(companion, itemId);
             final boolean created = candidate == null;
             if (created)
             {
@@ -103,6 +106,7 @@ public final class PersonalGearLifecycle
             // Unmarked acquired/transferred items are deliberately retained in the inventory.
         }
 
+        changed |= PersonalArmorSetManager.equipBestCompleteSet(companion, template) > 0;
         if (changed)
         {
             PhantomCompat.refreshExpertisePenalty(companion);
@@ -111,7 +115,7 @@ public final class PersonalGearLifecycle
         }
     }
 
-    /** Equips a better compatible loot item and sells only the replaced template-issued gear. */
+    /** Evaluate weapon/jewelry drops normally, but only change armor through a complete set. */
     public static int equipBetterLoot(Player companion)
     {
         if ((companion == null) || !companion.isOnline())
@@ -119,19 +123,82 @@ public final class PersonalGearLifecycle
             return 0;
         }
 
-        final int changed = PhantomHunterOutfit.equipBetterDrops(companion);
-        if (changed > 0)
+        final Set<Integer> previouslyEquippedTemplateItems = new HashSet<>();
+        for (Item item : companion.getInventory().getItems())
+        {
+            if (item.isEquipped() && PersonalGearRegistry.isTemplateIssuedTo(item, companion))
+            {
+                previouslyEquippedTemplateItems.add(item.getObjectId());
+            }
+        }
+
+        int changed = PhantomHunterOutfit.equipBetterDrops(companion, false);
+        final PhantomTemplate template = PhantomData.getInstance().getTemplate(companion.getName());
+        if ((template != null) && PersonalCompanions.personal(template))
+        {
+            changed += PersonalArmorSetManager.equipBestCompleteSet(companion, template);
+        }
+
+        // Retire only template-issued pieces that were actually worn before this evaluation.
+        // Incomplete future sets and other staged gear remain in the inventory.
+        if (!previouslyEquippedTemplateItems.isEmpty())
         {
             for (Item item : new ArrayList<>(companion.getInventory().getItems()))
             {
-                if (!item.isEquipped() && PersonalGearRegistry.isTemplateIssuedTo(item, companion))
+                if (previouslyEquippedTemplateItems.contains(item.getObjectId()) && !item.isEquipped() && PersonalGearRegistry.isTemplateIssuedTo(item, companion))
                 {
                     PersonalGearRegistry.sellTemplateIssued(item, companion);
                 }
             }
         }
+
         PersonalCompanionInventoryUi.refresh(companion);
         return changed;
+    }
+
+    private static void ensureTemplateItem(Player companion, int itemId)
+    {
+        for (Item existing : companion.getInventory().getItems())
+        {
+            if (existing.getId() == itemId)
+            {
+                return;
+            }
+        }
+
+        final Item created = companion.getInventory().addItem(ItemProcessType.REWARD, itemId, 1, companion, null);
+        if ((created != null) && created.isEquipable())
+        {
+            PersonalGearRegistry.markTemplateIssued(created, companion);
+        }
+        else if (created != null)
+        {
+            companion.getInventory().destroyItem(ItemProcessType.DESTROY, created, companion, null);
+        }
+    }
+
+    private static Item findUnEquipped(Player companion, int itemId)
+    {
+        for (Item existing : companion.getInventory().getItems())
+        {
+            if ((existing.getId() == itemId) && !existing.isEquipped())
+            {
+                return existing;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isArmorSetPiece(ItemTemplate template)
+    {
+        if (!template.isArmor() || (template.getBodyPart() == null))
+        {
+            return false;
+        }
+        final int slot = BodyPart.getPaperdollIndex(template.getBodyPart());
+        return (slot == Inventory.PAPERDOLL_CHEST) || (slot == Inventory.PAPERDOLL_LEGS) ||
+            (slot == Inventory.PAPERDOLL_HEAD) || (slot == Inventory.PAPERDOLL_GLOVES) ||
+            (slot == Inventory.PAPERDOLL_FEET);
     }
 
     private static SlotChoice chooseSlot(Player companion, ItemTemplate candidate)
