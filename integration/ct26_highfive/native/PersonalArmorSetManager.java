@@ -117,7 +117,12 @@ public final class PersonalArmorSetManager
                 }
             }
 
-            if ((best == null) || ((current != null) && (best.score() <= current.score())) || isAlreadyWearing(companion, best))
+            if ((best == null) || isAlreadyWearing(companion, best))
+            {
+                return 0;
+            }
+            final boolean completingWornSet = (wornChest != null) && (best.definition().chestId() == wornChest.getId());
+            if ((current != null) && !completingWornSet && (best.score() <= current.score()))
             {
                 return 0;
             }
