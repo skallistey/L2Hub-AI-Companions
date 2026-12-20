@@ -25,7 +25,7 @@
 #pragma comment(lib, "shlwapi.lib")
 
 namespace fs = std::filesystem;
-static constexpr wchar_t APP_VERSION[] = L"1.1.0.9";
+static constexpr wchar_t APP_VERSION[] = L"1.2.0";
 static constexpr wchar_t PRODUCT[] = L"L2Hub AI Companions";
 static constexpr wchar_t REPO[] = L"skallistey/L2Hub-AI-Companions";
 static constexpr wchar_t MANIFEST_URL[] = L"https://github.com/skallistey/L2Hub-AI-Companions/releases/download/latest/latest.json";
@@ -574,22 +574,76 @@ static bool processRunning(const wchar_t* image) {
     }
     CloseHandle(snapshot);return found;
 }
+static int applySelfUpdateHelper(const std::vector<std::wstring>& args) {
+    // args: --apply-update current staged backup pid marker helper
+    if(args.size()!=7) return 2;
+    const fs::path current=args[1], staged=args[2], backup=args[3], marker=args[5], helper=args[6];
+    DWORD pid=0; try { pid=(DWORD)std::stoul(args[4]); } catch(...) { return 2; }
+    HANDLE target=OpenProcess(SYNCHRONIZE,FALSE,pid);
+    if(target) {
+        DWORD wait=WaitForSingleObject(target,30000);
+        CloseHandle(target);
+        if(wait!=WAIT_OBJECT_0) return 3;
+    }
+    std::error_code ec;
+    fs::remove(marker,ec); ec.clear();
+    fs::remove(backup,ec); ec.clear();
+    if(!MoveFileExW(current.c_str(),backup.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)) return 4;
+    if(!MoveFileExW(staged.c_str(),current.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)) {
+        MoveFileExW(backup.c_str(),current.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
+        return 5;
+    }
+    std::wstring command=L"\""+current.wstring()+L"\" --update-success-marker=\""+marker.wstring()+L"\"";
+    STARTUPINFOW si{}; si.cb=sizeof(si); PROCESS_INFORMATION pi{};
+    std::vector<wchar_t> mutableCommand(command.begin(),command.end()); mutableCommand.push_back(0);
+    if(!CreateProcessW(current.c_str(),mutableCommand.data(),nullptr,nullptr,FALSE,0,current.parent_path().c_str(),nullptr,&si,&pi)) {
+        MoveFileExW(current.c_str(),staged.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
+        MoveFileExW(backup.c_str(),current.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
+        return 6;
+    }
+    CloseHandle(pi.hThread);
+    bool confirmed=false;
+    for(int i=0;i<40;++i) {
+        if(fs::exists(marker)) { confirmed=true; break; }
+        if(WaitForSingleObject(pi.hProcess,500)==WAIT_OBJECT_0) break;
+    }
+    CloseHandle(pi.hProcess);
+    if(confirmed) {
+        fs::remove(backup,ec);
+        MoveFileExW(helper.c_str(),nullptr,MOVEFILE_DELAY_UNTIL_REBOOT);
+        return 0;
+    }
+    logLine(L"Self-update startup confirmation failed; restoring previous executable.");
+    MoveFileExW(current.c_str(),staged.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
+    MoveFileExW(backup.c_str(),current.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
+    STARTUPINFOW oldSi{}; oldSi.cb=sizeof(oldSi); PROCESS_INFORMATION oldPi{};
+    std::wstring oldCommand=L"\""+current.wstring()+L"\"";
+    std::vector<wchar_t> oldMutable(oldCommand.begin(),oldCommand.end()); oldMutable.push_back(0);
+    if(CreateProcessW(current.c_str(),oldMutable.data(),nullptr,nullptr,FALSE,0,current.parent_path().c_str(),nullptr,&oldSi,&oldPi)) {
+        CloseHandle(oldPi.hThread); CloseHandle(oldPi.hProcess);
+    }
+    MoveFileExW(helper.c_str(),nullptr,MOVEFILE_DELAY_UNTIL_REBOOT);
+    return 7;
+}
 static bool launchSelfUpdate(const fs::path& staged) {
-    fs::path current=g_base/APP_ASSET, backup=g_downloads/L"Updater.previous.exe";
-    fs::path script=g_downloads/L"replace-updater.cmd";
-    std::wstring body=L"@echo off\r\ntimeout /t 2 /nobreak >nul\r\n";
-    body+=L"move /y \""+current.wstring()+L"\" \""+backup.wstring()+L"\" >nul\r\n";
-    body+=L"if errorlevel 1 exit /b 1\r\n";
-    body+=L"move /y \""+staged.wstring()+L"\" \""+current.wstring()+L"\" >nul\r\n";
-    body+=L"if errorlevel 1 (move /y \""+backup.wstring()+L"\" \""+current.wstring()+L"\" >nul & exit /b 1)\r\n";
-    body+=L"start \"\" \""+current.wstring()+L"\"\r\n";
-    body+=L"del \""+script.wstring()+L"\"\r\n";
-    if(!writeTextAtomic(script,body)) return false;
-    SHELLEXECUTEINFOW sei{sizeof(sei)};sei.fMask=SEE_MASK_NOCLOSEPROCESS;sei.lpVerb=L"open";sei.lpFile=L"cmd.exe";
-    std::wstring args=L"/c \""+script.wstring()+L"\"";sei.lpParameters=args.c_str();sei.nShow=SW_HIDE;
-    if(!ShellExecuteExW(&sei)) return false;
-    if(sei.hProcess) CloseHandle(sei.hProcess);
-    PostQuitMessage(0);return true;
+    fs::path current=g_base/APP_ASSET;
+    fs::path helper=g_downloads/(L"Updater-helper-"+std::to_wstring(GetCurrentProcessId())+L".exe");
+    fs::path backup=g_downloads/L"Updater.previous.exe";
+    fs::path marker=g_downloads/L"update-success.marker";
+    std::error_code ec;
+    fs::create_directories(g_downloads,ec);
+    fs::copy_file(current,helper,fs::copy_options::overwrite_existing,ec);
+    if(ec) { logLine(L"Could not stage native update helper: "+std::to_wstring(ec.value())); return false; }
+    std::wstring command=L"\""+helper.wstring()+L"\" --apply-update \""+current.wstring()+L"\" \""+staged.wstring()+L"\" \""+backup.wstring()+L"\" "+std::to_wstring(GetCurrentProcessId())+L" \""+marker.wstring()+L"\" \""+helper.wstring()+L"\"";
+    STARTUPINFOW si{}; si.cb=sizeof(si); PROCESS_INFORMATION pi{};
+    std::vector<wchar_t> mutableCommand(command.begin(),command.end()); mutableCommand.push_back(0);
+    if(!CreateProcessW(helper.c_str(),mutableCommand.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,g_base.c_str(),nullptr,&si,&pi)) {
+        logLine(L"Could not start native update helper: "+std::to_wstring(GetLastError()));
+        fs::remove(helper,ec); return false;
+    }
+    CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+    PostQuitMessage(0);
+    return true;
 }
 static bool fetchManifest() {
  std::vector<unsigned char>b;if(!httpGet(MANIFEST_URL,b,1024*1024)){setStatus(L"Не удалось связаться с сервером обновлений.",L"Проверьте подключение к GitHub.");return false;}
@@ -758,9 +812,27 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE, PWSTR cmd,int show) {
     DWORD n=0;
     std::wstring exe(32768,L'\0');n=GetModuleFileNameW(nullptr,exe.data(),(DWORD)exe.size());exe.resize(n);g_base=fs::path(exe).parent_path();g_downloads=g_base/L"L2-AI-Companions-updates";SetUnhandledExceptionFilter(updaterCrashHandler);logLine(L"Updater start version "+std::wstring(APP_VERSION)+L" exe="+g_base.wstring());
     if(cmd && wcsstr(cmd,L"--self-test")) return runSelfTest();
+    if(cmd && wcsstr(cmd,L"--apply-update")) {
+        int argc=0; LPWSTR* argv=CommandLineToArgvW(GetCommandLineW(),&argc);
+        std::vector<std::wstring> args;
+        for(int i=1;i<argc;++i) args.emplace_back(argv[i]);
+        if(argv) LocalFree(argv);
+        return applySelfUpdateHelper(args);
+    }
     INITCOMMONCONTROLSEX ic{sizeof(ic),ICC_PROGRESS_CLASS};InitCommonControlsEx(&ic);
     WNDCLASSEXW wc{};wc.cbSize=sizeof(wc);wc.lpfnWndProc=wndProc;wc.hInstance=inst;wc.lpszClassName=L"L2HubNativeUpdater";wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);wc.hIcon=LoadIconW(inst,MAKEINTRESOURCEW(101));wc.hIconSm=wc.hIcon;wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);if(!RegisterClassExW(&wc))return 2;
     g_window=CreateWindowExW(0,wc.lpszClassName,PRODUCT,WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX,CW_USEDEFAULT,CW_USEDEFAULT,680,420,nullptr,nullptr,inst,nullptr);
     if(!g_window)return 2;ShowWindow(g_window,show);UpdateWindow(g_window);
+    if(cmd && wcsstr(cmd,L"--update-success-marker=")) {
+        std::wstring markerArg=cmd;
+        const std::wstring prefix=L"--update-success-marker=";
+        size_t p=markerArg.find(prefix);
+        if(p!=std::wstring::npos) {
+            std::wstring marker=markerArg.substr(p+prefix.size());
+            if(marker.size()>=2 && marker.front()==L'\"' && marker.back()==L'\"') marker=marker.substr(1,marker.size()-2);
+            std::ofstream confirmed(marker,std::ios::binary|std::ios::trunc);
+            confirmed<<"ok";
+        }
+    }
     MSG msg;while(GetMessageW(&msg,nullptr,0,0)>0){TranslateMessage(&msg);DispatchMessageW(&msg);}return (int)msg.wParam;
 }
