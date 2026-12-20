@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.6-alpha — 2026-12-20
+
+### Changed
+- Rebased the High Five companion overlay build on the L2Hub 1.3.7 source revision and the refreshed `libs/GameServer.jar`.
+- Updated the installer’s upstream-baseline metadata to identify L2Hub 1.3.7; the existing verified backup and rollback model is retained.
+
+### Validation
+- The 1.3.7 compatibility build is being checked by GitHub Actions. This release is not considered live-game validated until the build and in-game companion scenarios pass.
+
+
 ## 0.5.4-alpha — 2026-12-20
 
 ### Added
