@@ -53,6 +53,14 @@ Required runtime checks:
 5. Verify two companions retain separate inventories.
 6. Verify a full inventory blocks pickup without deleting or redirecting existing items.
 
+## Current automatic equipment behavior
+
+The first automatic gear-upgrade path reuses the High Five hunter's established better-drop checks for personal companions: expertise grade, matching paperdoll slot/body part, compatible weapon/armor type, magic-weapon parity, and reference-price comparison. It runs after a ground pickup and after native Party auto-loot has delivered an item.
+
+When a better item replaces template-issued gear, only that exact marked template item is sold for NPC half-reference price and Adena is credited to the companion. If the replaced item was acquired or transferred and has no template-issued marker, it remains in the companion's inventory. The native inventory window is refreshed after the change.
+
+This is a conservative baseline, not the final gear policy. Set bonuses, detailed class/role preferences, item priorities and any sale/keep exceptions remain open for the owner's later rules.
+
 ## Dynamic inventory policy boundary
 
 The policy engine will be event-driven and separate from the combat tick. It receives a snapshot of the native inventory and emits explicit decisions such as KEEP, USE, EQUIP, SELL_TEMPLATE_GEAR, OFFER_TO_OWNER, or IGNORE. Every action revalidates exact item objectId, current owner, count, lock/trade state, and current equipment before execution.
