@@ -80,7 +80,6 @@ public final class PersonalGearLifecycle
 
         if (changed)
         {
-            PhantomCompat.refreshOverloaded(companion);
             PhantomCompat.refreshExpertisePenalty(companion);
             companion.broadcastUserInfo();
         }
