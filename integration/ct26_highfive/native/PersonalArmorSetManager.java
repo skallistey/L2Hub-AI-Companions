@@ -97,7 +97,7 @@ public final class PersonalArmorSetManager
                 }
                 final String grade = grade(chest.getTemplate().getCrystalType().getLevel());
                 final int rank = preferenceRank(classId, role, armorType, grade, chest.getTemplate().getName());
-                final int score = (chest.getTemplate().getCrystalType().getLevel() * 100000) + ((1000 - rank) * 10) + enchantScore(pieces);
+                final int score = (chest.getTemplate().getCrystalType().getLevel() * 100000) + ((1000 - rank) * 100) + enchantScore(pieces);
                 final SetCandidate candidate = new SetCandidate(definition, pieces, score);
                 final SetCandidate previous = candidates.get(definition.chestId());
                 if ((previous == null) || (candidate.score() > previous.score()))
