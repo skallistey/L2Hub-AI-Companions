@@ -659,10 +659,9 @@ jobs:
           4. Stop LoginServer and GameServer before confirming the component installation.
           5. Manual component rollback remains available in the updater.
 
-          The installer updates servers/ct26_highfive/server/libs/GameServer.jar and
-          servers/ct26_highfive/server/game/data/L2HubPhantoms.xml. It verifies both original
-          SHA-256 hashes and backs up both files. Databases, configs, geodata and player data
-          are not changed.
+          The installer updates GameServer.jar, L2HubPhantoms.xml and the Community Board Memo handler.
+          It verifies the server JAR and XML base hashes and backs up all three replaced files.
+          Databases, configs, geodata and player data are not changed.
 
           This is an alpha build. Compilation, binary API checks and JVM bytecode verification pass;
           live inventory and loot behavior still requires in-game validation. Stop the server before
