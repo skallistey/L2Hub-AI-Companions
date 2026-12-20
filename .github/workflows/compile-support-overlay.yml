@@ -8,6 +8,7 @@ on:
       - "integration/ct26_highfive/patches/**"
       - "integration/ct26_highfive/apply_role_aware_combat.py"
       - "integration/ct26_highfive/expand_personal_companion_roster.py"
+      - "integration/ct26_highfive/expand_community_board.py"
       - "integration/ct26_highfive/audit_inventory_api.py"
       - "integration/ct26_highfive/audit_inventory_ui_api.py"
       - "integration/ct26_highfive/audit_party_loot_bytecode.py"
@@ -234,6 +235,7 @@ jobs:
           print("Connected managed personal gear progression to build and refresh.")
           PY
           python3 integration/ct26_highfive/apply_role_aware_combat.py --source-root "build/source/${SOURCE_ROOT}"
+          python3 integration/ct26_highfive/expand_community_board.py "build/source/${SOURCE_ROOT}/PhantomUi.java"
           mkdir -p build/source/data dist/game/data
           curl --fail --silent --show-error --location --retry 6 --retry-all-errors --retry-delay 2 \
             "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/phantoms/ct26_highfive/dist/game/data/L2HubPhantoms.xml" \
