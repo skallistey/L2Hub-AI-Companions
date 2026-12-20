@@ -2,6 +2,14 @@
 
 All notable changes to **L2Hub AI Companions** are documented here.
 
+## Updater 1.1.0.1 — Lineage II icon
+
+### Changed
+- Embedded the original Lineage II Windows shortcut icon sourced from the game's Steam app metadata into the updater executable and window.
+- Added Windows version-resource metadata for updater version 1.1.0.1.
+- The build downloads and validates the ICO from Steam's official static CDN before compiling; the companion component version is unchanged.
+
+
 ## Updater 1.1.0 — native C++ rewrite
 
 ### Added
