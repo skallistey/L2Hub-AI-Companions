@@ -12,6 +12,7 @@ on:
       - "integration/ct26_highfive/audit_inventory_api.py"
       - "integration/ct26_highfive/audit_inventory_ui_api.py"
       - "integration/ct26_highfive/audit_party_loot_bytecode.py"
+      - "integration/ct26_highfive/audit_gm_shop_and_item_use_api.py"
       - "integration/ct26_highfive/native/**"
       - "brains/highfive/src/main/java/**"
       - "brains/highfive/src/main/resources/**"
