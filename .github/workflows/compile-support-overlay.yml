@@ -472,9 +472,9 @@ It also provides every personal companion with a native inventory action, refres
           SHA-256 hashes and backs up both files. Databases, configs, geodata and player data
           are not changed.
 
-          This is an experimental alpha. Compilation, binary API checks and JVM bytecode
-          verification pass, but the new class tactics have not yet been validated in combat.
-          Use a separate test copy, not your only/production server.
+          This is an alpha build. Compilation, binary API checks and JVM bytecode verification pass;
+          live inventory and loot behavior still requires in-game validation. Stop the server before
+          installation. The updater verifies the original hashes, creates a backup and supports rollback.
           '@ | Set-Content -Encoding UTF8 "release/README-FIRST.txt"
 
       - name: Prepare version manifest and stable release assets
