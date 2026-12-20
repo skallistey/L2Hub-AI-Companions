@@ -1,5 +1,14 @@
 # Changelog
 
+## Updater 1.1.0.3 — separate update controls
+
+### Changed
+- Separated updater self-updates from High Five server-component updates.
+- Moved the program update check to Help → About; the main GUI check now inspects only L2Hub components.
+- Split component workflow into check and download/install actions. The package is downloaded and SHA-256 verified first; if GameServer or LoginServer is running, installation is deferred until the user stops both and clicks the install action again.
+- Renamed the rollback action to make clear it restores the original L2Hub files; rollback implementation and backup verification are unchanged.
+
+
 All notable changes to **L2Hub AI Companions** are documented here.
 
 ## Updater 1.1.0.2 — automatic update flow
