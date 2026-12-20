@@ -413,11 +413,25 @@ static LRESULT CALLBACK wndProc(HWND h,UINT m,WPARAM w,LPARAM l) {
         loadSettings();SetWindowTextW(g_homeEdit,g_home.c_str());HMENU bar=CreateMenu(),help=CreatePopupMenu();AppendMenuW(help,MF_STRING,20,L"О программе");AppendMenuW(bar,MF_POPUP,(UINT_PTR)help,L"Справка");SetMenu(h,bar);return 0;}
     
     case WM_COMMAND:
-        if(LOWORD(w)==5)browseHome();
-        else if(LOWORD(w)==6){if(!g_busy){g_busy=true;checkComponentUpdates();g_busy=false;}}
-        else if(LOWORD(w)==7){if(!g_busy){g_busy=true;doComponents();g_busy=false;}}
-        else if(LOWORD(w)==8){if(!g_busy){g_busy=true;doRollback();g_busy=false;}}
-        else if(LOWORD(w)==20){std::wstring about=L"L2Hub AI Companions Updater\nВерсия "+std::wstring(APP_VERSION)+L"\n\nПроверить обновление самой программы? Серверные компоненты не затрагиваются.";if(MessageBoxW(g_window,about.c_str(),L"О программе",MB_YESNO|MB_ICONINFORMATION)==IDYES&&!g_busy){g_busy=true;checkProgramUpdates();g_busy=false;}}
+        try {
+            if(LOWORD(w)==5)browseHome();
+            else if(LOWORD(w)==6){if(!g_busy){g_busy=true;checkComponentUpdates();g_busy=false;}}
+            else if(LOWORD(w)==7){if(!g_busy){g_busy=true;doComponents();g_busy=false;}}
+            else if(LOWORD(w)==8){if(!g_busy){g_busy=true;doRollback();g_busy=false;}}
+            else if(LOWORD(w)==20){std::wstring about=L"L2Hub AI Companions Updater\nВерсия "+std::wstring(APP_VERSION)+L"\n\nПроверить обновление самой программы? Серверные компоненты не затрагиваются.";if(MessageBoxW(g_window,about.c_str(),L"О программе",MB_YESNO|MB_ICONINFORMATION)==IDYES&&!g_busy){g_busy=true;checkProgramUpdates();g_busy=false;}}
+        } catch(const std::exception& e) {
+            g_busy=false;
+            std::wstring detail=L"Необработанная ошибка операции: "+widen(e.what());
+            logLine(detail);
+            setStatus(L"Операция прервана с ошибкой.",detail+L". Окно updater оставлено открытым; файлы не следует считать обновлёнными.");
+            MessageBoxW(g_window,detail.c_str(),PRODUCT,MB_ICONERROR);
+        } catch(...) {
+            g_busy=false;
+            const std::wstring detail=L"Неизвестная системная ошибка во время операции обновления.";
+            logLine(detail);
+            setStatus(L"Операция прервана с ошибкой.",detail+L" Подробности: updater.log.");
+            MessageBoxW(g_window,detail.c_str(),PRODUCT,MB_ICONERROR);
+        }
         return 0;
     case WM_DESTROY:PostQuitMessage(0);return 0;
     }
