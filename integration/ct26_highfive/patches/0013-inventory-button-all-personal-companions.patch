@@ -1,6 +1,6 @@
 --- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomUi.java
 +++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomUi.java
-@@ -288,8 +288,15 @@
+@@ -288,11 +288,18 @@
  	private static void row(StringBuilder sb, Player player, PhantomTemplate template, String bypass, String label, String action)
  	{
 -		sb.append("<table width=280><tr><td width=195><font color=\"LEVEL\">").append(template.getName()).append("</font> — ").append(caption(template));
