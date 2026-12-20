@@ -122,6 +122,12 @@ final class PersonalCompanionConsumableEconomy
 
 	private static void notifyOnce(Player player, int itemId, long now, String message)
 	{
+		// The initial configure/refill can run before the buddy joins the owner's party.
+		// Do not consume the notice cooldown until party chat can actually deliver the message.
+		if (!player.isInParty())
+		{
+			return;
+		}
 		final long key = noticeKey(player, itemId);
 		final long next = NEXT_NOTICE.getOrDefault(key, 0L);
 		if (now >= next)
