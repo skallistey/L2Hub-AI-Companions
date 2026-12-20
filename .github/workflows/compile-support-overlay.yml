@@ -113,7 +113,7 @@ jobs:
           SOURCE_COMMIT="e33f9c344f148837b648244b137cbc610573bec2"
           SOURCE_ROOT="phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
           mkdir -p "build/source/${SOURCE_ROOT}" build/classes dist
-          for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java PhantomHunterOutfit.java PhantomOutfit.java PersonalBattleCatalog.java PhantomUi.java PhantomPartyRules.java; do
+          for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java PhantomHunterOutfit.java PhantomOutfit.java PersonalBattleCatalog.java PhantomUi.java PhantomPartyRules.java PersonalCompanions.java HunterShopPrices.java; do
             curl --fail --silent --show-error --location --retry 6 --retry-all-errors --retry-delay 2 \
               "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/${SOURCE_ROOT}/${SOURCE_FILE}" \
               -o "build/source/${SOURCE_ROOT}/${SOURCE_FILE}"
@@ -122,6 +122,134 @@ jobs:
           curl --fail --silent --show-error --location --retry 6 --retry-all-errors --retry-delay 2 \
             "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/phantoms/core/dist/game/data/scripts/handlers/chat/commands/voiced/Buddy.java" \
             -o build/source/handlers/chat/commands/voiced/Buddy.java
+          python3 - "build/source/${SOURCE_ROOT}/PersonalCompanions.java" "build/source/${SOURCE_ROOT}/HunterShopPrices.java" <<'PY'
+          from pathlib import Path
+          import sys
+
+          personal_path, prices_path = map(Path, sys.argv[1:])
+          personal = personal_path.read_text(encoding="utf-8")
+
+          def replace_once(source, old, new, label):
+              count = source.count(old)
+              if count != 1:
+                  raise SystemExit(f"Expected one {label} anchor, found {count}.")
+              return source.replace(old, new, 1)
+
+          personal = replace_once(
+              personal,
+              "/** Personal helpers receive the same kind of kit as their existing equipment/shots. No owner adena is charged. */",
+              "/** Personal companions maintain their own consumables from Adena earned through play. */",
+              "PersonalCompanions economy documentation",
+          )
+          personal = replace_once(
+              personal,
+              '  static final int POTIONS=Math.max(0,Math.min(100,C.getInt("PersonalCompanionPotionStock",10)));\n',
+              "",
+              "free potion stock setting",
+          )
+          personal = replace_once(
+              personal,
+              "Map<Integer,Long> result=new LinkedHashMap<>();result.put(HP,(long)Settings.POTIONS);result.put(MP,(long)Settings.POTIONS);",
+              "Map<Integer,Long> result=new LinkedHashMap<>();",
+              "free HP/MP stock",
+          )
+          personal = replace_once(
+              personal,
+              "if(shot>0&&allowedItem(shot))result.put(shot,(long)Math.max(0,shotCount));",
+              "",
+              "free shot stock",
+          )
+          personal = replace_once(
+              personal,
+              "static boolean allowedItem(int id){return id>0&&id!=QUICK_HP&&id!=57&&id!=4037&&id!=5575;}",
+              "static boolean allowedItem(int id){return id>0&&id!=HP&&id!=MP&&id!=QUICK_HP&&id!=57&&id!=4037&&id!=5575;}",
+              "free potion exclusion from skill supplies",
+          )
+          personal = replace_once(
+              personal,
+              "  }\n  p.getAutoUseSettings().getAutoSupplyItems().remove(QUICK_HP);p.getAutoUseSettings().setAutoPotionItem(HP);\n  if(shot>0){p.addAutoSoulShot(shot);PhantomCompat.rechargeShots(p);}",
+              "  }\n  PersonalCompanionConsumableEconomy.replenish(p,shot,System.currentTimeMillis());\n  p.getAutoUseSettings().getAutoSupplyItems().remove(QUICK_HP);p.getAutoUseSettings().setAutoPotionItem(HP);\n  if(shot>0){p.addAutoSoulShot(shot);PhantomCompat.rechargeShots(p);}\n  PhantomCompat.setAutoMana(p,p.getInventory().getInventoryItemCount(MP,-1)>0?MP:0,50);",
+              "paid supply refill hook",
+          )
+          personal = replace_once(
+              personal,
+              "  p.getAutoUseSettings().getAutoSupplyItems().remove(QUICK_HP);p.getAutoUseSettings().setAutoPotionItem(HP);\n  PhantomCompat.personalMana(p);",
+              "  final PhantomTemplate.Gear gear=t.getGear(p.getLevel());int shot=gear==null?0:gear.shots;\n  if(PersonalCompanionConsumableEconomy.replenish(p,shot,now)&&shot>0){p.addAutoSoulShot(shot);PhantomCompat.rechargeShots(p);}\n  p.getAutoUseSettings().getAutoSupplyItems().remove(QUICK_HP);p.getAutoUseSettings().setAutoPotionItem(HP);\n  PhantomCompat.setAutoMana(p,p.getInventory().getInventoryItemCount(MP,-1)>0?MP:0,50);",
+              "periodic paid supply hook",
+          )
+          personal_path.write_text(personal, encoding="utf-8")
+
+          prices = prices_path.read_text(encoding="utf-8")
+          prices = replace_once(
+              prices,
+              "private record Catalog(Map<Integer, Long> prices, Set<Integer> listed)",
+              "private record Catalog(Map<Integer, Long> prices, Set<Integer> listed, Map<Integer, Long> adenaPrices)",
+              "direct Adena catalog field",
+          )
+          prices = replace_once(
+              prices,
+              "private static volatile Catalog _catalog;",
+              "private static volatile Catalog _catalog;\n\tprivate static volatile Catalog _personalCatalog;",
+              "personal catalog cache",
+          )
+          prices = replace_once(
+              prices,
+              "new Catalog(Map.of(), Set.of())",
+              "new Catalog(Map.of(), Set.of(), Map.of())",
+              "empty catalog",
+          )
+          method_anchor = "\t/**\n\t * @return вещь есть в шопе чем угодно (за адену, жетоны, обменом); цены шопа не действуют — `false`\n"
+          method = """\t/**
+\t * Direct Adena price from the actual GM Shop multisell catalog, independent of hunter-market settings.
+\t * Coin-only/barter entries and item reference prices are deliberately excluded.
+\t */
+\tstatic long personalConsumablePrice(int id)
+\t{
+\t\tif (id <= 0)
+\t\t{
+\t\t\treturn 0;
+\t\t}
+\t\tCatalog catalog = _personalCatalog;
+\t\tif (catalog == null)
+\t\t{
+\t\t\tsynchronized (HunterShopPrices.class)
+\t\t\t{
+\t\t\t\tcatalog = _personalCatalog;
+\t\t\t\tif (catalog == null)
+\t\t\t\t{
+\t\t\t\t\tcatalog = load();
+\t\t\t\t\t_personalCatalog = catalog;
+\t\t\t\t}
+\t\t\t}
+\t\t}
+\t\treturn catalog.adenaPrices().getOrDefault(id, 0L);
+\t}
+
+"""
+          if prices.count(method_anchor) != 1:
+              raise SystemExit("Could not locate the HunterShopPrices insertion point.")
+          prices = prices.replace(method_anchor, method + method_anchor, 1)
+          prices = replace_once(
+              prices,
+              "final Map<Integer, Long> prices = new HashMap<>();\n\t\tfinal Set<Integer> listed = new HashSet<>();",
+              "final Map<Integer, Long> prices = new HashMap<>();\n\t\tfinal Map<Integer, Long> adenaPrices = new HashMap<>();\n\t\tfinal Set<Integer> listed = new HashSet<>();",
+              "direct Adena price map",
+          )
+          prices = replace_once(
+              prices,
+              "prices.merge(out, perUnit(total, units), Math::min);",
+              "final long unitPrice = perUnit(total, units);\n\t\t\t\t\tprices.merge(out, unitPrice, Math::min);\n\t\t\t\t\tadenaPrices.merge(out, unitPrice, Math::min);",
+              "direct Adena price capture",
+          )
+          prices = replace_once(
+              prices,
+              "return new Catalog(Map.copyOf(prices), Set.copyOf(listed));",
+              "return new Catalog(Map.copyOf(prices), Set.copyOf(listed), Map.copyOf(adenaPrices));",
+              "catalog result",
+          )
+          prices_path.write_text(prices, encoding="utf-8")
+          print("Removed free personal shots/HP/MP potion grants; added direct GM Shop Adena purchase policy.")
+          PY
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0011-native-companion-inventory-window.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0011-native-companion-inventory-window.patch
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0012-personal-companion-party-loot.patch
@@ -196,7 +324,7 @@ jobs:
               raise SystemExit(f"Expected exactly one native pickup call site, found {count}.")
           source = source.replace(needle, needle + "\n\t\tPersonalGearLifecycle.equipBetterLoot(phantom);", 1)
           supply = "\t\t\tPhantomHunterOutfit.partySupplies(phantom, !companion.hunter);\n\t\t\tAutoUseTaskManager.getInstance().startAutoUseTask(phantom);"
-          supply_replacement = "\t\t\tPhantomHunterOutfit.partySupplies(phantom, !companion.hunter);\n\t\t\tif (!companion.hunter && PersonalCompanions.personal(template))\n\t\t\t{\n\t\t\t\t// Re-register grade-appropriate Soulshots/Spiritshots on the normal supply cycle.\n\t\t\t\tfinal PhantomTemplate.Gear supplyGear = template.getGear(phantom.getLevel());\n\t\t\t\tif ((supplyGear != null) && (supplyGear.shots > 0))\n\t\t\t\t{\n\t\t\t\t\tphantom.addAutoSoulShot(supplyGear.shots);\n\t\t\t\t\tPhantomCompat.rechargeShots(phantom);\n\t\t\t\t}\n\n\t\t\t\t// Bind stocked MP potions to the native High Five AutoUse mana slot.\n\t\t\t\tfinal int manaItem = phantom.getInventory().getInventoryItemCount(PersonalCompanions.MP, -1) > 0 ? PersonalCompanions.MP : 0;\n\t\t\t\tPhantomCompat.setAutoMana(phantom, manaItem, 50);\n\t\t\t}\n\t\t\tAutoUseTaskManager.getInstance().startAutoUseTask(phantom);"
+          supply_replacement = "\t\t\tif (!PersonalCompanions.personal(template))\n\t\t\t{\n\t\t\t\tPhantomHunterOutfit.partySupplies(phantom, !companion.hunter);\n\t\t\t}\n\t\t\tif (!companion.hunter && PersonalCompanions.personal(template))\n\t\t\t{\n\t\t\t\t// Re-register grade-appropriate Soulshots/Spiritshots on the normal supply cycle.\n\t\t\t\tfinal PhantomTemplate.Gear supplyGear = template.getGear(phantom.getLevel());\n\t\t\t\tif ((supplyGear != null) && (supplyGear.shots > 0))\n\t\t\t\t{\n\t\t\t\t\tphantom.addAutoSoulShot(supplyGear.shots);\n\t\t\t\t\tPhantomCompat.rechargeShots(phantom);\n\t\t\t\t}\n\n\t\t\t\t// Bind stocked MP potions to the native High Five AutoUse mana slot.\n\t\t\t\tfinal int manaItem = phantom.getInventory().getInventoryItemCount(PersonalCompanions.MP, -1) > 0 ? PersonalCompanions.MP : 0;\n\t\t\t\tPhantomCompat.setAutoMana(phantom, manaItem, 50);\n\t\t\t}\n\t\t\tAutoUseTaskManager.getInstance().startAutoUseTask(phantom);"
           if source.count(supply) != 1:
               raise SystemExit(f"Expected exactly one personal companion supply/AutoUse block, found {source.count(supply)}.")
           source = source.replace(supply, supply_replacement, 1)
@@ -258,6 +386,7 @@ jobs:
           echo "Personal companion loot upgrades: compatible better weapon/armor/jewelry is auto-equipped after ground pickup or native party auto-loot; replaced template-issued gear is sold for NPC half-price, while acquired gear remains in the bag." >> dist/BUILD-INFO.txt
           echo "Personal companion inventory UI: owner-only .buddy opens native High Five GMViewItemList using the companion Player inventory, delivered to the owner; custom HTML inventory removed." >> dist/BUILD-INFO.txt
           echo "Personal companion ground loot: existing DropProtection, GeoEngine, ignored-item and native doPickupItem checks reused; FOLLOW/ASSIST/HUNT/LEAD may approach within existing pickup range; STAY does not leave its hold position to loot." >> dist/BUILD-INFO.txt
+          echo "Personal companion shots and HP/MP potions are no longer granted as REWARD; they are bought with companion Adena at direct NPC 50010 GM Shop Adena prices (shots 300->3000; each potion 10->100); insufficient funds are reported in party chat." >> dist/BUILD-INFO.txt
           echo "Party loot: personal companions are eligible recipients; native Party distribution (Finder's Keepers, random, by turn, spoil) and party leader settings decide recipients. The legacy PhantomPartyLootShare=false exclusion is bypassed for personal companions; XP sharing is unchanged." >> dist/BUILD-INFO.txt
 
       - name: Compile companion tactical integration against uploaded server JAR
@@ -281,6 +410,9 @@ jobs:
             integration/ct26_highfive/native/PersonalGearLifecycle.java \
             integration/ct26_highfive/native/PersonalArmorSetManager.java \
             integration/ct26_highfive/native/PersonalCompanionInventoryUi.java \
+            integration/ct26_highfive/native/PersonalCompanionConsumableEconomy.java \
+            "${SOURCE_ROOT}/PersonalCompanions.java" \
+            "${SOURCE_ROOT}/HunterShopPrices.java" \
             "${SOURCE_ROOT}/PhantomSupport.java" \
             "${SOURCE_ROOT}/PhantomTactics.java" \
             "${SOURCE_ROOT}/PhantomCompanionManager.java" \
