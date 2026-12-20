@@ -16,6 +16,18 @@ All notable changes to **L2Hub AI Companions** are documented here.
 - ZIP extraction uses the Windows-provided `tar.exe` utility on Windows 10/11.
 - The previous Python implementation remains in the repository as legacy source for comparison; it is no longer used to build or run the new updater.
 
+## 0.5.2-alpha — 2026-12-20
+
+### Fixed
+- Personal companions now participate in party loot distribution instead of having their share redirected to the living owner.
+- Ground pickup and mob-drop distribution now respect the party leader's native High Five distribution mode: Finder's Keepers, random, by turn, and spoil distribution.
+- Adena shares also include personal companions when they are in party range.
+- XP/SP sharing rules are unchanged; the legacy PhantomPartyLootShare exclusion no longer blocks personal companion loot.
+
+### Validation
+- Compiled the patched PhantomPartyRules.java against the uploaded L2Hub 1.2.26 GameServer.jar.
+- Runtime behavior still requires an in-game pickup test.
+
 ## 0.5.1-alpha — 2026-12-18
 
 ### Fixed

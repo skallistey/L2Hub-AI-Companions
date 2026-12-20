@@ -100,7 +100,7 @@ jobs:
           SOURCE_COMMIT="5a6b0900c44e0a4b4bbf2c84ce3e447f451474fe"
           SOURCE_ROOT="phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
           mkdir -p "build/source/${SOURCE_ROOT}" build/classes dist
-          for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java PhantomHunterOutfit.java PhantomOutfit.java PersonalBattleCatalog.java PhantomUi.java; do
+          for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java PhantomHunterOutfit.java PhantomOutfit.java PersonalBattleCatalog.java PhantomUi.java PhantomPartyRules.java; do
             curl --fail --silent --show-error --location \
               "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/${SOURCE_ROOT}/${SOURCE_FILE}" \
               -o "build/source/${SOURCE_ROOT}/${SOURCE_FILE}"
@@ -111,6 +111,8 @@ jobs:
             -o build/source/handlers/chat/commands/voiced/Buddy.java
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0011-native-companion-inventory-window.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0011-native-companion-inventory-window.patch
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0012-personal-companion-party-loot.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0012-personal-companion-party-loot.patch
           python3 - "build/source/${SOURCE_ROOT}/PhantomSupport.java" <<'PY'
           from pathlib import Path
           import sys
@@ -159,6 +161,7 @@ jobs:
           echo "Personal companion inventory preservation: full inventory wipe removed from ordinary rebuild; starter gear is only issued when no right-hand weapon is equipped. In-game regression tests required." >> dist/BUILD-INFO.txt
           echo "Personal companion inventory UI: owner-only .buddy opens native High Five GMViewItemList using the companion Player inventory, delivered to the owner; custom HTML inventory removed." >> dist/BUILD-INFO.txt
           echo "Personal companion ground loot: existing DropProtection, GeoEngine, ignored-item and native doPickupItem checks reused; FOLLOW/ASSIST/HUNT/LEAD may approach within existing pickup range; STAY does not leave its hold position to loot." >> dist/BUILD-INFO.txt
+          echo "Party loot: personal companions are eligible recipients; native Party distribution (Finder's Keepers, random, by turn, spoil) and party leader settings decide recipients. The legacy PhantomPartyLootShare=false exclusion is bypassed for personal companions; XP sharing is unchanged." >> dist/BUILD-INFO.txt
 
       - name: Compile companion tactical integration against uploaded server JAR
         shell: bash
@@ -166,7 +169,7 @@ jobs:
           set -euo pipefail
           SOURCE_ROOT="build/source/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
           PACKAGE="org.l2jmobius.gameserver.managers.phantom"
-          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit; do
+          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit PhantomPartyRules; do
             javap -classpath "libs/GameServer.jar" -public "${PACKAGE}.${CLASS}" > "build/original-${CLASS}-api.txt"
           done
           mapfile -t BRAIN_SOURCES < <(find brains/highfive/src/main/java -name '*.java' -print | sort)
@@ -187,6 +190,7 @@ jobs:
             "${SOURCE_ROOT}/PhantomOutfit.java" \
             "${SOURCE_ROOT}/PersonalBattleCatalog.java" \
             "${SOURCE_ROOT}/PhantomUi.java" \
+            "${SOURCE_ROOT}/PhantomPartyRules.java" \
             build/source/handlers/chat/commands/voiced/Buddy.java
           cp brains/highfive/src/main/resources/highfive-class-skill-trees.tsv build/classes/
           find build/classes -type f -name '*.class' -print | sort
@@ -204,7 +208,7 @@ jobs:
             -C build/classes handlers/chat/commands/voiced/Buddy.class \
             -C build/classes highfive-class-skill-trees.tsv
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
-          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit; do
+          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit PhantomPartyRules; do
             javap -classpath "dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar:libs/GameServer.jar" \
               -public "${PACKAGE}.${CLASS}" > "dist/COMPILED-${CLASS}-API.txt"
             diff -u "build/original-${CLASS}-api.txt" "dist/COMPILED-${CLASS}-API.txt"

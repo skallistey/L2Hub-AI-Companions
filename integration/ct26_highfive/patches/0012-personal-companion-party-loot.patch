@@ -1,0 +1,12 @@
+--- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomPartyRules.java
++++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomPartyRules.java
+@@ -27,7 +27,10 @@ public final class PhantomPartyRules
+ 	 * @return может ли он получить предмет или долю адены
+ 	 */
+ 	public static boolean takesLoot(Player member)
+ 	{
+-		return PhantomPartyConfig.PHANTOM_PARTY_LOOT_SHARE || !isCompanion(member);
++		// Personal companions are real party loot recipients. Mobius Party still applies the leader's selected distribution mode.
++		// Keep XP/SP eligibility separate; PhantomPartyLootShare is no longer allowed to redirect a companion's loot to its owner.
++		return true;
+ 	}
