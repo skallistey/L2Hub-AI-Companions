@@ -130,13 +130,13 @@ jobs:
           import sys
           path = Path(sys.argv[1])
           source = path.read_text(encoding="utf-8")
-          old = "final WorldObject target = monster.getTarget();"
-          new = "final WorldObject target = PhantomHunterOutfit.victimOf(monster);"
-          count = source.count(old)
+          needle = "phantom.doPickupItem(nearest);"
+          count = source.count(needle)
           if count != 1:
-              raise SystemExit(f"Expected exactly one support danger target lookup, found {count}.")
-          path.write_text(source.replace(old, new, 1), encoding="utf-8")
-          print("Applied support danger target correction.")
+              raise SystemExit(f"Expected exactly one native pickup call site, found {count}.")
+          source = source.replace(needle, needle + "\\n\\t\\tPersonalCompanionInventoryUi.refresh(phantom);", 1)
+          path.write_text(source, encoding="utf-8")
+          print("Added native companion inventory refresh after successful ground pickup.")
           PY
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0002-personal-tank-guard.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0002-personal-tank-guard.patch
