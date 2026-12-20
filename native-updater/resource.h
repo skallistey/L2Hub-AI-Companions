@@ -1,2 +1,12 @@
 #pragma once
 #define IDI_APP 101
+
+#define IDD_ABOUT 200
+#define IDC_ABOUT_ICON 201
+#define IDC_ABOUT_TITLE 202
+#define IDC_ABOUT_AUTHOR 203
+#define IDC_ABOUT_REPO 204
+#define IDC_ABOUT_VERSION 205
+#define IDC_ABOUT_CHECK 206
+#define IDC_ABOUT_STATUS 207
+#define IDC_ABOUT_CLOSE 208
