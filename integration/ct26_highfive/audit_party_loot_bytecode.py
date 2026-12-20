@@ -37,3 +37,25 @@ print("\n===== LOOT / PICKUP CLASS CANDIDATES =====")
 for name in names:
     if name.endswith(("/Party.class", "/Attackable.class", "/Player.class")):
         print(name)
+
+for class_name, needles in (
+    ("org.l2jmobius.gameserver.entity.actor.Attackable",
+     ("getActualLooter", "getRandomLootRecipient", "distributeItem", "doItemDrop", "dropItem", "AUTO_LOOT", "AUTOLOOT")),
+    ("org.l2jmobius.gameserver.entity.groups.Party",
+     ("getActualLooter", "getRandomLootRecipient", "distributeItem", "distributeAdena")),
+):
+    print(f"\\n===== DROP FLOW: {class_name} =====")
+    result = subprocess.run(
+        ["javap", "-classpath", str(jar_path), "-p", "-c", class_name],
+        check=False, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    )
+    lines = result.stdout.splitlines()
+    matches = [i for i, line in enumerate(lines) if any(needle in line for needle in needles)]
+    seen = set()
+    for index in matches:
+        start, end = max(0, index - 22), min(len(lines), index + 30)
+        block = (start, end)
+        if block in seen:
+            continue
+        seen.add(block)
+        print("\\n".join(lines[start:end]))
