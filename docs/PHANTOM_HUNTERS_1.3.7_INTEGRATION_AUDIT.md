@@ -223,3 +223,6 @@ L2Hub 1.3.7:
 Регистрация AutoSoulShot, `rechargeShots()`, HP AutoPotion и MP AutoUse остаются включёнными: они активируют использование имеющихся/купленных предметов, но сами предметы больше не создают.
 
 **Важно для проверки:** если конкретный shot item отсутствует среди прямых Adena-продаж GM Shop, напарник не будет подменять цену reference price или покупать его за монеты — он сообщит, что позиции нет в магазине. После сборки надо проверить фактическую покупку каждого грейда и цену HP/MP-потов на загруженном datapack.
+
+
+**Проверка сборки экономики расходников:** GitHub Actions run `50656933297` завершился `success`. Успешны regression tests, применение source corrections, компиляция заменённых `PersonalCompanions` и `HunterShopPrices`, компиляция `PersonalCompanionConsumableEconomy`, JVM `-Xverify:all`, создание experimental overlay и Windows-ready package. Runtime-проверка на игровом сервере ещё не выполнялась; `0.5.7-alpha` не устанавливалась.
