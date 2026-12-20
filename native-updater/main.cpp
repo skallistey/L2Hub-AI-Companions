@@ -210,6 +210,7 @@ static bool writeTextAtomic(const fs::path& p,const std::wstring& s) {
 static std::wstring timestamp() {
     SYSTEMTIME t{};GetLocalTime(&t);wchar_t b[64];swprintf_s(b,L"%04u%02u%02u-%02u%02u%02u",t.wYear,t.wMonth,t.wDay,t.wHour,t.wMinute,t.wSecond);return b;
 }
+static bool rollbackComponents(const fs::path& home,std::wstring& result);
 static bool installComponents(const fs::path& home,const fs::path& zip,std::wstring& result) {
     fs::path server;if(!resolveServer(home,server)){result=L"Не найдена корректная установка High Five в выбранной папке HOME.";return false;}
     fs::path stage=g_downloads/L"component-stage";std::error_code ec;fs::remove_all(stage,ec);
@@ -232,7 +233,13 @@ static bool installComponents(const fs::path& home,const fs::path& zip,std::wstr
         entries.push_back(e);
     }
     fs::path state=server/L".l2hub-ai-companions"/L"installed-jars.json";
-    if(fs::exists(state)){result=L"Обнаружена предыдущая установка. Сначала выполните ручной откат, затем повторите обновление. Это предотвращает потерю резервной копии.";return false;}
+    if(fs::exists(state)){
+        std::wstring rollbackMessage;
+        if(!rollbackComponents(home,rollbackMessage)){
+            result=L"Предыдущая установка не прошла проверку. Обновление остановлено без изменений: "+rollbackMessage;
+            return false;
+        }
+    }
     fs::path backup=server/L".l2hub-ai-companions"/L"backups"/timestamp();
     for(auto& e:entries)if(e.existed){fs::path p=backup/fs::path(e.path);fs::create_directories(p.parent_path());fs::copy_file(server/fs::path(e.path),p,fs::copy_options::overwrite_existing,ec);if(ec){result=L"Не удалось создать резервную копию: "+e.path;return false;}}
     for(auto& e:entries){
@@ -359,7 +366,7 @@ static LRESULT CALLBACK wndProc(HWND h,UINT m,WPARAM w,LPARAM l) {
     return DefWindowProcW(h,m,w,l);
 }
 int WINAPI wWinMain(HINSTANCE inst,HINSTANCE, PWSTR cmd,int show) {
-    g_base=fs::path(std::wstring(32768,L'\0'));DWORD n=GetModuleFileNameW(nullptr,g_base.native().data(),32768);
+    DWORD n=0;
     std::wstring exe(32768,L'\0');n=GetModuleFileNameW(nullptr,exe.data(),(DWORD)exe.size());exe.resize(n);g_base=fs::path(exe).parent_path();g_downloads=g_base/L"downloads";
     if(cmd && wcsstr(cmd,L"--self-test")) return 0;
     INITCOMMONCONTROLSEX ic{sizeof(ic),ICC_PROGRESS_CLASS};InitCommonControlsEx(&ic);
