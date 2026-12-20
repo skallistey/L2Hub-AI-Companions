@@ -353,77 +353,41 @@ static bool launchSelfUpdate(const fs::path& staged) {
     if(sei.hProcess) CloseHandle(sei.hProcess);
     PostQuitMessage(0);return true;
 }
-static bool checkManifest() {
-    setStatus(L"Проверяю обновления…",L"Проверяю версии программы и компонентов.");
-    std::vector<unsigned char> b;
-    if(!httpGet(MANIFEST_URL,b,1024*1024)){setStatus(L"Не удалось проверить обновления.",L"Проверьте подключение к GitHub и повторите проверку.");return false;}
-    g_manifest=widen(std::string((char*)b.data(),b.size()));
-    if(jsonString(g_manifest,L"product")!=PRODUCT){setStatus(L"Ошибка манифеста.",L"Файл обновлений относится к другому продукту.");return false;}
-    for(auto k:{L"app_version",L"app_url",L"app_sha256",L"component_version",L"component_url",L"component_sha256"})if(jsonString(g_manifest,k).empty()){setStatus(L"Ошибка манифеста.",L"Отсутствует обязательное поле обновления.");return false;}
-    if(!validHash(jsonString(g_manifest,L"app_sha256"))||!validHash(jsonString(g_manifest,L"component_sha256"))){setStatus(L"Ошибка манифеста.",L"Некорректная SHA-256.");return false;}
-    auto au=jsonString(g_manifest,L"app_url"),cu=jsonString(g_manifest,L"component_url");
-    if(au.rfind(L"https://",0)!=0||cu.rfind(L"https://",0)!=0){setStatus(L"Ошибка манифеста.",L"Разрешены только HTTPS-ссылки.");return false;}
-    fs::create_directories(g_downloads);
-    const auto av=jsonString(g_manifest,L"app_version"),cv=jsonString(g_manifest,L"component_version");
-    bool appUpdate=versionNewer(av,APP_VERSION);
-    bool componentUpdate=false;
-    wchar_t homeBuf[2048]{};if(g_homeEdit)GetWindowTextW(g_homeEdit,homeBuf,2048);
-    fs::path home=homeBuf,server;std::wstring installed;
-    if(!home.empty()&&resolveServer(home,server)){
-        std::wstring stateText;
-        if(readText(server/L".l2hub-ai-companions"/L"installed-jars.json",stateText))installed=jsonString(stateText,L"version");
-        componentUpdate=installed.empty()||versionNewer(cv,installed);
-    }
-    if(appUpdate){
-        setStatus(L"Загружаю обновление программы "+av+L"…",L"Загрузка выполняется автоматически в L2-AI-Companions-updates.");
-        fs::path staged=g_downloads/APP_ASSET;
-        if(!download(au,jsonString(g_manifest,L"app_sha256"),staged)||!fs::is_regular_file(staged)||fs::file_size(staged)<100000){
-            setStatus(L"Обновление программы не удалось.",L"Скачанный файл не прошёл проверку SHA-256 или размера.");return false;
-        }
-        logLine(L"Verified updater update "+av+L"; launching safe replacement.");
-        return launchSelfUpdate(staged);
-    }
-    if(componentUpdate){
-        if(home.empty()||!resolveServer(home,server)){
-            setStatus(L"Найдена новая версия компонентов "+cv+L".",L"Укажите папку L2Hub HOME один раз — затем обновления будут устанавливаться автоматически.");
-            return true;
-        }
-        if(processRunning(L"GameServer.exe")||processRunning(L"LoginServer.exe")){
-            setStatus(L"Найдена новая версия компонентов "+cv+L".",L"Автоустановка отложена: сначала полностью остановите GameServer и LoginServer, затем нажмите «Проверить обновления».");
-            return true;
-        }
-        setStatus(L"Скачиваю обновление компонентов "+cv+L"…",L"Проверяю архив и SHA-256.");
-        fs::path zip=g_downloads/L"HighFive-components.zip";
-        if(!download(cu,jsonString(g_manifest,L"component_sha256"),zip)){
-            setStatus(L"Не удалось скачать пакет компонентов.",L"SHA-256 не совпала или соединение прервано.");return false;
-        }
-        std::wstring result;
-        if(!installComponents(home,zip,result)){
-            logLine(L"Automatic component update failed: "+result);setStatus(L"Автообновление компонентов остановлено.",result);return false;
-        }
-        logLine(L"Automatically installed components "+cv);
-        setStatus(L"Обновление завершено.",L"Программа: "+std::wstring(APP_VERSION)+L"; компоненты: "+cv+L".");
-        return true;
-    }
-    setStatus(L"Обновления не найдены.",L"Установлены последние версии программы и компонентов.");
-    return true;
+static bool fetchManifest() {
+ std::vector<unsigned char>b;if(!httpGet(MANIFEST_URL,b,1024*1024)){setStatus(L"Не удалось связаться с сервером обновлений.",L"Проверьте подключение к GitHub.");return false;}
+ g_manifest=widen(std::string((char*)b.data(),b.size()));if(jsonString(g_manifest,L"product")!=PRODUCT){setStatus(L"Ошибка манифеста.",L"Другой продукт.");return false;}return true;
+}
+static bool checkComponentUpdates() {
+ setStatus(L"Проверяю компоненты L2Hub…",L"Проверяется только версия серверных компонентов.");if(!fetchManifest())return false;
+ for(auto k:{L"component_version",L"component_url",L"component_sha256"})if(jsonString(g_manifest,k).empty()){setStatus(L"Ошибка манифеста компонентов.",L"Отсутствует обязательное поле.");return false;}
+ auto cv=jsonString(g_manifest,L"component_version"),url=jsonString(g_manifest,L"component_url"),hash=jsonString(g_manifest,L"component_sha256");
+ if(!validHash(hash)||url.rfind(L"https://",0)!=0){setStatus(L"Ошибка манифеста компонентов.",L"Некорректная HTTPS-ссылка или SHA-256.");return false;}
+ wchar_t hb[2048]{};if(g_homeEdit)GetWindowTextW(g_homeEdit,hb,2048);fs::path home=hb,server;std::wstring installed;
+ if(!home.empty()&&resolveServer(home,server)){std::wstring st;if(readText(server/L".l2hub-ai-companions"/L"installed-jars.json",st))installed=jsonString(st,L"version");}
+ if(installed.empty()||versionNewer(cv,installed))setStatus(L"Доступно обновление компонентов "+cv+L".",L"Нажмите «Скачать и установить». Если сервер запущен, пакет будет скачан, установка — после остановки GameServer и LoginServer.");
+ else setStatus(L"Компоненты L2Hub актуальны.",L"Установленная версия: "+installed+L". Программа обновляется отдельно через «Справка» → «О программе».");return true;
+}
+static bool checkProgramUpdates() {
+ setStatus(L"Проверяю обновление программы…",L"Серверные компоненты не изменяются.");if(!fetchManifest())return false;
+ for(auto k:{L"app_version",L"app_url",L"app_sha256"})if(jsonString(g_manifest,k).empty()){setStatus(L"Ошибка манифеста программы.",L"Отсутствует обязательное поле.");return false;}
+ auto ver=jsonString(g_manifest,L"app_version"),url=jsonString(g_manifest,L"app_url"),hash=jsonString(g_manifest,L"app_sha256");
+ if(!validHash(hash)||url.rfind(L"https://",0)!=0){setStatus(L"Ошибка манифеста программы.",L"Некорректная HTTPS-ссылка или SHA-256.");return false;}
+ if(!versionNewer(ver,APP_VERSION)){setStatus(L"Программа актуальна.",L"Текущая версия: "+std::wstring(APP_VERSION)+L".");return true;}
+ fs::create_directories(g_downloads);setStatus(L"Загружаю обновление программы "+ver+L"…",L"Серверные компоненты не затрагиваются.");fs::path staged=g_downloads/APP_ASSET;
+ if(!download(url,hash,staged)||!fs::is_regular_file(staged)||fs::file_size(staged)<100000){setStatus(L"Не удалось обновить программу.",L"Файл не прошёл проверку SHA-256 или размера.");return false;}return launchSelfUpdate(staged);
 }
 static void browseHome() {
     auto p=chooseFolder();if(!p.empty()){SetWindowTextW(g_homeEdit,p.c_str());saveSettings();}
 }
 static void doComponents() {
-    wchar_t buf[2048]{};GetWindowTextW(g_homeEdit,buf,2048);fs::path home=buf;
-    if(home.empty()||!fs::exists(home)){browseHome();GetWindowTextW(g_homeEdit,buf,2048);home=buf;}
-    if(home.empty())return;saveSettings();
-    if(processRunning(L"GameServer.exe")||processRunning(L"LoginServer.exe")){setStatus(L"Сервер ещё работает.",L"Остановите GameServer и LoginServer перед установкой компонентов.");return;}
-    if(g_manifest.empty()&&!checkManifest())return;
-    auto url=jsonString(g_manifest,L"component_url"),hash=jsonString(g_manifest,L"component_sha256");
-    fs::path zip=g_downloads/L"HighFive-components.zip";
-    setStatus(L"Скачиваю пакет компонентов…",L"После загрузки будут проверены все файлы и контрольные суммы.");
-    if(!download(url,hash,zip)){MessageBoxW(g_window,L"Не удалось скачать или проверить пакет компонентов.",PRODUCT,MB_ICONERROR);return;}
-    std::wstring result;
-    if(!installComponents(home,zip,result)){logLine(L"Component update failed: "+result);MessageBoxW(g_window,result.c_str(),PRODUCT,MB_ICONERROR);setStatus(L"Установка компонентов остановлена.",result);return;}
-    setStatus(L"Компоненты обновлены.",result);MessageBoxW(g_window,result.c_str(),PRODUCT,MB_ICONINFORMATION);
+ wchar_t buf[2048]{};GetWindowTextW(g_homeEdit,buf,2048);fs::path home=buf;if(home.empty()||!fs::exists(home)){browseHome();GetWindowTextW(g_homeEdit,buf,2048);home=buf;}if(home.empty())return;saveSettings();
+ if(g_manifest.empty()&&!fetchManifest())return;auto url=jsonString(g_manifest,L"component_url"),hash=jsonString(g_manifest,L"component_sha256"),ver=jsonString(g_manifest,L"component_version");
+ if(url.rfind(L"https://",0)!=0||!validHash(hash)||ver.empty()){setStatus(L"Ошибка манифеста компонентов.",L"Нельзя безопасно скачать пакет.");return;}
+ fs::create_directories(g_downloads);fs::path zip=g_downloads/L"HighFive-components.zip";bool cached=fs::is_regular_file(zip)&&_wcsicmp(sha256(zip).c_str(),hash.c_str())==0;
+ if(!cached){setStatus(L"Скачиваю компоненты "+ver+L"…",L"Загрузка выполняется тихо в L2-AI-Companions-updates.");if(!download(url,hash,zip)){setStatus(L"Не удалось скачать пакет компонентов.",L"Проверка SHA-256 не пройдена.");return;}}
+ if(processRunning(L"GameServer.exe")||processRunning(L"LoginServer.exe")){setStatus(L"Пакет компонентов скачан и проверен.",L"Остановите GameServer и LoginServer, затем снова нажмите «Скачать и установить». Повторная загрузка не потребуется.");return;}
+ setStatus(L"Устанавливаю компоненты "+ver+L"…",L"Сервер остановлен. Создаю резервную копию.");std::wstring result;
+ if(!installComponents(home,zip,result)){logLine(L"Component update failed: "+result);setStatus(L"Установка компонентов остановлена.",result);return;}logLine(L"Installed components "+ver);setStatus(L"Компоненты L2Hub обновлены.",result);
 }
 static void doRollback() {
     wchar_t buf[2048]{};GetWindowTextW(g_homeEdit,buf,2048);fs::path home=buf;
@@ -443,20 +407,19 @@ static LRESULT CALLBACK wndProc(HWND h,UINT m,WPARAM w,LPARAM l) {
         add(L"STATIC",L"Папка данных L2Hub (HOME)",SS_LEFT,20,106,620,20,3);
         g_homeEdit=add(L"EDIT",L"",WS_BORDER|ES_AUTOHSCROLL,20,130,500,27,4);
         add(L"BUTTON",L"Обзор…",BS_PUSHBUTTON,530,130,100,27,5);
-        add(L"BUTTON",L"Проверить обновления",BS_PUSHBUTTON,20,178,190,32,6);
-        add(L"BUTTON",L"Установить / обновить компоненты",BS_PUSHBUTTON,220,178,250,32,7);
-        add(L"BUTTON",L"Откатить компоненты",BS_PUSHBUTTON,480,178,150,32,8);
+        add(L"BUTTON",L"Проверить обновления компонентов",BS_PUSHBUTTON,20,178,220,32,6);
+        add(L"BUTTON",L"Скачать и установить",BS_PUSHBUTTON,250,178,180,32,7);
+        add(L"BUTTON",L"Откатить к оригиналу",BS_PUSHBUTTON,440,178,190,32,8);
         g_progress=add(PROGRESS_CLASSW,L"",0,20,228,610,16,9);SendMessageW(g_progress,PBM_SETRANGE,0,MAKELPARAM(0,100));
-        g_detailsLabel=add(L"STATIC",L"Настройки сохраняются рядом с EXE. Перед изменением файлов сервер должен быть остановлен.",SS_LEFT,20,258,610,60,10);
+        g_detailsLabel=add(L"STATIC",L"Здесь проверяются только компоненты L2Hub. Обновление программы: «Справка» → «О программе». Откат возвращает оригинальные файлы L2Hub.",SS_LEFT,20,258,610,60,10);
         add(L"STATIC",L"Нативная сборка C++ • WinHTTP • SHA-256 • без Python и PowerShell",SS_LEFT,20,340,610,20,11);
-        loadSettings();SetWindowTextW(g_homeEdit,g_home.c_str());PostMessageW(h,WM_APP+1,0,0);return 0;}
-    case WM_APP+1:
-        if(!g_busy){g_busy=true;checkManifest();g_busy=false;} return 0;
+        loadSettings();SetWindowTextW(g_homeEdit,g_home.c_str());HMENU bar=CreateMenu(),help=CreatePopupMenu();AppendMenuW(help,MF_STRING,20,L"О программе");AppendMenuW(bar,MF_POPUP,(UINT_PTR)help,L"Справка");SetMenu(h,bar);return 0;}
+    
     case WM_COMMAND:
         if(LOWORD(w)==5)browseHome();
-        else if(LOWORD(w)==6){if(!g_busy){g_busy=true;checkManifest();g_busy=false;}}
+        else if(LOWORD(w)==6){if(!g_busy){g_busy=true;checkComponentUpdates();g_busy=false;}}
         else if(LOWORD(w)==7){if(!g_busy){g_busy=true;doComponents();g_busy=false;}}
-        else if(LOWORD(w)==8){if(!g_busy){g_busy=true;doRollback();g_busy=false;}}
+        else if(LOWORD(w)==8){if(!g_busy){g_busy=true;doRollback();g_busy=false;}}\n        else if(LOWORD(w)==20){std::wstring about=L"L2Hub AI Companions Updater\\nВерсия "+std::wstring(APP_VERSION)+L"\\n\\nПроверить обновление самой программы? Серверные компоненты не затрагиваются.";if(MessageBoxW(g_window,about.c_str(),L"О программе",MB_YESNO|MB_ICONINFORMATION)==IDYES&&!g_busy){g_busy=true;checkProgramUpdates();g_busy=false;}}
         return 0;
     case WM_DESTROY:PostQuitMessage(0);return 0;
     }
