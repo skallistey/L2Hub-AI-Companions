@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.20)
 project(L2HubCompanionsUpdater LANGUAGES CXX)
-add_executable(L2Hub-AI-Companions WIN32 main.cpp)
+if(WIN32)
+  enable_language(RC)
+endif()
+add_executable(L2Hub-AI-Companions WIN32 main.cpp app.rc)
 target_compile_features(L2Hub-AI-Companions PRIVATE cxx_std_17)
 target_compile_definitions(L2Hub-AI-Companions PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN)
 target_link_libraries(L2Hub-AI-Companions PRIVATE
