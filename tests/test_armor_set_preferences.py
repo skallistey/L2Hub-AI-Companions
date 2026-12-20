@@ -33,6 +33,32 @@ class ArmorSetPreferenceTests(unittest.TestCase):
         grades = {row[3] for row in rows}
         self.assertEqual({"NG", "D", "C", "B", "A", "S", "S80", "S84"}, grades)
 
+    def test_s80_has_real_dynasty_and_moirai_preferences_for_each_armor_type(self):
+        rows = [
+            line.split("|", 5)
+            for line in TABLE.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.startswith("#")
+        ]
+        for armor in ("HEAVY", "LIGHT", "ROBE"):
+            aliases = {
+                alias.strip()
+                for row in rows
+                if row[2] == armor and row[3] == "S80"
+                for alias in row[5].split(";")
+            }
+            self.assertTrue(any("Moirai" in alias for alias in aliases), f"missing S80 Moirai {armor} preference")
+            self.assertTrue(any("Dynasty" in alias for alias in aliases), f"missing S80 Dynasty {armor} preference")
+
+    def test_dynasty_is_not_misclassified_as_s_grade(self):
+        rows = [
+            line.split("|", 5)
+            for line in TABLE.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.startswith("#")
+        ]
+        for row in rows:
+            if row[3] == "S":
+                self.assertFalse(any("Dynasty" in alias for alias in row[5].split(";")), row)
+
     def test_current_companion_class_overrides_exist(self):
         rows = [
             line.split("|", 5)
