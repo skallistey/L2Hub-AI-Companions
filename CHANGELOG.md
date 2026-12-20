@@ -6,12 +6,14 @@
 - Added a High Five armor-set preference matrix covering the standard No-grade, D, C, B, A, S, S80 and S84 heavy, light and robe set families.
 - Added class/role-aware A-grade preferences: Tallum vs Majestic for physical classes, Dark Crystal vs Nightmare for mage DD, and Majestic for healer/buffer roles. Titan, Duelist, Dreadnought and Grand Khavatari have explicit A-grade overrides.
 - Added profession armor-family guards so heavy, light and robe companions do not select an incompatible armor family.
+- Added A-grade light-set preferences for light-armor healer/buffer professions as well as robe support.
 
 ### Changed
 - Personal companions no longer equip armor drops one piece at a time. The server's native High Five ArmorSetData is used to identify the exact required pieces of each set.
 - A new set is staged in the native inventory and equipped only after every required piece is present. The whole set is switched in one guarded operation; if any piece cannot be equipped, the previous paperdoll is restored.
 - The current complete set is retained until a complete set with a higher grade or a better class/role preference is available. A single Dark Crystal piece, for example, will not replace one Nightmare piece.
 - Template level progression now stages all armor parts from the selected level gear profile and evaluates the complete set together. Existing per-level thresholds remain sourced from the companion templates rather than hardcoded to the No-grade/D-grade example.
+- The initial No-grade starter kit is equipped atomically only when the companion has no armor worn; D-grade and later changes use native complete-set requirements.
 - Weapon and jewelry drop upgrades retain their existing independent path. Autonomous hunters keep their original armor-upgrade behavior.
 - Only replaced pieces carrying the exact companion's template-issued marker are sold for Adena. Looted/transferred items and incomplete future sets remain in the bag.
 
