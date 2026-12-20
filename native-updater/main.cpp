@@ -288,6 +288,7 @@ static void saveSettings() {
     wchar_t buf[2048]{};GetWindowTextW(g_homeEdit,buf,2048);g_home=buf;
     writeTextAtomic(g_base/L"settings.json",L"{\n  \"l2hub_home\": \""+g_home+L"\"\n}\n");
 }
+static void doComponents();
 static bool checkManifest() {
     std::vector<unsigned char> b;if(!httpGet(MANIFEST_URL,b,1024*1024)){setStatus(L"Не удалось проверить обновления.",L"Проверьте подключение к GitHub и повторите проверку.");return false;}
     g_manifest=widen(std::string((char*)b.data(),b.size()));
@@ -298,13 +299,26 @@ static bool checkManifest() {
     if(au.rfind(L"https://",0)!=0||cu.rfind(L"https://",0)!=0){setStatus(L"Ошибка манифеста.",L"Разрешены только HTTPS-ссылки.");return false;}
     auto av=jsonString(g_manifest,L"app_version"),cv=jsonString(g_manifest,L"component_version");
     setStatus(L"Программа "+std::wstring(APP_VERSION)+L". Последняя версия: "+av+L".",L"Компоненты доступны: "+cv+L". Настройки хранятся рядом с EXE.");
+    wchar_t homeBuf[2048]{}; if(g_homeEdit) GetWindowTextW(g_homeEdit,homeBuf,2048);
+    fs::path home=homeBuf, server; std::wstring installed;
+    if(!home.empty() && resolveServer(home,server)) {
+        std::wstring stateText;
+        if(readText(server/L".l2hub-ai-companions"/L"installed-jars.json",stateText))
+            installed=jsonString(stateText,L"version");
+    }
+    if(installed.empty() || versionNewer(cv,installed)) {
+        std::wstring current=installed.empty()?L"не установлены":installed;
+        if(MessageBoxW(g_window,(L"Установленная версия компонентов: "+current+L"\\nДоступна версия: "+cv+L"\\n\\nУстановить или обновить компоненты напарников?").c_str(),PRODUCT,MB_YESNO|MB_ICONINFORMATION)==IDYES) {
+            doComponents();
+        }
+    }
     if(versionNewer(av,APP_VERSION)){
         if(MessageBoxW(g_window,(L"Доступна новая версия "+av+L". Скачать и установить?").c_str(),PRODUCT,MB_YESNO|MB_ICONINFORMATION)==IDYES){
             fs::path staged=g_base/(std::wstring(APP_ASSET)+L".new");
             setStatus(L"Загружаю обновление программы…",L"Проверяю SHA-256 перед заменой.");
             if(!download(au,jsonString(g_manifest,L"app_sha256"),staged)||fs::file_size(staged)<100000){MessageBoxW(g_window,L"Загрузка или проверка EXE не удалась.",PRODUCT,MB_ICONERROR);return false;}
             fs::path current=g_base/APP_ASSET,helper=g_base/L"UpdaterSwap.exe",backup=g_base/L"Updater.previous.exe";
-            std::wstring cmd=L"cmd.exe /c ping 127.0.0.1 -n 3 >nul & move /y \""+current.wstring()+L"\" \""+backup.wstring()+L"\" >nul & move /y \""+staged.wstring()+L"\" \""+current.wstring()+L"\" >nul & start \"\" \""+current.wstring()+L"\"";
+            std::wstring cmd=L"/c ping 127.0.0.1 -n 3 >nul & move /y \\""+current.wstring()+L"\\" \\""+backup.wstring()+L"\\" >nul && move /y \\""+staged.wstring()+L"\\" \\""+current.wstring()+L"\\" >nul && start \\"\\" \\""+current.wstring()+L"\\" || move /y \\""+backup.wstring()+L"\\" \\""+current.wstring()+L"\\" >nul";
             // The helper command is a short-lived Windows built-in; it does not require PowerShell or Python.
             SHELLEXECUTEINFOW sei{sizeof(sei)};sei.fMask=SEE_MASK_NOCLOSEPROCESS;sei.lpVerb=L"open";sei.lpFile=L"cmd.exe";sei.lpParameters=cmd.c_str();sei.nShow=SW_HIDE;
             if(ShellExecuteExW(&sei)){PostQuitMessage(0);return true;}
