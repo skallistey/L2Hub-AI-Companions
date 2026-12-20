@@ -182,8 +182,10 @@ static bool resolveServer(const fs::path& home,fs::path& server) {
     fs::path r(rel); if(r.is_absolute()) return false;
     for(auto& part:r) if(part==L"..") return false;
     auto base=fs::weakly_canonical(home), candidate=fs::weakly_canonical(home/r);
-    auto bs=base.native(), cs=candidate.native();
-    if(cs.size()<bs.size() || _wcsnicmp(cs.c_str(),bs.c_str(),bs.size())!=0) return false;
+    std::error_code pathError;
+    auto relative=fs::relative(candidate,base,pathError);
+    if(pathError || relative.empty() || relative.is_absolute()) return false;
+    for(const auto& part:relative) if(part==L"..") return false;
     server=candidate;
     return fs::is_directory(server/L"libs") && fs::is_directory(server/L"game") && fs::is_directory(server/L"login");
 }
