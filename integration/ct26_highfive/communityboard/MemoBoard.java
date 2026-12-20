@@ -30,18 +30,23 @@ public class MemoBoard implements IParseBoardHandler
 	public boolean onCommand(String command, Player player)
 	{
 		final String[] args = command.strip().split("\\s+");
-		if (args.length > 1)
+		final String content;
+		if (!PhantomsConfig.PHANTOMS_ENABLED)
 		{
-			final String error = PhantomUi.handle(player, args[1], args.length > 2 ? args[2] : null);
-			if (error != null)
-			{
-				player.sendMessage(error);
-			}
+			content = "Напарники выключены (EnablePhantoms в Phantoms.ini).";
 		}
-
-		final String content = !PhantomsConfig.PHANTOMS_ENABLED
-			? "Напарники выключены (EnablePhantoms в Phantoms.ini)."
-			: PhantomUi.render(player, "bypass " + COMMAND);
+		else
+		{
+			if (args.length > 1)
+			{
+				final String error = PhantomUi.handle(player, args[1], args.length > 2 ? args[2] : null);
+				if (error != null)
+				{
+					player.sendMessage(error);
+				}
+			}
+			content = PhantomUi.render(player, "bypass " + COMMAND);
+		}
 		CommunityBoardHandler.separateAndSend(page(player, content), player);
 		return false;
 	}
