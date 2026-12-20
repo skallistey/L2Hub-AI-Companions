@@ -444,7 +444,15 @@ public final class PersonalArmorSetManager
             {
                 if (_allTemplates == null)
                 {
-                    final List<ItemTemplate> templates = new ArrayList<>();\n                    for (ItemTemplate template : ItemData.getInstance().getAllItems())\n                    {\n                        if (template != null)\n                        {\n                            templates.add(template);\n                        }\n                    }\n                    _allTemplates = List.copyOf(templates);
+                    final List<ItemTemplate> templates = new ArrayList<>();
+                    for (ItemTemplate template : ItemData.getInstance().getAllItems())
+                    {
+                        if (template != null)
+                        {
+                            templates.add(template);
+                        }
+                    }
+                    _allTemplates = List.copyOf(templates);
                 }
             }
         }
