@@ -24,6 +24,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: l2hub-ai-companions-latest-release
+  cancel-in-progress: false
+
 jobs:
   compile-support-overlay:
     runs-on: ubuntu-latest
@@ -447,16 +451,17 @@ It also provides every personal companion with a native inventory action, refres
           name: highfive-phantom-support-overlay-experimental
           path: incoming
 
-      - name: Build standalone Windows installer
+      - name: Reuse the published native C++ updater
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $componentVersion = (Get-Content "VERSION" -Raw).Trim()
-          python -m pip install --upgrade pyinstaller
-          python -m PyInstaller --onefile --noconsole --clean --name L2Hub-AI-Companions --paths installer installer/app.py
-          if (!(Test-Path "dist/L2Hub-AI-Companions.exe")) { throw "Updater EXE was not created." }
+          gh release download latest --repo $env:GITHUB_REPOSITORY --pattern L2Hub-AI-Companions.exe --dir incoming
+          if ($LASTEXITCODE -ne 0 -or !(Test-Path "incoming/L2Hub-AI-Companions.exe")) { throw "Could not retrieve the current native C++ updater from the latest release." }
           if (!(Test-Path "incoming/L2Hub-AI-Companions-HighFive-$componentVersion.zip")) { throw "Verified High Five package is missing for version $componentVersion." }
           New-Item -ItemType Directory -Force release | Out-Null
-          Copy-Item "dist/L2Hub-AI-Companions.exe" "release/"
+          Copy-Item "incoming/L2Hub-AI-Companions.exe" "release/"
           Copy-Item "incoming/L2Hub-AI-Companions-HighFive-$componentVersion.zip" "release/"
           @'
           L2Hub AI Companions — High Five component package
@@ -481,8 +486,8 @@ It also provides every personal companion with a native inventory action, refres
         shell: pwsh
         run: |
           $componentVersion = (Get-Content "VERSION" -Raw).Trim()
-          $appSource = Get-Content "installer/app.py" -Raw
-          if ($appSource -notmatch 'APP_VERSION\s*=\s*"([^"]+)"') { throw "APP_VERSION not found in updater source." }
+          $appSource = Get-Content "native-updater/main.cpp" -Raw
+          if ($appSource -notmatch 'APP_VERSION\[\]\s*=\s*L"([^"]+)"') { throw "APP_VERSION not found in native C++ updater source." }
           $appVersion = $Matches[1]
           Copy-Item "incoming/L2Hub-AI-Companions-HighFive-$componentVersion.zip" "release/L2Hub-AI-Companions-HighFive.zip"
           $appHash = (Get-FileHash "release/L2Hub-AI-Companions.exe" -Algorithm SHA256).Hash.ToLower()
