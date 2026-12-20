@@ -582,7 +582,7 @@ jobs:
           It corrects support danger detection; enables Dreadnought Provoke, Shock Stomp, Howl, War Frenzy, emergency Revival/Braveheart and polearm AoE; gives Titan a weapon-aware attack rotation; makes mages yield threats to a ready tank with timeout recovery; enables learned warrior/mage buffs and safe HP/MP-managed toggles; and keeps class combos and force charges active for personal DD companions.
           It also provides every personal companion with a native inventory action, refreshes that window after loot, respects the party leader's loot mode for ordinary items, connects safe ground pickup, preserves acquired items through gear progression, and equips compatible better loot.
           It was compiled against the exact GameServer.jar uploaded to this repository.
-          The installer verifies both original SHA-256 hashes and backs up both files.
+          The installer verifies the original SHA-256 hashes for the server JAR and companion XML, and backs up all three replaced files.
           The game server must be stopped before installation.
 
           IMPORTANT: compilation and bytecode verification passed, including the Memo handler against
