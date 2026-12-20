@@ -3,6 +3,7 @@
 ## 0.5.7-alpha — 2026-12-20
 
 ### Changed
+- Narrowed the personal ground-pickup hook to actual personal `.buddy` templates only; autonomous hunters keep their original pickup path, while reapers and other non-personal phantoms are not opted in accidentally. Added a defensive personal-template guard before the shared hunter weapon/jewelry drop evaluator.
 - Bumped the companion component to 0.5.7-alpha and kept the High Five build pinned to the L2Hub 1.3.7 source revision `e33f9c344f148837b648244b137cbc610573bec2` and the refreshed repository GameServer.jar.
 - Updated the current armor-set policy documentation to identify the 1.3.7 baseline.
 - Made the ASM bytecode-patcher dependency download resilient to Maven Central HTTP 429 responses by trying the Google Maven Central mirror and alternate Maven Central endpoints, validating the downloaded JAR before use.
