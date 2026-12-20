@@ -16,7 +16,7 @@ The updater downloads the current \`latest.json\` manifest from the GitHub \`lat
 - The native updater uses a small non-recursive JSON reader for the package/state manifests; it no longer uses std::regex while processing installer manifests.
 - Manual rollback remains a separate action in the updater UI.
 
-The allowed server payload is restricted to JAR files under \`libs/\`, \`game/GameServer.jar\`, and \`game/data/L2HubPhantoms.xml\`. The package currently replaces \`libs/GameServer.jar\` and \`game/data/L2HubPhantoms.xml\`.
+The package manifest supports JAR files under \`libs/\`, \`game/GameServer.jar\`, \`game/data/L2HubPhantoms.xml\`, and additional resources under \`game/data/html/\` and \`game/data/scripts/\`. All files use the same per-file SHA-256 validation, backup and rollback transaction. Server configuration, databases, geodata, logs and arbitrary files outside the allowlisted roots remain protected. Additive upgrades may introduce new paths; their original file (or absence) is added to the first-install rollback baseline. Removing a previously packaged path is intentionally rejected until a dedicated deletion manifest is implemented.
 
 ## Update channel
 
