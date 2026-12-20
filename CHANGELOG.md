@@ -2,6 +2,20 @@
 
 All notable changes to **L2Hub AI Companions** are documented here.
 
+## Updater 1.1.0 — native C++ rewrite
+
+### Added
+- Added a native Windows GUI updater built with C++17, Win32, WinHTTP and Windows CNG SHA-256.
+- Removed Python, Tkinter and PyInstaller from the updater build and runtime path.
+- Added native manifest validation, HTTPS downloads, component archive verification, backup, installation and manual rollback.
+- Preserved the selected L2Hub HOME in `settings.json` and independent updater/component version checks.
+- Added a CMake/MSVC GitHub Actions build that publishes the native EXE to the existing `latest` release channel.
+
+### Notes
+- The companion server component version remains `0.5.1-alpha`; updater versioning is independent.
+- ZIP extraction uses the Windows-provided `tar.exe` utility on Windows 10/11.
+- The previous Python implementation remains in the repository as legacy source for comparison; it is no longer used to build or run the new updater.
+
 ## 0.5.1-alpha — 2026-12-18
 
 ### Fixed
