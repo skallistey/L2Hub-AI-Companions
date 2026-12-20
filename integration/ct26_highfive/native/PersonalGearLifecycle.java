@@ -1,5 +1,7 @@
 package org.l2jmobius.gameserver.managers.phantom;
 
+import java.util.ArrayList;
+
 import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.ItemTemplate;
@@ -83,6 +85,28 @@ public final class PersonalGearLifecycle
             PhantomCompat.refreshExpertisePenalty(companion);
             companion.broadcastUserInfo();
         }
+    }
+
+    /** Equips a better compatible loot item and sells only the replaced template-issued gear. */
+    public static int equipBetterLoot(Player companion)
+    {
+        if ((companion == null) || !companion.isOnline())
+        {
+            return 0;
+        }
+
+        final int changed = PhantomHunterOutfit.equipBetterDrops(companion);
+        if (changed > 0)
+        {
+            for (Item item : new ArrayList<>(companion.getInventory().getItems()))
+            {
+                if (!item.isEquipped() && PersonalGearRegistry.isTemplateIssuedTo(item, companion))
+                {
+                    PersonalGearRegistry.sellTemplateIssued(item, companion);
+                }
+            }
+        }
+        return changed;
     }
 
     private static SlotChoice chooseSlot(Player companion, ItemTemplate candidate)
