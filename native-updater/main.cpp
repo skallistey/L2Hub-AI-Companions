@@ -25,7 +25,7 @@
 #pragma comment(lib, "shlwapi.lib")
 
 namespace fs = std::filesystem;
-static constexpr wchar_t APP_VERSION[] = L"1.1.0.3";
+static constexpr wchar_t APP_VERSION[] = L"1.1.0.4";
 static constexpr wchar_t PRODUCT[] = L"L2Hub AI Companions";
 static constexpr wchar_t REPO[] = L"skallistey/L2Hub-AI-Companions";
 static constexpr wchar_t MANIFEST_URL[] = L"https://github.com/skallistey/L2Hub-AI-Companions/releases/download/latest/latest.json";
@@ -373,6 +373,34 @@ static bool checkProgramUpdates() {
  fs::create_directories(g_downloads);setStatus(L"Загружаю обновление программы "+ver+L"…",L"Серверные компоненты не затрагиваются.");fs::path staged=g_downloads/APP_ASSET;
  if(!download(url,hash,staged)||!fs::is_regular_file(staged)||fs::file_size(staged)<100000){setStatus(L"Не удалось обновить программу.",L"Файл не прошёл проверку SHA-256 или размера.");return false;}return launchSelfUpdate(staged);
 }
+static INT_PTR CALLBACK aboutProc(HWND dlg,UINT msg,WPARAM w,LPARAM) {
+    switch(msg) {
+    case WM_INITDIALOG:
+        SendMessageW(dlg,WM_SETICON,ICON_BIG,(LPARAM)LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(101)));
+        SetDlgItemTextW(dlg,IDC_ABOUT_VERSION,(L"Версия "+std::wstring(APP_VERSION)).c_str());
+        SetDlgItemTextW(dlg,IDC_ABOUT_STATUS,L"Нажмите кнопку, чтобы проверить наличие новой версии.");
+        return TRUE;
+    case WM_COMMAND:
+        if(LOWORD(w)==IDC_ABOUT_REPO && HIWORD(w)==STN_CLICKED) {
+            ShellExecuteW(dlg,L"open",L"https://github.com/skallistey/L2Hub-AI-Companions",nullptr,nullptr,SW_SHOWNORMAL); return TRUE;
+        }
+        if(LOWORD(w)==IDC_ABOUT_CHECK) {
+            if(g_busy) return TRUE;
+            g_busy=true; SetDlgItemTextW(dlg,IDC_ABOUT_STATUS,L"Проверяю обновление программы…");
+            bool ok=checkProgramUpdates(); g_busy=false;
+            if(ok) {
+                auto latest=jsonString(g_manifest,L"app_version");
+                if(!latest.empty() && versionNewer(latest,APP_VERSION)){EndDialog(dlg,IDOK);return TRUE;}
+                SetDlgItemTextW(dlg,IDC_ABOUT_STATUS,L"Установлена последняя версия программы.");
+            } else SetDlgItemTextW(dlg,IDC_ABOUT_STATUS,L"Не удалось проверить обновление. Подробности — в основном окне и updater.log.");
+            return TRUE;
+        }
+        if(LOWORD(w)==IDCANCEL || LOWORD(w)==IDC_ABOUT_CLOSE){EndDialog(dlg,IDCANCEL);return TRUE;}
+        break;
+    }
+    return FALSE;
+}
+static void showAbout(){DialogBoxParamW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(IDD_ABOUT),g_window,aboutProc,0);}
 static void browseHome() {
     auto p=chooseFolder();if(!p.empty()){SetWindowTextW(g_homeEdit,p.c_str());saveSettings();}
 }
@@ -418,7 +446,7 @@ static LRESULT CALLBACK wndProc(HWND h,UINT m,WPARAM w,LPARAM l) {
             else if(LOWORD(w)==6){if(!g_busy){g_busy=true;checkComponentUpdates();g_busy=false;}}
             else if(LOWORD(w)==7){if(!g_busy){g_busy=true;doComponents();g_busy=false;}}
             else if(LOWORD(w)==8){if(!g_busy){g_busy=true;doRollback();g_busy=false;}}
-            else if(LOWORD(w)==20){std::wstring about=L"L2Hub AI Companions Updater\nВерсия "+std::wstring(APP_VERSION)+L"\n\nПроверить обновление самой программы? Серверные компоненты не затрагиваются.";if(MessageBoxW(g_window,about.c_str(),L"О программе",MB_YESNO|MB_ICONINFORMATION)==IDYES&&!g_busy){g_busy=true;checkProgramUpdates();g_busy=false;}}
+            else if(LOWORD(w)==20){showAbout();}
         } catch(const std::exception& e) {
             g_busy=false;
             std::wstring detail=L"Необработанная ошибка операции: "+widen(e.what());
