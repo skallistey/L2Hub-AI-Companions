@@ -3,6 +3,7 @@ package org.l2jmobius.gameserver.managers.phantom;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
+import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.network.serverpackets.GMViewItemList;
@@ -43,6 +44,34 @@ public final class PersonalCompanionInventoryUi
         // Build the standard High Five view packet from the companion and deliver it to the owner.
         owner.sendPacket(new GMViewItemList(companion));
         return null;
+    }
+
+    /** Refreshes the native owner window after a server-side inventory change. */
+    public static void refresh(Player companion)
+    {
+        if (companion == null)
+        {
+            return;
+        }
+
+        final PhantomCompanionManager manager = PhantomCompanionManager.getInstance();
+        for (var entry : OPEN.entrySet())
+        {
+            if (!entry.getValue().equalsIgnoreCase(companion.getName()))
+            {
+                continue;
+            }
+
+            final Player owner = World.getPlayer(entry.getKey());
+            final PhantomTemplate template = owner == null ? null : resolveTemplate(owner, entry.getValue());
+            if ((owner == null) || !owner.isOnline() || (template == null) || !manager.isPartiedWith(owner, template))
+            {
+                OPEN.remove(entry.getKey(), entry.getValue());
+                continue;
+            }
+
+            owner.sendPacket(new GMViewItemList(companion));
+        }
     }
 
     /** Revalidates ownership and item identity before an optional server-side equip toggle. */
