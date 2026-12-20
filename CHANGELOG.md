@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.5.4-alpha — 2026-12-20
+
+### Added
+- Added a High Five armor-set preference matrix covering the standard No-grade, D, C, B, A, S, S80 and S84 heavy, light and robe set families.
+- Added class/role-aware A-grade preferences: Tallum vs Majestic for physical classes, Dark Crystal vs Nightmare for mage DD, and Majestic for healer/buffer roles. Titan, Duelist, Dreadnought and Grand Khavatari have explicit A-grade overrides.
+- Added profession armor-family guards so heavy, light and robe companions do not select an incompatible armor family.
+
+### Changed
+- Personal companions no longer equip armor drops one piece at a time. The server's native High Five ArmorSetData is used to identify the exact required pieces of each set.
+- A new set is staged in the native inventory and equipped only after every required piece is present. The whole set is switched in one guarded operation; if any piece cannot be equipped, the previous paperdoll is restored.
+- The current complete set is retained until a complete set with a higher grade or a better class/role preference is available. A single Dark Crystal piece, for example, will not replace one Nightmare piece.
+- Template level progression now stages all armor parts from the selected level gear profile and evaluates the complete set together. Existing per-level thresholds remain sourced from the companion templates rather than hardcoded to the No-grade/D-grade example.
+- Weapon and jewelry drop upgrades retain their existing independent path. Autonomous hunters keep their original armor-upgrade behavior.
+- Only replaced pieces carrying the exact companion's template-issued marker are sold for Adena. Looted/transferred items and incomplete future sets remain in the bag.
+
+### Validation
+- Added regression tests for the armor preference table schema, grade coverage and current companion class overrides.
+- Compiled the new set evaluator against the uploaded L2Hub 1.2.26 High Five GameServer.jar and verified overlay class loading with JVM verification.
+- Added package checks to ensure the preference TSV is embedded in both the overlay JAR and patched GameServer.jar.
+- Live in-game set completion, class-specific choice, inventory persistence and rollback behavior still require runtime validation.
+
+### Reference
+- See [docs/HIGHFIVE_ARMOR_SET_PREFERENCES.md](docs/HIGHFIVE_ARMOR_SET_PREFERENCES.md) for the set catalogue, role priorities and data sources.
+
+
 ## 0.5.3-alpha — 2026-12-20
 
 ### Fixed
