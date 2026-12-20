@@ -419,7 +419,8 @@ static LRESULT CALLBACK wndProc(HWND h,UINT m,WPARAM w,LPARAM l) {
         if(LOWORD(w)==5)browseHome();
         else if(LOWORD(w)==6){if(!g_busy){g_busy=true;checkComponentUpdates();g_busy=false;}}
         else if(LOWORD(w)==7){if(!g_busy){g_busy=true;doComponents();g_busy=false;}}
-        else if(LOWORD(w)==8){if(!g_busy){g_busy=true;doRollback();g_busy=false;}}\n        else if(LOWORD(w)==20){std::wstring about=L"L2Hub AI Companions Updater\\nВерсия "+std::wstring(APP_VERSION)+L"\\n\\nПроверить обновление самой программы? Серверные компоненты не затрагиваются.";if(MessageBoxW(g_window,about.c_str(),L"О программе",MB_YESNO|MB_ICONINFORMATION)==IDYES&&!g_busy){g_busy=true;checkProgramUpdates();g_busy=false;}}
+        else if(LOWORD(w)==8){if(!g_busy){g_busy=true;doRollback();g_busy=false;}}
+        else if(LOWORD(w)==20){std::wstring about=L"L2Hub AI Companions Updater\\nВерсия "+std::wstring(APP_VERSION)+L"\\n\\nПроверить обновление самой программы? Серверные компоненты не затрагиваются.";if(MessageBoxW(g_window,about.c_str(),L"О программе",MB_YESNO|MB_ICONINFORMATION)==IDYES&&!g_busy){g_busy=true;checkProgramUpdates();g_busy=false;}}
         return 0;
     case WM_DESTROY:PostQuitMessage(0);return 0;
     }
