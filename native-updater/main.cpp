@@ -326,42 +326,85 @@ static void saveSettings() {
     writeTextAtomic(g_base/L"settings.json",L"{\n  \"l2hub_home\": \""+jsonEscape(g_home)+L"\"\n}\n");
 }
 static void doComponents();
+static bool processRunning(const wchar_t* image) {
+    std::wstring cmd=L"tasklist.exe /FI \"IMAGENAME eq "+std::wstring(image)+L"\" /NH";
+    STARTUPINFOW si{};si.cb=sizeof(si);PROCESS_INFORMATION pi{};
+    std::vector<wchar_t> b(cmd.begin(),cmd.end());b.push_back(0);
+    if(!CreateProcessW(nullptr,b.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,nullptr,nullptr,&si,&pi)) return false;
+    WaitForSingleObject(pi.hProcess,5000);DWORD code=1;GetExitCodeProcess(pi.hProcess,&code);
+    CloseHandle(pi.hThread);CloseHandle(pi.hProcess);
+    return code==0;
+}
+static bool launchSelfUpdate(const fs::path& staged) {
+    fs::path current=g_base/APP_ASSET, backup=g_downloads/L"Updater.previous.exe";
+    fs::path script=g_downloads/L"replace-updater.cmd";
+    std::wstring body=L"@echo off\r\ntimeout /t 2 /nobreak >nul\r\n";
+    body+=L"move /y \""+current.wstring()+L"\" \""+backup.wstring()+L"\" >nul\r\n";
+    body+=L"if errorlevel 1 exit /b 1\r\n";
+    body+=L"move /y \""+staged.wstring()+L"\" \""+current.wstring()+L"\" >nul\r\n";
+    body+=L"if errorlevel 1 (move /y \""+backup.wstring()+L"\" \""+current.wstring()+L"\" >nul & exit /b 1)\r\n";
+    body+=L"start \"\" \""+current.wstring()+L"\"\r\n";
+    body+=L"del \""+script.wstring()+L"\"\r\n";
+    if(!writeTextAtomic(script,body)) return false;
+    SHELLEXECUTEINFOW sei{sizeof(sei)};sei.fMask=SEE_MASK_NOCLOSEPROCESS;sei.lpVerb=L"open";sei.lpFile=L"cmd.exe";
+    std::wstring args=L"/c \""+script.wstring()+L"\"";sei.lpParameters=args.c_str();sei.nShow=SW_HIDE;
+    if(!ShellExecuteExW(&sei)) return false;
+    if(sei.hProcess) CloseHandle(sei.hProcess);
+    PostQuitMessage(0);return true;
+}
 static bool checkManifest() {
-    std::vector<unsigned char> b;if(!httpGet(MANIFEST_URL,b,1024*1024)){setStatus(L"Не удалось проверить обновления.",L"Проверьте подключение к GitHub и повторите проверку.");return false;}
+    setStatus(L"Проверяю обновления…",L"Проверяю версии программы и компонентов.");
+    std::vector<unsigned char> b;
+    if(!httpGet(MANIFEST_URL,b,1024*1024)){setStatus(L"Не удалось проверить обновления.",L"Проверьте подключение к GitHub и повторите проверку.");return false;}
     g_manifest=widen(std::string((char*)b.data(),b.size()));
     if(jsonString(g_manifest,L"product")!=PRODUCT){setStatus(L"Ошибка манифеста.",L"Файл обновлений относится к другому продукту.");return false;}
     for(auto k:{L"app_version",L"app_url",L"app_sha256",L"component_version",L"component_url",L"component_sha256"})if(jsonString(g_manifest,k).empty()){setStatus(L"Ошибка манифеста.",L"Отсутствует обязательное поле обновления.");return false;}
     if(!validHash(jsonString(g_manifest,L"app_sha256"))||!validHash(jsonString(g_manifest,L"component_sha256"))){setStatus(L"Ошибка манифеста.",L"Некорректная SHA-256.");return false;}
     auto au=jsonString(g_manifest,L"app_url"),cu=jsonString(g_manifest,L"component_url");
     if(au.rfind(L"https://",0)!=0||cu.rfind(L"https://",0)!=0){setStatus(L"Ошибка манифеста.",L"Разрешены только HTTPS-ссылки.");return false;}
-    auto av=jsonString(g_manifest,L"app_version"),cv=jsonString(g_manifest,L"component_version");
-    setStatus(L"Программа "+std::wstring(APP_VERSION)+L". Последняя версия: "+av+L".",L"Компоненты доступны: "+cv+L". Настройки хранятся рядом с EXE.");
-    wchar_t homeBuf[2048]{}; if(g_homeEdit) GetWindowTextW(g_homeEdit,homeBuf,2048);
-    fs::path home=homeBuf, server; std::wstring installed;
-    if(!home.empty() && resolveServer(home,server)) {
+    fs::create_directories(g_downloads);
+    const auto av=jsonString(g_manifest,L"app_version"),cv=jsonString(g_manifest,L"component_version");
+    bool appUpdate=versionNewer(av,APP_VERSION);
+    bool componentUpdate=false;
+    wchar_t homeBuf[2048]{};if(g_homeEdit)GetWindowTextW(g_homeEdit,homeBuf,2048);
+    fs::path home=homeBuf,server;std::wstring installed;
+    if(!home.empty()&&resolveServer(home,server)){
         std::wstring stateText;
-        if(readText(server/L".l2hub-ai-companions"/L"installed-jars.json",stateText))
-            installed=jsonString(stateText,L"version");
+        if(readText(server/L".l2hub-ai-companions"/L"installed-jars.json",stateText))installed=jsonString(stateText,L"version");
+        componentUpdate=installed.empty()||versionNewer(cv,installed);
     }
-    if(installed.empty() || versionNewer(cv,installed)) {
-        std::wstring current=installed.empty()?L"не установлены":installed;
-        if(MessageBoxW(g_window,(L"Установленная версия компонентов: "+current+L"\\nДоступна версия: "+cv+L"\\n\\nУстановить или обновить компоненты напарников?").c_str(),PRODUCT,MB_YESNO|MB_ICONINFORMATION)==IDYES) {
-            doComponents();
+    if(appUpdate){
+        setStatus(L"Загружаю обновление программы "+av+L"…",L"Загрузка выполняется автоматически в L2-AI-Companions-updates.");
+        fs::path staged=g_downloads/APP_ASSET;
+        if(!download(au,jsonString(g_manifest,L"app_sha256"),staged)||!fs::is_regular_file(staged)||fs::file_size(staged)<100000){
+            setStatus(L"Обновление программы не удалось.",L"Скачанный файл не прошёл проверку SHA-256 или размера.");return false;
         }
+        logLine(L"Verified updater update "+av+L"; launching safe replacement.");
+        return launchSelfUpdate(staged);
     }
-    if(versionNewer(av,APP_VERSION)){
-        if(MessageBoxW(g_window,(L"Доступна новая версия "+av+L". Скачать и установить?").c_str(),PRODUCT,MB_YESNO|MB_ICONINFORMATION)==IDYES){
-            fs::path staged=g_base/(std::wstring(APP_ASSET)+L".new");
-            setStatus(L"Загружаю обновление программы…",L"Проверяю SHA-256 перед заменой.");
-            if(!download(au,jsonString(g_manifest,L"app_sha256"),staged)||fs::file_size(staged)<100000){MessageBoxW(g_window,L"Загрузка или проверка EXE не удалась.",PRODUCT,MB_ICONERROR);return false;}
-            fs::path current=g_base/APP_ASSET,helper=g_base/L"UpdaterSwap.exe",backup=g_base/L"Updater.previous.exe";
-            std::wstring cmd=L"/c ping 127.0.0.1 -n 3 >nul & move /y \""+current.wstring()+L"\" \""+backup.wstring()+L"\" >nul && move /y \""+staged.wstring()+L"\" \""+current.wstring()+L"\" >nul && start \"\" \""+current.wstring()+L"\" || move /y \""+backup.wstring()+L"\" \""+current.wstring()+L"\" >nul";
-            // The helper command is a short-lived Windows built-in; it does not require PowerShell or Python.
-            SHELLEXECUTEINFOW sei{sizeof(sei)};sei.fMask=SEE_MASK_NOCLOSEPROCESS;sei.lpVerb=L"open";sei.lpFile=L"cmd.exe";sei.lpParameters=cmd.c_str();sei.nShow=SW_HIDE;
-            if(ShellExecuteExW(&sei)){PostQuitMessage(0);return true;}
-            setStatus(L"Не удалось запустить замену программы.",L"Старый EXE оставлен без изменений.");return false;
+    if(componentUpdate){
+        if(home.empty()||!resolveServer(home,server)){
+            setStatus(L"Найдена новая версия компонентов "+cv+L".",L"Укажите папку L2Hub HOME один раз — затем обновления будут устанавливаться автоматически.");
+            return true;
         }
+        if(processRunning(L"GameServer.exe")||processRunning(L"LoginServer.exe")){
+            setStatus(L"Найдена новая версия компонентов "+cv+L".",L"Автоустановка отложена: сначала полностью остановите GameServer и LoginServer, затем нажмите «Проверить обновления».");
+            return true;
+        }
+        setStatus(L"Скачиваю обновление компонентов "+cv+L"…",L"Проверяю архив и SHA-256.");
+        fs::path zip=g_downloads/L"HighFive-components.zip";
+        if(!download(cu,jsonString(g_manifest,L"component_sha256"),zip)){
+            setStatus(L"Не удалось скачать пакет компонентов.",L"SHA-256 не совпала или соединение прервано.");return false;
+        }
+        std::wstring result;
+        if(!installComponents(home,zip,result)){
+            logLine(L"Automatic component update failed: "+result);setStatus(L"Автообновление компонентов остановлено.",result);return false;
+        }
+        logLine(L"Automatically installed components "+cv);
+        setStatus(L"Обновление завершено.",L"Программа: "+std::wstring(APP_VERSION)+L"; компоненты: "+cv+L".");
+        return true;
     }
+    setStatus(L"Обновления не найдены.",L"Установлены последние версии программы и компонентов.");
     return true;
 }
 static void browseHome() {
@@ -371,7 +414,7 @@ static void doComponents() {
     wchar_t buf[2048]{};GetWindowTextW(g_homeEdit,buf,2048);fs::path home=buf;
     if(home.empty()||!fs::exists(home)){browseHome();GetWindowTextW(g_homeEdit,buf,2048);home=buf;}
     if(home.empty())return;saveSettings();
-    if(MessageBoxW(g_window,L"Перед обновлением полностью остановите LoginServer и GameServer. Продолжить?",PRODUCT,MB_YESNO|MB_ICONWARNING)!=IDYES)return;
+    if(processRunning(L"GameServer.exe")||processRunning(L"LoginServer.exe")){setStatus(L"Сервер ещё работает.",L"Остановите GameServer и LoginServer перед установкой компонентов.");return;}
     if(g_manifest.empty()&&!checkManifest())return;
     auto url=jsonString(g_manifest,L"component_url"),hash=jsonString(g_manifest,L"component_sha256");
     fs::path zip=g_downloads/L"HighFive-components.zip";
@@ -420,7 +463,7 @@ static LRESULT CALLBACK wndProc(HWND h,UINT m,WPARAM w,LPARAM l) {
 }
 int WINAPI wWinMain(HINSTANCE inst,HINSTANCE, PWSTR cmd,int show) {
     DWORD n=0;
-    std::wstring exe(32768,L'\0');n=GetModuleFileNameW(nullptr,exe.data(),(DWORD)exe.size());exe.resize(n);g_base=fs::path(exe).parent_path();g_downloads=g_base/L"downloads";
+    std::wstring exe(32768,L'\0');n=GetModuleFileNameW(nullptr,exe.data(),(DWORD)exe.size());exe.resize(n);g_base=fs::path(exe).parent_path();g_downloads=g_base/L"L2-AI-Companions-updates";
     if(cmd && wcsstr(cmd,L"--self-test")) return 0;
     INITCOMMONCONTROLSEX ic{sizeof(ic),ICC_PROGRESS_CLASS};InitCommonControlsEx(&ic);
     WNDCLASSW wc{};wc.lpfnWndProc=wndProc;wc.hInstance=inst;wc.lpszClassName=L"L2HubNativeUpdater";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hIcon=LoadIconW(inst,MAKEINTRESOURCEW(101));wc.hIconSm=wc.hIcon;wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);RegisterClassW(&wc);
