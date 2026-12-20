@@ -4,8 +4,8 @@
 IDI_APP ICON "lineage2.ico"
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 1,1,0,1
- PRODUCTVERSION 1,1,0,1
+ FILEVERSION 1,1,0,3
+ PRODUCTVERSION 1,1,0,3
  FILEFLAGSMASK 0x3fL
  FILEFLAGS 0
  FILEOS VOS_NT_WINDOWS32
@@ -18,11 +18,11 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "L2Hub AI Companions"
       VALUE "FileDescription", "L2Hub AI Companions Updater"
-      VALUE "FileVersion", "1.1.0.1"
+      VALUE "FileVersion", "1.1.0.3"
       VALUE "InternalName", "L2Hub-AI-Companions"
       VALUE "OriginalFilename", "L2Hub-AI-Companions.exe"
       VALUE "ProductName", "L2Hub AI Companions"
-      VALUE "ProductVersion", "1.1.0.1"
+      VALUE "ProductVersion", "1.1.0.3"
     END
   END
   BLOCK "VarFileInfo"
