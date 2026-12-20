@@ -1,0 +1,101 @@
+# High Five armor-set preference matrix.
+# Columns: classId|role|armorType|grade|priority|chest-name aliases
+# Lower priority number is preferred. A complete set is mandatory before a switch.
+# "*" is a fallback. Class-specific rows override role rows; role rows override generic rows.
+*|*|LIGHT|NG|1|Wooden Breastplate
+*|*|ROBE|NG|1|Tunic of Devotion
+*|*|HEAVY|D|1|Brigandine Tunic
+*|*|LIGHT|D|1|Manticore Skin Shirt
+*|*|ROBE|D|1|Mithril Tunic
+*|*|HEAVY|C|1|Full Plate Armor
+*|*|HEAVY|C|2|Composite Armor
+*|*|HEAVY|C|3|Chain Mail Shirt
+*|*|LIGHT|C|1|Drake Leather Armor
+*|*|LIGHT|C|2|Theca Leather Armor
+*|*|LIGHT|C|3|Plated Leather
+*|*|LIGHT|C|4|Mithril Shirt
+*|*|ROBE|C|1|Karmian Tunic
+*|*|ROBE|C|2|Demon's Tunic
+*|*|ROBE|C|3|Divine Tunic
+*|*|HEAVY|B|1|Doom Plate Armor
+*|*|HEAVY|B|2|Blue Wolf Breastplate
+*|*|HEAVY|B|3|Avadon Breastplate
+*|*|HEAVY|B|4|Zubei's Breastplate
+*|*|LIGHT|B|1|Leather Armor of Doom
+*|*|LIGHT|B|2|Blue Wolf Leather Armor
+*|*|LIGHT|B|3|Zubei's Leather Shirt
+*|*|LIGHT|B|4|Avadon Leather Armor
+*|*|ROBE|B|1|Blue Wolf Tunic
+*|*|ROBE|B|2|Tunic of Zubei
+*|*|ROBE|B|3|Avadon Robe
+*|*|ROBE|B|4|Tunic of Doom
+DAMAGE|*|HEAVY|A|1|Tallum Plate Armor
+DAMAGE|*|HEAVY|A|2|Majestic Plate Armor
+DAMAGE|*|HEAVY|A|3|Armor of Nightmare
+DAMAGE|*|HEAVY|A|4|Dark Crystal Breastplate
+TANK|*|HEAVY|A|1|Dark Crystal Breastplate
+TANK|*|HEAVY|A|2|Armor of Nightmare
+TANK|*|HEAVY|A|3|Majestic Plate Armor
+TANK|*|HEAVY|A|4|Tallum Plate Armor
+DAMAGE|*|LIGHT|A|1|Tallum Leather Armor
+DAMAGE|*|LIGHT|A|2|Majestic Leather Armor
+DAMAGE|*|LIGHT|A|3|Leather Armor of Nightmare
+DAMAGE|*|LIGHT|A|4|Dark Crystal Leather Armor
+DAMAGE|*|ROBE|A|1|Dark Crystal Robe
+DAMAGE|*|ROBE|A|2|Robe of Nightmare
+DAMAGE|*|ROBE|A|3|Majestic Robe
+DAMAGE|*|ROBE|A|4|Tallum Tunic
+HEALER|*|ROBE|A|1|Majestic Robe
+HEALER|*|ROBE|A|2|Tallum Tunic
+HEALER|*|ROBE|A|3|Dark Crystal Robe
+HEALER|*|ROBE|A|4|Robe of Nightmare
+BUFFER|*|ROBE|A|1|Majestic Robe
+BUFFER|*|ROBE|A|2|Tallum Tunic
+BUFFER|*|ROBE|A|3|Dark Crystal Robe
+BUFFER|*|ROBE|A|4|Robe of Nightmare
+*|*|HEAVY|S|1|Dynasty Breast Plate
+*|*|HEAVY|S|2|Imperial Crusader Breastplate
+*|*|LIGHT|S|1|Draconic Leather Armor
+*|*|LIGHT|S|2|Dynasty Leather Armor
+*|*|ROBE|S|1|Major Arcana Robe
+*|*|ROBE|S|2|Dynasty Tunic
+*|*|HEAVY|S80|1|Moirai Breastplate
+*|*|LIGHT|S80|1|Moirai Leather Breastplate
+*|*|ROBE|S80|1|Moirai Tunic
+*|*|HEAVY|S84|1|Elegia Breastplate
+*|*|HEAVY|S84|2|Vorpal Breastplate
+*|*|HEAVY|S84|3|Vesper Breastplate
+*|*|LIGHT|S84|1|Elegia Leather Breastplate
+*|*|LIGHT|S84|2|Vorpal Leather Breastplate
+*|*|LIGHT|S84|3|Vesper Leather Breastplate
+*|*|ROBE|S84|1|Elegia Tunic
+*|*|ROBE|S84|2|Vorpal Tunic
+*|*|ROBE|S84|3|Vesper Tunic
+# Current personal warrior profiles: explicit A-grade overrides.
+88|DAMAGE|HEAVY|A|1|Tallum Plate Armor
+88|DAMAGE|HEAVY|A|2|Majestic Plate Armor
+113|DAMAGE|HEAVY|A|1|Majestic Plate Armor
+113|DAMAGE|HEAVY|A|2|Tallum Plate Armor
+89|DAMAGE|HEAVY|A|1|Tallum Plate Armor
+89|DAMAGE|HEAVY|A|2|Majestic Plate Armor
+114|DAMAGE|LIGHT|A|1|Tallum Leather Armor
+114|DAMAGE|LIGHT|A|2|Majestic Leather Armor
+# Personal mage DD profiles: cast speed / survivability is preferred over a raw price ranking.
+94|DAMAGE|ROBE|A|1|Dark Crystal Robe
+94|DAMAGE|ROBE|A|2|Robe of Nightmare
+95|DAMAGE|ROBE|A|1|Dark Crystal Robe
+95|DAMAGE|ROBE|A|2|Robe of Nightmare
+103|DAMAGE|ROBE|A|1|Dark Crystal Robe
+103|DAMAGE|ROBE|A|2|Robe of Nightmare
+110|DAMAGE|ROBE|A|1|Dark Crystal Robe
+110|DAMAGE|ROBE|A|2|Robe of Nightmare
+# Support professions value MP pool, recovery and interruption resistance.
+97|HEALER|ROBE|A|1|Majestic Robe
+105|HEALER|ROBE|A|1|Majestic Robe
+112|HEALER|ROBE|A|1|Majestic Robe
+98|BUFFER|ROBE|A|1|Majestic Robe
+100|BUFFER|ROBE|A|1|Majestic Robe
+107|BUFFER|ROBE|A|1|Majestic Robe
+115|BUFFER|ROBE|A|1|Majestic Robe
+116|BUFFER|ROBE|A|1|Majestic Robe
+136|BUFFER|ROBE|A|1|Majestic Robe
