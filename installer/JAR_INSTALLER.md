@@ -8,11 +8,11 @@ The updater downloads the current \`latest.json\` manifest from the GitHub \`lat
 
 - \`install_jars.py\` validates the ZIP manifest, product, chronicle, file allowlist, sizes, and SHA-256 values.
 - It resolves the existing L2Hub HOME through \`profiles/ct26_highfive.json\`; it never guesses a server folder.
-- It validates the previous install state, installed-file hashes, and backup hashes before an upgrade.
-- On upgrade it verifies the currently installed component against the previous install-state hashes, then replaces the component files in place. It does not require a clean L2Hub GameServer.jar and does not roll back before upgrading.
+- It validates the previous install state and the original rollback backup before an upgrade.
+- If an installed component file has changed since the previous update, the native updater saves that exact current file under `.l2hub-ai-companions/backups/modified-before-update/` and then proceeds with the package replacement. It does not block the update solely because `libs/GameServer.jar` or another packaged file changed.
 - The first-install clean L2Hub backup is preserved across every component upgrade, so the manual rollback button still restores the original files.
 - A separate transaction snapshot protects the currently installed version if an upgrade fails part-way through.
-- If installed files were manually changed, or the preserved original backup is missing/corrupt, it stops without overwriting those files.
+- If the original rollback backup is missing or corrupt, it stops. It never overwrites a changed installed file until a separate pre-update copy has been saved successfully.
 - The native updater uses a small non-recursive JSON reader for the package/state manifests; it no longer uses std::regex while processing installer manifests.
 - Manual rollback remains a separate action in the updater UI.
 
