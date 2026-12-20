@@ -52,6 +52,18 @@ with zipfile.ZipFile(JAR) as archive:
 api_name = ("multisell", "MultiSell", "Multisell", "buylist", "BuyList",
             "AutoUseTaskManager", "RequestUseItem", "RequestMultiSell",
             "Player.class", "Inventory.class")
+full_api_classes = {
+    "org/l2jmobius/gameserver/data/xml/MultisellData.class",
+    "org/l2jmobius/gameserver/mechanics/multisell/ListContainer.class",
+    "org/l2jmobius/gameserver/mechanics/multisell/Entry.class",
+    "org/l2jmobius/gameserver/mechanics/multisell/Ingredient.class",
+    "org/l2jmobius/gameserver/mechanics/multisell/PreparedListContainer.class",
+    "org/l2jmobius/gameserver/mechanics/multisell/PreparedEntry.class",
+    "org/l2jmobius/gameserver/network/clientpackets/MultiSellChoose.class",
+    "org/l2jmobius/gameserver/taskmanagers/AutoPotionTaskManager.class",
+    "org/l2jmobius/gameserver/taskmanagers/AutoUseTaskManager$AutoUse.class",
+    "org/l2jmobius/gameserver/entity/actor/holders/player/AutoUseSettingsHolder.class",
+}
 candidates = [name for name in sorted(selected) if any(token in name for token in api_name)]
 print(f"Disassembling {len(candidates)} focused API classes (of {len(selected)} references).")
 for name in candidates[:50]:
@@ -62,12 +74,20 @@ for name in candidates[:50]:
         text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False,
     )
     output = result.stdout
-    # Keep output focused on relevant API and call sites while preserving context.
+    # Emit complete declarations and bytecode for the exact catalog, purchase-packet,
+    # and consumable automation classes. For broad callers such as Player, keep the
+    # focused excerpts below to avoid megabytes of unrelated methods.
+    if name in full_api_classes:
+        print(output)
+        continue
     lines = output.splitlines()
     relevant = set()
     terms = ("multisell", "MultiSell", "Multisell", "AutoPotion",
              "setAutoPotionItem", "getAutoPotionItem", "rechargeShots",
-             "useItem", "reduceAdena", "addItem", "addAdena", "BUY")
+             "useItem", "reduceAdena", "addItem", "addAdena", "BUY",
+             "getList", "getEntries", "getIngredients", "getProducts",
+             "getItemId", "getItemCount", "runImpl", "execute",
+             "setMultiSell", "getMultiSell", "getInventory", "getAdena")
     for i, line in enumerate(lines):
         if any(term in line for term in terms):
             relevant.update(range(max(0, i - 5), min(len(lines), i + 9)))
