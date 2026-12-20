@@ -7,6 +7,7 @@
 #include <bcrypt.h>
 #include <shellapi.h>
 #include <shlwapi.h>
+#include "resource.h"
 #include <filesystem>
 #include <fstream>
 #include <sstream>
