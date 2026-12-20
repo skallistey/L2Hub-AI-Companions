@@ -13,7 +13,6 @@
 #include <sstream>
 #include <string>
 #include <vector>
-#include <regex>
 #include <algorithm>
 #include <iomanip>
 #include <ctime>
@@ -26,7 +25,7 @@
 #pragma comment(lib, "shlwapi.lib")
 
 namespace fs = std::filesystem;
-static constexpr wchar_t APP_VERSION[] = L"1.1.0.7";
+static constexpr wchar_t APP_VERSION[] = L"1.1.0.8";
 static constexpr wchar_t PRODUCT[] = L"L2Hub AI Companions";
 static constexpr wchar_t REPO[] = L"skallistey/L2Hub-AI-Companions";
 static constexpr wchar_t MANIFEST_URL[] = L"https://github.com/skallistey/L2Hub-AI-Companions/releases/download/latest/latest.json";
@@ -54,18 +53,86 @@ static std::string narrow(const std::wstring& s) {
     WideCharToMultiByte(CP_UTF8, 0, s.data(), (int)s.size(), out.data(), n, nullptr, nullptr);
     return out;
 }
+static size_t jsonValueStart(const std::wstring& json, const std::wstring& key) {
+    const std::wstring needle = L"\"" + key + L"\"";
+    size_t p = json.find(needle);
+    if (p == std::wstring::npos) return p;
+    p = json.find(L':', p + needle.size());
+    if (p == std::wstring::npos) return p;
+    ++p;
+    while (p < json.size() && iswspace(json[p])) ++p;
+    return p;
+}
 static std::wstring jsonString(const std::wstring& json, const std::wstring& key) {
-    std::wregex re(L"\"" + key + L"\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"");
-    std::wsmatch m;
-    if (!std::regex_search(json, m, re)) return {};
-    std::wstring v = m[1].str(), out;
-    for (size_t i=0;i<v.size();++i) {
-        if (v[i] == L'\\' && i+1<v.size()) {
-            wchar_t c=v[++i];
-            if (c==L'n') out+=L'\n'; else if(c==L'r') out+=L'\r'; else if(c==L't') out+=L'\t'; else out+=c;
-        } else out+=v[i];
+    size_t p = jsonValueStart(json, key);
+    if (p == std::wstring::npos || p >= json.size() || json[p] != L'"') return {};
+    std::wstring out;
+    for (++p; p < json.size(); ++p) {
+        wchar_t c = json[p];
+        if (c == L'"') return out;
+        if (c != L'\\') { out += c; continue; }
+        if (++p >= json.size()) return {};
+        c = json[p];
+        switch (c) {
+        case L'"': out += L'"'; break;
+        case L'\\': out += L'\\'; break;
+        case L'/': out += L'/'; break;
+        case L'b': out += L'\b'; break;
+        case L'f': out += L'\f'; break;
+        case L'n': out += L'\n'; break;
+        case L'r': out += L'\r'; break;
+        case L't': out += L'\t'; break;
+        case L'u': {
+            if (p + 4 >= json.size()) return {};
+            unsigned value = 0;
+            for (int i = 1; i <= 4; ++i) {
+                wchar_t h = json[p + i];
+                value <<= 4;
+                if (h >= L'0' && h <= L'9') value += h - L'0';
+                else if (h >= L'a' && h <= L'f') value += h - L'a' + 10;
+                else if (h >= L'A' && h <= L'F') value += h - L'A' + 10;
+                else return {};
+            }
+            out += static_cast<wchar_t>(value);
+            p += 4;
+            break;
+        }
+        default: return {};
+        }
     }
-    return out;
+    return {};
+}
+static std::wstring jsonArray(const std::wstring& json, const std::wstring& key) {
+    size_t p = jsonValueStart(json, key);
+    if (p == std::wstring::npos || p >= json.size() || json[p] != L'[') return {};
+    const size_t start = ++p;
+    int depth = 1;
+    bool quoted = false, escaped = false;
+    for (; p < json.size(); ++p) {
+        wchar_t c = json[p];
+        if (quoted) {
+            if (escaped) escaped = false;
+            else if (c == L'\\') escaped = true;
+            else if (c == L'"') quoted = false;
+            continue;
+        }
+        if (c == L'"') quoted = true;
+        else if (c == L'[') ++depth;
+        else if (c == L']' && --depth == 0) return json.substr(start, p - start);
+    }
+    return {};
+}
+static unsigned long long jsonUnsigned(const std::wstring& json, const std::wstring& key) {
+    size_t p = jsonValueStart(json, key);
+    if (p == std::wstring::npos) return 0;
+    size_t start = p;
+    while (p < json.size() && json[p] >= L'0' && json[p] <= L'9') ++p;
+    if (p == start) return 0;
+    return _wcstoui64(json.substr(start, p - start).c_str(), nullptr, 10);
+}
+static bool jsonTrue(const std::wstring& json, const std::wstring& key) {
+    size_t p = jsonValueStart(json, key);
+    return p != std::wstring::npos && json.compare(p, 4, L"true") == 0;
 }
 static std::wstring jsonEscape(const std::wstring& s) {
     std::wstring out;
@@ -271,84 +338,173 @@ static bool readText(const fs::path& p,std::wstring& out) {
 }
 static bool writeTextAtomic(const fs::path& p,const std::wstring& s) {
     fs::create_directories(p.parent_path());fs::path t=p;t+=L".tmp";
-    {std::ofstream f(t,std::ios::binary|std::ios::trunc);auto u=narrow(s);f.write(u.data(),u.size());if(!f)return false;}
-    std::error_code ec;fs::remove(p,ec);fs::rename(t,p,ec);return !ec;
+    {std::ofstream f(t,std::ios::binary|std::ios::trunc);auto u=narrow(s);f.write(u.data(),u.size());f.flush();if(!f)return false;}
+    return MoveFileExW(t.c_str(),p.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)!=FALSE;
 }
 static std::wstring timestamp() {
     SYSTEMTIME t{};GetLocalTime(&t);wchar_t b[64];swprintf_s(b,L"%04u%02u%02u-%02u%02u%02u",t.wYear,t.wMonth,t.wDay,t.wHour,t.wMinute,t.wSecond);return b;
 }
 static bool rollbackComponents(const fs::path& home,std::wstring& result);
 static bool installComponents(const fs::path& home,const fs::path& zip,std::wstring& result) {
-    fs::path server;if(!resolveServer(home,server)){result=L"Не найдена корректная установка High Five в выбранной папке HOME.";return false;}
-    fs::path stage=g_downloads/L"component-stage";std::error_code ec;fs::remove_all(stage,ec);
+    fs::path server;
+    if(!resolveServer(home,server)){result=L"Не найдена корректная установка High Five в выбранной папке HOME.";return false;}
+    fs::path stage=g_downloads/L"component-stage";
+    std::error_code ec;
+    fs::remove_all(stage,ec);
     if(!extractZip(zip,stage)){result=L"Не удалось распаковать ZIP (требуется встроенный в Windows tar.exe).";return false;}
-    std::wstring meta;if(!readText(stage/L"manifest.json",meta)){result=L"В ZIP отсутствует manifest.json.";return false;}
+    std::wstring meta;
+    if(!readText(stage/L"manifest.json",meta)){result=L"В ZIP отсутствует manifest.json.";return false;}
     if(jsonString(meta,L"product")!=PRODUCT||jsonString(meta,L"target")!=L"ct26_highfive"){result=L"Пакет предназначен не для L2Hub AI Companions / High Five.";return false;}
-    std::wstring ver=jsonString(meta,L"version"), filesArray;
-    std::wregex ar(L"\"files\"\\s*:\\s*\\[([\\s\\S]*?)\\]");std::wsmatch am;
-    if(ver.empty()||!std::regex_search(meta,am,ar)){result=L"Некорректный список файлов в manifest.json.";return false;}
-    filesArray=am[1].str();auto blocks=objectBlocks(filesArray);if(blocks.empty()){result=L"Пакет не содержит файлов.";return false;}
+    std::wstring ver=jsonString(meta,L"version");
+    std::wstring filesArray=jsonArray(meta,L"files");
+    if(ver.empty()||filesArray.empty()){result=L"Некорректный список файлов в manifest.json.";return false;}
+    auto blocks=objectBlocks(filesArray);
+    if(blocks.empty()){result=L"Пакет не содержит файлов.";return false;}
+
     std::vector<Entry> entries;
-    for(auto& block:blocks){
-        Entry e;e.path=jsonString(block,L"path");e.hash=jsonString(block,L"sha256");
-        std::wsmatch sm;if(std::regex_search(block,sm,std::wregex(L"\"size\"\\s*:\\s*(\\d+)")))e.size=_wcstoui64(sm[1].str().c_str(),nullptr,10);
-        if(!safePackagePath(e.path)||!validHash(e.hash)){result=L"В манифесте найден недопустимый путь или SHA-256.";return false;}
-        fs::path src=stage/fs::path(e.path);if(!fs::is_regular_file(src)||fs::file_size(src)!=e.size||_wcsicmp(sha256(src).c_str(),e.hash.c_str())!=0){result=L"Контрольная сумма или размер не совпадает: "+e.path;return false;}
-        fs::path dst=server/fs::path(e.path);e.existed=fs::is_regular_file(dst);if(e.existed)e.oldHash=sha256(dst);
+    for(const auto& block:blocks) {
+        Entry e;
+        e.path=jsonString(block,L"path");
+        e.hash=jsonString(block,L"sha256");
+        e.size=jsonUnsigned(block,L"size");
         e.expectedOriginal=jsonString(block,L"expected_original_sha256");
+        if(!safePackagePath(e.path)||!validHash(e.hash)||e.size==0){result=L"В манифесте найден недопустимый путь, размер или SHA-256.";return false;}
+        fs::path src=stage/fs::path(e.path);
+        if(!fs::is_regular_file(src)||fs::file_size(src)!=e.size||_wcsicmp(sha256(src).c_str(),e.hash.c_str())!=0){
+            result=L"Контрольная сумма или размер пакета не совпадает: "+e.path;return false;
+        }
         entries.push_back(e);
     }
-    fs::path state=server/L".l2hub-ai-companions"/L"installed-jars.json";
-    if(fs::exists(state)){
-        std::wstring rollbackMessage;
-        if(!rollbackComponents(home,rollbackMessage)){
-            // L2Hub may have been upgraded independently. Adopt it only when every
-            // packaged target matches the exact pristine hash declared by this build.
-            bool pristine=true;
-            for(const auto& e:entries){
-                fs::path target=server/fs::path(e.path);
-                if(e.expectedOriginal.empty() || !fs::is_regular_file(target) ||
-                   _wcsicmp(sha256(target).c_str(),e.expectedOriginal.c_str())!=0){pristine=false;break;}
+
+    const fs::path state=server/L".l2hub-ai-companions"/L"installed-jars.json";
+    const bool upgrading=fs::is_regular_file(state);
+    fs::path originalBackup;
+    std::wstring previousVersion;
+    struct PreviousEntry { std::wstring path,oldHash,newHash; bool existed=false; };
+    std::vector<PreviousEntry> previous;
+
+    if(upgrading) {
+        std::wstring previousState;
+        if(!readText(state,previousState)){result=L"Не удалось прочитать состояние предыдущей установки. Файлы не изменены.";return false;}
+        previousVersion=jsonString(previousState,L"version");
+        const std::wstring backupRel=jsonString(previousState,L"backup");
+        if(previousVersion.empty()||backupRel.empty()||backupRel.find(L"..")!=std::wstring::npos||fs::path(backupRel).is_absolute()){
+            result=L"Запись предыдущей установки повреждена. Файлы не изменены.";return false;
+        }
+        originalBackup=server/L".l2hub-ai-companions"/fs::path(backupRel);
+        const auto oldBlocks=objectBlocks(jsonArray(previousState,L"files"));
+        if(oldBlocks.empty()){result=L"В записи предыдущей установки отсутствует список файлов. Файлы не изменены.";return false;}
+        for(const auto& block:oldBlocks) {
+            PreviousEntry old;
+            old.path=jsonString(block,L"path");
+            old.oldHash=jsonString(block,L"old_sha256");
+            old.newHash=jsonString(block,L"new_sha256");
+            old.existed=jsonTrue(block,L"existed");
+            if(!safePackagePath(old.path)||!validHash(old.newHash)||(old.existed&&!validHash(old.oldHash))){
+                result=L"Запись предыдущей установки содержит некорректные контрольные суммы. Файлы не изменены.";return false;
             }
-            if(!pristine){
-                result=L"Предыдущая установка не прошла проверку, а файлы не совпадают с чистой базой нового пакета. Обновление остановлено без изменений: "+rollbackMessage;
-                return false;
+            const fs::path current=server/fs::path(old.path);
+            if(!fs::is_regular_file(current)||_wcsicmp(sha256(current).c_str(),old.newHash.c_str())!=0){
+                result=L"Установленный файл был изменён после предыдущего обновления: "+old.path+L". Ничего не перезаписано.";return false;
             }
-            fs::path archive=server/L".l2hub-ai-companions"/L"superseded"/(L"installed-jars-"+timestamp()+L".json");
-            fs::create_directories(archive.parent_path());
-            fs::rename(state,archive,ec);
-            if(ec){result=L"Не удалось архивировать старую запись установки. Ничего не изменено.";return false;}
+            if(old.existed) {
+                const fs::path original=originalBackup/fs::path(old.path);
+                if(!fs::is_regular_file(original)||_wcsicmp(sha256(original).c_str(),old.oldHash.c_str())!=0){
+                    result=L"Оригинальная резервная копия отсутствует или повреждена: "+old.path+L". Ничего не перезаписано.";return false;
+                }
+            }
+            previous.push_back(old);
+        }
+        if(previous.size()!=entries.size()){
+            result=L"Состав файлов новой и установленной версий различается. Автоматическое обновление остановлено без изменений.";return false;
+        }
+        for(auto& e:entries) {
+            auto it=std::find_if(previous.begin(),previous.end(),[&](const PreviousEntry& p){return p.path==e.path;});
+            if(it==previous.end()){
+                result=L"Новый пакет содержит файл, отсутствующий в учёте установленной версии: "+e.path+L". Ничего не изменено.";return false;
+            }
+            e.existed=it->existed;
+            e.oldHash=it->oldHash;
+        }
+        logLine(L"UPGRADE verified installed version="+previousVersion+L"; preserving original rollback backup="+originalBackup.wstring());
+    } else {
+        for(auto& e:entries) {
+            const fs::path target=server/fs::path(e.path);
+            e.existed=fs::is_regular_file(target);
+            e.oldHash=e.existed?sha256(target):L"";
+            if(!e.expectedOriginal.empty()&&(!e.existed||_wcsicmp(e.oldHash.c_str(),e.expectedOriginal.c_str())!=0)){
+                result=L"Исходный файл не соответствует ожидаемой чистой базе: "+e.path;return false;
+            }
+        }
+        originalBackup=server/L".l2hub-ai-companions"/L"backups"/timestamp();
+        for(const auto& e:entries) if(e.existed) {
+            const fs::path saved=originalBackup/fs::path(e.path);
+            fs::create_directories(saved.parent_path());
+            fs::copy_file(server/fs::path(e.path),saved,fs::copy_options::overwrite_existing,ec);
+            if(ec){result=L"Не удалось создать исходную резервную копию: "+e.path;return false;}
+        }
+        logLine(L"CLEAN INSTALL baseline verified; original backup="+originalBackup.wstring());
+    }
+
+    const fs::path transaction=server/L".l2hub-ai-companions"/L"transactions"/timestamp();
+    for(const auto& e:entries) {
+        const fs::path current=server/fs::path(e.path);
+        if(fs::is_regular_file(current)) {
+            const fs::path saved=transaction/fs::path(e.path);
+            fs::create_directories(saved.parent_path());
+            fs::copy_file(current,saved,fs::copy_options::overwrite_existing,ec);
+            if(ec){result=L"Не удалось сохранить текущую версию перед обновлением: "+e.path;return false;}
         }
     }
-    // Re-read the baseline after any verified rollback or clean-base migration.
-    for(auto& e:entries){
-        fs::path target=server/fs::path(e.path);
-        e.existed=fs::is_regular_file(target);
-        e.oldHash=e.existed?sha256(target):L"";
-        if(!e.expectedOriginal.empty() && (!e.existed || _wcsicmp(e.oldHash.c_str(),e.expectedOriginal.c_str())!=0)){
-            result=L"Исходный файл не соответствует ожидаемой чистой базе: "+e.path;
-            return false;
+    auto restoreTransaction=[&]() {
+        std::error_code restoreError;
+        for(const auto& e:entries) {
+            const fs::path current=server/fs::path(e.path);
+            const fs::path saved=transaction/fs::path(e.path);
+            if(fs::is_regular_file(saved)) {
+                fs::copy_file(saved,current,fs::copy_options::overwrite_existing,restoreError);
+                if(restoreError) return false;
+            } else if(!e.existed) {
+                fs::remove(current,restoreError);
+                if(restoreError) return false;
+            }
         }
+        return true;
+    };
+    for(const auto& e:entries) {
+        const fs::path source=stage/fs::path(e.path);
+        const fs::path target=server/fs::path(e.path);
+        fs::path temp=target;temp+=L".ai-companions.tmp";
+        fs::create_directories(target.parent_path());
+        fs::copy_file(source,temp,fs::copy_options::overwrite_existing,ec);
+        if(ec){result=L"Не удалось подготовить файл: "+e.path;restoreTransaction();return false;}
+        fs::remove(target,ec);ec.clear();
+        fs::rename(temp,target,ec);
+        if(ec){result=L"Не удалось заменить файл: "+e.path;restoreTransaction();return false;}
     }
-    fs::path backup=server/L".l2hub-ai-companions"/L"backups"/timestamp();
-    for(auto& e:entries)if(e.existed){fs::path p=backup/fs::path(e.path);fs::create_directories(p.parent_path());fs::copy_file(server/fs::path(e.path),p,fs::copy_options::overwrite_existing,ec);if(ec){result=L"Не удалось создать резервную копию: "+e.path;return false;}}
-    for(auto& e:entries){
-        fs::path src=stage/fs::path(e.path),dst=server/fs::path(e.path),tmp=dst;tmp+=L".ai-companions.tmp";
-        fs::create_directories(dst.parent_path());fs::copy_file(src,tmp,fs::copy_options::overwrite_existing,ec);
-        if(ec){result=L"Не удалось подготовить файл: "+e.path;goto rollback_now;}
-        fs::remove(dst,ec);ec.clear();fs::rename(tmp,dst,ec);
-        if(ec){result=L"Не удалось заменить файл: "+e.path;goto rollback_now;}
+
+    std::wstring backupRel;
+    if(upgrading) {
+        const fs::path root=server/L".l2hub-ai-companions";
+        backupRel=fs::relative(originalBackup,root,ec).generic_wstring();
+        if(ec||backupRel.empty()||backupRel.find(L"..")!=std::wstring::npos){
+            result=L"Не удалось сохранить ссылку на исходную резервную копию.";restoreTransaction();return false;
+        }
+    } else backupRel=L"backups/"+originalBackup.filename().wstring();
+
+    std::wstring stateJson=L"{\n  \"product\": \"L2Hub AI Companions\",\n  \"target\": \"ct26_highfive\",\n  \"version\": \""+ver+L"\",\n  \"backup\": \""+jsonEscape(backupRel)+L"\",\n  \"files\": [\n";
+    for(size_t i=0;i<entries.size();++i) {
+        const auto& e=entries[i];
+        stateJson+=L"    {\"path\":\""+jsonEscape(e.path)+L"\",\"existed\":"+(e.existed?L"true":L"false")+L",\"old_sha256\":"+(e.existed?L"\""+e.oldHash+L"\"":L"null")+L",\"new_sha256\":\""+e.hash+L"\"}"+(i+1<entries.size()?L",":L"")+L"\n";
     }
-    {
-        std::wstring stateJson=L"{\n  \"product\": \"L2Hub AI Companions\",\n  \"target\": \"ct26_highfive\",\n  \"version\": \""+ver+L"\",\n  \"backup\": \"backups/"+backup.filename().wstring()+L"\",\n  \"files\": [\n";
-        for(size_t i=0;i<entries.size();++i){auto&e=entries[i];stateJson+=L"    {\"path\":\""+e.path+L"\",\"existed\":"+(e.existed?L"true":L"false")+L",\"old_sha256\":"+(e.existed?L"\""+e.oldHash+L"\"":L"null")+L",\"new_sha256\":\""+e.hash+L"\"}"+(i+1<entries.size()?L",":L"")+L"\n";}
-        stateJson+=L"  ]\n}\n";
-        if(!writeTextAtomic(state,stateJson)){result=L"Файлы установлены, но не удалось записать состояние установки. Резервная копия сохранена.";return false;}
+    stateJson+=L"  ]\n}\n";
+    if(!writeTextAtomic(state,stateJson)) {
+        result=L"Не удалось сохранить состояние установки. Предыдущие файлы восстанавливаются.";
+        if(!restoreTransaction()) result+=L" ВНИМАНИЕ: автоматическое восстановление транзакции завершилось ошибкой.";
+        return false;
     }
-    result=L"Компоненты "+ver+L" установлены. Резервная копия: "+backup.wstring();return true;
-rollback_now:
-    for(auto&e:entries){fs::path dst=server/fs::path(e.path),saved=backup/fs::path(e.path);if(e.existed&&fs::exists(saved)){fs::copy_file(saved,dst,fs::copy_options::overwrite_existing,ec);}else if(!e.existed)fs::remove(dst,ec);}
-    return false;
+    result=L"Компоненты "+ver+L" установлены поверх "+(upgrading?previousVersion:L"чистого L2Hub")+L". Исходная резервная копия сохранена для ручного отката: "+originalBackup.wstring();
+    return true;
 }
 static bool rollbackComponents(const fs::path& home,std::wstring& result) {
     fs::path server;if(!resolveServer(home,server)){result=L"Не найдена корректная установка High Five.";return false;}
@@ -356,8 +512,7 @@ static bool rollbackComponents(const fs::path& home,std::wstring& result) {
     if(!readText(state,raw)){result=L"Запись установки не найдена — откатывать нечего.";return false;}
     std::wstring rel=jsonString(raw,L"backup");if(rel.empty()||rel.find(L"..")!=std::wstring::npos||fs::path(rel).is_absolute()){result=L"Некорректный путь резервной копии.";return false;}
     fs::path backup=server/L".l2hub-ai-companions"/rel;
-    std::wregex ar(L"\"files\"\\s*:\\s*\\[([\\s\\S]*?)\\]");std::wsmatch am;if(!std::regex_search(raw,am,ar)){result=L"Повреждён список файлов установки.";return false;}
-    auto blocks=objectBlocks(am[1].str());if(blocks.empty()){result=L"Список файлов пуст.";return false;}
+    auto blocks=objectBlocks(jsonArray(raw,L"files"));if(blocks.empty()){result=L"Повреждён список файлов установки.";return false;}if(blocks.empty()){result=L"Список файлов пуст.";return false;}
     struct R{std::wstring path,oldHash,newHash;bool existed;};std::vector<R> rs;
     for(auto&b:blocks){R r;r.path=jsonString(b,L"path");r.oldHash=jsonString(b,L"old_sha256");r.newHash=jsonString(b,L"new_sha256");r.existed=b.find(L"\"existed\":true")!=std::wstring::npos;
         if(!safePackagePath(r.path)){result=L"Недопустимый путь в записи установки.";return false;}
