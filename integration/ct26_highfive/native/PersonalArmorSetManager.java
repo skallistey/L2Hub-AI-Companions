@@ -1,0 +1,481 @@
+package org.l2jmobius.gameserver.managers.phantom;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import org.l2jmobius.gameserver.data.xml.ItemData;
+import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.item.ItemTemplate;
+import org.l2jmobius.gameserver.entity.item.instance.Item;
+import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
+
+/**
+ * Complete-set-only armor upgrades for personal companions.
+ *
+ * The server's own ArmorSetData is authoritative for required pieces. Preferences
+ * are a small local TSV policy; no internet access is performed by the game server.
+ */
+public final class PersonalArmorSetManager
+{
+    private static final Logger LOGGER = Logger.getLogger(PersonalArmorSetManager.class.getName());
+    private static final int[] ARMOR_SLOTS =
+    {
+        Inventory.PAPERDOLL_CHEST,
+        Inventory.PAPERDOLL_LEGS,
+        Inventory.PAPERDOLL_HEAD,
+        Inventory.PAPERDOLL_GLOVES,
+        Inventory.PAPERDOLL_FEET
+    };
+    private static final Map<Integer, SetDefinition> SETS = new ConcurrentHashMap<>();
+    private static final List<Preference> PREFERENCES = loadPreferences();
+    private static volatile Object _armorSetData;
+    private static volatile Method _getSet;
+    private static volatile Method _containsItem;
+    private static volatile List<ItemTemplate> _allTemplates;
+
+    private PersonalArmorSetManager()
+    {
+    }
+
+    /** @return number of armor pieces changed; incomplete sets never change the paperdoll. */
+    public static int equipBestCompleteSet(Player companion, PhantomTemplate template)
+    {
+        if ((companion == null) || (template == null) || !PersonalCompanions.personal(template) || !companion.isOnline())
+        {
+            return 0;
+        }
+
+        try
+        {
+            final int classId = companion.getPlayerClass().getId();
+            final String role = template.getRole().name();
+            final int expertise = PhantomCompat.expertiseLevel(companion);
+            final List<Item> inventoryItems = new ArrayList<>(companion.getInventory().getItems());
+            final Map<Integer, SetCandidate> candidates = new HashMap<>();
+
+            for (Item chest : inventoryItems)
+            {
+                if (!chest.isEquipable() || (chest.getTemplate().getCrystalType().getLevel() > expertise))
+                {
+                    continue;
+                }
+
+                final SetDefinition definition = definition(chest.getId());
+                if ((definition == null) || (definition.requiredSlots().isEmpty()))
+                {
+                    continue;
+                }
+
+                final Map<Integer, Item> pieces = completePieces(definition, inventoryItems, expertise);
+                if (pieces == null)
+                {
+                    continue;
+                }
+
+                final String armorType = armorType(chest.getTemplate());
+                final String grade = grade(chest.getTemplate().getCrystalType().getLevel());
+                final int rank = preferenceRank(classId, role, armorType, grade, chest.getTemplate().getName());
+                final int score = (chest.getTemplate().getCrystalType().getLevel() * 100000) + ((1000 - rank) * 10) + enchantScore(pieces);
+                final SetCandidate candidate = new SetCandidate(definition, pieces, score);
+                final SetCandidate previous = candidates.get(definition.chestId());
+                if ((previous == null) || (candidate.score() > previous.score()))
+                {
+                    candidates.put(definition.chestId(), candidate);
+                }
+            }
+
+            final Item wornChest = companion.getInventory().getPaperdollItem(Inventory.PAPERDOLL_CHEST);
+            final SetCandidate current = (wornChest == null) ? null : candidates.get(wornChest.getId());
+            SetCandidate best = null;
+            for (SetCandidate candidate : candidates.values())
+            {
+                if ((best == null) || (candidate.score() > best.score()))
+                {
+                    best = candidate;
+                }
+            }
+
+            if ((best == null) || ((current != null) && (best.score() <= current.score())) || isAlreadyWearing(companion, best))
+            {
+                return 0;
+            }
+
+            final Map<Integer, Item> previous = snapshotPaperdoll(companion);
+            if (!wearWholeSet(companion, best.pieces()))
+            {
+                restorePaperdoll(companion, previous);
+                return 0;
+            }
+
+            int changed = 0;
+            for (int slot : ARMOR_SLOTS)
+            {
+                final Item old = previous.get(slot);
+                final Item now = companion.getInventory().getPaperdollItem(slot);
+                if (old != now)
+                {
+                    changed++;
+                    if ((old != null) && !old.isEquipped() && PersonalGearRegistry.isTemplateIssuedTo(old, companion))
+                    {
+                        PersonalGearRegistry.sellTemplateIssued(old, companion);
+                    }
+                }
+            }
+
+            if (changed > 0)
+            {
+                PhantomCompat.refreshExpertisePenalty(companion);
+                companion.broadcastUserInfo();
+                PersonalCompanionInventoryUi.refresh(companion);
+                LOGGER.info(() -> "Personal companion " + companion.getName() + " switched complete armor set to " + bestName(best));
+            }
+            return changed;
+        }
+        catch (Exception e)
+        {
+            LOGGER.log(Level.WARNING, "Could not evaluate complete armor sets for personal companion " + companion.getName(), e);
+            return 0;
+        }
+    }
+
+    private static String bestName(SetCandidate candidate)
+    {
+        final Item chest = candidate.pieces().get(Inventory.PAPERDOLL_CHEST);
+        return chest == null ? "unknown" : chest.getName();
+    }
+
+    private static boolean isAlreadyWearing(Player companion, SetCandidate candidate)
+    {
+        for (Map.Entry<Integer, Item> piece : candidate.pieces().entrySet())
+        {
+            if (companion.getInventory().getPaperdollItem(piece.getKey()) != piece.getValue())
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static Map<Integer, Item> snapshotPaperdoll(Player companion)
+    {
+        final Map<Integer, Item> result = new LinkedHashMap<>();
+        for (int slot : ARMOR_SLOTS)
+        {
+            result.put(slot, companion.getInventory().getPaperdollItem(slot));
+        }
+        return result;
+    }
+
+    private static boolean wearWholeSet(Player companion, Map<Integer, Item> pieces)
+    {
+        final Inventory inventory = companion.getInventory();
+        for (int slot : ARMOR_SLOTS)
+        {
+            final Item target = pieces.get(slot);
+            if (target == null)
+            {
+                continue;
+            }
+
+            final Item current = inventory.getPaperdollItem(slot);
+            if (current != target)
+            {
+                if (current != null)
+                {
+                    inventory.unEquipItemInSlot(slot);
+                }
+                if (!target.isEquipped())
+                {
+                    inventory.equipItem(target);
+                }
+            }
+        }
+
+        for (Map.Entry<Integer, Item> piece : pieces.entrySet())
+        {
+            if (inventory.getPaperdollItem(piece.getKey()) != piece.getValue())
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void restorePaperdoll(Player companion, Map<Integer, Item> previous)
+    {
+        final Inventory inventory = companion.getInventory();
+        for (int slot : ARMOR_SLOTS)
+        {
+            if (inventory.getPaperdollItem(slot) != null)
+            {
+                inventory.unEquipItemInSlot(slot);
+            }
+        }
+        final Set<Integer> restored = new HashSet<>();
+        for (Item item : previous.values())
+        {
+            if ((item != null) && restored.add(item.getObjectId()) && !item.isEquipped())
+            {
+                inventory.equipItem(item);
+            }
+        }
+    }
+
+    private static Map<Integer, Item> completePieces(SetDefinition definition, List<Item> items, int expertise)
+    {
+        final Map<Integer, Item> result = new LinkedHashMap<>();
+        for (int slot : definition.requiredSlots())
+        {
+            Item best = null;
+            for (Item item : items)
+            {
+                if ((item.getTemplate().getCrystalType().getLevel() > expertise) || !item.isEquipable() || !definition.itemIdsBySlot().get(slot).contains(item.getId()))
+                {
+                    continue;
+                }
+                if ((best == null) || (item.getEnchantLevel() > best.getEnchantLevel()) ||
+                    ((item.getEnchantLevel() == best.getEnchantLevel()) && (item.getTemplate().getReferencePrice() > best.getTemplate().getReferencePrice())))
+                {
+                    best = item;
+                }
+            }
+            if (best == null)
+            {
+                return null;
+            }
+            result.put(slot, best);
+        }
+        return result;
+    }
+
+    private static int enchantScore(Map<Integer, Item> pieces)
+    {
+        int score = 0;
+        for (Item item : pieces.values())
+        {
+            score += Math.max(0, item.getEnchantLevel());
+        }
+        return score;
+    }
+
+    private static SetDefinition definition(int chestId) throws Exception
+    {
+        SetDefinition cached = SETS.get(chestId);
+        if (cached != null)
+        {
+            return cached;
+        }
+
+        final Object set = armorSet(chestId);
+        if (set == null)
+        {
+            return null;
+        }
+
+        final Map<Integer, Set<Integer>> idsBySlot = new LinkedHashMap<>();
+        final Collection<ItemTemplate> templates = allTemplates();
+        for (int slot : ARMOR_SLOTS)
+        {
+            final Set<Integer> ids = new HashSet<>();
+            for (ItemTemplate template : templates)
+            {
+                if (containsItem(set, slot, template.getId()))
+                {
+                    ids.add(template.getId());
+                }
+            }
+            if (!ids.isEmpty())
+            {
+                idsBySlot.put(slot, Set.copyOf(ids));
+            }
+        }
+        if (!idsBySlot.containsKey(Inventory.PAPERDOLL_CHEST))
+        {
+            return null;
+        }
+
+        final SetDefinition created = new SetDefinition(chestId, Map.copyOf(idsBySlot), List.copyOf(idsBySlot.keySet()));
+        final SetDefinition raced = SETS.putIfAbsent(chestId, created);
+        return raced == null ? created : raced;
+    }
+
+    private static Object armorSet(int chestId) throws Exception
+    {
+        if (_armorSetData == null)
+        {
+            synchronized (PersonalArmorSetManager.class)
+            {
+                if (_armorSetData == null)
+                {
+                    final Class<?> type = Class.forName("org.l2jmobius.gameserver.data.xml.ArmorSetData");
+                    _armorSetData = type.getMethod("getInstance").invoke(null);
+                    _getSet = type.getMethod("getSet", int.class);
+                }
+            }
+        }
+        return _getSet.invoke(_armorSetData, chestId);
+    }
+
+    private static boolean containsItem(Object set, int slot, int itemId) throws Exception
+    {
+        if (_containsItem == null)
+        {
+            _containsItem = set.getClass().getMethod("containItem", int.class, int.class);
+        }
+        return (boolean) _containsItem.invoke(set, slot, itemId);
+    }
+
+    private static Collection<ItemTemplate> allTemplates()
+    {
+        if (_allTemplates == null)
+        {
+            synchronized (PersonalArmorSetManager.class)
+            {
+                if (_allTemplates == null)
+                {
+                    _allTemplates = List.copyOf(ItemData.getInstance().getAllItems());
+                }
+            }
+        }
+        return _allTemplates;
+    }
+
+    private static String armorType(ItemTemplate template)
+    {
+        final String type = template.getItemType().toString().toUpperCase(Locale.ROOT);
+        if (type.contains("HEAVY"))
+        {
+            return "HEAVY";
+        }
+        if (type.contains("LIGHT"))
+        {
+            return "LIGHT";
+        }
+        return "ROBE";
+    }
+
+    private static String grade(int level)
+    {
+        return switch (level)
+        {
+            case 0 -> "NG";
+            case 1 -> "D";
+            case 2 -> "C";
+            case 3 -> "B";
+            case 4 -> "A";
+            case 5 -> "S";
+            case 6 -> "S80";
+            case 7 -> "S84";
+            default -> "UNKNOWN";
+        };
+    }
+
+    private static int preferenceRank(int classId, String role, String armor, String grade, String chestName)
+    {
+        final String name = normalize(chestName);
+        int bestRank = 500;
+        int bestSpecificity = -1;
+        for (Preference preference : PREFERENCES)
+        {
+            if (!preference.armor().equals(armor) || !preference.grade().equals(grade))
+            {
+                continue;
+            }
+            if (!preference.role().equals("*") && !preference.role().equals(role))
+            {
+                continue;
+            }
+            if ((preference.classId() != 0) && (preference.classId() != classId))
+            {
+                continue;
+            }
+            if (preference.aliases().stream().noneMatch(name::contains))
+            {
+                continue;
+            }
+
+            final int specificity = ((preference.classId() == 0) ? 0 : 2) + (preference.role().equals("*") ? 0 : 1);
+            if (specificity > bestSpecificity)
+            {
+                bestSpecificity = specificity;
+                bestRank = preference.rank();
+            }
+        }
+        return bestRank;
+    }
+
+    private static List<Preference> loadPreferences()
+    {
+        final List<Preference> result = new ArrayList<>();
+        try (InputStream stream = PersonalArmorSetManager.class.getResourceAsStream("/highfive-armor-set-preferences.tsv"))
+        {
+            if (stream == null)
+            {
+                LOGGER.warning("Armor set preference table is missing; complete sets will use conservative fallback ranking.");
+                return List.of();
+            }
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8)))
+            {
+                String line;
+                while ((line = reader.readLine()) != null)
+                {
+                    if (line.isBlank() || line.startsWith("#"))
+                    {
+                        continue;
+                    }
+                    final String[] fields = line.split("\\|", 6);
+                    if (fields.length != 6)
+                    {
+                        throw new IllegalArgumentException("Invalid armor preference row: " + line);
+                    }
+                    final int classId = fields[0].equals("*") ? 0 : Integer.parseInt(fields[0]);
+                    final String role = fields[1].toUpperCase(Locale.ROOT);
+                    final String armor = fields[2].toUpperCase(Locale.ROOT);
+                    final String grade = fields[3].toUpperCase(Locale.ROOT);
+                    final int rank = Integer.parseInt(fields[4]);
+                    final List<String> aliases = java.util.Arrays.stream(fields[5].split(";")).map(PersonalArmorSetManager::normalize).filter(value -> !value.isEmpty()).toList();
+                    result.add(new Preference(classId, role, armor, grade, rank, aliases));
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            LOGGER.log(Level.WARNING, "Could not load High Five armor set preferences.", e);
+            return List.of();
+        }
+        return List.copyOf(result);
+    }
+
+    private static String normalize(String value)
+    {
+        return (value == null) ? "" : value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
+    }
+
+    private record Preference(int classId, String role, String armor, String grade, int rank, List<String> aliases)
+    {
+    }
+
+    private record SetDefinition(int chestId, Map<Integer, Set<Integer>> itemIdsBySlot, List<Integer> requiredSlots)
+    {
+    }
+
+    private record SetCandidate(SetDefinition definition, Map<Integer, Item> pieces, int score)
+    {
+    }
+}
