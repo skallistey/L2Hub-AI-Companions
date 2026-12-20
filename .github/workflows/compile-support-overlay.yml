@@ -560,7 +560,12 @@ jobs:
               "sha256": hashlib.sha256(patched_data).hexdigest(),
               "expected_original_sha256": hashlib.sha256(original_data).hexdigest(),
           }
-          memo_item = {\n              "path": "game/data/scripts/handlers/bypass/communityboard/MemoBoard.java",\n              "size": len(memo_script),\n              "sha256": hashlib.sha256(memo_script).hexdigest(),\n              "expected_original_sha256": None,\n          }\n          manifest = {
+          memo_item = {
+              "path": "game/data/scripts/handlers/bypass/communityboard/MemoBoard.java",
+              "size": len(memo_script),
+              "sha256": hashlib.sha256(memo_script).hexdigest(),
+              "expected_original_sha256": None,
+          }\n          manifest = {
               "product": "L2Hub AI Companions",
               "target": "ct26_highfive",
               "version": component_version,
