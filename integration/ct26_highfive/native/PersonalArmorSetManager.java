@@ -22,6 +22,7 @@ import java.util.logging.Logger;
 import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.ItemTemplate;
+import org.l2jmobius.gameserver.entity.item.enums.BodyPart;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
 
@@ -43,6 +44,7 @@ public final class PersonalArmorSetManager
         Inventory.PAPERDOLL_FEET
     };
     private static final Map<Integer, SetDefinition> SETS = new ConcurrentHashMap<>();
+    private static final Set<Integer> NON_SET_CHESTS = ConcurrentHashMap.newKeySet();
     private static final List<Preference> PREFERENCES = loadPreferences();
     private static volatile Object _armorSetData;
     private static volatile Method _getSet;
@@ -71,7 +73,7 @@ public final class PersonalArmorSetManager
 
             for (Item chest : inventoryItems)
             {
-                if (!chest.isEquipable() || (chest.getTemplate().getCrystalType().getLevel() > expertise))
+                if (!chest.isArmor() || !chest.isEquipable() || (BodyPart.getPaperdollIndex(chest.getTemplate().getBodyPart()) != Inventory.PAPERDOLL_CHEST) || (chest.getTemplate().getCrystalType().getLevel() > expertise))
                 {
                     continue;
                 }
@@ -353,7 +355,7 @@ public final class PersonalArmorSetManager
             {
                 if (_allTemplates == null)
                 {
-                    _allTemplates = List.copyOf(java.util.Arrays.asList(ItemData.getInstance().getAllItems()));
+                    final List<ItemTemplate> templates = new ArrayList<>();\n                    for (ItemTemplate template : ItemData.getInstance().getAllItems())\n                    {\n                        if (template != null)\n                        {\n                            templates.add(template);\n                        }\n                    }\n                    _allTemplates = List.copyOf(templates);
                 }
             }
         }
