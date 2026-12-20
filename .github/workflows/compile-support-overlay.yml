@@ -10,6 +10,7 @@ on:
       - "integration/ct26_highfive/expand_personal_companion_roster.py"
       - "integration/ct26_highfive/audit_inventory_api.py"
       - "integration/ct26_highfive/audit_inventory_ui_api.py"
+      - "integration/ct26_highfive/audit_party_loot_bytecode.py"
       - "integration/ct26_highfive/native/**"
       - "brains/highfive/src/main/java/**"
       - "brains/highfive/src/main/resources/**"
@@ -52,6 +53,12 @@ jobs:
           javap -classpath "libs/*" -p org.l2jmobius.gameserver.managers.phantom.PhantomHunterOutfit > build-phantom-api.txt
           grep -F "victimOf(org.l2jmobius.gameserver.entity.actor.instance.Monster)" build-phantom-api.txt
           echo "GameServer.jar and required companion API verified."
+
+      - name: Audit real party-loot distribution call sites in the server JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 integration/ct26_highfive/audit_party_loot_bytecode.py libs/GameServer.jar | tee build/party-loot-bytecode-audit.txt
 
       - name: Audit exact item and inventory persistence API
         shell: bash
