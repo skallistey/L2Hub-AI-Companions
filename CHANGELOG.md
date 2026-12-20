@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Re-register grade-appropriate Soulshots/Spiritshots and connect stocked MP potions to the native High Five AutoUse mana slot on the companion supply cycle.
+- Correct S/S80 armor-set preferences so Dynasty variants are ranked as S80 rather than S-grade.
+
 ## 0.5.7-alpha — 2026-12-20
 
 ### Changed
