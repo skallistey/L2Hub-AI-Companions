@@ -340,7 +340,7 @@ def gui() -> int:
             messagebox.showinfo(
                 "Перед установкой",
                 "Сервер High Five должен быть полностью остановлен.\n"
-                "Будут обновлены libs/GameServer.jar и game/data/L2HubPhantoms.xml.\n"
+                "Будут обновлены GameServer.jar, L2HubPhantoms.xml и обработчик вкладки Memo (Community Board).\n"
                 "Исходники и второй L2Hub не нужны."
             )
             package = filedialog.askopenfilename(
