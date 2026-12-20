@@ -154,16 +154,29 @@ jobs:
           import sys
           path = Path(sys.argv[1])
           source = path.read_text(encoding="utf-8")
-          build_old = "if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)\n\t\t{\n\t\t\tdress(player, template.getGear(level));\n\t\t}"
-          build_new = "if (PersonalCompanions.personal(template))\n\t\t{\n\t\t\tPersonalGearLifecycle.applyTemplateGear(player, template.getGear(level));\n\t\t}\n\t\telse if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)\n\t\t{\n\t\t\tdress(player, template.getGear(level));\n\t\t}"
-          refresh_old = "if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)\n\t\t{\n\t\t\tdress(player, gear);\n\t\t}"
-          refresh_new = "if (PersonalCompanions.personal(template))\n\t\t{\n\t\t\tPersonalGearLifecycle.applyTemplateGear(player, gear);\n\t\t}\n\t\telse if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)\n\t\t{\n\t\t\tdress(player, gear);\n\t\t}"
-          if source.count(build_old) != 1:
-              raise SystemExit("Expected exactly one personal gear build insertion point.")
-          if source.count(refresh_old) != 1:
-              raise SystemExit("Expected exactly one personal gear refresh insertion point.")
-          source = source.replace(build_old, build_new, 1)
-          source = source.replace(refresh_old, refresh_new, 1)
+          import re
+          build_pattern = re.compile(r"if \\(player\\.getInventory\\(\\)\\.getPaperdollItem\\(Inventory\\.PAPERDOLL_RHAND\\) == null\\)\\s*\\{\\s*dress\\(player, template\\.getGear\\(level\\)\\);\\s*\\}")
+          build_replacement = """if (PersonalCompanions.personal(template))
+          {
+              PersonalGearLifecycle.applyTemplateGear(player, template.getGear(level));
+          }
+          else if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)
+          {
+              dress(player, template.getGear(level));
+          }"""
+          refresh_pattern = re.compile(r"if \\(player\\.getInventory\\(\\)\\.getPaperdollItem\\(Inventory\\.PAPERDOLL_RHAND\\) == null\\)\\s*\\{\\s*dress\\(player, gear\\);\\s*\\}")
+          refresh_replacement = """if (PersonalCompanions.personal(template))
+          {
+              PersonalGearLifecycle.applyTemplateGear(player, gear);
+          }
+          else if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)
+          {
+              dress(player, gear);
+          }"""
+          source, build_count = build_pattern.subn(build_replacement, source, count=1)
+          source, refresh_count = refresh_pattern.subn(refresh_replacement, source, count=1)
+          if (build_count != 1 or refresh_count != 1):
+              raise SystemExit(f"Expected one build and one refresh gear hook, found {build_count} and {refresh_count}.")
           path.write_text(source, encoding="utf-8")
           print("Connected managed personal gear progression to build and refresh.")
           PY
