@@ -25,7 +25,7 @@
 #pragma comment(lib, "shlwapi.lib")
 
 namespace fs = std::filesystem;
-static constexpr wchar_t APP_VERSION[] = L"1.1.0.8";
+static constexpr wchar_t APP_VERSION[] = L"1.1.0.9";
 static constexpr wchar_t PRODUCT[] = L"L2Hub AI Companions";
 static constexpr wchar_t REPO[] = L"skallistey/L2Hub-AI-Companions";
 static constexpr wchar_t MANIFEST_URL[] = L"https://github.com/skallistey/L2Hub-AI-Companions/releases/download/latest/latest.json";
