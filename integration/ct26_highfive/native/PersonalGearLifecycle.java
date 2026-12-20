@@ -64,8 +64,8 @@ public final class PersonalGearLifecycle
                 {
                     companion.getInventory().equipItem(choice.current());
                 }
-                companion.getInventory().destroyItem(ItemProcessType.DESTROY, candidate, companion, null);
                 PersonalGearRegistry.clearTemplateMarker(candidate);
+                companion.getInventory().destroyItem(ItemProcessType.DESTROY, candidate, companion, null);
                 continue;
             }
 
