@@ -151,6 +151,26 @@ jobs:
           PY
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0013-inventory-button-all-personal-companions.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0013-inventory-button-all-personal-companions.patch
+          python3 - "build/source/${SOURCE_ROOT}/PhantomHunterOutfit.java" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          old = "static int equipBetterDrops(Player player)\n\t{\n\t\tfinal int expertise"
+          new = "static int equipBetterDrops(Player player)\n\t{\n\t\treturn equipBetterDrops(player, true);\n\t}\n\n\tstatic int equipBetterDrops(Player player, boolean allowArmor)\n\t{\n\t\tfinal int expertise"
+          if source.count(old) != 1:
+              raise SystemExit("Could not locate the unique native equipBetterDrops method.")
+          source = source.replace(old, new, 1)
+          method_start = source.index("static int equipBetterDrops(Player player, boolean allowArmor)")
+          needle = "final ItemTemplate drop = item.getTemplate();"
+          pos = source.find(needle, method_start)
+          if pos < 0:
+              raise SystemExit("Could not locate the drop template inside equipBetterDrops.")
+          insert = needle + "\n\t\t\tif (!allowArmor && item.isArmor() && !JEWELS.contains(drop.getBodyPart()))\n\t\t\t{\n\t\t\t\tcontinue;\n\t\t\t}"
+          source = source[:pos] + source[pos:].replace(needle, insert, 1)
+          path.write_text(source, encoding="utf-8")
+          print("Added personal-companion mode that leaves armor upgrades to the complete-set evaluator.")
+          PY
           python3 - "build/source/${SOURCE_ROOT}/PhantomSupport.java" <<'PY'
           from pathlib import Path
           import sys
@@ -252,6 +272,7 @@ jobs:
             integration/ct26_highfive/native/HighFiveAutoUseHook.java \
             integration/ct26_highfive/native/PersonalGearRegistry.java \
             integration/ct26_highfive/native/PersonalGearLifecycle.java \
+            integration/ct26_highfive/native/PersonalArmorSetManager.java \
             integration/ct26_highfive/native/PersonalCompanionInventoryUi.java \
             "${SOURCE_ROOT}/PhantomSupport.java" \
             "${SOURCE_ROOT}/PhantomTactics.java" \
@@ -264,6 +285,7 @@ jobs:
             "${SOURCE_ROOT}/PhantomPartyRules.java" \
             build/source/handlers/chat/commands/voiced/Buddy.java
           cp brains/highfive/src/main/resources/highfive-class-skill-trees.tsv build/classes/
+          cp brains/highfive/src/main/resources/highfive-armor-set-preferences.tsv build/classes/
           find build/classes -type f -name '*.class' -print | sort
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.class
@@ -273,6 +295,7 @@ jobs:
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalBattleCatalog.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomUi.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalCompanionInventoryUi.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalArmorSetManager.class
           jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
             -C build/classes org/l2jmobius/gameserver/managers/phantom \
             -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
