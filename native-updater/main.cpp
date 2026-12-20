@@ -410,8 +410,27 @@ static bool installComponents(const fs::path& home,const fs::path& zip,std::wstr
                 result=L"Запись предыдущей установки содержит некорректные контрольные суммы. Файлы не изменены.";return false;
             }
             const fs::path current=server/fs::path(old.path);
-            if(!fs::is_regular_file(current)||_wcsicmp(sha256(current).c_str(),old.newHash.c_str())!=0){
-                result=L"Установленный файл был изменён после предыдущего обновления: "+old.path+L". Ничего не перезаписано.";return false;
+            if(!fs::is_regular_file(current)){
+                result=L"Установленный файл отсутствует: "+old.path+L". Ничего не перезаписано.";return false;
+            }
+            const std::wstring currentHash=sha256(current);
+            if(currentHash.empty()){
+                result=L"Не удалось проверить SHA-256 установленного файла: "+old.path+L". Ничего не перезаписано.";return false;
+            }
+            if(_wcsicmp(currentHash.c_str(),old.newHash.c_str())!=0){
+                // Keep the current modified file before replacing it. The original
+                // first-install rollback snapshot remains untouched.
+                const fs::path changedBackup=server/L".l2hub-ai-companions"/L"backups"/L"modified-before-update"/timestamp()/fs::path(old.path);
+                std::error_code changedBackupError;
+                fs::create_directories(changedBackup.parent_path(),changedBackupError);
+                if(changedBackupError){
+                    result=L"Не удалось создать резервную папку изменённого файла: "+old.path+L". Обновление остановлено.";return false;
+                }
+                fs::copy_file(current,changedBackup,fs::copy_options::overwrite_existing,changedBackupError);
+                if(changedBackupError){
+                    result=L"Не удалось сохранить изменённый файл перед обновлением: "+old.path+L". Ничего не перезаписано.";return false;
+                }
+                logLine(L"UPGRADE preserving modified installed file before replacement: "+old.path+L" backup="+changedBackup.wstring());
             }
             if(old.existed) {
                 const fs::path original=originalBackup/fs::path(old.path);
