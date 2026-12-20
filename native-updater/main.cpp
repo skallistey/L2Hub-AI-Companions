@@ -379,7 +379,7 @@ static INT_PTR CALLBACK aboutProc(HWND dlg,UINT msg,WPARAM w,LPARAM) {
     case WM_INITDIALOG:
         SendMessageW(dlg,WM_SETICON,ICON_BIG,(LPARAM)LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(101)));
         SetDlgItemTextW(dlg,IDC_ABOUT_VERSION,(L"Версия "+std::wstring(APP_VERSION)).c_str());
-        SetDlgItemTextW(dlg,IDC_ABOUT_STATUS,L"Нажмите кнопку, чтобы проверить наличие новой версии.");
+        SetDlgItemTextW(dlg,IDC_ABOUT_STATUS,L"");
         return TRUE;
     case WM_COMMAND:
         if(LOWORD(w)==IDC_ABOUT_REPO && HIWORD(w)==STN_CLICKED) {
@@ -388,12 +388,25 @@ static INT_PTR CALLBACK aboutProc(HWND dlg,UINT msg,WPARAM w,LPARAM) {
         if(LOWORD(w)==IDC_ABOUT_CHECK) {
             if(g_busy) return TRUE;
             g_busy=true; SetDlgItemTextW(dlg,IDC_ABOUT_STATUS,L"Проверяю обновление программы…");
-            bool ok=checkProgramUpdates(); g_busy=false;
-            if(ok) {
-                auto latest=jsonString(g_manifest,L"app_version");
-                if(!latest.empty() && versionNewer(latest,APP_VERSION)){EndDialog(dlg,IDOK);return TRUE;}
-                SetDlgItemTextW(dlg,IDC_ABOUT_STATUS,L"Установлена последняя версия программы.");
-            } else SetDlgItemTextW(dlg,IDC_ABOUT_STATUS,L"Не удалось проверить обновление. Подробности — в основном окне и updater.log.");
+            try {
+                bool ok=checkProgramUpdates();
+                g_busy=false;
+                if(ok) {
+                    auto latest=jsonString(g_manifest,L"app_version");
+                    if(!latest.empty() && versionNewer(latest,APP_VERSION)){EndDialog(dlg,IDOK);return TRUE;}
+                    SetDlgItemTextW(dlg,IDC_ABOUT_STATUS,L"Установлена последняя версия программы.");
+                } else SetDlgItemTextW(dlg,IDC_ABOUT_STATUS,L"Не удалось проверить обновление. Подробности — в updater.log.");
+            } catch(const std::exception& e) {
+                g_busy=false;
+                auto detail=L"Ошибка проверки обновления: "+widen(e.what());
+                logLine(detail);
+                SetDlgItemTextW(dlg,IDC_ABOUT_STATUS,detail.c_str());
+            } catch(...) {
+                g_busy=false;
+                const wchar_t* detail=L"Неизвестная ошибка проверки обновления. См. updater.log.";
+                logLine(detail);
+                SetDlgItemTextW(dlg,IDC_ABOUT_STATUS,detail);
+            }
             return TRUE;
         }
         if(LOWORD(w)==IDCANCEL || LOWORD(w)==IDC_ABOUT_CLOSE){EndDialog(dlg,IDCANCEL);return TRUE;}
