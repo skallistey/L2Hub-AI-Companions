@@ -121,6 +121,31 @@ jobs:
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0011-native-companion-inventory-window.patch
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0012-personal-companion-party-loot.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0012-personal-companion-party-loot.patch
+          python3 - "build/source/${SOURCE_ROOT}/PhantomPartyRules.java" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          source = source.replace("import java.util.List;\\n", "import java.util.List;\\nimport java.util.Set;\\nimport java.util.concurrent.ConcurrentHashMap;\\n", 1)
+          source = source.replace("import org.l2jmobius.gameserver.config.PlayerConfig;", "import org.l2jmobius.commons.threads.ThreadPool;\\nimport org.l2jmobius.gameserver.config.PlayerConfig;", 1)
+          constructor = "\\tprivate PhantomPartyRules()\\n\\t{\\n\\t}\\n"
+          state = constructor + "\\n\\tprivate static final Set<Integer> PENDING_GEAR_CHECKS = ConcurrentHashMap.newKeySet();\\n"
+          if source.count(constructor) != 1:
+              raise SystemExit("Could not locate PhantomPartyRules constructor.")
+          source = source.replace(constructor, state, 1)
+          old = "\\t\\tif (takesLoot(looter))\\n\\t\\t{\\n\\t\\t\\treturn looter;\\n\\t\\t}"
+          new = "\\t\\tif (takesLoot(looter))\\n\\t\\t{\\n\\t\\t\\tif (isPersonalCompanion(looter) && PENDING_GEAR_CHECKS.add(looter.getId()))\\n\\t\\t\\t{\\n\\t\\t\\t\\tfinal int companionId = looter.getId();\\n\\t\\t\\t\\tThreadPool.schedule(() ->\\n\\t\\t\\t\\t{\\n\\t\\t\\t\\t\\ttry\\n\\t\\t\\t\\t\\t{\\n\\t\\t\\t\\t\\t\\tPersonalGearLifecycle.equipBetterLoot(looter);\\n\\t\\t\\t\\t\\t}\\n\\t\\t\\t\\t\\tfinally\\n\\t\\t\\t\\t\\t{\\n\\t\\t\\t\\t\\t\\tPENDING_GEAR_CHECKS.remove(companionId);\\n\\t\\t\\t\\t\\t}\\n\\t\\t\\t\\t}, 250);\\n\\t\\t\\t}\\n\\t\\t\\treturn looter;\\n\\t\\t}"
+          if source.count(old) != 1:
+              raise SystemExit("Could not locate the native party looter return hook.")
+          source = source.replace(old, new, 1)
+          marker = "\\t/**\\n\\t * @return напарник-фантом (не охотник): ему доля не положена\\n"
+          helper = "\\tprivate static boolean isPersonalCompanion(Player member)\\n\\t{\\n\\t\\tif (!PhantomManager.getInstance().isPhantom(member))\\n\\t\\t{\\n\\t\\t\\treturn false;\\n\\t\\t}\\n\\n\\t\\tfinal PhantomTemplate template = PhantomData.getInstance().getTemplate(member.getName());\\n\\t\\treturn (template != null) && PersonalCompanions.personal(template);\\n\\t}\\n\\n"
+          if source.count(marker) != 1:
+              raise SystemExit("Could not locate PhantomPartyRules helper insertion point.")
+          source = source.replace(marker, helper + marker, 1)
+          path.write_text(source, encoding="utf-8")
+          print("Added deferred gear upgrade check for directly auto-looted personal companion items.")
+          PY
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0013-inventory-button-all-personal-companions.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0013-inventory-button-all-personal-companions.patch
           python3 - "build/source/${SOURCE_ROOT}/PhantomSupport.java" <<'PY'
