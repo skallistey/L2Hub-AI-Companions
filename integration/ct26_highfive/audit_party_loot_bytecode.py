@@ -38,6 +38,23 @@ for name in names:
     if name.endswith(("/Party.class", "/Attackable.class", "/Player.class")):
         print(name)
 
+for class_name, method_fragment in (
+    ("org.l2jmobius.gameserver.entity.actor.Attackable", "doItemDrop(org.l2jmobius.gameserver.entity.actor.templates.NpcTemplate"),
+    ("org.l2jmobius.gameserver.entity.groups.Party", "getActualLooter("),
+):
+    print(f"\\n===== FULL METHOD: {class_name}.{method_fragment} =====")
+    result = subprocess.run(
+        ["javap", "-classpath", str(jar_path), "-p", "-c", class_name],
+        check=False, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    )
+    lines = result.stdout.splitlines()
+    start = next((i for i, line in enumerate(lines) if method_fragment in line), None)
+    if start is None:
+        print("Method not found.")
+        continue
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("  ") and not lines[i].startswith("    ")), len(lines))
+    print("\\n".join(lines[start:end]))
+
 for class_name, needles in (
     ("org.l2jmobius.gameserver.entity.actor.Attackable",
      ("getActualLooter", "getRandomLootRecipient", "distributeItem", "doItemDrop", "dropItem", "AUTO_LOOT", "AUTOLOOT")),
