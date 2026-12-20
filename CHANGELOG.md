@@ -2,6 +2,15 @@
 
 All notable changes to **L2Hub AI Companions** are documented here.
 
+## Updater 1.1.0.2 — automatic update flow
+
+### Changed
+- The “Check for updates” action now checks the manifest and automatically downloads verified newer updater builds without an install confirmation.
+- The new executable is staged in `L2-AI-Companions-updates`, then the running process is closed, replaced with rollback protection, and relaunched.
+- New companion component packages are also downloaded and installed automatically when the L2Hub server processes are stopped; if either server process is running, installation is safely deferred.
+- Removed the confirmation prompt from automatic component installation and retained explicit server-process safety checks.
+
+
 ## Updater 1.1.0.1 — Lineage II icon
 
 ### Changed
