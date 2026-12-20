@@ -199,33 +199,7 @@ jobs:
               "empty catalog",
           )
           method_anchor = "\t/**\n\t * @return вещь есть в шопе чем угодно (за адену, жетоны, обменом); цены шопа не действуют — {@code false}\n"
-          method = """\t/**
-\t * Direct Adena price from the actual GM Shop multisell catalog, independent of hunter-market settings.
-\t * Coin-only/barter entries and item reference prices are deliberately excluded.
-\t */
-\tstatic long personalConsumablePrice(int id)
-\t{
-\t\tif (id <= 0)
-\t\t{
-\t\t\treturn 0;
-\t\t}
-\t\tCatalog catalog = _personalCatalog;
-\t\tif (catalog == null)
-\t\t{
-\t\t\tsynchronized (HunterShopPrices.class)
-\t\t\t{
-\t\t\t\tcatalog = _personalCatalog;
-\t\t\t\tif (catalog == null)
-\t\t\t\t{
-\t\t\t\t\tcatalog = load();
-\t\t\t\t\t_personalCatalog = catalog;
-\t\t\t\t}
-\t\t\t}
-\t\t}
-\t\treturn catalog.adenaPrices().getOrDefault(id, 0L);
-\t}
-
-"""
+          method = "\t/**\n\t * Direct Adena price from the actual GM Shop multisell catalog, independent of hunter-market settings.\n\t * Coin-only/barter entries and item reference prices are deliberately excluded.\n\t */\n\tstatic long personalConsumablePrice(int id)\n\t{\n\t\tif (id <= 0)\n\t\t{\n\t\t\treturn 0;\n\t\t}\n\t\tCatalog catalog = _personalCatalog;\n\t\tif (catalog == null)\n\t\t{\n\t\t\tsynchronized (HunterShopPrices.class)\n\t\t\t{\n\t\t\t\tcatalog = _personalCatalog;\n\t\t\t\tif (catalog == null)\n\t\t\t\t{\n\t\t\t\t\tcatalog = load();\n\t\t\t\t\t_personalCatalog = catalog;\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\treturn catalog.adenaPrices().getOrDefault(id, 0L);\n\t}\n\n"
           if prices.count(method_anchor) != 1:
               raise SystemExit("Could not locate the HunterShopPrices insertion point.")
           prices = prices.replace(method_anchor, method + method_anchor, 1)
