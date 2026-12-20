@@ -353,7 +353,7 @@ public final class PersonalArmorSetManager
             {
                 if (_allTemplates == null)
                 {
-                    _allTemplates = List.copyOf(ItemData.getInstance().getAllItems());
+                    _allTemplates = List.copyOf(java.util.Arrays.asList(ItemData.getInstance().getAllItems()));
                 }
             }
         }
