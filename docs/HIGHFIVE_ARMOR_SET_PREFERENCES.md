@@ -22,7 +22,7 @@ The TSV has six columns:
 
 Lower priority number means preferred. An exact class + role row overrides a role row; a role row overrides the generic row. Grades are compared before preference rank, so a complete higher-grade set is considered before a lower-grade one.
 
-The first table version covers the standard High Five set families across No-grade, D, C, B, A, S, S80 and S84:
+The first table version covers the 57 standard craftable High Five armor-set families listed by L2BOH across No-grade, D, C, B, A, S, S80 and S84. It does not treat sealed/masterwork/PvP copies as separate sets; the server's native set IDs determine whether a variant belongs to the same set.
 
 | Grade | Heavy | Light | Robe |
 |---|---|---|---|
