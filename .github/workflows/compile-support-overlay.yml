@@ -578,8 +578,9 @@ jobs:
           The installer verifies both original SHA-256 hashes and backs up both files.
           The game server must be stopped before installation.
 
-          IMPORTANT: compilation and bytecode verification passed. The new class tactics still
-          require live combat testing. Test on a separate server copy before production use.
+          IMPORTANT: compilation and bytecode verification passed, including the Memo handler against
+          the uploaded server JAR. New combat tactics still require live in-game verification.
+          The installer backs up every replaced file and supports rollback.
           """
           with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED) as z:
               z.writestr("manifest.json", json.dumps(manifest, indent=2) + "\n")
