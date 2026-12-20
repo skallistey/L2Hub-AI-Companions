@@ -49,6 +49,7 @@ public final class PersonalArmorSetManager
     private static volatile Object _armorSetData;
     private static volatile Method _getSet;
     private static volatile Method _containsItem;
+    private static volatile Method _getSkills;
     private static volatile List<ItemTemplate> _allTemplates;
 
     private PersonalArmorSetManager()
@@ -205,6 +206,12 @@ public final class PersonalArmorSetManager
             {
                 return 0;
             }
+            final Item bestChest = best.pieces().get(Inventory.PAPERDOLL_CHEST);
+            if ((wornChest != null) && (bestChest != null)
+                && (bestChest.getTemplate().getCrystalType().getLevel() < wornChest.getTemplate().getCrystalType().getLevel()))
+            {
+                return 0;
+            }
             final boolean completingWornSet = (wornChest != null) && (best.definition().chestId() == wornChest.getId());
             if ((current != null) && !completingWornSet && (best.score() <= current.score()))
             {
@@ -257,6 +264,12 @@ public final class PersonalArmorSetManager
 
     private static boolean isAlreadyWearing(Player companion, SetCandidate candidate)
     {
+        final Item candidateChest = candidate.pieces().get(Inventory.PAPERDOLL_CHEST);
+        if ((candidateChest != null) && (candidateChest.getTemplate().getBodyPart() == BodyPart.FULL_ARMOR)
+            && (companion.getInventory().getPaperdollItem(Inventory.PAPERDOLL_LEGS) != null))
+        {
+            return false;
+        }
         for (Map.Entry<Integer, Item> piece : candidate.pieces().entrySet())
         {
             if (companion.getInventory().getPaperdollItem(piece.getKey()) != piece.getValue())
@@ -280,6 +293,16 @@ public final class PersonalArmorSetManager
     private static boolean wearWholeSet(Player companion, Map<Integer, Item> pieces)
     {
         final Inventory inventory = companion.getInventory();
+        final Item targetChest = pieces.get(Inventory.PAPERDOLL_CHEST);
+        if ((targetChest != null) && (targetChest.getTemplate().getBodyPart() == BodyPart.FULL_ARMOR)
+            && !pieces.containsKey(Inventory.PAPERDOLL_LEGS))
+        {
+            final Item currentLegs = inventory.getPaperdollItem(Inventory.PAPERDOLL_LEGS);
+            if (currentLegs != null)
+            {
+                inventory.unEquipItemInSlot(Inventory.PAPERDOLL_LEGS);
+            }
+        }
         for (int slot : ARMOR_SLOTS)
         {
             final Item target = pieces.get(slot);
@@ -378,7 +401,7 @@ public final class PersonalArmorSetManager
         }
 
         final Object set = armorSet(chestId);
-        if (set == null)
+        if ((set == null) || !hasSetBonus(set))
         {
             return null;
         }
@@ -425,6 +448,16 @@ public final class PersonalArmorSetManager
             }
         }
         return _getSet.invoke(_armorSetData, chestId);
+    }
+
+    private static boolean hasSetBonus(Object set) throws Exception
+    {
+        if (_getSkills == null)
+        {
+            _getSkills = set.getClass().getMethod("getSkills");
+        }
+        final Object skills = _getSkills.invoke(set);
+        return (skills instanceof Collection<?> collection) && !collection.isEmpty();
     }
 
     private static boolean containsItem(Object set, int slot, int itemId) throws Exception
