@@ -184,7 +184,7 @@ static bool safePackagePath(const std::wstring& s) {
     return (n.rfind(L"libs/",0)==0 && p.extension()==L".jar") ||
         n==L"game/GameServer.jar" || n==L"game/data/L2HubPhantoms.xml";
 }
-struct Entry {std::wstring path,hash,oldHash; unsigned long long size=0; bool existed=false;};
+struct Entry {std::wstring path,hash,oldHash,expectedOriginal; unsigned long long size=0; bool existed=false;};
 static std::vector<std::wstring> objectBlocks(const std::wstring& array) {
     std::vector<std::wstring> out; int depth=0; size_t start=0; bool quoted=false,esc=false;
     for(size_t i=0;i<array.size();++i){wchar_t c=array[i];if(quoted){if(esc)esc=false;else if(c==L'\\')esc=true;else if(c==L'"')quoted=false;continue;}
@@ -229,16 +229,30 @@ static bool installComponents(const fs::path& home,const fs::path& zip,std::wstr
         if(!safePackagePath(e.path)||!validHash(e.hash)){result=L"В манифесте найден недопустимый путь или SHA-256.";return false;}
         fs::path src=stage/fs::path(e.path);if(!fs::is_regular_file(src)||fs::file_size(src)!=e.size||_wcsicmp(sha256(src).c_str(),e.hash.c_str())!=0){result=L"Контрольная сумма или размер не совпадает: "+e.path;return false;}
         fs::path dst=server/fs::path(e.path);e.existed=fs::is_regular_file(dst);if(e.existed)e.oldHash=sha256(dst);
-        std::wstring expected=jsonString(block,L"expected_original_sha256");
-        if(!expected.empty() && (!e.existed || _wcsicmp(e.oldHash.c_str(),expected.c_str())!=0)){result=L"Исходный файл не соответствует сборке пакета: "+e.path;return false;}
+        e.expectedOriginal=jsonString(block,L"expected_original_sha256");
+        if(!e.expectedOriginal.empty() && (!e.existed || _wcsicmp(e.oldHash.c_str(),e.expectedOriginal.c_str())!=0)){result=L"Исходный файл не соответствует сборке пакета: "+e.path;return false;}
         entries.push_back(e);
     }
     fs::path state=server/L".l2hub-ai-companions"/L"installed-jars.json";
     if(fs::exists(state)){
         std::wstring rollbackMessage;
         if(!rollbackComponents(home,rollbackMessage)){
-            result=L"Предыдущая установка не прошла проверку. Обновление остановлено без изменений: "+rollbackMessage;
-            return false;
+            // L2Hub may have been upgraded independently. Adopt it only when every
+            // packaged target matches the exact pristine hash declared by this build.
+            bool pristine=true;
+            for(const auto& e:entries){
+                fs::path target=server/fs::path(e.path);
+                if(e.expectedOriginal.empty() || !fs::is_regular_file(target) ||
+                   _wcsicmp(sha256(target).c_str(),e.expectedOriginal.c_str())!=0){pristine=false;break;}
+            }
+            if(!pristine){
+                result=L"Предыдущая установка не прошла проверку, а файлы не совпадают с чистой базой нового пакета. Обновление остановлено без изменений: "+rollbackMessage;
+                return false;
+            }
+            fs::path archive=server/L".l2hub-ai-companions"/L"superseded"/(L"installed-jars-"+timestamp()+L".json");
+            fs::create_directories(archive.parent_path());
+            fs::rename(state,archive,ec);
+            if(ec){result=L"Не удалось архивировать старую запись установки. Ничего не изменено.";return false;}
         }
     }
     fs::path backup=server/L".l2hub-ai-companions"/L"backups"/timestamp();
