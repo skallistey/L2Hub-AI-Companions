@@ -1,7 +1,9 @@
 # Changelog
 
 ## Unreleased
-- Re-register grade-appropriate Soulshots/Spiritshots and connect stocked MP potions to the native High Five AutoUse mana slot on the companion supply cycle.
+- Remove free REWARD grants of Soulshots/Spiritshots and HP/MP potions from personal companions; replenish them by spending the companion's own Adena at direct Adena prices parsed from the active GM Shop NPC 50010 multisell catalog.
+- Personal companions buy shots up to 3,000 when stock reaches 300 or less, and buy HP/MP potions up to 100 when either stock reaches 10 or less; insufficient funds and unavailable shop listings are reported in party chat with a five-minute notice cooldown.
+- Keep native shot registration/recharge and AutoUse HP/MP configuration, while skipping the old free partySupplies path for personal .buddy only; hunter and reaper supply behavior remains unchanged.
 - Correct S/S80 armor-set preferences so Dynasty variants are ranked as S80 rather than S-grade.
 
 ## 0.5.7-alpha — 2026-12-20
