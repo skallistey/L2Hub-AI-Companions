@@ -26,7 +26,7 @@
 #pragma comment(lib, "shlwapi.lib")
 
 namespace fs = std::filesystem;
-static constexpr wchar_t APP_VERSION[] = L"1.1.0.5";
+static constexpr wchar_t APP_VERSION[] = L"1.1.0.6";
 static constexpr wchar_t PRODUCT[] = L"L2Hub AI Companions";
 static constexpr wchar_t REPO[] = L"skallistey/L2Hub-AI-Companions";
 static constexpr wchar_t MANIFEST_URL[] = L"https://github.com/skallistey/L2Hub-AI-Companions/releases/download/latest/latest.json";
@@ -96,7 +96,16 @@ static bool versionNewer(const std::wstring& a, const std::wstring& b) {
 }
 static void logLine(const std::wstring& s) {
     std::wofstream f(g_base/L"updater.log",std::ios::app);
-    if(f) f<<s<<L"\n";
+    if(f) { f<<s<<L"\n"; f.flush(); }
+}
+static LONG WINAPI updaterCrashHandler(EXCEPTION_POINTERS* ep) {
+    wchar_t line[256]{};
+    DWORD code=ep && ep->ExceptionRecord ? ep->ExceptionRecord->ExceptionCode : 0;
+    void* address=ep && ep->ExceptionRecord ? ep->ExceptionRecord->ExceptionAddress : nullptr;
+    swprintf_s(line,L"Unhandled native exception: code=0x%08lX address=%p\r\n",code,address);
+    HANDLE h=CreateFileW((g_base/L"updater-crash.log").c_str(),FILE_APPEND_DATA,FILE_SHARE_READ|FILE_SHARE_WRITE,nullptr,OPEN_ALWAYS,FILE_ATTRIBUTE_NORMAL,nullptr);
+    if(h!=INVALID_HANDLE_VALUE){DWORD written=0;WriteFile(h,line,(DWORD)(wcslen(line)*sizeof(wchar_t)),&written,nullptr);CloseHandle(h);}
+    return EXCEPTION_EXECUTE_HANDLER;
 }
 static void setStatus(const std::wstring& s, const std::wstring& d=L"") {
     g_status=s; if(!d.empty()) g_details=d;
@@ -154,13 +163,18 @@ static std::wstring sha256(const fs::path& file) {
 static bool download(const std::wstring& url,const std::wstring& expected,const fs::path& dest) {
     if(!validHash(expected)) return false;
     std::vector<unsigned char> data;
-    if(!httpGet(url,data,MAX_DOWNLOAD,g_progress)) return false;
+    if(!httpGet(url,data,MAX_DOWNLOAD,g_progress)){logLine(L"DOWNLOAD HTTP failed: "+dest.filename().wstring()+L" error="+std::to_wstring(GetLastError()));return false;}
+    logLine(L"DOWNLOAD HTTP complete: "+dest.filename().wstring()+L" bytes="+std::to_wstring(data.size()));
+    logLine(L"DOWNLOAD begin: "+dest.filename().wstring());
     fs::path temp=dest; temp+=L".part";
     fs::create_directories(dest.parent_path());
-    {std::ofstream f(temp,std::ios::binary|std::ios::trunc); if(!f)return false; f.write((char*)data.data(),data.size()); if(!f){f.close();fs::remove(temp);return false;}}
-    if(_wcsicmp(sha256(temp).c_str(),expected.c_str())!=0) {fs::remove(temp);return false;}
-    std::error_code ec; fs::remove(dest,ec); fs::rename(temp,dest,ec);
-    if(ec){fs::remove(temp);return false;} return true;
+    {std::ofstream f(temp,std::ios::binary|std::ios::trunc); if(!f){logLine(L"DOWNLOAD cannot create .part: "+temp.wstring());return false;} f.write((char*)data.data(),(std::streamsize)data.size()); f.flush(); if(!f){f.close();fs::remove(temp);logLine(L"DOWNLOAD write failed: "+temp.wstring());return false;}}
+    logLine(L"DOWNLOAD .part written; hashing: "+temp.filename().wstring());
+    std::wstring actual=sha256(temp);
+    if(actual.empty()||_wcsicmp(actual.c_str(),expected.c_str())!=0) {logLine(L"DOWNLOAD SHA-256 mismatch: "+dest.filename().wstring()+L" actual="+actual);fs::remove(temp);return false;}
+    logLine(L"DOWNLOAD SHA-256 verified: "+dest.filename().wstring());
+    std::error_code ec; fs::remove(dest,ec); ec.clear(); fs::rename(temp,dest,ec);
+    if(ec){logLine(L"DOWNLOAD rename failed: "+std::to_wstring(ec.value()));fs::remove(temp);return false;} logLine(L"DOWNLOAD complete: "+dest.filename().wstring()); return true;
 }
 static bool saveBytes(const fs::path& p,const std::vector<unsigned char>& b) {
     fs::create_directories(p.parent_path()); std::ofstream f(p,std::ios::binary|std::ios::trunc);
@@ -204,13 +218,20 @@ static std::vector<std::wstring> objectBlocks(const std::wstring& array) {
     return out;
 }
 static bool extractZip(const fs::path& zip,const fs::path& out) {
+    logLine(L"EXTRACT begin: "+zip.wstring());
     fs::create_directories(out);
     std::wstring cmd=L"tar.exe -xf \""+zip.wstring()+L"\" -C \""+out.wstring()+L"\"";
     STARTUPINFOW si{};si.cb=sizeof(si); PROCESS_INFORMATION pi{};
     std::vector<wchar_t> buf(cmd.begin(),cmd.end());buf.push_back(0);
-    if(!CreateProcessW(nullptr,buf.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,nullptr,nullptr,&si,&pi)) return false;
-    WaitForSingleObject(pi.hProcess,120000); DWORD code=1;GetExitCodeProcess(pi.hProcess,&code);
-    CloseHandle(pi.hThread);CloseHandle(pi.hProcess);return code==0;
+    if(!CreateProcessW(nullptr,buf.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,nullptr,nullptr,&si,&pi)) {logLine(L"EXTRACT CreateProcess(tar.exe) failed: "+std::to_wstring(GetLastError()));return false;}
+    logLine(L"EXTRACT tar.exe started pid="+std::to_wstring(pi.dwProcessId));
+    DWORD wait=WaitForSingleObject(pi.hProcess,120000),code=1;
+    if(wait==WAIT_TIMEOUT){logLine(L"EXTRACT timeout after 120 seconds; terminating tar.exe");TerminateProcess(pi.hProcess,1460);WaitForSingleObject(pi.hProcess,5000);}
+    else if(wait==WAIT_FAILED){logLine(L"EXTRACT wait failed: "+std::to_wstring(GetLastError()));}
+    GetExitCodeProcess(pi.hProcess,&code);
+    CloseHandle(pi.hThread);CloseHandle(pi.hProcess);
+    logLine(L"EXTRACT process finished wait="+std::to_wstring(wait)+L" exit="+std::to_wstring(code));
+    return wait==WAIT_OBJECT_0 && code==0;
 }
 static bool readText(const fs::path& p,std::wstring& out) {
     std::ifstream f(p,std::ios::binary);if(!f)return false;std::string s((std::istreambuf_iterator<char>(f)),{});out=widen(s);return true;
@@ -425,14 +446,21 @@ static void browseHome() {
     auto p=chooseFolder();if(!p.empty()){SetWindowTextW(g_homeEdit,p.c_str());saveSettings();}
 }
 static void doComponents() {
- wchar_t buf[2048]{};GetWindowTextW(g_homeEdit,buf,2048);fs::path home=buf;if(home.empty()||!fs::exists(home)){browseHome();GetWindowTextW(g_homeEdit,buf,2048);home=buf;}if(home.empty())return;saveSettings();
+ logLine(L"========== COMPONENT UPDATE START ==========");
+ wchar_t buf[2048]{};GetWindowTextW(g_homeEdit,buf,2048);fs::path home=buf;
+ logLine(L"HOME selected: "+home.wstring());
+ if(home.empty()||!fs::exists(home)){browseHome();GetWindowTextW(g_homeEdit,buf,2048);home=buf;}if(home.empty()){logLine(L"UPDATE cancelled: HOME is empty");return;}saveSettings();
  if(g_manifest.empty()&&!fetchManifest())return;auto url=jsonString(g_manifest,L"component_url"),hash=jsonString(g_manifest,L"component_sha256"),ver=jsonString(g_manifest,L"component_version");
  if(url.rfind(L"https://",0)!=0||!validHash(hash)||ver.empty()){setStatus(L"Ошибка манифеста компонентов.",L"Нельзя безопасно скачать пакет.");return;}
  fs::create_directories(g_downloads);fs::path zip=g_downloads/L"HighFive-components.zip";bool cached=fs::is_regular_file(zip)&&_wcsicmp(sha256(zip).c_str(),hash.c_str())==0;
- if(!cached){setStatus(L"Скачиваю компоненты "+ver+L"…",L"Загрузка выполняется тихо в L2-AI-Companions-updates.");if(!download(url,hash,zip)){setStatus(L"Не удалось скачать пакет компонентов.",L"Проверка SHA-256 не пройдена.");return;}}
- if(processRunning(L"GameServer.exe")||processRunning(L"LoginServer.exe")){setStatus(L"Пакет компонентов скачан и проверен.",L"Остановите GameServer и LoginServer, затем снова нажмите «Скачать и установить». Повторная загрузка не потребуется.");return;}
+ logLine(L"Package version="+ver+L" cached="+(cached?L"yes":L"no"));
+ if(!cached){setStatus(L"Скачиваю компоненты "+ver+L"…",L"Загрузка выполняется тихо в L2-AI-Companions-updates.");if(!download(url,hash,zip)){logLine(L"UPDATE stopped: package download or hash verification failed");setStatus(L"Не удалось скачать пакет компонентов.",L"Проверьте updater.log в папке программы.");return;}}
+ logLine(L"Package verified: "+zip.wstring());
+ if(processRunning(L"GameServer.exe")||processRunning(L"LoginServer.exe")){logLine(L"UPDATE paused: server process is running");setStatus(L"Пакет компонентов скачан и проверен.",L"Остановите GameServer и LoginServer, затем снова нажмите «Скачать и установить». Повторная загрузка не потребуется.");return;}
  setStatus(L"Устанавливаю компоненты "+ver+L"…",L"Сервер остановлен. Создаю резервную копию.");std::wstring result;
+ logLine(L"INSTALL begin");
  if(!installComponents(home,zip,result)){logLine(L"Component update failed: "+result);setStatus(L"Установка компонентов остановлена.",result);return;}logLine(L"Installed components "+ver);setStatus(L"Компоненты L2Hub обновлены.",result);
+ logLine(L"========== COMPONENT UPDATE END ==========");
 }
 static void doRollback() {
     wchar_t buf[2048]{};GetWindowTextW(g_homeEdit,buf,2048);fs::path home=buf;
@@ -487,7 +515,7 @@ static LRESULT CALLBACK wndProc(HWND h,UINT m,WPARAM w,LPARAM l) {
 }
 int WINAPI wWinMain(HINSTANCE inst,HINSTANCE, PWSTR cmd,int show) {
     DWORD n=0;
-    std::wstring exe(32768,L'\0');n=GetModuleFileNameW(nullptr,exe.data(),(DWORD)exe.size());exe.resize(n);g_base=fs::path(exe).parent_path();g_downloads=g_base/L"L2-AI-Companions-updates";
+    std::wstring exe(32768,L'\0');n=GetModuleFileNameW(nullptr,exe.data(),(DWORD)exe.size());exe.resize(n);g_base=fs::path(exe).parent_path();g_downloads=g_base/L"L2-AI-Companions-updates";SetUnhandledExceptionFilter(updaterCrashHandler);logLine(L"Updater start version "+std::wstring(APP_VERSION)+L" exe="+g_base.wstring());
     if(cmd && wcsstr(cmd,L"--self-test")) return 0;
     INITCOMMONCONTROLSEX ic{sizeof(ic),ICC_PROGRESS_CLASS};InitCommonControlsEx(&ic);
     WNDCLASSEXW wc{};wc.cbSize=sizeof(wc);wc.lpfnWndProc=wndProc;wc.hInstance=inst;wc.lpszClassName=L"L2HubNativeUpdater";wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);wc.hIcon=LoadIconW(inst,MAKEINTRESOURCEW(101));wc.hIconSm=wc.hIcon;wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);if(!RegisterClassExW(&wc))return 2;
