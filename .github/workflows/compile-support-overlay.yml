@@ -393,6 +393,7 @@ jobs:
             integration/ct26_highfive/native/PersonalArmorSetManager.java \
             integration/ct26_highfive/native/PersonalCompanionInventoryUi.java \
             integration/ct26_highfive/native/PersonalCompanionConsumableEconomy.java \
+            integration/ct26_highfive/native/PersonalCompanionLiveShop.java \
             "${SOURCE_ROOT}/PersonalCompanions.java" \
             "${SOURCE_ROOT}/HunterShopPrices.java" \
             "${SOURCE_ROOT}/PhantomSupport.java" \
@@ -416,6 +417,7 @@ jobs:
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalBattleCatalog.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomUi.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalCompanionInventoryUi.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalCompanionLiveShop.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalArmorSetManager.class
           test -s build/classes/highfive-armor-set-preferences.tsv
           jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
@@ -676,6 +678,21 @@ jobs:
           Stop LoginServer and GameServer before installing or rolling back components.
           Manual component rollback remains available in the application.
           "@ | Set-Content -Path "release/README-FIRST.txt" -Encoding UTF8
+
+      - name: Refuse to republish an unchanged component version
+        shell: pwsh
+        run: |
+          $componentVersion = (Get-Content "VERSION" -Raw).Trim()
+          $latestUrl = "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/main/latest.json"
+          try {
+            $latest = Invoke-RestMethod -Uri "https://github.com/$env:GITHUB_REPOSITORY/releases/download/latest/latest.json"
+            if ($latest.component_version -eq $componentVersion) {
+              throw "Refusing to overwrite latest release with unchanged component version $componentVersion. Bump VERSION only after implementation and verification are complete."
+            }
+          } catch {
+            if ($_.Exception.Message -like "Refusing to overwrite latest release*") { throw }
+            Write-Host "No readable latest manifest yet; first publication is allowed."
+          }
 
       - name: Publish latest updater and component packages
         shell: pwsh
