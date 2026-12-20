@@ -368,7 +368,9 @@ static LRESULT CALLBACK wndProc(HWND h,UINT m,WPARAM w,LPARAM l) {
         g_progress=add(PROGRESS_CLASSW,L"",0,20,228,610,16,9);SendMessageW(g_progress,PBM_SETRANGE,0,MAKELPARAM(0,100));
         g_detailsLabel=add(L"STATIC",L"Настройки сохраняются рядом с EXE. Перед изменением файлов сервер должен быть остановлен.",SS_LEFT,20,258,610,60,10);
         add(L"STATIC",L"Нативная сборка C++ • WinHTTP • SHA-256 • без Python и PowerShell",SS_LEFT,20,340,610,20,11);
-        loadSettings();SetWindowTextW(g_homeEdit,g_home.c_str());return 0;}
+        loadSettings();SetWindowTextW(g_homeEdit,g_home.c_str());PostMessageW(h,WM_APP+1,0,0);return 0;}
+    case WM_APP+1:
+        if(!g_busy){g_busy=true;checkManifest();g_busy=false;} return 0;
     case WM_COMMAND:
         if(LOWORD(w)==5)browseHome();
         else if(LOWORD(w)==6){if(!g_busy){g_busy=true;checkManifest();g_busy=false;}}
