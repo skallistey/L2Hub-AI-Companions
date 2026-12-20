@@ -11,6 +11,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: l2hub-ai-companions-latest-release
+  cancel-in-progress: false
+
 jobs:
   build-updater:
     runs-on: windows-latest
