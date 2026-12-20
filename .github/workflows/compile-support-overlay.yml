@@ -123,6 +123,8 @@ jobs:
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0012-personal-companion-party-loot.patch
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0013-inventory-button-all-personal-companions.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0013-inventory-button-all-personal-companions.patch
+          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0014-refresh-native-inventory-after-pickup.patch
+          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0014-refresh-native-inventory-after-pickup.patch
           python3 - "build/source/${SOURCE_ROOT}/PhantomSupport.java" <<'PY'
           from pathlib import Path
           import sys
