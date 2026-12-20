@@ -66,6 +66,13 @@ jobs:
           mkdir -p build
           python3 integration/ct26_highfive/audit_party_loot_bytecode.py libs/GameServer.jar | tee build/party-loot-bytecode-audit.txt
 
+      - name: Audit live GM Shop catalog and native consumable-use APIs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          python3 integration/ct26_highfive/audit_gm_shop_and_item_use_api.py libs/GameServer.jar | tee build/gm-shop-item-use-api-audit.txt
+
       - name: Audit exact item and inventory persistence API
         shell: bash
         run: |
