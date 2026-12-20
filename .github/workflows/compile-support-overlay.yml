@@ -209,19 +209,6 @@ jobs:
           path.write_text(source, encoding="utf-8")
           print("Connected managed personal gear progression to build and refresh.")
           PY
-          python3 - "build/source/${SOURCE_ROOT}/PhantomCompanionManager.java" <<'PY'
-          from pathlib import Path
-          import sys
-          path = Path(sys.argv[1])
-          source = path.read_text(encoding="utf-8")
-          old = "\t\tphantom.doPickupItem(nearest);\n\t\treturn true;"
-          new = "\t\tphantom.doPickupItem(nearest);\n\t\tPersonalCompanionInventoryUi.refresh(phantom);\n\t\treturn true;"
-          count = source.count(old)
-          if count != 1:
-              raise SystemExit(f"Expected exactly one native pickup call site, found {count}.")
-          path.write_text(source.replace(old, new, 1), encoding="utf-8")
-          print("Added native companion inventory refresh after successful ground pickup.")
-          PY
           python3 integration/ct26_highfive/apply_role_aware_combat.py --source-root "build/source/${SOURCE_ROOT}"
           mkdir -p build/source/data dist/game/data
           curl --fail --silent --show-error --location \
