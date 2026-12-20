@@ -637,7 +637,7 @@ static bool launchSelfUpdate(const fs::path& staged) {
     std::wstring command=L"\""+helper.wstring()+L"\" --apply-update \""+current.wstring()+L"\" \""+staged.wstring()+L"\" \""+backup.wstring()+L"\" "+std::to_wstring(GetCurrentProcessId())+L" \""+marker.wstring()+L"\" \""+helper.wstring()+L"\"";
     STARTUPINFOW si{}; si.cb=sizeof(si); PROCESS_INFORMATION pi{};
     std::vector<wchar_t> mutableCommand(command.begin(),command.end()); mutableCommand.push_back(0);
-    if(!CreateProcessW(helper.c_str(),mutableCommand.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,g_base.c_str(),nullptr,&si,&pi)) {
+    if(!CreateProcessW(helper.c_str(),mutableCommand.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,nullptr,g_base.c_str(),&si,&pi)) {
         logLine(L"Could not start native update helper: "+std::to_wstring(GetLastError()));
         fs::remove(helper,ec); return false;
     }
