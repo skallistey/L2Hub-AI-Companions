@@ -47,7 +47,14 @@ with zipfile.ZipFile(JAR) as archive:
             print("  " + name)
             selected.add(name)
 
-for name in sorted(selected):
+# Only disassemble likely API owners/callers. The complete reference inventory above
+# remains available for follow-up without spawning javap once per incidental caller.
+api_name = ("multisell", "MultiSell", "Multisell", "buylist", "BuyList",
+            "AutoUseTaskManager", "RequestUseItem", "RequestMultiSell",
+            "Player.class", "Inventory.class")
+candidates = [name for name in sorted(selected) if any(token in name for token in api_name)]
+print(f"Disassembling {len(candidates)} focused API classes (of {len(selected)} references).")
+for name in candidates[:50]:
     class_name = name[:-6].replace("/", ".")
     print(f"=== JAVAP {class_name} ===")
     result = subprocess.run(
