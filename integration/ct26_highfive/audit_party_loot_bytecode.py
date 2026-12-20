@@ -41,6 +41,7 @@ for name in names:
 for class_name, method_fragment in (
     ("org.l2jmobius.gameserver.entity.actor.Attackable", "doItemDrop(org.l2jmobius.gameserver.entity.actor.templates.NpcTemplate"),
     ("org.l2jmobius.gameserver.entity.groups.Party", "getActualLooter("),
+    ("org.l2jmobius.gameserver.entity.actor.Player", "doAutoLoot("),
 ):
     print(f"\\n===== FULL METHOD: {class_name}.{method_fragment} =====")
     result = subprocess.run(
