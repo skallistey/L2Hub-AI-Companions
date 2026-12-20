@@ -198,7 +198,7 @@ jobs:
               "new Catalog(Map.of(), Set.of(), Map.of())",
               "empty catalog",
           )
-          method_anchor = "\t/**\n\t * @return вещь есть в шопе чем угодно (за адену, жетоны, обменом); цены шопа не действуют — `false`\n"
+          method_anchor = "\t/**\n\t * @return вещь есть в шопе чем угодно (за адену, жетоны, обменом); цены шопа не действуют — {@code false}\n"
           method = """\t/**
 \t * Direct Adena price from the actual GM Shop multisell catalog, independent of hunter-market settings.
 \t * Coin-only/barter entries and item reference prices are deliberately excluded.
