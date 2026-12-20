@@ -73,7 +73,7 @@ public final class PersonalArmorSetManager
 
             for (Item chest : inventoryItems)
             {
-                if (!chest.isArmor() || !chest.isEquipable() || (BodyPart.getPaperdollIndex(chest.getTemplate().getBodyPart()) != Inventory.PAPERDOLL_CHEST) || (chest.getTemplate().getCrystalType().getLevel() > expertise))
+                if (!chest.isArmor() || (!chest.isEquipped() && !chest.isEquipable()) || (BodyPart.getPaperdollIndex(chest.getTemplate().getBodyPart()) != Inventory.PAPERDOLL_CHEST) || (chest.getTemplate().getCrystalType().getLevel() > expertise))
                 {
                     continue;
                 }
@@ -256,7 +256,7 @@ public final class PersonalArmorSetManager
             Item best = null;
             for (Item item : items)
             {
-                if ((item.getTemplate().getCrystalType().getLevel() > expertise) || !item.isEquipable() || !definition.itemIdsBySlot().get(slot).contains(item.getId()))
+                if ((item.getTemplate().getCrystalType().getLevel() > expertise) || (!item.isEquipped() && !item.isEquipable()) || !definition.itemIdsBySlot().get(slot).contains(item.getId()))
                 {
                     continue;
                 }
