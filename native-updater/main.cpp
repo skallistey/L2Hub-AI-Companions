@@ -596,7 +596,7 @@ static int applySelfUpdateHelper(const std::vector<std::wstring>& args) {
     std::wstring command=L"\""+current.wstring()+L"\" --update-success-marker=\""+marker.wstring()+L"\"";
     STARTUPINFOW si{}; si.cb=sizeof(si); PROCESS_INFORMATION pi{};
     std::vector<wchar_t> mutableCommand(command.begin(),command.end()); mutableCommand.push_back(0);
-    if(!CreateProcessW(current.c_str(),mutableCommand.data(),nullptr,nullptr,FALSE,0,current.parent_path().c_str(),nullptr,&si,&pi)) {
+    if(!CreateProcessW(current.c_str(),mutableCommand.data(),nullptr,nullptr,FALSE,0,nullptr,current.parent_path().c_str(),&si,&pi)) {
         MoveFileExW(current.c_str(),staged.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
         MoveFileExW(backup.c_str(),current.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
         return 6;
@@ -619,7 +619,7 @@ static int applySelfUpdateHelper(const std::vector<std::wstring>& args) {
     STARTUPINFOW oldSi{}; oldSi.cb=sizeof(oldSi); PROCESS_INFORMATION oldPi{};
     std::wstring oldCommand=L"\""+current.wstring()+L"\"";
     std::vector<wchar_t> oldMutable(oldCommand.begin(),oldCommand.end()); oldMutable.push_back(0);
-    if(CreateProcessW(current.c_str(),oldMutable.data(),nullptr,nullptr,FALSE,0,current.parent_path().c_str(),nullptr,&oldSi,&oldPi)) {
+    if(CreateProcessW(current.c_str(),oldMutable.data(),nullptr,nullptr,FALSE,0,nullptr,current.parent_path().c_str(),&oldSi,&oldPi)) {
         CloseHandle(oldPi.hThread); CloseHandle(oldPi.hProcess);
     }
     MoveFileExW(helper.c_str(),nullptr,MOVEFILE_DELAY_UNTIL_REBOOT);
