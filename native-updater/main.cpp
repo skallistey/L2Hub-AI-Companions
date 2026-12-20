@@ -377,8 +377,14 @@ static bool checkProgramUpdates() {
 static INT_PTR CALLBACK aboutProc(HWND dlg,UINT msg,WPARAM w,LPARAM) {
     switch(msg) {
     case WM_INITDIALOG:
-        SendMessageW(dlg,WM_SETICON,ICON_BIG,(LPARAM)LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(101)));
+        SendMessageW(dlg,WM_SETICON,ICON_BIG,(LPARAM)LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(IDI_APP)));
+        SetWindowTextW(dlg,L"О программе");
+        SetDlgItemTextW(dlg,IDC_ABOUT_TITLE,L"L2Hub AI Companions Updater");
+        SetDlgItemTextW(dlg,IDC_ABOUT_AUTHOR,L"Автор: skallistey");
+        SetDlgItemTextW(dlg,IDC_ABOUT_REPO,L"github.com/skallistey/L2Hub-AI-Companions");
         SetDlgItemTextW(dlg,IDC_ABOUT_VERSION,(L"Версия "+std::wstring(APP_VERSION)).c_str());
+        SetDlgItemTextW(dlg,IDC_ABOUT_CHECK,L"Проверить обновления");
+        SetDlgItemTextW(dlg,IDC_ABOUT_CLOSE,L"Закрыть");
         SetDlgItemTextW(dlg,IDC_ABOUT_STATUS,L"");
         return TRUE;
     case WM_COMMAND:
