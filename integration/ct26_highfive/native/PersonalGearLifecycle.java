@@ -47,13 +47,33 @@ public final class PersonalGearLifecycle
                 continue;
             }
 
-            final Item candidate = companion.getInventory().addItem(ItemProcessType.REWARD, itemId, 1, companion, null);
+            Item candidate = null;
+            for (Item existing : companion.getInventory().getItems())
+            {
+                if ((existing.getId() == itemId) && !existing.isEquipped())
+                {
+                    candidate = existing;
+                    break;
+                }
+            }
+            final boolean created = candidate == null;
+            if (created)
+            {
+                candidate = companion.getInventory().addItem(ItemProcessType.REWARD, itemId, 1, companion, null);
+            }
             if ((candidate == null) || !candidate.isEquipable())
             {
+                if (created && (candidate != null))
+                {
+                    companion.getInventory().destroyItem(ItemProcessType.DESTROY, candidate, companion, null);
+                }
                 continue;
             }
 
-            PersonalGearRegistry.markTemplateIssued(candidate, companion);
+            if (created)
+            {
+                PersonalGearRegistry.markTemplateIssued(candidate, companion);
+            }
             if (choice.current() != null)
             {
                 companion.getInventory().unEquipItemInSlot(choice.slot());
@@ -66,8 +86,11 @@ public final class PersonalGearLifecycle
                 {
                     companion.getInventory().equipItem(choice.current());
                 }
-                PersonalGearRegistry.clearTemplateMarker(candidate);
-                companion.getInventory().destroyItem(ItemProcessType.DESTROY, candidate, companion, null);
+                if (created)
+                {
+                    PersonalGearRegistry.clearTemplateMarker(candidate);
+                    companion.getInventory().destroyItem(ItemProcessType.DESTROY, candidate, companion, null);
+                }
                 continue;
             }
 
