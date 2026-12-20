@@ -66,7 +66,7 @@ jobs:
           if (!(Test-Path "dist/release/latest.json")) { throw "Existing latest.json manifest was not downloaded" }
           $hash = (Get-FileHash "L2Hub-AI-Companions.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
           $manifest = Get-Content "dist/release/latest.json" -Raw | ConvertFrom-Json
-          $manifest.app_version = "1.1.0.3"
+          $manifest.app_version = "1.1.0.4"
           $manifest.app_url = "https://github.com/${{ github.repository }}/releases/download/latest/L2Hub-AI-Companions.exe"
           $manifest.app_sha256 = $hash
           $manifest | ConvertTo-Json -Depth 10 | Set-Content "dist/release/latest.json" -Encoding utf8
