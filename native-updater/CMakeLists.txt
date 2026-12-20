@@ -6,6 +6,7 @@ endif()
 add_executable(L2Hub-AI-Companions WIN32 main.cpp app.rc)
 target_compile_features(L2Hub-AI-Companions PRIVATE cxx_std_17)
 target_compile_definitions(L2Hub-AI-Companions PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN)
+target_include_directories(L2Hub-AI-Companions PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(L2Hub-AI-Companions PRIVATE
   comctl32 shell32 ole32 winhttp bcrypt shlwapi comdlg32
 )
