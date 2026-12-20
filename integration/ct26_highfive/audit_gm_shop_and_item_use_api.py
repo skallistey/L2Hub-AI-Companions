@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Inspect the exact High Five server JAR APIs used by the live GM Shop and item automation.
+
+This is intentionally an audit, not a source guess: it prints the classes and bytecode
+entry points present in the pinned GameServer.jar so the companion implementation can
+call the same loaded catalog and native purchase/use APIs.
+"""
+from __future__ import annotations
+
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+JAR = Path(sys.argv[1] if len(sys.argv) > 1 else "libs/GameServer.jar")
+if not JAR.is_file():
+    raise SystemExit(f"Missing server JAR: {JAR}")
+
+needles = (
+    b"multisell", b"MultiSell", b"Multisell", b"multiSell",
+    b"setAutoPotionItem", b"getAutoPotionItem", b"AutoPotion",
+    b"rechargeShots", b"useItem", b"RequestMultiSell",
+)
+with zipfile.ZipFile(JAR) as archive:
+    names = [n for n in archive.namelist() if n.endswith(".class")]
+    matches: dict[bytes, list[str]] = {needle: [] for needle in needles}
+    for name in names:
+        data = archive.read(name)
+        for needle in needles:
+            if needle in data:
+                matches[needle].append(name)
+
+    selected = set()
+    print("=== GM SHOP / MULTISELL REFERENCES ===")
+    for needle in needles[:4]:
+        found = matches[needle]
+        print(f"{needle.decode()}: {len(found)} classes")
+        for name in found:
+            print("  " + name)
+            selected.add(name)
+
+    print("=== NATIVE ITEM / POTION REFERENCES ===")
+    for needle in needles[4:]:
+        found = matches[needle]
+        print(f"{needle.decode()}: {len(found)} classes")
+        for name in found:
+            print("  " + name)
+            selected.add(name)
+
+for name in sorted(selected):
+    class_name = name[:-6].replace("/", ".")
+    print(f"=== JAVAP {class_name} ===")
+    result = subprocess.run(
+        ["javap", "-classpath", str(JAR), "-p", "-c", class_name],
+        text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False,
+    )
+    output = result.stdout
+    # Keep output focused on relevant API and call sites while preserving context.
+    lines = output.splitlines()
+    relevant = set()
+    terms = ("multisell", "MultiSell", "Multisell", "AutoPotion",
+             "setAutoPotionItem", "getAutoPotionItem", "rechargeShots",
+             "useItem", "reduceAdena", "addItem", "addAdena", "BUY")
+    for i, line in enumerate(lines):
+        if any(term in line for term in terms):
+            relevant.update(range(max(0, i - 5), min(len(lines), i + 9)))
+    if relevant:
+        print("\n".join(lines[i] for i in sorted(relevant)))
+    else:
+        print("\n".join(lines[:100]))
