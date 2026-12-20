@@ -3,6 +3,7 @@ package org.l2jmobius.gameserver.managers.phantom;
 import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.logging.Logger;
 
 import org.l2jmobius.gameserver.config.ServerConfig;
 import org.l2jmobius.gameserver.data.xml.ItemData;
@@ -20,6 +21,7 @@ import org.l2jmobius.gameserver.mechanics.multisell.ListContainer;
  */
 final class PersonalCompanionLiveShop
 {
+    private static final Logger LOGGER = Logger.getLogger(PersonalCompanionLiveShop.class.getName());
     private static final int GM_SHOP_NPC = 50010;
     private static final int ADENA = 57;
 
@@ -142,6 +144,16 @@ final class PersonalCompanionLiveShop
                     }
                 }
             }
+        }
+        LOGGER.info("Personal companion live GM Shop catalog: " + offers.size()
+            + " direct-Adena offers loaded from NPC " + GM_SHOP_NPC + " multisells.");
+        if (!offers.containsKey(PersonalCompanions.HP))
+        {
+            LOGGER.warning("Personal companion HP potion is not available for Adena in the live GM Shop.");
+        }
+        if (!offers.containsKey(PersonalCompanions.MP))
+        {
+            LOGGER.warning("Personal companion MP potion is not available for Adena in the live GM Shop.");
         }
         return offers;
     }
