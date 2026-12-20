@@ -29,30 +29,30 @@
 *|*|ROBE|B|2|Tunic of Zubei
 *|*|ROBE|B|3|Avadon Robe
 *|*|ROBE|B|4|Tunic of Doom
-DAMAGE|*|HEAVY|A|1|Tallum Plate Armor
-DAMAGE|*|HEAVY|A|2|Majestic Plate Armor
-DAMAGE|*|HEAVY|A|3|Armor of Nightmare
-DAMAGE|*|HEAVY|A|4|Dark Crystal Breastplate
-TANK|*|HEAVY|A|1|Dark Crystal Breastplate
-TANK|*|HEAVY|A|2|Armor of Nightmare
-TANK|*|HEAVY|A|3|Majestic Plate Armor
-TANK|*|HEAVY|A|4|Tallum Plate Armor
-DAMAGE|*|LIGHT|A|1|Tallum Leather Armor
-DAMAGE|*|LIGHT|A|2|Majestic Leather Armor
-DAMAGE|*|LIGHT|A|3|Leather Armor of Nightmare
-DAMAGE|*|LIGHT|A|4|Dark Crystal Leather Armor
-DAMAGE|*|ROBE|A|1|Dark Crystal Robe
-DAMAGE|*|ROBE|A|2|Robe of Nightmare
-DAMAGE|*|ROBE|A|3|Majestic Robe
-DAMAGE|*|ROBE|A|4|Tallum Tunic
-HEALER|*|ROBE|A|1|Majestic Robe
-HEALER|*|ROBE|A|2|Tallum Tunic
-HEALER|*|ROBE|A|3|Dark Crystal Robe
-HEALER|*|ROBE|A|4|Robe of Nightmare
-BUFFER|*|ROBE|A|1|Majestic Robe
-BUFFER|*|ROBE|A|2|Tallum Tunic
-BUFFER|*|ROBE|A|3|Dark Crystal Robe
-BUFFER|*|ROBE|A|4|Robe of Nightmare
+*|DAMAGE|HEAVY|A|1|Tallum Plate Armor
+*|DAMAGE|HEAVY|A|2|Majestic Plate Armor
+*|DAMAGE|HEAVY|A|3|Armor of Nightmare
+*|DAMAGE|HEAVY|A|4|Dark Crystal Breastplate
+*|TANK|HEAVY|A|1|Dark Crystal Breastplate
+*|TANK|HEAVY|A|2|Armor of Nightmare
+*|TANK|HEAVY|A|3|Majestic Plate Armor
+*|TANK|HEAVY|A|4|Tallum Plate Armor
+*|DAMAGE|LIGHT|A|1|Tallum Leather Armor
+*|DAMAGE|LIGHT|A|2|Majestic Leather Armor
+*|DAMAGE|LIGHT|A|3|Leather Armor of Nightmare
+*|DAMAGE|LIGHT|A|4|Dark Crystal Leather Armor
+*|DAMAGE|ROBE|A|1|Dark Crystal Robe
+*|DAMAGE|ROBE|A|2|Robe of Nightmare
+*|DAMAGE|ROBE|A|3|Majestic Robe
+*|DAMAGE|ROBE|A|4|Tallum Tunic
+*|HEALER|ROBE|A|1|Majestic Robe
+*|HEALER|ROBE|A|2|Tallum Tunic
+*|HEALER|ROBE|A|3|Dark Crystal Robe
+*|HEALER|ROBE|A|4|Robe of Nightmare
+*|BUFFER|ROBE|A|1|Majestic Robe
+*|BUFFER|ROBE|A|2|Tallum Tunic
+*|BUFFER|ROBE|A|3|Dark Crystal Robe
+*|BUFFER|ROBE|A|4|Robe of Nightmare
 *|*|HEAVY|S|1|Dynasty Breast Plate
 *|*|HEAVY|S|2|Imperial Crusader Breastplate
 *|*|LIGHT|S|1|Draconic Leather Armor
