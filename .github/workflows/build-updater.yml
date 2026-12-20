@@ -91,7 +91,7 @@ jobs:
             throw "Invalid updater APP_VERSION: $appVersion"
           }
           $manifest.app_version = $appVersion
-          $manifest.app_url = "https://github.com/\${{ github.repository }}/releases/download/latest/L2Hub-AI-Companions.exe"
+          $manifest.app_url = "https://github.com/${{ github.repository }}/releases/download/latest/L2Hub-AI-Companions.exe"
           $manifest.app_sha256 = $hash
           $manifest | ConvertTo-Json -Depth 10 | Set-Content "dist/release/latest.json" -Encoding utf8
-          gh release upload latest "L2Hub-AI-Companions.exe" "dist/release/latest.json" --repo \${{ github.repository }} --clobber
+          gh release upload latest "L2Hub-AI-Companions.exe" "dist/release/latest.json" --repo ${{ github.repository }} --clobber
