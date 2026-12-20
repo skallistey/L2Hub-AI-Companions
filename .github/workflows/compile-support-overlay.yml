@@ -304,6 +304,7 @@ jobs:
             -C build/classes highfive-class-skill-trees.tsv \
             -C build/classes highfive-armor-set-preferences.tsv
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
+          jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar | grep -Fq highfive-armor-set-preferences.tsv
           for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit PhantomPartyRules; do
             javap -classpath "dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar:libs/GameServer.jar" \
               -public "${PACKAGE}.${CLASS}" > "dist/COMPILED-${CLASS}-API.txt"
@@ -337,6 +338,7 @@ jobs:
             | grep 'canUseMagic' > build/patched-autouse-gate-api.txt
           diff -u build/original-autouse-gate-api.txt build/patched-autouse-gate-api.txt
           jar tf dist/GameServer-patched-experimental.jar >/dev/null
+          jar tf dist/GameServer-patched-experimental.jar | grep -Fq highfive-armor-set-preferences.tsv
           python3 - <<'PY'
           from pathlib import Path
           classes = []
