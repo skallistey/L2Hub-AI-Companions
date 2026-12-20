@@ -304,11 +304,17 @@ static bool resolveServer(const fs::path& home,fs::path& server) {
 }
 static bool safePackagePath(const std::wstring& s) {
     fs::path p(s);
-    if(p.empty()||p.is_absolute()) return false;
-    for(auto& x:p) if(x==L".."||x==L".") return false;
-    std::wstring n=p.generic_wstring();
-    return (n.rfind(L"libs/",0)==0 && p.extension()==L".jar") ||
-        n==L"game/GameServer.jar" || n==L"game/data/L2HubPhantoms.xml";
+    if(p.empty()||p.is_absolute()||p.has_root_name()) return false;
+    for(const auto& x:p) if(x==L".."||x==L"."||x.empty()) return false;
+    const std::wstring n=p.generic_wstring();
+    const bool libraryJar=(n.rfind(L"libs/",0)==0) && (p.extension()==L".jar");
+    const bool gameCore=(n==L"game/GameServer.jar");
+    const bool companionData=(n==L"game/data/L2HubPhantoms.xml");
+    // Resource overlays are limited to data-owned runtime content. Server configs,
+    // databases, geodata, logs and arbitrary files outside these roots stay protected.
+    const bool htmlResource=(n.rfind(L"game/data/html/",0)==0) && (n.size()>16);
+    const bool scriptResource=(n.rfind(L"game/data/scripts/",0)==0) && (n.size()>19);
+    return libraryJar||gameCore||companionData||htmlResource||scriptResource;
 }
 struct Entry {std::wstring path,hash,oldHash,expectedOriginal; unsigned long long size=0; bool existed=false;};
 static std::vector<std::wstring> objectBlocks(const std::wstring& array) {
@@ -415,18 +421,43 @@ static bool installComponents(const fs::path& home,const fs::path& zip,std::wstr
             }
             previous.push_back(old);
         }
-        if(previous.size()!=entries.size()){
-            result=L"Состав файлов новой и установленной версий различается. Автоматическое обновление остановлено без изменений.";return false;
+        if(previous.size()>entries.size()){
+            result=L"Новая версия пакета не содержит часть файлов предыдущей установки. Удаление файлов из пакета пока не поддерживается; ничего не изменено.";return false;
+        }
+        for(auto& old:previous) {
+            const auto it=std::find_if(entries.begin(),entries.end(),[&](const Entry& e){return e.path==old.path;});
+            if(it==entries.end()){
+                result=L"Новый пакет не содержит ранее установленный файл: "+old.path+L". Ничего не изменено.";return false;
+            }
         }
         for(auto& e:entries) {
             auto it=std::find_if(previous.begin(),previous.end(),[&](const PreviousEntry& p){return p.path==e.path;});
-            if(it==previous.end()){
-                result=L"Новый пакет содержит файл, отсутствующий в учёте установленной версии: "+e.path+L". Ничего не изменено.";return false;
+            if(it!=previous.end()) {
+                e.existed=it->existed;
+                e.oldHash=it->oldHash;
+                continue;
             }
-            e.existed=it->existed;
-            e.oldHash=it->oldHash;
+
+            // Newly introduced package paths get their own baseline entry and are
+            // added to the original rollback snapshot before any target is replaced.
+            const fs::path target=server/fs::path(e.path);
+            e.existed=fs::is_regular_file(target);
+            e.oldHash=e.existed?sha256(target):L"";
+            if(e.existed && e.expectedOriginal.empty()) {
+                result=L"Для нового файла пакета отсутствует expected_original_sha256: "+e.path+L". Ничего не изменено.";return false;
+            }
+            if(!e.expectedOriginal.empty() && (!e.existed || _wcsicmp(e.oldHash.c_str(),e.expectedOriginal.c_str())!=0)) {
+                result=L"Новый файл пакета не совпадает с ожидаемой исходной базой: "+e.path+L". Ничего не изменено.";return false;
+            }
+            if(e.existed) {
+                const fs::path saved=originalBackup/fs::path(e.path);
+                fs::create_directories(saved.parent_path());
+                std::error_code backupError;
+                fs::copy_file(target,saved,fs::copy_options::overwrite_existing,backupError);
+                if(backupError) {result=L"Не удалось добавить исходный файл в резервную копию: "+e.path;return false;}
+            }
         }
-        logLine(L"UPGRADE verified installed version="+previousVersion+L"; preserving original rollback backup="+originalBackup.wstring());
+        logLine(L"UPGRADE verified installed version="+previousVersion+L"; original rollback backup extended for new package paths="+originalBackup.wstring());
     } else {
         for(auto& e:entries) {
             const fs::path target=server/fs::path(e.path);
