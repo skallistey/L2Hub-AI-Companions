@@ -318,10 +318,27 @@ jobs:
             -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
             -C build/classes highfive-class-skill-trees.tsv \
             -C build/classes highfive-armor-set-preferences.tsv
-          curl --fail --silent --show-error --location --retry 6 --retry-all-errors --retry-delay 2 \
-            --retry 8 --retry-all-errors --retry-delay 3 --retry-max-time 120 \
-            "https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.11.1/asm-9.11.1.jar" \
-            -o build/asm-9.11.1.jar
+          ASM_JAR="build/asm-9.11.1.jar"
+          ASM_URLS=(
+            "https://maven-central.storage-download.googleapis.com/maven2/org/ow2/asm/asm/9.11.1/asm-9.11.1.jar"
+            "https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.11.1/asm-9.11.1.jar"
+            "https://repo1.maven.org/maven2/org/ow2/asm/asm/9.11.1/asm-9.11.1.jar"
+          )
+          ASM_DOWNLOADED=false
+          for ASM_URL in "${ASM_URLS[@]}"; do
+            echo "Downloading ASM from ${ASM_URL}"
+            if curl --fail --silent --show-error --location --retry 2 --retry-all-errors --retry-delay 2 --connect-timeout 20 --max-time 90 "${ASM_URL}" -o "${ASM_JAR}"; then
+              if jar tf "${ASM_JAR}" | grep -Fxq "org/objectweb/asm/ClassReader.class"; then
+                ASM_DOWNLOADED=true
+                break
+              fi
+            fi
+            rm -f "${ASM_JAR}"
+          done
+          if [ "${ASM_DOWNLOADED}" != true ]; then
+            echo "Could not download a valid ASM 9.11.1 JAR from the configured Maven mirrors." >&2
+            exit 1
+          fi
           mkdir -p build/patcher
           javac -encoding UTF-8 -classpath build/asm-9.11.1.jar -d build/patcher \
             integration/ct26_highfive/native/HighFiveAutoUseBytecodePatcher.java
