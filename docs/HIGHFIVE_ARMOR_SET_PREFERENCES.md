@@ -7,6 +7,7 @@ The runtime policy is data-driven by `brains/highfive/src/main/resources/highfiv
 ## Non-negotiable switching rule
 
 - Armor is evaluated as a complete native High Five armor set, using the server's own `ArmorSetData` records and exact item IDs.
+- The initial No-grade starter kit is a narrow exception: it is equipped as one template-defined bundle only when the companion has no armor worn. From D-grade onward, armor changes require a complete native High Five set.
 - The set's required chest, legs, head, gloves and feet slots are discovered from the server's armor-set data. Full-body sets and sets without a separate legs piece are handled by the data rather than guessed from item names.
 - Shields are not part of the mandatory armor-set check; their separate set bonus remains optional.
 - A partial set in the bag never causes a paperdoll change. The companion keeps its current set until every required piece of a better set is in its inventory.
@@ -40,7 +41,7 @@ These are role preferences, not a claim that every set is universally best. The 
 - Titan: Majestic is ranked ahead of Tallum.
 - Tank: Dark Crystal is favored for CON and defensive bonuses; Nightmare is next.
 - Mage DD: Dark Crystal is ranked ahead of Nightmare for casting speed, movement and defensive value; Nightmare remains a valid complete-set alternative for its M.Atk bonus.
-- Healer/buffer: Majestic is favored for MP pool/recovery and stun resistance.
+- Healer/buffer: Majestic is favored for MP pool/recovery and stun resistance; light-armor support professions use the Majestic Leather preference.
 
 ## Class armor archetypes
 
