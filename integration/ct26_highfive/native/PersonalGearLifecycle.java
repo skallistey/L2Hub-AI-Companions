@@ -84,6 +84,7 @@ public final class PersonalGearLifecycle
         {
             PhantomCompat.refreshExpertisePenalty(companion);
             companion.broadcastUserInfo();
+            PersonalCompanionInventoryUi.refresh(companion);
         }
     }
 
