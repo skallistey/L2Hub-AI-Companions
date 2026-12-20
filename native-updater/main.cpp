@@ -3,6 +3,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include <tlhelp32.h>
 #include <commctrl.h>
 #include <shlobj.h>
 #include <winhttp.h>
@@ -327,13 +328,13 @@ static void saveSettings() {
 }
 static void doComponents();
 static bool processRunning(const wchar_t* image) {
-    std::wstring cmd=L"tasklist.exe /FI \"IMAGENAME eq "+std::wstring(image)+L"\" /NH";
-    STARTUPINFOW si{};si.cb=sizeof(si);PROCESS_INFORMATION pi{};
-    std::vector<wchar_t> b(cmd.begin(),cmd.end());b.push_back(0);
-    if(!CreateProcessW(nullptr,b.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,nullptr,nullptr,&si,&pi)) return false;
-    WaitForSingleObject(pi.hProcess,5000);DWORD code=1;GetExitCodeProcess(pi.hProcess,&code);
-    CloseHandle(pi.hThread);CloseHandle(pi.hProcess);
-    return code==0;
+    HANDLE snapshot=CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS,0);
+    if(snapshot==INVALID_HANDLE_VALUE)return false;
+    PROCESSENTRY32W entry{};entry.dwSize=sizeof(entry);bool found=false;
+    if(Process32FirstW(snapshot,&entry)){
+        do {if(_wcsicmp(entry.szExeFile,image)==0){found=true;break;}} while(Process32NextW(snapshot,&entry));
+    }
+    CloseHandle(snapshot);return found;
 }
 static bool launchSelfUpdate(const fs::path& staged) {
     fs::path current=g_base/APP_ASSET, backup=g_downloads/L"Updater.previous.exe";
