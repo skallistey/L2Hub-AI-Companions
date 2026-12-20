@@ -1,0 +1,5 @@
+--- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.java
++++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.java
+@@ -0,0 +1,2 @@
++		phantom.doPickupItem(nearest);
++		PersonalCompanionInventoryUi.refresh(phantom);
