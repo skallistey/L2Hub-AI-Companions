@@ -1,0 +1,28 @@
+--- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomOutfit.java
++++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomOutfit.java
+@@ -1,4 +1,7 @@
+-		if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)
+-		{
+-			dress(player, template.getGear(level));
+-		}
++		if (PersonalCompanions.personal(template))
++		{
++			PersonalGearLifecycle.applyTemplateGear(player, template.getGear(level));
++		}
++		else if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)
++		{
++			dress(player, template.getGear(level));
++		}
+@@ -1,4 +1,7 @@
+-		if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)
+-		{
+-			dress(player, gear);
+-		}
++		if (PersonalCompanions.personal(template))
++		{
++			PersonalGearLifecycle.applyTemplateGear(player, gear);
++		}
++		else if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)
++		{
++			dress(player, gear);
++		}
