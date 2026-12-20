@@ -162,8 +162,8 @@ jobs:
           refresh_refill = "refill(player, gear);"
           if source.count(build_refill) != 1 or source.count(refresh_refill) != 1:
               raise SystemExit("Expected unique build and refresh refill hooks.")
-          source = source.replace(build_refill, "PersonalGearLifecycle.applyTemplateGear(player, template, template.getGear(level));\\n\\t\\t" + build_refill, 1)
-          source = source.replace(refresh_refill, "PersonalGearLifecycle.applyTemplateGear(player, template, gear);\\n\\t\\t" + refresh_refill, 1)
+          source = source.replace(build_refill, "PersonalGearLifecycle.applyTemplateGear(player, template, template.getGear(level));\n\t\t" + build_refill, 1)
+          source = source.replace(refresh_refill, "PersonalGearLifecycle.applyTemplateGear(player, template, gear);\n\t\t" + refresh_refill, 1)
           path.write_text(source, encoding="utf-8")
           print("Connected managed personal gear progression to build and refresh.")
           PY
