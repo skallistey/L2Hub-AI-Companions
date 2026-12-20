@@ -55,6 +55,90 @@ public final class PersonalArmorSetManager
     {
     }
 
+    /** Equip the template's initial no-grade starter kit only when the companion has no worn armor yet. */
+    public static int equipStarterKit(Player companion, PhantomTemplate.Gear gear)
+    {
+        if ((companion == null) || (gear == null) || !"NONE".equalsIgnoreCase(gear.grade))
+        {
+            return 0;
+        }
+
+        final Map<Integer, Item> pieces = new LinkedHashMap<>();
+        for (int itemId : gear.items())
+        {
+            if (itemId <= 0)
+            {
+                continue;
+            }
+            final ItemTemplate template = ItemData.getInstance().getTemplate(itemId);
+            if ((template == null) || !template.isArmor() || (template.getBodyPart() == null))
+            {
+                continue;
+            }
+            final int slot = BodyPart.getPaperdollIndex(template.getBodyPart());
+            if (!isArmorSlot(slot))
+            {
+                continue;
+            }
+
+            Item found = null;
+            for (Item item : companion.getInventory().getItems())
+            {
+                if (item.getId() == itemId)
+                {
+                    found = item;
+                    break;
+                }
+            }
+            if ((found == null) || (!found.isEquipped() && !found.isEquipable()))
+            {
+                return 0;
+            }
+            pieces.put(slot, found);
+        }
+
+        if (pieces.isEmpty())
+        {
+            return 0;
+        }
+
+        for (int slot : ARMOR_SLOTS)
+        {
+            final Item worn = companion.getInventory().getPaperdollItem(slot);
+            if ((worn != null) && (worn != pieces.get(slot)))
+            {
+                return 0;
+            }
+        }
+        if (isAlreadyWearing(companion, new SetCandidate(null, pieces, 0)))
+        {
+            return 0;
+        }
+
+        final Map<Integer, Item> previous = snapshotPaperdoll(companion);
+        if (!wearWholeSet(companion, pieces))
+        {
+            restorePaperdoll(companion, previous);
+            return 0;
+        }
+        PhantomCompat.refreshExpertisePenalty(companion);
+        companion.broadcastUserInfo();
+        PersonalCompanionInventoryUi.refresh(companion);
+        return pieces.size();
+    }
+
+    private static boolean isArmorSlot(int slot)
+    {
+        for (int armorSlot : ARMOR_SLOTS)
+        {
+            if (armorSlot == slot)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** @return number of armor pieces changed; incomplete sets never change the paperdoll. */
     public static int equipBestCompleteSet(Player companion, PhantomTemplate template)
     {
