@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.3-alpha — 2026-12-20
+
+### Fixed
+- Added the native Inventory action to compact companion rows, so every summoned personal companion in the owner's party can open its own inventory.
+- Refreshed the native inventory window after a ground pickup or direct party auto-loot delivery.
+- Personal companions now remain eligible for the leader's native Party loot distribution even when the legacy phantom loot-share option is disabled. XP/SP eligibility remains unchanged.
+- Connected personal companions to the existing safe ground-pickup path in movement modes; STAY does not leave its position to chase loot.
+- Added managed template gear progression: no-grade starter gear transitions to D-grade at level 20 without clearing the inventory. Only exact template-issued items may be sold for NPC half-reference price; acquired/transferred items are retained.
+- Added automatic equipment upgrades after ground pickup and native Party auto-loot, using High Five item compatibility checks. Replaced template-issued gear is sold for Adena; replaced acquired gear remains in the bag.
+
+### Validation
+- Compiled the overlay against the pinned L2Hub 1.2.26 High Five GameServer.jar.
+- Verified 34 overlay classes with JVM verification.
+- Added bytecode audits for Attackable drop flow, Player.doAutoLoot and Party recipient selection.
+- Live in-game loot distribution and persistence tests are still required; see docs/PERSONAL_COMPANION_INVENTORY_RUNTIME_TESTS.md.
+
+
 ## Updater 1.1.0.5 — About dialog polish
 
 ### Fixed
