@@ -143,7 +143,7 @@ public final class PersonalArmorSetManager
                 PhantomCompat.refreshExpertisePenalty(companion);
                 companion.broadcastUserInfo();
                 PersonalCompanionInventoryUi.refresh(companion);
-                LOGGER.info(() -> "Personal companion " + companion.getName() + " switched complete armor set to " + bestName(best));
+                LOGGER.info("Personal companion " + companion.getName() + " switched complete armor set to " + bestName(best));
             }
             return changed;
         }
