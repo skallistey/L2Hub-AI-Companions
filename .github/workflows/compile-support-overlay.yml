@@ -565,7 +565,8 @@ jobs:
               "size": len(memo_script),
               "sha256": hashlib.sha256(memo_script).hexdigest(),
               "expected_original_sha256": None,
-          }\n          manifest = {
+          }
+          manifest = {
               "product": "L2Hub AI Companions",
               "target": "ct26_highfive",
               "version": component_version,
@@ -574,7 +575,8 @@ jobs:
           package = Path(f"dist/L2Hub-AI-Companions-HighFive-{component_version}.zip")
           readme = f"""L2Hub AI Companions — High Five Alpha {component_version}
 
-          This package updates libs/GameServer.jar, game/data/L2HubPhantoms.xml, and game/data/scripts/handlers/bypass/communityboard/MemoBoard.java.\n          The built-in Memo tab opens the personal companion panel with L2Hub styling and companion actions. The standard L2HubBoard and .buddy command remain separate.
+          This package updates libs/GameServer.jar, game/data/L2HubPhantoms.xml, and game/data/scripts/handlers/bypass/communityboard/MemoBoard.java.
+          The built-in Memo tab opens the personal companion panel with L2Hub styling and companion actions. The standard L2HubBoard and .buddy command remain separate.
           The hire menu now offers all 36 High Five third professions, including dedicated personal templates for classes that previously existed only as hunters,
           with explicit High Five class progression IDs and compatible base gear.
           It corrects support danger detection; enables Dreadnought Provoke, Shock Stomp, Howl, War Frenzy, emergency Revival/Braveheart and polearm AoE; gives Titan a weapon-aware attack rotation; makes mages yield threats to a ready tank with timeout recovery; enables learned warrior/mage buffs and safe HP/MP-managed toggles; and keeps class combos and force charges active for personal DD companions.
@@ -590,7 +592,8 @@ jobs:
           with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED) as z:
               z.writestr("manifest.json", json.dumps(manifest, indent=2) + "\n")
               z.write(patched_path, "libs/GameServer.jar")
-              z.write(patched_data_path, "game/data/L2HubPhantoms.xml")\n              z.write(memo_script_path, "game/data/scripts/handlers/bypass/communityboard/MemoBoard.java")
+              z.write(patched_data_path, "game/data/L2HubPhantoms.xml")
+              z.write(memo_script_path, "game/data/scripts/handlers/bypass/communityboard/MemoBoard.java")
               z.writestr("README.txt", readme)
           # Validate the exact package structure and both hashes before publishing.
           with zipfile.ZipFile(package) as z:
@@ -598,7 +601,8 @@ jobs:
               assert data["product"] == "L2Hub AI Companions"
               assert data["target"] == "ct26_highfive"
               assert hashlib.sha256(z.read("libs/GameServer.jar")).hexdigest() == item["sha256"]
-              assert hashlib.sha256(z.read("game/data/L2HubPhantoms.xml")).hexdigest() == data_item["sha256"]\n              assert hashlib.sha256(z.read("game/data/scripts/handlers/bypass/communityboard/MemoBoard.java")).hexdigest() == memo_item["sha256"]
+              assert hashlib.sha256(z.read("game/data/L2HubPhantoms.xml")).hexdigest() == data_item["sha256"]
+              assert hashlib.sha256(z.read("game/data/scripts/handlers/bypass/communityboard/MemoBoard.java")).hexdigest() == memo_item["sha256"]
               assert item["expected_original_sha256"] == hashlib.sha256(original).hexdigest()
               assert data_item["expected_original_sha256"] == hashlib.sha256(original_data).hexdigest()
           print(f"Created {package} ({package.stat().st_size} bytes)")
