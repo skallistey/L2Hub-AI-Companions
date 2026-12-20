@@ -30,11 +30,20 @@ def safe_rel(value: str) -> Path:
     p = PurePosixPath(value)
     if p.is_absolute() or not p.parts or any(x in ("", ".", "..") for x in p.parts):
         raise InstallError(f"Недопустимый путь в пакете: {value!r}")
+    normalized = p.as_posix()
     allowed_library = p.parts[0] == "libs" and p.suffix.lower() == ".jar"
-    allowed_game_core = p.as_posix() == "game/GameServer.jar"
-    allowed_companion_data = p.as_posix() == "game/data/L2HubPhantoms.xml"
-    if not (allowed_library or allowed_game_core or allowed_companion_data):
-        raise InstallError(f"Разрешены только JAR внутри libs/, game/GameServer.jar и game/data/L2HubPhantoms.xml: {value}")
+    allowed_game_core = normalized == "game/GameServer.jar"
+    allowed_companion_data = normalized == "game/data/L2HubPhantoms.xml"
+    # Permit verified resource overlays without opening server configs, databases,
+    # geodata, logs or arbitrary files elsewhere in the server installation.
+    allowed_html_resource = normalized.startswith("game/data/html/") and len(p.parts) >= 4
+    allowed_script_resource = normalized.startswith("game/data/scripts/") and len(p.parts) >= 4
+    if not (allowed_library or allowed_game_core or allowed_companion_data
+            or allowed_html_resource or allowed_script_resource):
+        raise InstallError(
+            f"Разрешены JAR в libs/, GameServer.jar, companion XML и ресурсы "
+            f"game/data/html/ или game/data/scripts/: {value}"
+        )
     return Path(*p.parts)
 
 
