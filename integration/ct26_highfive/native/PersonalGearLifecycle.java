@@ -124,6 +124,12 @@ public final class PersonalGearLifecycle
             return 0;
         }
 
+        final PhantomTemplate template = PhantomData.getInstance().getTemplate(companion.getName());
+        if (!PersonalCompanions.personal(template))
+        {
+            return 0;
+        }
+
         final Set<Integer> previouslyEquippedTemplateItems = new HashSet<>();
         for (Item item : companion.getInventory().getItems())
         {
@@ -134,11 +140,7 @@ public final class PersonalGearLifecycle
         }
 
         int changed = PhantomHunterOutfit.equipBetterDrops(companion, false);
-        final PhantomTemplate template = PhantomData.getInstance().getTemplate(companion.getName());
-        if ((template != null) && PersonalCompanions.personal(template))
-        {
-            changed += PersonalArmorSetManager.equipBestCompleteSet(companion, template);
-        }
+        changed += PersonalArmorSetManager.equipBestCompleteSet(companion, template);
 
         // Retire only template-issued pieces that were actually worn before this evaluation.
         // Incomplete future sets and other staged gear remain in the inventory.
