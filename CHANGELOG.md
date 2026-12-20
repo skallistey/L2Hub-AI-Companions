@@ -11,8 +11,8 @@
 - Confirmed the upstream `PhantomHunterOutfit` entry point used by our overlay still has the original `equipBetterDrops(Player)` method; our build-time adapter adds the personal-companion overload without replacing the upstream hunter behavior.
 
 ### Validation
-- The previous 1.3.7 overlay run passed the installer regression tests, JAR integrity checks, inventory API audits, loot bytecode audit and source patch application.
-- That run stopped before Java compilation because Maven Central returned HTTP 429 while downloading ASM 9.11.1; it did not report a Java source/API incompatibility.
+- The previous 1.3.7 overlay run passed the installer regression tests, JAR integrity checks, inventory API audits, loot bytecode audit and source patch application. The tactical Java overlay compiled against the uploaded 1.3.7 GameServer.jar, and the compared upstream/overlay public APIs matched.
+- That run stopped after Java compilation and JAR assembly, during the ASM 9.11.1 dependency download for the AutoUse bytecode hook, because Maven Central returned HTTP 429; it did not report a Java source/API incompatibility.
 - A new overlay build is triggered by this version bump. 0.5.7-alpha is not install-ready until the new compile, bytecode verification, package creation and Windows package jobs complete successfully. Live in-game behavior still requires runtime testing.
 
 ## 0.5.6-alpha — 2026-12-20
