@@ -16,7 +16,7 @@ marker = "\t/**\n\t * Свой напарник: состояние и все к
 helpers = """\t/** True for the dedicated Alt+B Community Board route; .buddy keeps its compact NPC window. */
 \tprivate static boolean isCommunityBoard(String bypass)
 \t{
-\t\treturn (bypass != null) && bypass.startsWith("_bbshubbuddy");
+\t\treturn (bypass != null) && (bypass.startsWith("_bbshubbuddy") || bypass.startsWith("_bbsmemo"));
 \t}
 
 \t/** Widen only the Community Board presentation; all buttons keep the same server handlers. */
@@ -33,4 +33,4 @@ if source.count(marker) != 1:
 source = source.replace(marker, helpers + marker, 1)
 
 path.write_text(source, encoding="utf-8")
-print("Community Board companion page widened to 700px; .buddy NPC window remains unchanged.")
+print("Community Board companion and Memo pages widened to 700px; .buddy NPC window remains unchanged.")
