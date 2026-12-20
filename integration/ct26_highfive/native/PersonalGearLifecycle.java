@@ -107,6 +107,7 @@ public final class PersonalGearLifecycle
         }
 
         changed |= PersonalArmorSetManager.equipBestCompleteSet(companion, template) > 0;
+        changed |= PersonalArmorSetManager.equipStarterKit(companion, gear) > 0;
         if (changed)
         {
             PhantomCompat.refreshExpertisePenalty(companion);
