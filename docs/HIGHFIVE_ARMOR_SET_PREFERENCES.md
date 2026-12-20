@@ -1,6 +1,6 @@
 # High Five armor-set preference policy
 
-Target: L2Hub 1.2.26 / L2J Mobius CT 2.6 High Five.
+Target: L2Hub 1.3.7 / L2J Mobius CT 2.6 High Five.
 
 The runtime policy is data-driven by `brains/highfive/src/main/resources/highfive-armor-set-preferences.tsv`. The server reads the file from the overlay JAR; no web request or remote dependency is used in-game.
 
