@@ -195,6 +195,27 @@ jobs:
           if count != 1:
               raise SystemExit(f"Expected exactly one native pickup call site, found {count}.")
           source = source.replace(needle, needle + "\n\t\tPersonalGearLifecycle.equipBetterLoot(phantom);", 1)
+          source = source.replace(needle, needle + "\\n\\t\\tPersonalGearLifecycle.equipBetterLoot(phantom);", 1)
+          supply = "\\t\\t\\tPhantomHunterOutfit.partySupplies(phantom, !companion.hunter);\\n\\t\\t\\tAutoUseTaskManager.getInstance().startAutoUseTask(phantom);"
+          supply_replacement = """\\t\\t\\tPhantomHunterOutfit.partySupplies(phantom, !companion.hunter);
+          if (!companion.hunter && PersonalCompanions.personal(template))
+          {
+              // Re-register the template's correct grade Soulshot/Spiritshot and recharge it on the normal supply cycle.
+              final PhantomTemplate.Gear supplyGear = template.getGear(phantom.getLevel());
+              if ((supplyGear != null) && (supplyGear.shots > 0))
+              {
+                  phantom.addAutoSoulShot(supplyGear.shots);
+                  PhantomCompat.rechargeShots(phantom);
+              }
+
+              // PersonalCompanions already stocks MP potions; connect that stock to the native High Five AutoUse mana slot.
+              final int manaItem = phantom.getInventory().getInventoryItemCount(PersonalCompanions.MP, -1) > 0 ? PersonalCompanions.MP : 0;
+              PhantomCompat.setAutoMana(phantom, manaItem, 50);
+          }
+          AutoUseTaskManager.getInstance().startAutoUseTask(phantom);"""
+          if source.count(supply) != 1:
+              raise SystemExit(f"Expected exactly one personal companion supply/AutoUse block, found {source.count(supply)}.")
+          source = source.replace(supply, supply_replacement, 1)
           path.write_text(source, encoding="utf-8")
           print("Added automatic better-gear evaluation after successful ground pickup.")
           PY
