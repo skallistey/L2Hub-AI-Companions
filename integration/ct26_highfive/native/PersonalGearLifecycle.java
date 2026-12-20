@@ -18,9 +18,9 @@ public final class PersonalGearLifecycle
     {
     }
 
-    public static void applyTemplateGear(Player companion, PhantomTemplate.Gear gear)
+    public static void applyTemplateGear(Player companion, PhantomTemplate template, PhantomTemplate.Gear gear)
     {
-        if ((companion == null) || (gear == null))
+        if ((companion == null) || (template == null) || !PersonalCompanions.personal(template) || (gear == null))
         {
             return;
         }
