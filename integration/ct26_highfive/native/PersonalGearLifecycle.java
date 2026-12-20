@@ -106,6 +106,7 @@ public final class PersonalGearLifecycle
                 }
             }
         }
+        PersonalCompanionInventoryUi.refresh(companion);
         return changed;
     }
 
