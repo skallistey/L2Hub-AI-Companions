@@ -1,6 +1,6 @@
 # Personal companion inventory — implementation contract
 
-Target: L2Hub 1.2.26 / L2J Mobius CT 2.6 High Five.
+Target: L2Hub 1.3.7 / L2J Mobius CT 2.6 High Five.
 
 This document separates existing server behavior from the next implementation stages. The native Mobius Player inventory remains the single source of truth; no parallel item database is introduced.
 
