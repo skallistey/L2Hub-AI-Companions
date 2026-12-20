@@ -41,6 +41,12 @@ The hire catalog now exposes all 36 third professions. The seven generated templ
 - The alpha is not considered production-ready until the Dreadnought, mage, warrior, healer and buffer scenarios pass on a separate server copy.
 
 See [the class tactics audit](docs/HIGHFIVE_CLASS_TACTICS.md), [Alpha 0.4.1 notes](docs/ALPHA_0.4.1.md), [in-game test plan](tests/SHADOW_MODE_TEST_PLAN.md), and [JAR installer guide](installer/JAR_INSTALLER.md).
+## Community Board companions panel — 0.5.5-alpha
+
+The existing L2Hub Alt+B companion route (`_bbshubbuddy`) now receives a dedicated wide presentation (700 px) with larger action buttons. The compact `.buddy` NPC window is intentionally unchanged. The page reuses the existing companion list, ownership checks, commands, inventory action and tactical handlers; this is a presentation-only change.
+
+The native updater now accepts verified resource files under `game/data/html/` and `game/data/scripts/` in addition to the existing JAR and companion XML targets. Additive package upgrades can introduce new files while preserving the original rollback baseline. Server configuration, databases, geodata and logs remain outside the allowlist.
+
 ## Full High Five profession coverage
 
 The complete design matrix for all 36 High Five third professions, including role assignments, class tactics, dynamic profile requirements and validation scenarios, is documented in [HIGHFIVE_ALL_PROFESSIONS_TACTICS.md](docs/HIGHFIVE_ALL_PROFESSIONS_TACTICS.md). The 36-profession chooser is shipped in Alpha 0.4.1. The matrix remains the tactical design reference; some advanced class-specific rotations and all seven generated gear sets still need in-game validation.
