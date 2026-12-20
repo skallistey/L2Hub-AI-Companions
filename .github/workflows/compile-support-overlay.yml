@@ -171,7 +171,7 @@ jobs:
           echo "Target: L2J Mobius CT 2.6 High Five / L2Hub 1.2.26" >> dist/BUILD-INFO.txt
           echo "Input: repository libs/GameServer.jar" >> dist/BUILD-INFO.txt
           echo "Changes: support danger correction; Dreadnought Provoke/Howl/Shock Stomp and polearm AoE; bounded mage threat handoff; weapon-aware warrior rotations; learned self-buffs and safe combat toggles; personal class combos and force-charge setup." >> dist/BUILD-INFO.txt
-          echo "Template-issued equipment now receives a persistent item_variables provenance marker keyed by item objectId and companion charId; no automatic deletion/replacement is enabled yet." >> dist/BUILD-INFO.txt
+          echo "Template-issued equipment receives a persistent item_variables provenance marker keyed by item objectId and companion charId; only marked template gear may be retired by the managed progression policy." >> dist/BUILD-INFO.txt
           echo "Personal companion template gear: exact item-instance provenance; level/grade transitions replace only weaker gear and sell retired template-issued items for NPC half-price. Acquired and transferred items remain in inventory; no global inventory wipe." >> dist/BUILD-INFO.txt
           echo "Personal companion inventory UI: owner-only .buddy opens native High Five GMViewItemList using the companion Player inventory, delivered to the owner; custom HTML inventory removed." >> dist/BUILD-INFO.txt
           echo "Personal companion ground loot: existing DropProtection, GeoEngine, ignored-item and native doPickupItem checks reused; FOLLOW/ASSIST/HUNT/LEAD may approach within existing pickup range; STAY does not leave its hold position to loot." >> dist/BUILD-INFO.txt
