@@ -82,7 +82,20 @@ jobs:
           if (!$manifestReady) { throw "Could not retrieve a valid latest.json manifest after 12 attempts." }
           $hash = (Get-FileHash "L2Hub-AI-Companions.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
           $manifest = Get-Content "dist/release/latest.json" -Raw | ConvertFrom-Json
-          $manifest.app_version = "1.1.0.5"
+          $source = Get-Content "native-updater/main.cpp" -Raw
+          if ($source -notmatch 'APP_VERSION\[\]\s*=\s*L"([^"]+)"') {
+            throw "Could not read APP_VERSION from native-updater/main.cpp."
+          }
+          $appVersion = $Matches[1]
+          if ($appVersion -notmatch '^\d+(\.\d+){2,3}
+          $manifest.app_url = "https://github.com/${{ github.repository }}/releases/download/latest/L2Hub-AI-Companions.exe"
+          $manifest.app_sha256 = $hash
+          $manifest | ConvertTo-Json -Depth 10 | Set-Content "dist/release/latest.json" -Encoding utf8
+          gh release upload latest "L2Hub-AI-Companions.exe" "dist/release/latest.json" --repo ${{ github.repository }} --clobber
+) {
+            throw "Invalid updater APP_VERSION: $appVersion"
+          }
+          $manifest.app_version = $appVersion
           $manifest.app_url = "https://github.com/${{ github.repository }}/releases/download/latest/L2Hub-AI-Companions.exe"
           $manifest.app_sha256 = $hash
           $manifest | ConvertTo-Json -Depth 10 | Set-Content "dist/release/latest.json" -Encoding utf8
