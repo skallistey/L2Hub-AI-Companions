@@ -68,6 +68,17 @@ static std::wstring jsonString(const std::wstring& json, const std::wstring& key
     }
     return out;
 }
+static std::wstring jsonEscape(const std::wstring& s) {
+    std::wstring out;
+    for(wchar_t c:s){
+        if(c==L'\\' || c==L'"'){out+=L'\\';out+=c;}
+        else if(c==L'\n')out+=L"\\n";
+        else if(c==L'\r')out+=L"\\r";
+        else if(c==L'\t')out+=L"\\t";
+        else out+=c;
+    }
+    return out;
+}
 static bool validHash(const std::wstring& s) {
     return s.size()==64 && std::all_of(s.begin(),s.end(),[](wchar_t c){return iswxdigit(c)!=0;});
 }
@@ -310,7 +321,7 @@ static bool loadSettings() {
 }
 static void saveSettings() {
     wchar_t buf[2048]{};GetWindowTextW(g_homeEdit,buf,2048);g_home=buf;
-    writeTextAtomic(g_base/L"settings.json",L"{\n  \"l2hub_home\": \""+g_home+L"\"\n}\n");
+    writeTextAtomic(g_base/L"settings.json",L"{\n  \"l2hub_home\": \""+jsonEscape(g_home)+L"\"\n}\n");
 }
 static void doComponents();
 static bool checkManifest() {
