@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.7-alpha — 2026-12-20
+
+### Changed
+- Bumped the companion component to 0.5.7-alpha and kept the High Five build pinned to the L2Hub 1.3.7 source revision `e33f9c344f148837b648244b137cbc610573bec2` and the refreshed repository GameServer.jar.
+- Updated the current armor-set policy documentation to identify the 1.3.7 baseline.
+- Made the ASM bytecode-patcher dependency download resilient to Maven Central HTTP 429 responses by trying the Google Maven Central mirror and alternate Maven Central endpoints, validating the downloaded JAR before use.
+- Audited the upstream 1.2.26 → 1.3.7 phantom changes. The 1.3.7 hunter equipment, private-store, wallet, augment and town-errand additions remain upstream hunter systems; they are not copied into personal `.buddy` behavior.
+- Kept personal companions on the managed gear path: complete native armor sets only, template-issued item provenance, and acquired/transferred equipment retained. The shared hunter drop evaluator is called with armor upgrades disabled for personal companions; autonomous hunters retain their native upgrade path.
+- Confirmed the upstream `PhantomHunterOutfit` entry point used by our overlay still has the original `equipBetterDrops(Player)` method; our build-time adapter adds the personal-companion overload without replacing the upstream hunter behavior.
+
+### Validation
+- The previous 1.3.7 overlay run passed the installer regression tests, JAR integrity checks, inventory API audits, loot bytecode audit and source patch application.
+- That run stopped before Java compilation because Maven Central returned HTTP 429 while downloading ASM 9.11.1; it did not report a Java source/API incompatibility.
+- A new overlay build is triggered by this version bump. 0.5.7-alpha is not install-ready until the new compile, bytecode verification, package creation and Windows package jobs complete successfully. Live in-game behavior still requires runtime testing.
+
 ## 0.5.6-alpha — 2026-12-20
 
 ### Changed
