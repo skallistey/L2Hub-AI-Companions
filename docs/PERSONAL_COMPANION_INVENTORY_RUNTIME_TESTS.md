@@ -41,6 +41,7 @@ The JAR audit confirms the native Party Random/By-Turn recipient selection calls
 3. Verify the retired template items are converted to Adena at the NPC half-reference-price rate.
 4. Put an acquired item and a transferred item into the companion's inventory; repeat the level transition and verify neither is sold or destroyed.
 5. Verify a same-grade higher-priced template item replaces a weaker template item, while an unmarked acquired item is retained in the bag if replaced.
+6. Put a class-compatible better item (for example, top A-grade mage robe against low A-grade mage robe) into the companion's inventory through loot. Verify it equips automatically; replaced template-issued gear is sold for half reference price, while replaced acquired gear remains in the bag.
 
 ## Persistence
 
