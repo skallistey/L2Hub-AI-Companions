@@ -1,6 +1,6 @@
 --- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomPartyRules.java
 +++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomPartyRules.java
-@@ -27,7 +27,10 @@ public final class PhantomPartyRules
+@@ -27,6 +27,8 @@ public final class PhantomPartyRules
  	 * @return может ли он получить предмет или долю адены
  	 */
  	public static boolean takesLoot(Player member)
