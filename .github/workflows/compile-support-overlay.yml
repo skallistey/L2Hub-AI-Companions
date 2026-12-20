@@ -145,7 +145,7 @@ jobs:
           count = source.count(needle)
           if count != 1:
               raise SystemExit(f"Expected exactly one native pickup call site, found {count}.")
-          source = source.replace(needle, needle + "\\n\\t\\tPersonalCompanionInventoryUi.refresh(phantom);", 1)
+          source = source.replace(needle, needle + "\n\t\tPersonalCompanionInventoryUi.refresh(phantom);", 1)
           path.write_text(source, encoding="utf-8")
           print("Added native companion inventory refresh after successful ground pickup.")
           PY
@@ -154,10 +154,10 @@ jobs:
           import sys
           path = Path(sys.argv[1])
           source = path.read_text(encoding="utf-8")
-          build_old = "if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)\\n\\t\\t{\\n\\t\\t\\tdress(player, template.getGear(level));\\n\\t\\t}"
-          build_new = "if (PersonalCompanions.personal(template))\\n\\t\\t{\\n\\t\\t\\tPersonalGearLifecycle.applyTemplateGear(player, template.getGear(level));\\n\\t\\t}\\n\\t\\telse if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)\\n\\t\\t{\\n\\t\\t\\tdress(player, template.getGear(level));\\n\\t\\t}"
-          refresh_old = "if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)\\n\\t\\t{\\n\\t\\t\\tdress(player, gear);\\n\\t\\t}"
-          refresh_new = "if (PersonalCompanions.personal(template))\\n\\t\\t{\\n\\t\\t\\tPersonalGearLifecycle.applyTemplateGear(player, gear);\\n\\t\\t}\\n\\t\\telse if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)\\n\\t\\t{\\n\\t\\t\\tdress(player, gear);\\n\\t\\t}"
+          build_old = "if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)\n\t\t{\n\t\t\tdress(player, template.getGear(level));\n\t\t}"
+          build_new = "if (PersonalCompanions.personal(template))\n\t\t{\n\t\t\tPersonalGearLifecycle.applyTemplateGear(player, template.getGear(level));\n\t\t}\n\t\telse if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)\n\t\t{\n\t\t\tdress(player, template.getGear(level));\n\t\t}"
+          refresh_old = "if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)\n\t\t{\n\t\t\tdress(player, gear);\n\t\t}"
+          refresh_new = "if (PersonalCompanions.personal(template))\n\t\t{\n\t\t\tPersonalGearLifecycle.applyTemplateGear(player, gear);\n\t\t}\n\t\telse if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)\n\t\t{\n\t\t\tdress(player, gear);\n\t\t}"
           if source.count(build_old) != 1:
               raise SystemExit("Expected exactly one personal gear build insertion point.")
           if source.count(refresh_old) != 1:
@@ -190,8 +190,8 @@ jobs:
           import sys
           path = Path(sys.argv[1])
           source = path.read_text(encoding="utf-8")
-          old = "\\t\\tphantom.doPickupItem(nearest);\\n\\t\\treturn true;"
-          new = "\\t\\tphantom.doPickupItem(nearest);\\n\\t\\tPersonalCompanionInventoryUi.refresh(phantom);\\n\\t\\treturn true;"
+          old = "\t\tphantom.doPickupItem(nearest);\n\t\treturn true;"
+          new = "\t\tphantom.doPickupItem(nearest);\n\t\tPersonalCompanionInventoryUi.refresh(phantom);\n\t\treturn true;"
           count = source.count(old)
           if count != 1:
               raise SystemExit(f"Expected exactly one native pickup call site, found {count}.")
