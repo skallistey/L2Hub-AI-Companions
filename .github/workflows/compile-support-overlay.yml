@@ -128,10 +128,10 @@ jobs:
           source = path.read_text(encoding="utf-8")
           source = source.replace("import java.util.List;\n", "import java.util.List;\nimport java.util.Set;\nimport java.util.concurrent.ConcurrentHashMap;\n", 1)
           source = source.replace("import org.l2jmobius.gameserver.config.PlayerConfig;", "import org.l2jmobius.commons.threads.ThreadPool;\nimport org.l2jmobius.gameserver.config.PlayerConfig;", 1)
-          class_marker = "public final class PhantomPartyRules\\n{\\n"
+          class_marker = "public final class PhantomPartyRules\n{\n"
           if source.count(class_marker) != 1:
               raise SystemExit("Could not locate PhantomPartyRules class declaration.")
-          source = source.replace(class_marker, class_marker + "\\tprivate static final Set<Integer> PENDING_GEAR_CHECKS = ConcurrentHashMap.newKeySet();\\n", 1)
+          source = source.replace(class_marker, class_marker + "\tprivate static final Set<Integer> PENDING_GEAR_CHECKS = ConcurrentHashMap.newKeySet();\n", 1)
           old = "\t\tif (takesLoot(looter))\n\t\t{\n\t\t\treturn looter;\n\t\t}"
           new = "\t\tif (takesLoot(looter))\n\t\t{\n\t\t\tif (isPersonalCompanion(looter) && PENDING_GEAR_CHECKS.add(looter.getId()))\n\t\t\t{\n\t\t\t\tfinal int companionId = looter.getId();\n\t\t\t\tThreadPool.schedule(() ->\n\t\t\t\t{\n\t\t\t\t\ttry\n\t\t\t\t\t{\n\t\t\t\t\t\tPersonalGearLifecycle.equipBetterLoot(looter);\n\t\t\t\t\t}\n\t\t\t\t\tfinally\n\t\t\t\t\t{\n\t\t\t\t\t\tPENDING_GEAR_CHECKS.remove(companionId);\n\t\t\t\t\t}\n\t\t\t\t}, 250);\n\t\t\t}\n\t\t\treturn looter;\n\t\t}"
           if source.count(old) != 1:
