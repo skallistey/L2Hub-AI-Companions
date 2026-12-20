@@ -134,6 +134,28 @@ static bool jsonTrue(const std::wstring& json, const std::wstring& key) {
     size_t p = jsonValueStart(json, key);
     return p != std::wstring::npos && json.compare(p, 4, L"true") == 0;
 }
+static int runSelfTest() {
+    const std::wstring sample = LR"json({
+        "product":"L2Hub AI Companions",
+        "version":"0.5.2-alpha",
+        "escaped":"path\"part",
+        "files":[
+            {"path":"libs/GameServer.jar","size":12345,"existed":true,"nested":{"ok":true}}
+        ]
+    })json";
+    if(jsonString(sample,L"product")!=L"L2Hub AI Companions") return 10;
+    if(jsonString(sample,L"version")!=L"0.5.2-alpha") return 11;
+    if(jsonString(sample,L"escaped")!=L"path\"part") return 12;
+    const auto array=jsonArray(sample,L"files");
+    const auto blocks=objectBlocks(array);
+    if(blocks.size()!=1) return 13;
+    if(jsonString(blocks[0],L"path")!=L"libs/GameServer.jar") return 14;
+    if(jsonUnsigned(blocks[0],L"size")!=12345) return 15;
+    if(!jsonTrue(blocks[0],L"existed")) return 16;
+    if(!validHash(std::wstring(64,L'a'))) return 17;
+    if(!versionNewer(L"0.5.2-alpha",L"0.5.1-alpha")) return 18;
+    return 0;
+}
 static std::wstring jsonEscape(const std::wstring& s) {
     std::wstring out;
     for(wchar_t c:s){
@@ -704,7 +726,7 @@ static LRESULT CALLBACK wndProc(HWND h,UINT m,WPARAM w,LPARAM l) {
 int WINAPI wWinMain(HINSTANCE inst,HINSTANCE, PWSTR cmd,int show) {
     DWORD n=0;
     std::wstring exe(32768,L'\0');n=GetModuleFileNameW(nullptr,exe.data(),(DWORD)exe.size());exe.resize(n);g_base=fs::path(exe).parent_path();g_downloads=g_base/L"L2-AI-Companions-updates";SetUnhandledExceptionFilter(updaterCrashHandler);logLine(L"Updater start version "+std::wstring(APP_VERSION)+L" exe="+g_base.wstring());
-    if(cmd && wcsstr(cmd,L"--self-test")) return 0;
+    if(cmd && wcsstr(cmd,L"--self-test")) return runSelfTest();
     INITCOMMONCONTROLSEX ic{sizeof(ic),ICC_PROGRESS_CLASS};InitCommonControlsEx(&ic);
     WNDCLASSEXW wc{};wc.cbSize=sizeof(wc);wc.lpfnWndProc=wndProc;wc.hInstance=inst;wc.lpszClassName=L"L2HubNativeUpdater";wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);wc.hIcon=LoadIconW(inst,MAKEINTRESOURCEW(101));wc.hIconSm=wc.hIcon;wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);if(!RegisterClassExW(&wc))return 2;
     g_window=CreateWindowExW(0,wc.lpszClassName,PRODUCT,WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX,CW_USEDEFAULT,CW_USEDEFAULT,680,420,nullptr,nullptr,inst,nullptr);
