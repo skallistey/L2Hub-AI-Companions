@@ -65,16 +65,21 @@ jobs:
           # The release can be updated by another workflow at the same time.
           # Retry briefly instead of failing the EXE build on a transient asset race.
           $manifestReady = $false
-          for ($attempt = 1; $attempt -le 10; $attempt++) {
+          for ($attempt = 1; $attempt -le 12; $attempt++) {
             Remove-Item "dist/release/latest.json" -Force -ErrorAction SilentlyContinue
-            gh release download latest --repo ${{ github.repository }} --pattern latest.json --dir dist/release
+            gh release download latest --repo ${{ github.repository }} --pattern latest.json --dir dist/release 2>$null
             if ($LASTEXITCODE -eq 0 -and (Test-Path "dist/release/latest.json")) {
-              $manifestReady = $true
-              break
+              try {
+                $candidate = Get-Content "dist/release/latest.json" -Raw | ConvertFrom-Json
+                if ($candidate.product -eq "L2Hub AI Companions" -and $candidate.component_url -and $candidate.component_sha256) {
+                  $manifestReady = $true
+                  break
+                }
+              } catch {}
             }
-            Start-Sleep -Seconds 3
+            Start-Sleep -Seconds 5
           }
-          if (!$manifestReady) { throw "Could not retrieve latest.json from the latest release after 10 attempts." }
+          if (!$manifestReady) { throw "Could not retrieve a valid latest.json manifest after 12 attempts." }
           $hash = (Get-FileHash "L2Hub-AI-Companions.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
           $manifest = Get-Content "dist/release/latest.json" -Raw | ConvertFrom-Json
           $manifest.app_version = "1.1.0.5"
