@@ -1,6 +1,6 @@
 --- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomOutfit.java
 +++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomOutfit.java
-@@ -1,4 +1,7 @@
+@@ -1,4 +1,8 @@
 -		if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)
 -		{
 -			dress(player, template.getGear(level));
@@ -13,7 +13,7 @@
 +		{
 +			dress(player, template.getGear(level));
 +		}
-@@ -1,4 +1,7 @@
+@@ -1,4 +1,8 @@
 -		if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)
 -		{
 -			dress(player, gear);
