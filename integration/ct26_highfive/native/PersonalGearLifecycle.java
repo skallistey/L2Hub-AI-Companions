@@ -1,8 +1,5 @@
 package org.l2jmobius.gameserver.managers.phantom;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.ItemTemplate;
@@ -91,6 +88,11 @@ public final class PersonalGearLifecycle
 
     private static SlotChoice chooseSlot(Player companion, ItemTemplate candidate)
     {
+        if (candidate.getBodyPart() == null)
+        {
+            return null;
+        }
+
         final int[] slots = slotsFor(candidate.getBodyPart());
         if (slots.length == 0)
         {
