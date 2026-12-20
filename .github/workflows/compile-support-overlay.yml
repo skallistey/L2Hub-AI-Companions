@@ -9,6 +9,7 @@ on:
       - "integration/ct26_highfive/apply_role_aware_combat.py"
       - "integration/ct26_highfive/expand_personal_companion_roster.py"
       - "integration/ct26_highfive/expand_community_board.py"
+      - "integration/ct26_highfive/communityboard/**"
       - "integration/ct26_highfive/audit_inventory_api.py"
       - "integration/ct26_highfive/audit_inventory_ui_api.py"
       - "integration/ct26_highfive/audit_party_loot_bytecode.py"
@@ -351,7 +352,8 @@ jobs:
           PY
           python3 integration/ct26_highfive/apply_role_aware_combat.py --source-root "build/source/${SOURCE_ROOT}"
           python3 integration/ct26_highfive/expand_community_board.py "build/source/${SOURCE_ROOT}/PhantomUi.java"
-          mkdir -p build/source/data dist/game/data
+          mkdir -p build/source/data dist/game/data dist/game/data/scripts/handlers/bypass/communityboard
+          cp integration/ct26_highfive/communityboard/MemoBoard.java dist/game/data/scripts/handlers/bypass/communityboard/MemoBoard.java
           curl --fail --silent --show-error --location --retry 6 --retry-all-errors --retry-delay 2 \
             "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/phantoms/ct26_highfive/dist/game/data/L2HubPhantoms.xml" \
             -o build/source/data/L2HubPhantoms.xml
@@ -505,6 +507,10 @@ jobs:
           mkdir -p build/verify
           javac -encoding UTF-8 -classpath "dist/GameServer-patched-experimental.jar:libs/*" -d build/verify build/VerifyOverlayClass.java
           java -Xverify:all -classpath "build/verify:dist/GameServer-patched-experimental.jar:libs/*" VerifyOverlayClass
+          mkdir -p build/verify-scripts
+          javac -proc:none -encoding UTF-8 -classpath "dist/GameServer-patched-experimental.jar:libs/*" -d build/verify-scripts integration/ct26_highfive/communityboard/MemoBoard.java
+          test -s build/verify-scripts/handlers/bypass/communityboard/MemoBoard.class
+          echo "Community Board Memo handler compiles against the exact uploaded High Five server JAR: YES" >> dist/BUILD-INFO.txt
           echo "Compilation against uploaded GameServer.jar: SUCCESS" >> dist/BUILD-INFO.txt
           echo "Public binary APIs of PhantomSupport, PhantomTactics, PhantomCompanionManager, PhantomClassCombos and PhantomHunterOutfit match: YES" >> dist/BUILD-INFO.txt
           echo "JVM -Xverify:all class loading: SUCCESS" >> dist/BUILD-INFO.txt
@@ -540,6 +546,8 @@ jobs:
           original_data = Path("build/source/data/L2HubPhantoms.xml").read_bytes()
           patched_data_path = Path("dist/game/data/L2HubPhantoms.xml")
           patched_data = patched_data_path.read_bytes()
+          memo_script_path = Path("dist/game/data/scripts/handlers/bypass/communityboard/MemoBoard.java")
+          memo_script = memo_script_path.read_bytes()
           item = {
               "path": "libs/GameServer.jar",
               "size": len(patched),
@@ -552,16 +560,16 @@ jobs:
               "sha256": hashlib.sha256(patched_data).hexdigest(),
               "expected_original_sha256": hashlib.sha256(original_data).hexdigest(),
           }
-          manifest = {
+          memo_item = {\n              "path": "game/data/scripts/handlers/bypass/communityboard/MemoBoard.java",\n              "size": len(memo_script),\n              "sha256": hashlib.sha256(memo_script).hexdigest(),\n              "expected_original_sha256": None,\n          }\n          manifest = {
               "product": "L2Hub AI Companions",
               "target": "ct26_highfive",
               "version": component_version,
-              "files": [item, data_item],
+              "files": [item, data_item, memo_item],
           }
           package = Path(f"dist/L2Hub-AI-Companions-HighFive-{component_version}.zip")
           readme = f"""L2Hub AI Companions — High Five Alpha {component_version}
 
-          This package updates libs/GameServer.jar and game/data/L2HubPhantoms.xml.
+          This package updates libs/GameServer.jar, game/data/L2HubPhantoms.xml, and game/data/scripts/handlers/bypass/communityboard/MemoBoard.java.\n          The built-in Memo tab opens the personal companion panel with L2Hub styling and companion actions. The standard L2HubBoard and .buddy command remain separate.
           The hire menu now offers all 36 High Five third professions, including dedicated personal templates for classes that previously existed only as hunters,
           with explicit High Five class progression IDs and compatible base gear.
           It corrects support danger detection; enables Dreadnought Provoke, Shock Stomp, Howl, War Frenzy, emergency Revival/Braveheart and polearm AoE; gives Titan a weapon-aware attack rotation; makes mages yield threats to a ready tank with timeout recovery; enables learned warrior/mage buffs and safe HP/MP-managed toggles; and keeps class combos and force charges active for personal DD companions.
@@ -576,7 +584,7 @@ jobs:
           with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED) as z:
               z.writestr("manifest.json", json.dumps(manifest, indent=2) + "\n")
               z.write(patched_path, "libs/GameServer.jar")
-              z.write(patched_data_path, "game/data/L2HubPhantoms.xml")
+              z.write(patched_data_path, "game/data/L2HubPhantoms.xml")\n              z.write(memo_script_path, "game/data/scripts/handlers/bypass/communityboard/MemoBoard.java")
               z.writestr("README.txt", readme)
           # Validate the exact package structure and both hashes before publishing.
           with zipfile.ZipFile(package) as z:
@@ -584,7 +592,7 @@ jobs:
               assert data["product"] == "L2Hub AI Companions"
               assert data["target"] == "ct26_highfive"
               assert hashlib.sha256(z.read("libs/GameServer.jar")).hexdigest() == item["sha256"]
-              assert hashlib.sha256(z.read("game/data/L2HubPhantoms.xml")).hexdigest() == data_item["sha256"]
+              assert hashlib.sha256(z.read("game/data/L2HubPhantoms.xml")).hexdigest() == data_item["sha256"]\n              assert hashlib.sha256(z.read("game/data/scripts/handlers/bypass/communityboard/MemoBoard.java")).hexdigest() == memo_item["sha256"]
               assert item["expected_original_sha256"] == hashlib.sha256(original).hexdigest()
               assert data_item["expected_original_sha256"] == hashlib.sha256(original_data).hexdigest()
           print(f"Created {package} ({package.stat().st_size} bytes)")
