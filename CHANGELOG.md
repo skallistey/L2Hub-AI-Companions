@@ -1,5 +1,13 @@
 # Changelog
 
+## Updater 1.1.0.5 — About dialog polish
+
+### Fixed
+- Marked the Windows resource script as UTF-8 so Russian dialog captions compile with the correct code page.
+- Removed the redundant initial hint from the About dialog while retaining its status line for update-check results.
+- Centered and adjusted the About dialog layout and corrected the embedded ProductVersion metadata.
+- Added exception handling to the About dialog update-check action so an unexpected error is logged and does not terminate the updater.
+
 ## Updater 1.1.0.3 — separate update controls
 
 ### Changed
