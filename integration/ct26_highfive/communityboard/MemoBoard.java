@@ -191,7 +191,7 @@ public class MemoBoard implements IParseBoardHandler
 		{
 			commandButton(html, "Баффы себе", "selfbuff", selected);
 			commandColumn++;
-			html.append("<td><button value=\\"Инвентарь\\" action=\\"bypass ").append(COMMAND).append(" inventory\\" width=105 height=24 back=\\"L2UI_CT1.Button_DF_Down\\" fore=\\"L2UI_CT1.Button_DF\\"></td>");
+			html.append("<td><button value=\"Инвентарь\" action=\"bypass ").append(COMMAND).append(" inventory\" width=105 height=24 back=\"L2UI_CT1.Button_DF_Down\" fore=\"L2UI_CT1.Button_DF\"></td>");
 			commandColumn++;
 		}
 		commandButton(html, "Отпустить", "dismiss", selected);
@@ -217,9 +217,9 @@ public class MemoBoard implements IParseBoardHandler
 			final boolean active = template.getName().equalsIgnoreCase(selected);
 			html.append("<td width=350 valign=top><table width=340 cellpadding=4 cellspacing=2 bgcolor=")
 				.append(active ? "404020" : "181818").append("><tr><td align=center>");
-			html.append("<button value=\\"").append(active ? "▶ " : "").append(template.getName())
-				.append("\\" action=\\"bypass ").append(COMMAND).append(" select ")
-				.append(template.getName()).append("\\" width=300 height=24 back=\\"L2UI_CT1.Button_DF_Down\\" fore=\\"L2UI_CT1.Button_DF\\">");
+			html.append("<button value=\"").append(active ? "▶ " : "").append(template.getName())
+				.append("\" action=\"bypass ").append(COMMAND).append(" select ")
+				.append(template.getName()).append("\" width=300 height=24 back=\"L2UI_CT1.Button_DF_Down\" fore=\"L2UI_CT1.Button_DF\">");
 			if (member != null)
 			{
 				html.append("<br1><font color=B09878>Ур. ").append(member.getLevel()).append(" — ")
