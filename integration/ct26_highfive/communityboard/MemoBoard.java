@@ -147,7 +147,10 @@ public class MemoBoard implements IParseBoardHandler
 		final Player phantom = chosen == null ? null : PhantomManager.getInstance().getPhantom(chosen);
 		html.append("<tr><td align=center><font color=LEVEL>Выбран: ")
 			.append(selected).append("</font></td></tr><tr><td align=center>");
-		commandButton(html, "В бой", "assist", selected);
+		if ((chosen != null) && (chosen.getRole() != PhantomTemplate.Role.HEALER) && (chosen.getRole() != PhantomTemplate.Role.BUFFER))
+		{
+			commandButton(html, "В бой", "assist", selected);
+		}
 		commandButton(html, "Следуй за мной", "follow", selected);
 		commandButton(html, "Стой здесь", "stay", selected);
 		commandButton(html, "Сесть", "sit", selected);
