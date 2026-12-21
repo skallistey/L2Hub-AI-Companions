@@ -67,6 +67,9 @@ jobs:
           Set-Content -Path $sourcePath -Value $source -Encoding utf8
           "Updater version: $previous -> $next"
 
+      - name: Configure native C++ build
+        run: cmake -S native-updater -B build/native-updater -A x64
+
       - name: Build standalone Windows executable
         run: cmake --build build/native-updater --config Release --parallel
 
