@@ -668,7 +668,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $componentVersion = (Get-Content "VERSION" -Raw).Trim()
+          $package = Get-ChildItem "incoming/L2Hub-AI-Companions-HighFive-*.zip" | Select-Object -First 1
+          if (!$package) { throw "Compiled High Five component ZIP was not downloaded." }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($package.FullName)
+          try {
+            $entry = $archive.GetEntry("manifest.json")
+            if (!$entry) { throw "Component manifest.json is missing from the compiled ZIP." }
+            $reader = [System.IO.StreamReader]::new($entry.Open())
+            try { $componentVersion = ($reader.ReadToEnd() | ConvertFrom-Json).version } finally { $reader.Dispose() }
+          } finally { $archive.Dispose() }
+          if ([string]::IsNullOrWhiteSpace($componentVersion)) { throw "Component version is missing from the compiled manifest." }
+          "COMPONENT_VERSION=$componentVersion" | Add-Content $env:GITHUB_ENV
           gh release download latest --repo $env:GITHUB_REPOSITORY --pattern L2Hub-AI-Companions.exe --dir incoming
           if ($LASTEXITCODE -ne 0 -or !(Test-Path "incoming/L2Hub-AI-Companions.exe")) { throw "Could not retrieve the current native C++ updater from the latest release." }
           if (!(Test-Path "incoming/L2Hub-AI-Companions-HighFive-$componentVersion.zip")) { throw "Verified High Five package is missing for version $componentVersion." }
@@ -696,7 +707,8 @@ jobs:
       - name: Prepare version manifest and stable release assets
         shell: pwsh
         run: |
-          $componentVersion = (Get-Content "VERSION" -Raw).Trim()
+          $componentVersion = $env:COMPONENT_VERSION
+          if ([string]::IsNullOrWhiteSpace($componentVersion)) { throw "Component version was not exported by the compiled package step." }
           $appSource = Get-Content "native-updater/main.cpp" -Raw
           if ($appSource -notmatch 'APP_VERSION\[\]\s*=\s*L"([^"]+)"') { throw "APP_VERSION not found in native C++ updater source." }
           $appVersion = $Matches[1]
