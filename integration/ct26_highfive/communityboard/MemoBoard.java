@@ -146,45 +146,75 @@ public class MemoBoard implements IParseBoardHandler
 		final PhantomTemplate chosen = find(companions, selected);
 		final Player phantom = chosen == null ? null : PhantomManager.getInstance().getPhantom(chosen);
 		html.append("<tr><td align=center><font color=LEVEL>Выбран: ")
-			.append(selected).append("</font></td></tr><tr><td align=center>");
+			.append(selected).append("</font></td></tr>");
+		html.append("<tr><td><table width=700 cellpadding=2 cellspacing=2>");
+		int commandColumn = 0;
+		html.append("<tr>");
 		if ((chosen != null) && (chosen.getRole() != PhantomTemplate.Role.HEALER) && (chosen.getRole() != PhantomTemplate.Role.BUFFER))
 		{
 			commandButton(html, "В бой", "assist", selected);
+			commandColumn++;
 		}
 		commandButton(html, "Следуй за мной", "follow", selected);
+		commandColumn++;
 		commandButton(html, "Стой здесь", "stay", selected);
+		commandColumn++;
 		commandButton(html, "Сесть", "sit", selected);
+		commandColumn++;
+		if (commandColumn == 4)
+		{
+			html.append("</tr><tr>");
+			commandColumn = 0;
+		}
 		commandButton(html, "Встать", "stand", selected);
+		commandColumn++;
 		if ((chosen != null) && (chosen.getRole() == PhantomTemplate.Role.HEALER))
 		{
 			commandButton(html, "Хильни", "heal", selected);
+			commandColumn++;
 			commandButton(html, "Воскрешение", "res", selected);
+			commandColumn++;
 		}
 		if ((chosen != null) && (chosen.getRole() == PhantomTemplate.Role.BUFFER))
 		{
 			commandButton(html, "Баффни", "buff", selected);
+			commandColumn++;
 			commandButton(html, "Воскрешение", "res", selected);
+			commandColumn++;
 		}
 		if ((chosen != null) && (phantom != null))
 		{
 			commandButton(html, "Баффы себе", "selfbuff", selected);
+			commandColumn++;
+			html.append("<td><button value=\\"Инвентарь\\" action=\\"bypass ").append(COMMAND).append(" inventory\\" width=105 height=24 back=\\"L2UI_CT1.Button_DF_Down\\" fore=\\"L2UI_CT1.Button_DF\\"></td>");
+			commandColumn++;
 		}
 		commandButton(html, "Отпустить", "dismiss", selected);
+		commandColumn++;
+		while (commandColumn++ < 4)
+		{
+			html.append("<td></td>");
+		}
+		html.append("</tr></table></td></tr>");
 		html.append("</td></tr></table><br>");
 
 		html.append("<table width=700 cellpadding=3 cellspacing=3 bgcolor=202020>");
-		html.append("<tr><td align=center><font color=LEVEL>НАПАРНИКИ В ГРУППЕ (")
-			.append(companions.size()).append("/").append(MAX_PANELS).append(")</font></td></tr><tr><td>");
+		html.append("<tr><td align=center colspan=2><font color=LEVEL>НАПАРНИКИ В ГРУППЕ (")
+			.append(companions.size()).append("/").append(MAX_PANELS).append(")</font></td></tr>");
 		for (int i = 0; i < companions.size(); i++)
 		{
+			if ((i % 2) == 0)
+			{
+				html.append("<tr>");
+			}
 			final PhantomTemplate template = companions.get(i);
 			final Player member = PhantomManager.getInstance().getPhantom(template);
 			final boolean active = template.getName().equalsIgnoreCase(selected);
-			html.append("<table width=220 cellpadding=4 cellspacing=2 bgcolor=")
+			html.append("<td width=350 valign=top><table width=340 cellpadding=4 cellspacing=2 bgcolor=")
 				.append(active ? "404020" : "181818").append("><tr><td align=center>");
-			html.append("<button value=\"").append(active ? "▶ " : "").append(template.getName())
-				.append("\" action=\"bypass ").append(COMMAND).append(" select ")
-				.append(template.getName()).append("\" width=190 height=24 back=\"L2UI_CT1.Button_DF_Down\" fore=\"L2UI_CT1.Button_DF\">");
+			html.append("<button value=\\"").append(active ? "▶ " : "").append(template.getName())
+				.append("\\" action=\\"bypass ").append(COMMAND).append(" select ")
+				.append(template.getName()).append("\\" width=300 height=24 back=\\"L2UI_CT1.Button_DF_Down\\" fore=\\"L2UI_CT1.Button_DF\\">");
 			if (member != null)
 			{
 				html.append("<br1><font color=B09878>Ур. ").append(member.getLevel()).append(" — ")
@@ -195,13 +225,17 @@ public class MemoBoard implements IParseBoardHandler
 			}
 			html.append("<br1><font color=808080>")
 				.append(PhantomCompanionManager.getInstance().describe(player, template))
-				.append("</font></td></tr></table>");
-			if ((i % 3) == 2)
+				.append("</font></td></tr></table></td>");
+			if ((i % 2) == 1)
 			{
-				html.append("<br>");
+				html.append("</tr>");
 			}
 		}
-		html.append("</td></tr></table>");
+		if ((companions.size() % 2) != 0)
+		{
+			html.append("<td></td></tr>");
+		}
+		html.append("</table>");
 		return html.toString();
 	}
 
