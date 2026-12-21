@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - "native-updater/**"
-      - ".github/workflows/build-updater.yml"
   workflow_dispatch:
 
 permissions:
@@ -45,6 +44,80 @@ jobs:
             }
           }
           if (!$downloaded) { throw "Could not download and validate the official Lineage II ICO from Steam CDN." }
+
+      - name: Auto-increment native updater version
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $sourcePath = "native-updater/main.cpp"
+          $source = Get-Content $sourcePath -Raw
+          if ($source -notmatch 'APP_VERSION\[\]\s*=\s*L"([^"]+)"') { throw "APP_VERSION not found in native C++ updater source." }
+          $current = $Matches[1]
+          $previous = ""
+          New-Item -ItemType Directory -Force "version-meta" | Out-Null
+          gh release download latest --repo $env:GITHUB_REPOSITORY --pattern latest.json --dir version-meta 2>$null
+          if ($LASTEXITCODE -eq 0 -and (Test-Path "version-meta/latest.json")) {
+            try { $previous = (Get-Content "version-meta/latest.json" -Raw | ConvertFrom-Json).app_version } catch {}
+          }
+          if ([string]::IsNullOrWhiteSpace($previous)) { $previous = $current }
+          if ($previous -notmatch '^(\d+(?:\.\d+)*\.)(\d+)
+
+      - name: Build standalone Windows executable
+        run: cmake --build build/native-updater --config Release --parallel
+
+      - name: Smoke-test native executable
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path "build/native-updater/Release/L2Hub-AI-Companions.exe"
+          $process = Start-Process -FilePath $exe -ArgumentList "--self-test" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Native updater self-test failed: $($process.ExitCode)" }
+          Copy-Item $exe "L2Hub-AI-Companions.exe"
+
+      - name: Refresh latest release updater asset and manifest
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force -Path "dist/release" | Out-Null
+          # The release can be updated by another workflow at the same time.
+          # Retry briefly instead of failing the EXE build on a transient asset race.
+          $manifestReady = $false
+          for ($attempt = 1; $attempt -le 12; $attempt++) {
+            Remove-Item "dist/release/latest.json" -Force -ErrorAction SilentlyContinue
+            gh release download latest --repo ${{ github.repository }} --pattern latest.json --dir dist/release 2>$null
+            if ($LASTEXITCODE -eq 0 -and (Test-Path "dist/release/latest.json")) {
+              try {
+                $candidate = Get-Content "dist/release/latest.json" -Raw | ConvertFrom-Json
+                if ($candidate.product -eq "L2Hub AI Companions" -and $candidate.component_url -and $candidate.component_sha256) {
+                  $manifestReady = $true
+                  break
+                }
+              } catch {}
+            }
+            Start-Sleep -Seconds 5
+          }
+          if (!$manifestReady) { throw "Could not retrieve a valid latest.json manifest after 12 attempts." }
+          $hash = (Get-FileHash "L2Hub-AI-Companions.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          $manifest = Get-Content "dist/release/latest.json" -Raw | ConvertFrom-Json
+          $source = Get-Content "native-updater/main.cpp" -Raw
+          if ($source -notmatch 'APP_VERSION\[\]\s*=\s*L"([^"]+)"') {
+            throw "Could not read APP_VERSION from native-updater/main.cpp."
+          }
+          $appVersion = $Matches[1]
+          if ($appVersion -notmatch '^\d+(\.\d+){2,3}$') {
+            throw "Invalid updater APP_VERSION: $appVersion"
+          }
+          $manifest.app_version = $appVersion
+          $manifest.app_url = "https://github.com/${{ github.repository }}/releases/download/latest/L2Hub-AI-Companions.exe"
+          $manifest.app_sha256 = $hash
+          $manifest | ConvertTo-Json -Depth 10 | Set-Content "dist/release/latest.json" -Encoding utf8
+          gh release upload latest "L2Hub-AI-Companions.exe" "dist/release/latest.json" --repo ${{ github.repository }} --clobber
+) { throw "Unsupported updater version format: $previous" }
+          $next = $Matches[1] + ([int]$Matches[2] + 1)
+          $source = [regex]::Replace($source, 'APP_VERSION\[\]\s*=\s*L"[^"]+"', ('APP_VERSION[] = L"' + $next + '"'), 1)
+          Set-Content -Path $sourcePath -Value $source -Encoding utf8
+          "Updater version: $previous -> $next"
 
       - name: Configure native C++ build
         run: cmake -S native-updater -B build/native-updater -A x64
