@@ -26,6 +26,7 @@
 
 namespace fs = std::filesystem;
 // APP_VERSION is assigned by build-updater.yml from the latest published manifest.
+// CI build pipeline: native updater version is generated from the latest published manifest.
 static constexpr wchar_t APP_VERSION[] = L"1.2.0.3";
 static constexpr wchar_t PRODUCT[] = L"L2Hub AI Companions";
 static constexpr wchar_t REPO[] = L"skallistey/L2Hub-AI-Companions";
