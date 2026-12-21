@@ -9,7 +9,7 @@ These checks must be performed in the running game server. CI compilation and JV
 1. Summon at least three personal companions so the third and later companions appear in compact `.buddy` rows.
 2. Confirm each summoned companion in the owner's party has an Inventory button.
 3. Open each window and verify it shows that companion's own items, not the owner's or another companion's inventory.
-4. With the inventory window open, let that companion pick up a ground item; verify the native item-list window refreshes.
+4. Open the native inventory, close it on the client, then let the companion pick up a ground item; verify the window stays closed. Reopen it manually and verify the latest inventory is shown. The server cannot reliably detect the client's local close action, so inventory changes must not push a new GMViewItemList packet.
 
 ## Ground pickup
 
