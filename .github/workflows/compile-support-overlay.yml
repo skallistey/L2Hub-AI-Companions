@@ -38,6 +38,31 @@ jobs:
       - name: Check out companion repository
         uses: actions/checkout@v4
 
+      - name: Auto-increment High Five component version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          current="$(tr -d '\r\n' < VERSION)"
+          latest_json="$(mktemp)"
+          if gh release download latest --repo "$GITHUB_REPOSITORY" --pattern latest.json --dir "$(dirname "$latest_json")" >/dev/null 2>&1; then
+            downloaded="$(dirname "$latest_json")/latest.json"
+            previous="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("component_version",""))' "$downloaded")"
+          else
+            previous=""
+          fi
+          if [[ -z "$previous" ]]; then previous="$current"; fi
+          if [[ "$previous" =~ ^([0-9]+\.[0-9]+\.)([0-9]+)([-+].*)?$ ]]; then
+            next="${BASH_REMATCH[1]}$((BASH_REMATCH[2] + 1))${BASH_REMATCH[3]}"
+          else
+            echo "Unsupported component version format: $previous" >&2
+            exit 1
+          fi
+          printf '%s\n' "$next" > VERSION
+          echo "Component version: $previous -> $next"
+          rm -f "$latest_json" "$(dirname "$latest_json")/latest.json"
+
       - name: Set up Java 27
         uses: actions/setup-java@v5
         with:
