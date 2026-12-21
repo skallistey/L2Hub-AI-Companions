@@ -112,7 +112,6 @@ public final class PersonalGearLifecycle
         {
             PhantomCompat.refreshExpertisePenalty(companion);
             companion.broadcastUserInfo();
-            PersonalCompanionInventoryUi.refresh(companion);
         }
     }
 
@@ -155,7 +154,8 @@ public final class PersonalGearLifecycle
             }
         }
 
-        PersonalCompanionInventoryUi.refresh(companion);
+        // Do not push GMViewItemList after loot: the client can close the native window
+        // without notifying the server, so a server-side refresh would reopen it later.
         return changed;
     }
 
