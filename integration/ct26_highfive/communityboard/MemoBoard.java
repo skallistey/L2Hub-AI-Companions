@@ -58,6 +58,11 @@ public class MemoBoard implements IParseBoardHandler
 					{
 						player.sendMessage(error);
 					}
+					// Native inventory action sends client inventory packets; do not overwrite them with Memo HTML.
+					if ("inventory".equalsIgnoreCase(action))
+					{
+						return false;
+					}
 					if ("dismiss".equalsIgnoreCase(action))
 					{
 						SELECTED.remove(player.getObjectId(), selected);
