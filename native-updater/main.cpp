@@ -462,9 +462,11 @@ static bool installComponents(const fs::path& home,const fs::path& zip,std::wstr
             const fs::path target=server/fs::path(e.path);
             e.existed=fs::is_regular_file(target);
             e.oldHash=e.existed?sha256(target):L"";
-            if(e.existed && e.expectedOriginal.empty()) {
-                result=L"Для нового файла пакета отсутствует expected_original_sha256: "+e.path+L". Ничего не изменено.";return false;
-            }
+            // A newly introduced package path may already exist on the server.
+            // If no upstream baseline hash is supplied, preserve the existing file
+            // in the original rollback snapshot and allow replacement. Rollback
+            // remains lossless because old_sha256 and the original bytes are saved.
+            // When a baseline hash is supplied, it must still match exactly.
             if(!e.expectedOriginal.empty() && (!e.existed || _wcsicmp(e.oldHash.c_str(),e.expectedOriginal.c_str())!=0)) {
                 result=L"Новый файл пакета не совпадает с ожидаемой исходной базой: "+e.path+L". Ничего не изменено.";return false;
             }
