@@ -61,7 +61,11 @@ jobs:
             try { $previous = (Get-Content "version-meta/latest.json" -Raw | ConvertFrom-Json).app_version } catch {}
           }
           if ([string]::IsNullOrWhiteSpace($previous)) { $previous = $current }
-          if ($previous -notmatch '^(\d+(?:\.\d+)*\.)(\d+)
+          if ($previous -notmatch '^([0-9]+(\.[0-9]+)*\.)([0-9]+)') { throw "Unsupported updater version format: $previous" }
+          $next = $Matches[1] + ([int]$Matches[3] + 1)
+          $source = [regex]::Replace($source, 'APP_VERSION\[\]\s*=\s*L"[^"]+"', ('APP_VERSION[] = L"' + $next + '"'), 1)
+          Set-Content -Path $sourcePath -Value $source -Encoding utf8
+          "Updater version: $previous -> $next"
 
       - name: Build standalone Windows executable
         run: cmake --build build/native-updater --config Release --parallel
