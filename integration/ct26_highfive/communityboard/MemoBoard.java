@@ -138,8 +138,8 @@ public class MemoBoard implements IParseBoardHandler
 	{
 		final List<PhantomTemplate> companions = partyCompanions(player);
 		final String selected = selectedCompanion(player);
-		final StringBuilder html = new StringBuilder(5000);
-		html.append("<table width=700 cellpadding=4 cellspacing=2 bgcolor=202020>");
+		final StringBuilder html = new StringBuilder(3500);
+		html.append("<table width=600 cellpadding=2 cellspacing=1 bgcolor=202020>");
 		html.append("<tr><td align=center><font color=LEVEL>УПРАВЛЕНИЕ НАПАРНИКАМИ</font></td></tr>");
 		if (selected == null)
 		{
@@ -152,7 +152,7 @@ public class MemoBoard implements IParseBoardHandler
 		final Player phantom = chosen == null ? null : PhantomManager.getInstance().getPhantom(chosen);
 		html.append("<tr><td align=center><font color=LEVEL>Выбран: ")
 			.append(selected).append("</font></td></tr>");
-		html.append("<tr><td><table width=700 cellpadding=2 cellspacing=2>");
+		html.append("<tr><td><table width=600 cellpadding=1 cellspacing=1>");
 		int commandColumn = 0;
 		html.append("<tr>");
 		if ((chosen != null) && (chosen.getRole() != PhantomTemplate.Role.HEALER) && (chosen.getRole() != PhantomTemplate.Role.BUFFER))
@@ -191,7 +191,7 @@ public class MemoBoard implements IParseBoardHandler
 		{
 			commandButton(html, "Баффы себе", "selfbuff", selected);
 			commandColumn++;
-			html.append("<td><button value=\"Инвентарь\" action=\"bypass ").append(COMMAND).append(" inventory\" width=105 height=24 back=\"L2UI_CT1.Button_DF_Down\" fore=\"L2UI_CT1.Button_DF\"></td>");
+			html.append("<td><button value=\"Инвентарь\" action=\"bypass ").append(COMMAND).append(" inventory\" width=88 height=22 back=\"L2UI_CT1.Button_DF_Down\" fore=\"L2UI_CT1.Button_DF\"></td>");
 			commandColumn++;
 		}
 		commandButton(html, "Отпустить", "dismiss", selected);
@@ -203,7 +203,7 @@ public class MemoBoard implements IParseBoardHandler
 		html.append("</tr></table></td></tr>");
 		html.append("</td></tr></table><br>");
 
-		html.append("<table width=700 cellpadding=3 cellspacing=3 bgcolor=202020>");
+		html.append("<table width=600 cellpadding=2 cellspacing=1 bgcolor=202020>");
 		html.append("<tr><td align=center colspan=2><font color=LEVEL>НАПАРНИКИ В ГРУППЕ (")
 			.append(companions.size()).append("/").append(MAX_PANELS).append(")</font></td></tr>");
 		for (int i = 0; i < companions.size(); i++)
@@ -215,11 +215,11 @@ public class MemoBoard implements IParseBoardHandler
 			final PhantomTemplate template = companions.get(i);
 			final Player member = PhantomManager.getInstance().getPhantom(template);
 			final boolean active = template.getName().equalsIgnoreCase(selected);
-			html.append("<td width=350 valign=top><table width=340 cellpadding=4 cellspacing=2 bgcolor=")
+			html.append("<td width=300 valign=top><table width=292 cellpadding=2 cellspacing=1 bgcolor=")
 				.append(active ? "404020" : "181818").append("><tr><td align=center>");
 			html.append("<button value=\"").append(active ? "▶ " : "").append(template.getName())
 				.append("\" action=\"bypass ").append(COMMAND).append(" select ")
-				.append(template.getName()).append("\" width=300 height=24 back=\"L2UI_CT1.Button_DF_Down\" fore=\"L2UI_CT1.Button_DF\">");
+				.append(template.getName()).append("\" width=280 height=22 back=\"L2UI_CT1.Button_DF_Down\" fore=\"L2UI_CT1.Button_DF\">");
 			if (member != null)
 			{
 				html.append("<br1><font color=B09878>Ур. ").append(member.getLevel()).append(" — ")
@@ -271,10 +271,10 @@ public class MemoBoard implements IParseBoardHandler
 	private static String page(Player player, String content)
 	{
 		final String navigation = HtmCache.getInstance().getHtm(player, NAVIGATION_PATH);
-		return "<html><body><table width=700><tr><td height=10></td></tr></table><table width=20><tr><td valign=top>"
+		return "<html><body><table width=620><tr><td height=6></td></tr></table><table width=620 cellpadding=0 cellspacing=0><tr><td width=110 valign=top>"
 			+ (navigation != null ? navigation : "")
-			+ "</td><td valign=top><center>"
-			+ "<table border=0 cellpadding=0 cellspacing=0 width=700 background=\"L2UI_CT1.Windows_DF_TooltipBG\">"
+			+ "</td><td width=510 valign=top><center>"
+			+ "<table border=0 cellpadding=0 cellspacing=0 width=500 background=\"L2UI_CT1.Windows_DF_TooltipBG\">"
 			+ "<tr><td height=15></td></tr><tr><td align=center><font name=\"hs12\" color=\"CDB67F\">МОИ НАПАРНИКИ</font></td></tr>"
 			+ "<tr><td><center><img src=\"L2UI.SquareGray\" width=200 height=1></center></td></tr><tr><td height=10></td></tr>"
 			+ "<tr><td align=center>" + content + "</td></tr><tr><td height=15></td></tr></table>"
