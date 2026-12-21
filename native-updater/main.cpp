@@ -25,7 +25,7 @@
 #pragma comment(lib, "shlwapi.lib")
 
 namespace fs = std::filesystem;
-static constexpr wchar_t APP_VERSION[] = L"1.2.0.2";
+static constexpr wchar_t APP_VERSION[] = L"1.2.0.3";
 static constexpr wchar_t PRODUCT[] = L"L2Hub AI Companions";
 static constexpr wchar_t REPO[] = L"skallistey/L2Hub-AI-Companions";
 static constexpr wchar_t MANIFEST_URL[] = L"https://github.com/skallistey/L2Hub-AI-Companions/releases/download/latest/latest.json";
@@ -190,11 +190,24 @@ static bool httpGet(const std::wstring& url, std::vector<unsigned char>& bytes, 
     HINTERNET connect=WinHttpConnect(session,host,u.nPort,0);
     HINTERNET req=connect?WinHttpOpenRequest(connect,L"GET",std::wstring(path,u.dwUrlPathLength).c_str(),nullptr,WINHTTP_NO_REFERER,WINHTTP_DEFAULT_ACCEPT_TYPES,WINHTTP_FLAG_SECURE):nullptr;
     bool ok=false;
-    if(req && WinHttpSendRequest(req,WINHTTP_NO_ADDITIONAL_HEADERS,0,WINHTTP_NO_REQUEST_DATA,0,0,0) && WinHttpReceiveResponse(req,nullptr)) {
-        DWORD status=0, sz=sizeof(status);
-        WinHttpQueryHeaders(req,WINHTTP_QUERY_STATUS_CODE|WINHTTP_QUERY_FLAG_NUMBER,WINHTTP_HEADER_NAME_BY_INDEX,&status,&sz,WINHTTP_NO_HEADER_INDEX);
-        if(status>=200 && status<300) {
-            ok=true; bytes.clear();
+    if(req) {
+        // GitHub release assets are served through an HTTPS redirect to a CDN.
+        // Make redirect handling explicit instead of relying on WinHTTP defaults.
+        DWORD redirectPolicy=WINHTTP_OPTION_REDIRECT_POLICY_ALWAYS;
+        WinHttpSetOption(req,WINHTTP_OPTION_REDIRECT_POLICY,&redirectPolicy,sizeof(redirectPolicy));
+        if(!WinHttpSendRequest(req,WINHTTP_NO_ADDITIONAL_HEADERS,0,WINHTTP_NO_REQUEST_DATA,0,0,0)) {
+            logLine(L"HTTP send failed: "+std::wstring(path,u.dwUrlPathLength)+L" winerr="+std::to_wstring(GetLastError()));
+        } else if(!WinHttpReceiveResponse(req,nullptr)) {
+            logLine(L"HTTP receive failed: "+std::wstring(path,u.dwUrlPathLength)+L" winerr="+std::to_wstring(GetLastError()));
+        } else {
+            DWORD status=0, sz=sizeof(status);
+            if(WinHttpQueryHeaders(req,WINHTTP_QUERY_STATUS_CODE|WINHTTP_QUERY_FLAG_NUMBER,WINHTTP_HEADER_NAME_BY_INDEX,&status,&sz,WINHTTP_NO_HEADER_INDEX)) {
+                logLine(L"HTTP status "+std::to_wstring(status)+L": "+std::wstring(path,u.dwUrlPathLength));
+            } else {
+                logLine(L"HTTP status query failed: winerr="+std::to_wstring(GetLastError()));
+            }
+            if(status>=200 && status<300) {
+                ok=true; bytes.clear();
             for(;;) {
                 DWORD avail=0; if(!WinHttpQueryDataAvailable(req,&avail)) {ok=false;break;}
                 if(!avail) break;
@@ -203,6 +216,7 @@ static bool httpGet(const std::wstring& url, std::vector<unsigned char>& bytes, 
                 if(!WinHttpReadData(req,bytes.data()+old,avail,&read)) {ok=false;break;}
                 bytes.resize(old+read);
                 if(progress) SendMessageW(progress,PBM_SETPOS,(WPARAM)std::min(100ull,bytes.size()*100ull/limit),0);
+            }
             }
         }
     }
