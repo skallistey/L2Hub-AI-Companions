@@ -170,6 +170,226 @@ public final class PersonalArmorSetManager
         return drops + equipBestCompleteSet(companion, template);
     }
 
+
+    /**
+     * Assemble complete armor sets from the shared inventories of all personal companions.
+     * Each item instance is reserved for at most one recipient. One set is assigned per
+     * companion per pass, so the first eligible companion cannot consume the whole pool.
+     */
+    public static int assemblePartySets(Player member, List<Player> companions)
+    {
+        if ((member == null) || (companions == null) || (companions.size() < 2) || !member.isInParty())
+        {
+            return 0;
+        }
+
+        try
+        {
+            final List<PartyPiece> pool = new ArrayList<>();
+            for (Player owner : companions)
+            {
+                if ((owner == null) || !owner.isOnline() || owner.isDead())
+                {
+                    continue;
+                }
+                for (Item item : owner.getInventory().getItems())
+                {
+                    if ((item != null) && !item.isEquipped() && item.isArmor() && item.isEquipable()
+                        && !item.isQuestItem() && (item.getTemplate().getBodyPart() != null)
+                        && isArmorSlot(BodyPart.getPaperdollIndex(item.getTemplate().getBodyPart())))
+                    {
+                        pool.add(new PartyPiece(owner, item));
+                    }
+                }
+            }
+
+            int assembled = 0;
+            final Set<Integer> reserved = new HashSet<>();
+            // Round-robin: give every eligible companion a chance before anyone gets another set.
+            for (Player recipient : companions)
+            {
+                if ((recipient == null) || !recipient.isOnline() || recipient.isDead())
+                {
+                    continue;
+                }
+                final PhantomTemplate template = PhantomData.getInstance().getTemplate(recipient.getName());
+                if (!PersonalCompanions.personal(template))
+                {
+                    continue;
+                }
+
+                final SetCandidate best = bestPartyCandidate(recipient, template, pool, reserved);
+                if (best == null)
+                {
+                    continue;
+                }
+
+                final List<PartyPiece> moved = new ArrayList<>();
+                boolean complete = true;
+                for (Map.Entry<Integer, Item> piece : best.pieces().entrySet())
+                {
+                    final Item item = piece.getValue();
+                    final PartyPiece source = findPartyPiece(pool, item);
+                    if ((source == null) || (source.owner() == recipient))
+                    {
+                        continue;
+                    }
+                    if (!PersonalCompanionTrading.transferSetPiece(source.owner(), recipient, item))
+                    {
+                        complete = false;
+                        break;
+                    }
+                    moved.add(source);
+                }
+
+                if (!complete)
+                {
+                    rollbackPartyPieces(recipient, moved);
+                    continue;
+                }
+
+                final int changed = equipBestCompleteSet(recipient, template);
+                if (changed <= 0)
+                {
+                    rollbackPartyPieces(recipient, moved);
+                    continue;
+                }
+
+                assembled++;
+                for (Map.Entry<Integer, Item> piece : best.pieces().entrySet())
+                {
+                    reserved.add(piece.getValue().getObjectId());
+                    pool.removeIf(source -> source.item().getObjectId() == piece.getValue().getObjectId());
+                }
+            }
+            return assembled;
+        }
+        catch (Exception e)
+        {
+            LOGGER.log(Level.WARNING, "Could not assemble shared armor sets for personal companions.", e);
+            return 0;
+        }
+    }
+
+    private static SetCandidate bestPartyCandidate(Player recipient, PhantomTemplate template, List<PartyPiece> pool, Set<Integer> reserved) throws Exception
+    {
+        final int expertise = PhantomCompat.expertiseLevel(recipient);
+        final int classId = template.getClassId(99);
+        final String role = template.getRole().name();
+        final Map<Integer, SetCandidate> candidates = new HashMap<>();
+        for (PartyPiece chestPiece : pool)
+        {
+            final Item chest = chestPiece.item();
+            if ((chest.getTemplate().getBodyPart() == null)
+                || (BodyPart.getPaperdollIndex(chest.getTemplate().getBodyPart()) != Inventory.PAPERDOLL_CHEST)
+                || (chest.getTemplate().getCrystalType().getLevel() > expertise)
+                || !chest.getTemplate().checkCondition(recipient, recipient, true))
+            {
+                continue;
+            }
+            final SetDefinition definition = definition(chest.getId());
+            if ((definition == null) || definition.requiredSlots().isEmpty())
+            {
+                continue;
+            }
+            final String armor = armorType(chest.getTemplate());
+            if (!allowedArmorType(classId, armor))
+            {
+                continue;
+            }
+
+            final Map<Integer, Item> pieces = new LinkedHashMap<>();
+            boolean complete = true;
+            for (int slot : definition.requiredSlots())
+            {
+                PartyPiece selected = null;
+                for (PartyPiece available : pool)
+                {
+                    final Item item = available.item();
+                    if (reserved.contains(item.getObjectId()) || (item.getTemplate().getCrystalType().getLevel() > expertise)
+                        || !item.isEquipable() || !item.getTemplate().checkCondition(recipient, recipient, true)
+                        || !definition.itemIdsBySlot().get(slot).contains(item.getId()))
+                    {
+                        continue;
+                    }
+                    if ((selected == null) || (item.getEnchantLevel() > selected.item().getEnchantLevel())
+                        || ((item.getEnchantLevel() == selected.item().getEnchantLevel())
+                            && (item.getTemplate().getReferencePrice() > selected.item().getTemplate().getReferencePrice())))
+                    {
+                        selected = available;
+                    }
+                }
+                if (selected == null)
+                {
+                    complete = false;
+                    break;
+                }
+                pieces.put(slot, selected.item());
+            }
+            if (!complete)
+            {
+                continue;
+            }
+
+            final Item wornChest = recipient.getInventory().getPaperdollItem(Inventory.PAPERDOLL_CHEST);
+            if ((wornChest != null) && (chest.getTemplate().getCrystalType().getLevel() < wornChest.getTemplate().getCrystalType().getLevel()))
+            {
+                continue;
+            }
+            final String grade = grade(chest.getTemplate().getCrystalType().getLevel());
+            final int rank = preferenceRank(classId, role, armor, grade, chest.getTemplate().getName());
+            final int score = (chest.getTemplate().getCrystalType().getLevel() * 100000) + ((1000 - rank) * 100) + enchantScore(pieces);
+            final SetCandidate candidate = new SetCandidate(definition, pieces, score);
+            final SetCandidate previous = candidates.get(definition.chestId());
+            if ((previous == null) || (candidate.score() > previous.score()))
+            {
+                candidates.put(definition.chestId(), candidate);
+            }
+        }
+
+        SetCandidate best = null;
+        for (SetCandidate candidate : candidates.values())
+        {
+            if (isAlreadyWearing(recipient, candidate))
+            {
+                continue;
+            }
+            if ((best == null) || (candidate.score() > best.score()))
+            {
+                best = candidate;
+            }
+        }
+        return best;
+    }
+
+    private static PartyPiece findPartyPiece(List<PartyPiece> pool, Item item)
+    {
+        for (PartyPiece piece : pool)
+        {
+            if (piece.item().getObjectId() == item.getObjectId())
+            {
+                return piece;
+            }
+        }
+        return null;
+    }
+
+    private static void rollbackPartyPieces(Player recipient, List<PartyPiece> moved)
+    {
+        for (PartyPiece source : moved)
+        {
+            final Item item = recipient.getInventory().getItemByObjectId(source.item().getObjectId());
+            if (item != null)
+            {
+                PersonalCompanionTrading.returnSetPiece(recipient, source.owner(), item);
+            }
+        }
+    }
+
+    private record PartyPiece(Player owner, Item item)
+    {
+    }
+
     public static int equipBestCompleteSet(Player companion, PhantomTemplate template)
     {
         if ((companion == null) || (template == null) || !PersonalCompanions.personal(template) || !companion.isOnline())
