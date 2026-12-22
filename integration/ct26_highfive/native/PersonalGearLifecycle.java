@@ -3,6 +3,8 @@ package org.l2jmobius.gameserver.managers.phantom;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
 
 import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -19,6 +21,8 @@ import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
  */
 public final class PersonalGearLifecycle
 {
+    private static final long PARTY_GEAR_AUDIT_INTERVAL_MS = 5000;
+    private static final Map<Integer, Long> NEXT_PARTY_AUDIT = new ConcurrentHashMap<>();
     private PersonalGearLifecycle()
     {
     }
@@ -116,6 +120,46 @@ public final class PersonalGearLifecycle
             PhantomCompat.refreshExpertisePenalty(companion);
             companion.broadcastUserInfo();
         }
+    }
+
+    /** Evaluate a party's equipment periodically, then redistribute only the true surplus. */
+    public static void evaluateParty(Player member, long now)
+    {
+        if ((member == null) || !member.isOnline() || !member.isInParty() || (member.getParty() == null))
+        {
+            return;
+        }
+        final int partyKey = System.identityHashCode(member.getParty());
+        final long next = NEXT_PARTY_AUDIT.getOrDefault(partyKey, 0L);
+        if (now < next)
+        {
+            return;
+        }
+        NEXT_PARTY_AUDIT.put(partyKey, now + PARTY_GEAR_AUDIT_INTERVAL_MS);
+        PersonalCompanionTrading.balanceParty(member);
+    }
+
+    /** Self-equip pass. Every companion runs this before any item is offered to another. */
+    public static int evaluateOwnedInventory(Player companion)
+    {
+        if ((companion == null) || !companion.isOnline() || companion.isDead())
+        {
+            return 0;
+        }
+        final PhantomTemplate template = PhantomData.getInstance().getTemplate(companion.getName());
+        if (!PersonalCompanions.personal(template))
+        {
+            return 0;
+        }
+        int changed = PhantomHunterOutfit.equipBetterDrops(companion, false);
+        changed += PersonalEpicJewelryManager.equipPreferred(companion, template);
+        changed += PersonalArmorSetManager.equipBestCompleteSet(companion, template);
+        if (changed > 0)
+        {
+            PhantomCompat.refreshExpertisePenalty(companion);
+            companion.broadcastUserInfo();
+        }
+        return changed;
     }
 
     /** Evaluate weapon/jewelry drops normally, but only change armor through a complete set. */
