@@ -100,7 +100,8 @@ public final class CompanionWebApi
             }
             if ("GET".equalsIgnoreCase(x.getRequestMethod()) && "/api/companions".equals(path))
             {
-                send(x, 200, "application/json; charset=utf-8", companionsJson());
+                final String json = onGameThread(() -> companionsJson());
+                send(x, 200, "application/json; charset=utf-8", json);
                 return;
             }
             final String[] parts = path.split("/");
@@ -201,6 +202,7 @@ public final class CompanionWebApi
         boolean first = true;
         for (Item item : p.getInventory().getItems())
         {
+            if (item.getId() == 57) continue; // Adena is shown separately above the item grid.
             if (!first) out.append(',');
             first = false;
             out.append("{\"objectId\":").append(item.getObjectId())
