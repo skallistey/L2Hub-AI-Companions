@@ -141,6 +141,7 @@ public final class PersonalGearLifecycle
         int changed = PhantomHunterOutfit.equipBetterDrops(companion, false);
         changed += PersonalEpicJewelryManager.equipPreferred(companion, template);
         changed += PersonalArmorSetManager.equipBestCompleteSet(companion, template);
+        PersonalCompanionTrading.balance(companion);
 
         // Retire only template-issued pieces that were actually worn before this evaluation.
         // Incomplete future sets and other staged gear remain in the inventory.
