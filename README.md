@@ -33,6 +33,10 @@ Alpha 0.4.1 keeps the full hire roster and corrects the generated class progress
 
 The hire catalog now exposes all 36 third professions. The seven generated templates use the verified High Five parent-class chains. Seven missing blueprints—Sword Muse, Spectral Dancer, Dominator, Doomcryer, male/female Soul Hound and Judicator—are added with explicit class progression IDs. Their starter gear is copied from nearby archetypes and still needs in-game equipment review. The build is compiled against the uploaded `libs/GameServer.jar` and pinned L2Hub source; no second L2Hub installation is required.
 
+## Local companion web control
+
+A loopback-only browser interface is being added for managing personal companion inventories through the live High Five GameServer: [COMPANION_WEB_CONTROL.md](docs/COMPANION_WEB_CONTROL.md). It uses native Mobius character persistence rather than a separate item database. The first integrated version supports live companion roster/inventory viewing, equip/unequip, item deletion with confirmation, and transfers between summoned personal companions. Offline inventory editing and live-server validation remain pending.
+
 ## Safety and validation
 
 - Original L2Hub remains responsible for party lifecycle, AutoPlay, skill execution, support controllers and server rules.
