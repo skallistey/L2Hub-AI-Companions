@@ -337,7 +337,7 @@ public final class PersonalCompanionTrading
         return false;
     }
 
-    private static void notifyParty(Party party, Player donor, Player recipient, Item item, int count)
+    private static void notifyParty(Party party, Player donor, Player recipient, Item item, long count)
     {
         final String message = donor.getName() + " передал " + recipient.getName() + ": " + item.getName() + " x" + count + ".";
         for (Player member : party.getMembers())
