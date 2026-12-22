@@ -112,6 +112,13 @@ jobs:
           set -euo pipefail
           python3 integration/ct26_highfive/audit_inventory_ui_api.py
 
+      - name: Verify native inventory-to-inventory transfer API for companion trading
+        shell: bash
+        run: |
+          set -euo pipefail
+          javap -classpath "libs/*" -p org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer | tee build/item-container-transfer-api.txt
+          grep -F 'transferItem(java.lang.String, int, long, org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer, org.l2jmobius.gameserver.entity.actor.Player, java.lang.Object)' build/item-container-transfer-api.txt
+
       - name: Locate the native AutoUse pre-cast decision point
         shell: bash
         run: |
@@ -419,6 +426,7 @@ jobs:
             integration/ct26_highfive/native/PersonalGearRegistry.java \
             integration/ct26_highfive/native/PersonalGearLifecycle.java \
             integration/ct26_highfive/native/PersonalEpicJewelryManager.java \
+            integration/ct26_highfive/native/PersonalCompanionTrading.java \
             integration/ct26_highfive/native/PersonalArmorSetManager.java \
             integration/ct26_highfive/native/PersonalCompanionInventoryUi.java \
             integration/ct26_highfive/native/PersonalCompanionConsumableEconomy.java \
@@ -451,6 +459,7 @@ jobs:
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalCompanionJunkSale.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalArmorSetManager.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalEpicJewelryManager.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalCompanionTrading.class
           test -s build/classes/highfive-armor-set-preferences.tsv
           jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
             -C build/classes org/l2jmobius/gameserver/managers/phantom \
