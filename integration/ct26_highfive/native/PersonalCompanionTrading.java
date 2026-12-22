@@ -88,7 +88,7 @@ public final class PersonalCompanionTrading
                     continue;
                 }
 
-                final int count = usefulCount(item, recipient);
+                final long count = usefulCount(item, donor, recipient);
                 if (count <= 0)
                 {
                     continue;
@@ -145,12 +145,11 @@ public final class PersonalCompanionTrading
         {
             return true;
         }
-        final PhantomTemplate template = PhantomData.getInstance().getTemplate(item.getOwnerName());
-        final PhantomTemplate.Gear gear = template == null ? null : template.getGear(99);
-        return (gear != null) && (id == gear.shots);
+        final String name = item.getName().toLowerCase(java.util.Locale.ROOT);
+        return name.contains("soulshot") || name.contains("spiritshot") || name.contains("соска") || name.contains("заряд духа");
     }
 
-    private static int usefulCount(Item item, Player recipient)
+    private static long usefulCount(Item item, Player donor, Player recipient)
     {
         if (isEquipment(item))
         {
@@ -165,11 +164,11 @@ public final class PersonalCompanionTrading
         final int id = item.getId();
         final long current = countItem(recipient, id);
         final long target = (id == PersonalCompanions.HP || id == PersonalCompanions.MP) ? 100 : 3000;
-        final long donorCurrent = countItem(item.getOwnerId(), id);
+        final long donorCurrent = countItem(donor, id);
         final long donorReserve = target;
         final long deficit = target - current;
         final long surplus = donorCurrent - donorReserve;
-        return (int) Math.max(0, Math.min(Math.min(item.getCount(), deficit), surplus));
+        return Math.max(0, Math.min(Math.min(item.getCount(), deficit), surplus));
     }
 
     private static long countItem(Player player, int itemId)
@@ -183,12 +182,6 @@ public final class PersonalCompanionTrading
             }
         }
         return total;
-    }
-
-    private static long countItem(int ownerId, int itemId)
-    {
-        final Player owner = org.l2jmobius.gameserver.entity.World.getPlayer(ownerId);
-        return owner == null ? 0 : countItem(owner, itemId);
     }
 
     private static boolean canUseAsUpgrade(Item candidate, Player recipient)
@@ -271,11 +264,6 @@ public final class PersonalCompanionTrading
             && (left.getTemplate().getReferencePrice() < right.getTemplate().getReferencePrice()));
     }
 
-    private static boolean weaker(Item worn, Item candidate)
-    {
-        return weaker(worn, candidate);
-    }
-
     private static boolean isTradeable(Item item)
     {
         final Boolean itemFlag = booleanMethod(item, "isTradeable");
@@ -301,7 +289,7 @@ public final class PersonalCompanionTrading
         }
     }
 
-    private static boolean transfer(Player donor, Player recipient, Item item, int count)
+    private static boolean transfer(Player donor, Player recipient, Item item, long count)
     {
         try
         {
@@ -318,8 +306,10 @@ public final class PersonalCompanionTrading
                     continue;
                 }
 
-                final Object result = method.invoke(source, "L2HUB_COMPANION_TRADE", item.getObjectId(), (long) count, target, donor, null);
-                return (result != null) && ((item.getCount() < count) || (donor.getInventory().getItemByObjectId(item.getObjectId()) == null));
+                final long before = item.getCount();
+                final Object result = method.invoke(source, "L2HUB_COMPANION_TRADE", item.getObjectId(), count, target, donor, null);
+                final Item remaining = donor.getInventory().getItemByObjectId(item.getObjectId());
+                return (result != null) && ((remaining == null) || (remaining.getCount() <= (before - count)));
             }
         }
         catch (Exception e)
@@ -334,10 +324,7 @@ public final class PersonalCompanionTrading
         final String message = donor.getName() + " передал " + recipient.getName() + ": " + item.getName() + " x" + count + ".";
         for (Player member : party.getMembers())
         {
-            if (member.isPlayer())
-            {
-                member.sendMessage(message);
-            }
+            member.sendMessage(message);
         }
     }
 }
