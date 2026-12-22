@@ -293,7 +293,8 @@ public final class PersonalArmorSetManager
                 continue;
             }
             final String armor = armorType(chest.getTemplate());
-            if (!allowedArmorType(classId, armor))
+            final String grade = grade(chest.getTemplate().getCrystalType().getLevel());
+            if (!allowedArmorType(classId, armor, grade))
             {
                 continue;
             }
@@ -336,7 +337,6 @@ public final class PersonalArmorSetManager
             {
                 continue;
             }
-            final String grade = grade(chest.getTemplate().getCrystalType().getLevel());
             final int rank = preferenceRank(classId, role, armor, grade, chest.getTemplate().getName());
             final int score = (chest.getTemplate().getCrystalType().getLevel() * 100000) + ((1000 - rank) * 100) + enchantScore(pieces);
             final SetCandidate candidate = new SetCandidate(definition, pieces, score);
@@ -425,11 +425,11 @@ public final class PersonalArmorSetManager
                 }
 
                 final String armorType = armorType(chest.getTemplate());
-                if (!allowedArmorType(classId, armorType))
+                final String grade = grade(chest.getTemplate().getCrystalType().getLevel());
+                if (!allowedArmorType(classId, armorType, grade))
                 {
                     continue;
                 }
-                final String grade = grade(chest.getTemplate().getCrystalType().getLevel());
                 final int rank = preferenceRank(classId, role, armorType, grade, chest.getTemplate().getName());
                 final int score = (chest.getTemplate().getCrystalType().getLevel() * 100000) + ((1000 - rank) * 100) + enchantScore(pieces);
                 final SetCandidate candidate = new SetCandidate(definition, pieces, score);
@@ -615,6 +615,10 @@ public final class PersonalArmorSetManager
                 {
                     continue;
                 }
+                if (!item.getTemplate().checkCondition(companion, companion, true))
+                {
+                    continue;
+                }
                 if ((best == null) || (item.getEnchantLevel() > best.getEnchantLevel()) ||
                     ((item.getEnchantLevel() == best.getEnchantLevel()) && (item.getTemplate().getReferencePrice() > best.getTemplate().getReferencePrice())))
                 {
@@ -742,19 +746,24 @@ public final class PersonalArmorSetManager
         return _allTemplates;
     }
 
-    private static boolean allowedArmorType(int classId, String armor)
+    private static boolean allowedArmorType(int classId, String armor, String grade)
     {
-        final String expected = switch (classId)
+        // The normal armor mastery is the default. Only documented High Five
+        // alternatives are opened for the specific class and grade.
+        return switch (classId)
         {
-            // Heavy front-line and dwarf professions.
-            case 88, 89, 90, 91, 99, 106, 113, 117, 118 -> "HEAVY";
-            // Light fighters, archers, daggers and all Kamael professions.
-            case 92, 93, 100, 101, 102, 107, 108, 109, 114, 131, 132, 133, 134, 136 -> "LIGHT";
+            // Duelist and Titan can use Draconic Light at S grade as a damage/limit set.
+            case 88, 113 -> "HEAVY".equals(armor) || ("LIGHT".equals(armor) && "S".equals(grade));
+            // Dreadnought, tank knights and dwarves remain heavy.
+            case 89, 90, 91, 99, 106, 117, 118, 100, 107 -> "HEAVY".equals(armor);
+            // Daggers, archers, Grand Khavatari and most Kamael.
+            case 92, 93, 101, 102, 108, 109, 114, 131, 134, 136 -> "LIGHT".equals(armor);
+            // Soul Hounds may use the Dynasty Robe alternative at S80 only.
+            case 132, 133 -> "LIGHT".equals(armor) || ("ROBE".equals(armor) && "S80".equals(grade));
             // Nukers, summoners, healers and robe buffers.
-            case 94, 95, 96, 97, 98, 103, 104, 105, 110, 111, 112, 115, 116 -> "ROBE";
-            default -> "";
+            case 94, 95, 96, 97, 98, 103, 104, 105, 110, 111, 112, 115, 116 -> "ROBE".equals(armor);
+            default -> false;
         };
-        return expected.isEmpty() || expected.equals(armor);
     }
 
     private static String armorType(ItemTemplate template)
