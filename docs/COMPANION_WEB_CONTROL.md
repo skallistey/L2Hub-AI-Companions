@@ -4,11 +4,12 @@ Status: initial integrated web-control implementation; CI compilation and live-s
 
 ## What it is
 
-The web interface is served by the existing CT 2.6 High Five GameServer at:
+The website is a standalone set of files installed under the server directory:
 
-`http://127.0.0.1:8787/`
+- `web/companion-control/index.html`
+- `web/companion-control/icons/*.webp`
 
-It is not a second game server, a second database, or a Python service. The HTTP listener is started from the existing L2Hub `PhantomManager.onServerStart()` lifecycle. It binds only to IPv4 loopback.
+The existing CT 2.6 High Five GameServer serves those static files and its authenticated API from the same loopback listener at `http://127.0.0.1:8787/`. The website is not embedded in `GameServer.jar`, and it is not a second game server, database, or Python service. The HTTP listener is started from the existing L2Hub `PhantomManager.onServerStart()` lifecycle and binds only to IPv4 loopback.
 
 ## Data and persistence
 
@@ -48,9 +49,9 @@ Inventory actions are dispatched onto the GameServer thread pool and revalidate 
 
 ## Build and installation
 
-The overlay build compiles `CompanionWebApi.java`, compiles the modified `PhantomManager.java` with an API compatibility check, and packages `web/index.html` as a GameServer classpath resource. The normal component package/installer continues to handle the GameServer JAR with SHA-256 validation and rollback.
+The overlay build compiles `CompanionWebApi.java` and the modified `PhantomManager.java`. The component ZIP contains the website as ordinary files under `web/companion-control/`; the installer validates their SHA-256 hashes, backs them up, installs them beside the server, and includes them in rollback. The GameServer JAR contains only the API/server-side code and does not contain the website or its icons.
 
-After a successful CI build and component installation, start/restart the GameServer and open the local URL. The server log reports the listener address. If port 8787 is already occupied, the API logs a startup error and does not affect the rest of the game server.
+After a successful CI build and component installation, start/restart the GameServer and open the local URL. The server reads the website from `web/companion-control/` and serves the API on the same origin. The server log reports the listener address. If port 8787 is already occupied, the API logs a startup error and does not affect the rest of the game server.
 
 ## Validation required
 
