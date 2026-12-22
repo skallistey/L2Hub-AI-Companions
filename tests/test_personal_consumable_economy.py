@@ -31,6 +31,22 @@ class PersonalConsumableEconomyTests(unittest.TestCase):
         self.assertIn("validateCapacity(slots)", shop)
         self.assertIn('"data/multisell/custom"', shop)
 
+    def test_personal_junk_sale_is_selected_companion_only_and_uses_strict_allowlist(self):
+        sale = (ROOT / "integration/ct26_highfive/native/PersonalCompanionJunkSale.java").read_text(encoding="utf-8")
+        memo = (ROOT / "integration/ct26_highfive/communityboard/MemoBoard.java").read_text(encoding="utf-8")
+
+        self.assertIn('PersonalCompanionJunkSale.sell(player, selected)', memo)
+        self.assertIn('"Продай мусор", "selljunk"', memo)
+        self.assertIn('ItemProcessType.SELL', sale)
+        self.assertIn('PhantomCompat.addAdena', sale)
+        self.assertIn('name.contains(" part")', sale)
+        self.assertIn('name.contains("scroll of escape")', sale)
+        self.assertIn('name.contains("arrow")', sale)
+        self.assertIn('return !archer;', sale)
+        for forbidden in ('"recipe"', '"кристалл"', '"crystal"', '"ore"', '"leather"',
+                          '"bone"', '"thread"', '"coal"', '"fiber"', '"ingot"', '"gemstone"'):
+            self.assertIn(forbidden, sale)
+
     def test_high_five_build_compiles_live_shop_helper_and_personal_economy(self):
         workflow = (ROOT / ".github/workflows/compile-support-overlay.yml").read_text(encoding="utf-8")
         self.assertIn("PersonalCompanions.java", workflow)
