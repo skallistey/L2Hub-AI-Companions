@@ -399,7 +399,9 @@ public final class PersonalArmorSetManager
         }
 
         final Object set = armorSet(chestId);
-        if ((set == null) || !hasSetBonus(set))
+        // ArmorSetData membership is authoritative. Some High Five sets expose their
+        // bonuses through stat/set metadata rather than a non-empty skill list.
+        if (set == null)
         {
             return null;
         }
