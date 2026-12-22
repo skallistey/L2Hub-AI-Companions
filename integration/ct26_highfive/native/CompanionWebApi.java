@@ -113,13 +113,14 @@ public final class CompanionWebApi
                     send(x, 200, "application/json; charset=utf-8", json);
                     return;
                 }
-                if ("POST".equalsIgnoreCase(x.getRequestMethod()) && "items".equals(parts[4]) && parts.length == 7)
+                if ("POST".equalsIgnoreCase(x.getRequestMethod()) && "items".equals(parts[4]) && (parts.length == 7 || parts.length == 8))
                 {
                     final int objectId;
                     try { objectId = Integer.parseInt(parts[5]); }
                     catch (Exception e) { send(x, 400, "application/json; charset=utf-8", error("Invalid item objectId")); return; }
                     final String action = parts[6].toLowerCase(Locale.ROOT);
-                    final String result = onGameThread(() -> mutateItem(name, objectId, action));
+                    final String target = parts.length == 8 ? decode(parts[7]) : null;
+                    final String result = onGameThread(() -> "transfer".equals(action) ? transferItem(name, objectId, target) : mutateItem(name, objectId, action));
                     send(x, 200, "application/json; charset=utf-8", result);
                     return;
                 }
@@ -228,6 +229,45 @@ public final class CompanionWebApi
         }
         p.storeMe();
         return "{\"ok\":true,\"message\":\"Saved through Mobius character persistence\"}";
+    }
+
+    private static String transferItem(String donorName, int objectId, String recipientName)
+    {
+        final PhantomTemplate donorTemplate = personalTemplate(donorName);
+        final PhantomTemplate recipientTemplate = personalTemplate(recipientName);
+        if ((donorTemplate == null) || (recipientTemplate == null) || donorTemplate == recipientTemplate)
+            return error("Choose another personal companion");
+        final Player donor = PhantomManager.getInstance().getPhantom(donorTemplate);
+        final Player recipient = PhantomManager.getInstance().getPhantom(recipientTemplate);
+        if ((donor == null) || (recipient == null)) return error("Both companions must be summoned");
+        if (donor.isInCombat() || recipient.isInCombat()) return error("Item transfer is blocked during combat");
+        final Item item = donor.getInventory().getItemByObjectId(objectId);
+        if ((item == null) || (item.getOwnerId() != donor.getId()) || item.isEquipped() || item.isQuestItem())
+            return error("This item cannot be transferred");
+        try
+        {
+            final Object source = donor.getInventory();
+            final Object target = recipient.getInventory();
+            for (java.lang.reflect.Method method : source.getClass().getMethods())
+            {
+                final Class<?>[] p = method.getParameterTypes();
+                if (!method.getName().equals("transferItem") || (p.length != 6) || (p[0] != ItemProcessType.class)
+                    || ((p[1] != int.class) && (p[1] != Integer.class))
+                    || ((p[2] != long.class) && (p[2] != Long.class))
+                    || !p[3].isAssignableFrom(target.getClass()) || !p[4].isAssignableFrom(donor.getClass()))
+                    continue;
+                final Object moved = method.invoke(source, ItemProcessType.TRANSFER, item.getObjectId(), item.getCount(), target, donor, null);
+                if (moved == null) return error("Mobius rejected the item transfer");
+                donor.storeMe();
+                recipient.storeMe();
+                return "{\\"ok\\":true,\\"message\\":\\"Transferred to " + esc(recipient.getName()) + "\\"}";
+            }
+        }
+        catch (Exception e)
+        {
+            LOGGER.log(Level.WARNING, "Companion web item transfer failed.", e);
+        }
+        return error("Native inventory transfer method was not available");
     }
 
     private static PhantomTemplate personalTemplate(String name)
