@@ -110,7 +110,7 @@ public final class PersonalGearLifecycle
             // Unmarked acquired/transferred items are deliberately retained in the inventory.
         }
 
-        changed |= PhantomHunterOutfit.equipBetterDrops(companion, false) > 0;
+        changed |= PhantomHunterOutfit.equipBetterDrops(companion) > 0;
         changed |= PersonalEpicJewelryManager.equipPreferred(companion, template) > 0;
         changed |= PersonalArmorSetManager.equipBestCompleteSet(companion, template) > 0;
         changed |= PersonalArmorSetManager.equipStarterKit(companion, gear) > 0;
@@ -151,7 +151,7 @@ public final class PersonalGearLifecycle
         {
             return 0;
         }
-        int changed = PhantomHunterOutfit.equipBetterDrops(companion, false);
+        int changed = PhantomHunterOutfit.equipBetterDrops(companion);
         changed += PersonalEpicJewelryManager.equipPreferred(companion, template);
         changed += PersonalArmorSetManager.equipBestCompleteSet(companion, template);
         if (changed > 0)
@@ -185,7 +185,7 @@ public final class PersonalGearLifecycle
             }
         }
 
-        int changed = PhantomHunterOutfit.equipBetterDrops(companion, false);
+        int changed = PhantomHunterOutfit.equipBetterDrops(companion);
         changed += PersonalEpicJewelryManager.equipPreferred(companion, template);
         changed += PersonalArmorSetManager.equipBestCompleteSet(companion, template);
         PersonalCompanionTrading.balanceParty(companion);
