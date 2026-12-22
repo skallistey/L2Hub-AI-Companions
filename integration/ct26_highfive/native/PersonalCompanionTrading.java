@@ -141,7 +141,7 @@ public final class PersonalCompanionTrading
                 if (transfer(donor, recipient, item, count))
                 {
                     transferred++;
-                    notifyParty(party, donor, recipient, item, count);
+                    // Chat is summarized once per donor pass below; do not spam one line per item.
                     if (isEquipment(item))
                     {
                         // Once transferred, the item is no longer template-issued to its former owner.
@@ -155,6 +155,10 @@ public final class PersonalCompanionTrading
                     }
                 }
             }
+        }
+        if (transferred > 0)
+        {
+            notifyParty(party, donor, transferred);
         }
         return transferred;
     }
@@ -358,9 +362,9 @@ public final class PersonalCompanionTrading
         return false;
     }
 
-    private static void notifyParty(Party party, Player donor, Player recipient, Item item, long count)
+    private static void notifyParty(Party party, Player donor, int transferred)
     {
-        final String message = donor.getName() + " передал " + recipient.getName() + ": " + item.getName() + " x" + count + ".";
+        final String message = "Автораспределение предметов: " + donor.getName() + " передал напарникам " + transferred + " предмет(ов).";
         for (Player member : party.getMembers())
         {
             member.sendMessage(message);
