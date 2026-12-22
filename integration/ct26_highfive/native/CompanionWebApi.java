@@ -113,6 +113,12 @@ public final class CompanionWebApi
                     send(x, 200, "application/json; charset=utf-8", json);
                     return;
                 }
+                if ("POST".equalsIgnoreCase(x.getRequestMethod()) && "save".equals(parts[4]))
+                {
+                    final String result = onGameThread(() -> saveCompanion(name));
+                    send(x, 200, "application/json; charset=utf-8", result);
+                    return;
+                }
                 if ("POST".equalsIgnoreCase(x.getRequestMethod()) && "items".equals(parts[4]) && (parts.length == 7 || parts.length == 8))
                 {
                     final int objectId;
@@ -172,6 +178,16 @@ public final class CompanionWebApi
             out.append('}');
         }
         return out.append("]}").toString();
+    }
+
+    private static String saveCompanion(String name)
+    {
+        final PhantomTemplate t = personalTemplate(name);
+        if (t == null) return error("Personal companion not found");
+        final Player p = PhantomManager.getInstance().getPhantom(t);
+        if (p == null) return error("Companion is offline");
+        p.storeMe();
+        return "{\\"ok\\":true,\\"message\\":\\"Character and inventory saved to the configured Mobius database\\"}";
     }
 
     private static String inventoryJson(String name)
