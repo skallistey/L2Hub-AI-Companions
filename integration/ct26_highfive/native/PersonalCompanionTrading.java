@@ -60,7 +60,10 @@ public final class PersonalCompanionTrading
             PersonalGearLifecycle.evaluateOwnedInventory(companion);
         }
 
-        // Phase 2: only unequipped surplus is considered for transfer.
+        // Phase 2: assemble complete armor sets from every companion's shared inventory first.
+        PersonalArmorSetManager.assemblePartySets(member, personalMembers);
+
+        // Phase 3: only remaining unequipped surplus is considered for ordinary transfer.
         int transferred = 0;
         for (Player donor : personalMembers)
         {
@@ -165,6 +168,32 @@ public final class PersonalCompanionTrading
             notifyParty(party, donor, transferred);
         }
         return transferred;
+    }
+
+
+    /** Transfer one unequipped armor-set piece for transactional group set assembly. */
+    public static boolean transferSetPiece(Player donor, Player recipient, Item item)
+    {
+        if ((donor == null) || (recipient == null) || (item == null) || item.isEquipped() || !item.isArmor())
+        {
+            return false;
+        }
+        final boolean moved = transfer(donor, recipient, item, 1);
+        if (moved)
+        {
+            PersonalGearRegistry.clearTemplateMarker(item);
+        }
+        return moved;
+    }
+
+    /** Return a staged set piece to its original inventory when a set could not be completed. */
+    public static boolean returnSetPiece(Player donor, Player recipient, Item item)
+    {
+        if ((donor == null) || (recipient == null) || (item == null))
+        {
+            return false;
+        }
+        return transfer(donor, recipient, item, 1);
     }
 
     private static boolean eligibleDonorItem(Item item, Player donor)
