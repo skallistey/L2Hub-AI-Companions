@@ -1,6 +1,14 @@
 name: Compile High Five Companion Overlay # inventory-ui validation
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "libs/**"
+      - "integration/ct26_highfive/**"
+      - "brains/highfive/src/main/java/**"
+      - "brains/highfive/src/main/resources/**"
+      - ".github/workflows/compile-support-overlay.yml"
   push:
     branches: [main]
     paths:
@@ -705,15 +713,18 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Check out installer source
+        if: github.event_name == 'push'
         uses: actions/checkout@v4
 
       - name: Download verified High Five server package
+        if: github.event_name == 'push'
         uses: actions/download-artifact@v4
         with:
           name: highfive-phantom-support-overlay-experimental
           path: incoming
 
       - name: Read component version and retrieve updater
+        if: github.event_name == 'push'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -734,6 +745,7 @@ jobs:
           "APP_VERSION=$($published.app_version)" | Add-Content $env:GITHUB_ENV
 
       - name: Prepare version manifest and stable release assets
+        if: github.event_name == 'push'
         shell: pwsh
         run: |
           $componentVersion = $env:COMPONENT_VERSION
@@ -765,6 +777,7 @@ jobs:
           "@ | Set-Content -Path 'release/README-FIRST.txt' -Encoding UTF8
 
       - name: Refuse to republish an unchanged component version
+        if: github.event_name == 'push'
         shell: pwsh
         run: |
           $componentVersion = $env:COMPONENT_VERSION
@@ -777,6 +790,7 @@ jobs:
           }
 
       - name: Publish latest updater and component packages
+        if: github.event_name == 'push'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -792,6 +806,7 @@ jobs:
           gh release upload $tag --repo $repo release/L2Hub-AI-Companions.exe release/L2Hub-AI-Companions-HighFive.zip release/latest.json release/README-FIRST.txt --clobber
 
       - name: Upload ready-to-download Windows package
+        if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
         with:
           name: highfive-ready-to-download-windows
