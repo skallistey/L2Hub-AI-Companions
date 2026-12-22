@@ -1,71 +1,94 @@
-# High Five armor-set preference matrix.
+# High Five complete armor-set policy.
 # Columns: classId|role|armorType|grade|priority|chest-name aliases
-# Lower priority number is preferred. A complete set is mandatory before a switch.
-# "*" is a fallback. Class-specific rows override role rows; role rows override generic rows.
+# The Mobius ArmorSetData/ItemData catalog supplies the authoritative item IDs and
+# required set pieces at runtime. Aliases below are used only to rank known sets.
+# Lower priority number wins within the same grade. Grade is evaluated before rank:
+# best available grade first, then primary/secondary/tertiary set at that grade.
+# If the preferred set is absent, the next listed set or lower-grade complete set is used.
+#
+# NG
+*|*|HEAVY|NG|1|Bronze Breastplate
 *|*|LIGHT|NG|1|Wooden Breastplate
 *|*|ROBE|NG|1|Tunic of Devotion
+*|*|ROBE|NG|2|Apprentice Tunic
+#
+# D
 *|*|HEAVY|D|1|Brigandine Tunic
+*|*|HEAVY|D|2|Mithril Scale Mail
 *|*|LIGHT|D|1|Manticore Skin Shirt
+*|*|LIGHT|D|2|Reinforced Leather Shirt
 *|*|ROBE|D|1|Mithril Tunic
+*|*|ROBE|D|2|Knowledge Tunic
+#
+# C
 *|*|HEAVY|C|1|Full Plate Armor
 *|*|HEAVY|C|2|Composite Armor
 *|*|HEAVY|C|3|Chain Mail Shirt
-*|*|LIGHT|C|1|Drake Leather Armor
+*|*|LIGHT|C|1|Plated Leather
 *|*|LIGHT|C|2|Theca Leather Armor
-*|*|LIGHT|C|3|Plated Leather
-*|*|LIGHT|C|4|Mithril Shirt
+*|*|LIGHT|C|3|Drake Leather Armor
 *|*|ROBE|C|1|Karmian Tunic
-*|*|ROBE|C|2|Demon's Tunic
-*|*|ROBE|C|3|Divine Tunic
-*|*|HEAVY|B|1|Doom Plate Armor
-*|*|HEAVY|B|2|Blue Wolf Breastplate
-*|*|HEAVY|B|3|Avadon Breastplate
-*|*|HEAVY|B|4|Zubei's Breastplate
+*|*|ROBE|C|2|Divine Tunic
+*|*|ROBE|C|3|Demon's Tunic
+#
+# B
+*|*|HEAVY|B|1|Blue Wolf Breastplate
+*|*|HEAVY|B|2|Doom Plate Armor
+*|*|HEAVY|B|3|Zubei's Breastplate
+*|*|HEAVY|B|4|Avadon Breastplate
 *|*|LIGHT|B|1|Leather Armor of Doom
 *|*|LIGHT|B|2|Blue Wolf Leather Armor
 *|*|LIGHT|B|3|Zubei's Leather Shirt
 *|*|LIGHT|B|4|Avadon Leather Armor
-*|*|ROBE|B|1|Blue Wolf Tunic
-*|*|ROBE|B|2|Tunic of Zubei
-*|*|ROBE|B|3|Avadon Robe
+*|*|ROBE|B|1|Avadon Robe
+*|*|ROBE|B|2|Blue Wolf Tunic
+*|*|ROBE|B|3|Tunic of Zubei
 *|*|ROBE|B|4|Tunic of Doom
+#
+# A
 *|DAMAGE|HEAVY|A|1|Tallum Plate Armor
 *|DAMAGE|HEAVY|A|2|Majestic Plate Armor
 *|DAMAGE|HEAVY|A|3|Armor of Nightmare
 *|DAMAGE|HEAVY|A|4|Dark Crystal Breastplate
-*|TANK|HEAVY|A|1|Dark Crystal Breastplate
-*|TANK|HEAVY|A|2|Armor of Nightmare
-*|TANK|HEAVY|A|3|Majestic Plate Armor
+*|TANK|HEAVY|A|1|Majestic Plate Armor
+*|TANK|HEAVY|A|2|Dark Crystal Breastplate
+*|TANK|HEAVY|A|3|Armor of Nightmare
 *|TANK|HEAVY|A|4|Tallum Plate Armor
-*|DAMAGE|LIGHT|A|1|Tallum Leather Armor
-*|DAMAGE|LIGHT|A|2|Majestic Leather Armor
+*|DAMAGE|LIGHT|A|1|Majestic Leather Armor
+*|DAMAGE|LIGHT|A|2|Tallum Leather Armor
 *|DAMAGE|LIGHT|A|3|Leather Armor of Nightmare
 *|DAMAGE|LIGHT|A|4|Dark Crystal Leather Armor
 *|HEALER|LIGHT|A|1|Majestic Leather Armor
-*|HEALER|LIGHT|A|2|Tallum Leather Armor
 *|BUFFER|LIGHT|A|1|Majestic Leather Armor
-*|BUFFER|LIGHT|A|2|Tallum Leather Armor
 *|DAMAGE|ROBE|A|1|Dark Crystal Robe
 *|DAMAGE|ROBE|A|2|Robe of Nightmare
 *|DAMAGE|ROBE|A|3|Majestic Robe
 *|DAMAGE|ROBE|A|4|Tallum Tunic
 *|HEALER|ROBE|A|1|Majestic Robe
-*|HEALER|ROBE|A|2|Tallum Tunic
-*|HEALER|ROBE|A|3|Dark Crystal Robe
-*|HEALER|ROBE|A|4|Robe of Nightmare
+*|HEALER|ROBE|A|2|Dark Crystal Robe
+*|HEALER|ROBE|A|3|Robe of Nightmare
 *|BUFFER|ROBE|A|1|Majestic Robe
-*|BUFFER|ROBE|A|2|Tallum Tunic
-*|BUFFER|ROBE|A|3|Dark Crystal Robe
-*|BUFFER|ROBE|A|4|Robe of Nightmare
-*|*|HEAVY|S|1|Imperial Crusader Breastplate
+*|BUFFER|ROBE|A|2|Dark Crystal Robe
+*|BUFFER|ROBE|A|3|Robe of Nightmare
+#
+# S
+*|TANK|HEAVY|S|1|Imperial Crusader Breastplate
+*|DAMAGE|HEAVY|S|1|Imperial Crusader Breastplate
+*|DAMAGE|HEAVY|S|2|Majestic Plate Armor
 *|*|LIGHT|S|1|Draconic Leather Armor
+*|*|LIGHT|S|2|Majestic Leather Armor
 *|*|ROBE|S|1|Major Arcana Robe
+*|*|ROBE|S|2|Dark Crystal Robe
+#
+# S80
 *|*|HEAVY|S80|1|Moirai Breastplate
 *|*|HEAVY|S80|2|Dynasty Breast Plate;Dynasty Platinum Plate
 *|*|LIGHT|S80|1|Moirai Leather Breastplate
 *|*|LIGHT|S80|2|Dynasty Leather Armor;Dynasty Jeweled Leather Armor;Dynasty Jewel Leather Armor
 *|*|ROBE|S80|1|Moirai Tunic
 *|*|ROBE|S80|2|Dynasty Tunic;Dynasty Silver Satin Tunic
+#
+# S84
 *|*|HEAVY|S84|1|Elegia Breastplate
 *|*|HEAVY|S84|2|Vorpal Breastplate
 *|*|HEAVY|S84|3|Vesper Breastplate
@@ -75,25 +98,17 @@
 *|*|ROBE|S84|1|Elegia Tunic
 *|*|ROBE|S84|2|Vorpal Tunic
 *|*|ROBE|S84|3|Vesper Tunic
-# Current personal warrior profiles: explicit A-grade overrides.
-88|DAMAGE|HEAVY|A|1|Tallum Plate Armor
-88|DAMAGE|HEAVY|A|2|Majestic Plate Armor
-113|DAMAGE|HEAVY|A|1|Majestic Plate Armor
-113|DAMAGE|HEAVY|A|2|Tallum Plate Armor
-89|DAMAGE|HEAVY|A|1|Tallum Plate Armor
-89|DAMAGE|HEAVY|A|2|Majestic Plate Armor
-114|DAMAGE|LIGHT|A|1|Tallum Leather Armor
-114|DAMAGE|LIGHT|A|2|Majestic Leather Armor
-# Personal mage DD profiles: cast speed / survivability is preferred over a raw price ranking.
+#
+# Class-specific choices from the supplied High Five archetype plan.
+# Mage damage dealers: cast speed first; healers/buffers: MP and interruption resistance.
 94|DAMAGE|ROBE|A|1|Dark Crystal Robe
 94|DAMAGE|ROBE|A|2|Robe of Nightmare
 95|DAMAGE|ROBE|A|1|Dark Crystal Robe
 95|DAMAGE|ROBE|A|2|Robe of Nightmare
 103|DAMAGE|ROBE|A|1|Dark Crystal Robe
 103|DAMAGE|ROBE|A|2|Robe of Nightmare
-110|DAMAGE|ROBE|A|1|Dark Crystal Robe
-110|DAMAGE|ROBE|A|2|Robe of Nightmare
-# Support professions value MP pool, recovery and interruption resistance.
+104|DAMAGE|ROBE|A|1|Dark Crystal Robe
+104|DAMAGE|ROBE|A|2|Robe of Nightmare
 97|HEALER|ROBE|A|1|Majestic Robe
 105|HEALER|ROBE|A|1|Majestic Robe
 112|HEALER|ROBE|A|1|Majestic Robe
@@ -102,4 +117,47 @@
 107|BUFFER|ROBE|A|1|Majestic Robe
 115|BUFFER|ROBE|A|1|Majestic Robe
 116|BUFFER|ROBE|A|1|Majestic Robe
-136|BUFFER|ROBE|A|1|Majestic Robe
+#
+# Daggers and archers: light armor at every grade; Majestic anti-stun at A,
+# Draconic at S, Dynasty/Moirai at S80, Elegia/Vorpal at S84.
+93|DAMAGE|LIGHT|A|1|Majestic Leather Armor
+101|DAMAGE|LIGHT|A|1|Majestic Leather Armor
+108|DAMAGE|LIGHT|A|1|Majestic Leather Armor
+92|DAMAGE|LIGHT|A|1|Majestic Leather Armor
+102|DAMAGE|LIGHT|A|1|Majestic Leather Armor
+109|DAMAGE|LIGHT|A|1|Majestic Leather Armor
+#
+# Heavy tanks and front-line warriors.
+88|DAMAGE|HEAVY|A|1|Tallum Plate Armor
+88|DAMAGE|HEAVY|A|2|Majestic Plate Armor
+89|DAMAGE|HEAVY|A|1|Tallum Plate Armor
+89|DAMAGE|HEAVY|A|2|Majestic Plate Armor
+90|TANK|HEAVY|A|1|Majestic Plate Armor
+91|TANK|HEAVY|A|1|Majestic Plate Armor
+99|TANK|HEAVY|A|1|Majestic Plate Armor
+106|TANK|HEAVY|A|1|Majestic Plate Armor
+113|DAMAGE|HEAVY|A|1|Tallum Plate Armor
+113|DAMAGE|HEAVY|A|2|Majestic Plate Armor
+117|DAMAGE|HEAVY|A|1|Tallum Plate Armor
+118|DAMAGE|HEAVY|A|1|Tallum Plate Armor
+100|BUFFER|HEAVY|S|1|Imperial Crusader Breastplate
+107|BUFFER|HEAVY|S|1|Imperial Crusader Breastplate
+#
+# Grand Khavatari: light armor specialization; Moirai/Dynasty light, then
+# Elegia/Vorpal/Vesper light. At A-grade use Tallum/Majestic light.
+114|DAMAGE|LIGHT|A|1|Tallum Leather Armor
+114|DAMAGE|LIGHT|A|2|Majestic Leather Armor
+114|DAMAGE|LIGHT|S|1|Draconic Leather Armor
+114|DAMAGE|LIGHT|S80|1|Moirai Leather Breastplate
+114|DAMAGE|LIGHT|S80|2|Dynasty Leather Armor;Dynasty Jeweled Leather Armor
+114|DAMAGE|LIGHT|S84|1|Elegia Leather Breastplate
+114|DAMAGE|LIGHT|S84|2|Vorpal Leather Breastplate
+#
+# Kamael: light by default; Soul Hounds may use the robe alternative at S80.
+131|DAMAGE|LIGHT|A|1|Majestic Leather Armor
+132|DAMAGE|LIGHT|A|1|Majestic Leather Armor
+133|DAMAGE|LIGHT|A|1|Majestic Leather Armor
+134|DAMAGE|LIGHT|A|1|Majestic Leather Armor
+132|DAMAGE|ROBE|S80|1|Dynasty Tunic;Dynasty Silver Satin Tunic
+133|DAMAGE|ROBE|S80|1|Dynasty Tunic;Dynasty Silver Satin Tunic
+136|BUFFER|LIGHT|A|1|Majestic Leather Armor
