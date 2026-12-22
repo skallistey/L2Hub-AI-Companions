@@ -1,6 +1,5 @@
 package org.l2jmobius.gameserver.managers.phantom;
 
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -150,7 +149,7 @@ public final class PersonalCompanionTrading
                     if (isEquipment(item))
                     {
                         final PhantomTemplate recipientTemplate = PhantomData.getInstance().getTemplate(recipient.getName());
-                        PhantomHunterOutfit.equipBetterDrops(recipient, false);
+                        PhantomHunterOutfit.equipBetterDrops(recipient);
                         PersonalEpicJewelryManager.equipPreferred(recipient, recipientTemplate);
                         PersonalArmorSetManager.equipBestCompleteSet(recipient, recipientTemplate);
                     }
@@ -162,12 +161,13 @@ public final class PersonalCompanionTrading
 
     private static boolean eligibleDonorItem(Item item, Player donor)
     {
-        if ((item == null) || item.isEquipped() || item.isQuestItem() || (!item.isEquipable() && !isConsumable(item))
-            || (item.getOwnerId() != donor.getId()))
+        if ((item == null) || item.isEquipped() || item.isQuestItem() || (!item.isEquipable() && !isConsumable(item)))
         {
             return false;
         }
-        return isTradeable(item);
+        // Internal companion transfer is not a player-to-player trade: ordinary trade/drop
+        // flags must not block template-issued Dynasty pieces or other valid inventory gear.
+        return true;
     }
 
     private static boolean isEquipment(Item item)
@@ -326,30 +326,6 @@ public final class PersonalCompanionTrading
         final int rightGrade = right.getTemplate().getCrystalType().getLevel();
         return (leftGrade < rightGrade) || ((leftGrade == rightGrade)
             && (left.getTemplate().getReferencePrice() < right.getTemplate().getReferencePrice()));
-    }
-
-    private static boolean isTradeable(Item item)
-    {
-        // Internal companion-to-companion movement may be allowed by native inventory
-        // transfer even when the ordinary player-trade flag is false.
-        final Boolean itemFlag = booleanMethod(item, "isTradeable");
-        final Boolean templateFlag = booleanMethod(item.getTemplate(), "isTradeable");
-        final Boolean dropable = booleanMethod(item, "isDropable");
-        return Boolean.TRUE.equals(itemFlag) || Boolean.TRUE.equals(templateFlag) || Boolean.TRUE.equals(dropable);
-    }
-
-    private static Boolean booleanMethod(Object target, String name)
-    {
-        try
-        {
-            final Method method = target.getClass().getMethod(name);
-            final Object value = method.invoke(target);
-            return (value instanceof Boolean flag) ? flag : null;
-        }
-        catch (Exception e)
-        {
-            return null;
-        }
     }
 
     private static boolean transfer(Player donor, Player recipient, Item item, long count)
