@@ -330,7 +330,10 @@ static bool safePackagePath(const std::wstring& s) {
     // databases, geodata, logs and arbitrary files outside these roots stay protected.
     const bool htmlResource=(n.rfind(L"game/data/html/",0)==0) && (n.size()>16);
     const bool scriptResource=(n.rfind(L"game/data/scripts/",0)==0) && (n.size()>19);
-    return libraryJar||gameCore||companionData||htmlResource||scriptResource;
+    // The companion control panel is installed as standalone static files beside
+    // the server, never embedded in GameServer.jar. Keep this root narrowly scoped.
+    const bool companionWeb=(n.rfind(L"web/companion-control/",0)==0) && (n.size()>23);
+    return libraryJar||gameCore||companionData||htmlResource||scriptResource||companionWeb;
 }
 struct Entry {std::wstring path,hash,oldHash,expectedOriginal; unsigned long long size=0; bool existed=false;};
 static std::vector<std::wstring> objectBlocks(const std::wstring& array) {
@@ -843,6 +846,10 @@ static int runSelfTest() {
     if(!jsonTrue(blocks[0],L"existed")) return 16;
     if(!validHash(std::wstring(64,L'a'))) return 17;
     if(!versionNewer(L"0.5.2-alpha",L"0.5.1-alpha")) return 18;
+    if(!safePackagePath(L"web/companion-control/index.html")) return 19;
+    if(!safePackagePath(L"web/companion-control/icons/accessary_demon_circlet_i00.webp")) return 20;
+    if(safePackagePath(L"web/other/index.html")) return 21;
+    if(safePackagePath(L"web/companion-control/../outside.txt")) return 22;
     return 0;
 }
 int WINAPI wWinMain(HINSTANCE inst,HINSTANCE, PWSTR cmd,int show) {
