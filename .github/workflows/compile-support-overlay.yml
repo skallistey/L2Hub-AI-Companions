@@ -484,8 +484,6 @@ jobs:
             build/source/handlers/chat/commands/voiced/Buddy.java
           cp brains/highfive/src/main/resources/highfive-class-skill-trees.tsv build/classes/
           cp brains/highfive/src/main/resources/highfive-armor-set-preferences.tsv build/classes/
-          mkdir -p build/classes/web
-          cp integration/ct26_highfive/web/index.html build/classes/web/index.html
           find build/classes -type f -name '*.class' -print | sort
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomManager.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.class
@@ -502,12 +500,10 @@ jobs:
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalEpicJewelryManager.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalCompanionTrading.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/CompanionWebApi.class
-          test -s build/classes/web/index.html
           test -s build/classes/highfive-armor-set-preferences.tsv
           jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
             -C build/classes org/l2jmobius/gameserver/managers/phantom \
             -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
-            -C build/classes web \
             -C build/classes handlers/chat/commands/voiced/Buddy.class \
             -C build/classes highfive-class-skill-trees.tsv \
             -C build/classes highfive-armor-set-preferences.tsv
@@ -522,7 +518,6 @@ jobs:
           jar --update --file dist/GameServer-patched-experimental.jar \
             -C build/classes org/l2jmobius/gameserver/managers/phantom \
             -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
-            -C build/classes web \
             -C build/classes highfive-class-skill-trees.tsv \
             -C build/classes highfive-armor-set-preferences.tsv
           ASM_JAR="build/asm-9.11.1.jar"
@@ -631,6 +626,23 @@ jobs:
           patched_data = patched_data_path.read_bytes()
           memo_script_path = Path("dist/game/data/scripts/handlers/bypass/communityboard/MemoBoard.java")
           memo_script = memo_script_path.read_bytes()
+          web_root = Path("integration/ct26_highfive/web")
+          web_sources = sorted(path for path in web_root.rglob("*") if path.is_file())
+          if not any(path.relative_to(web_root).as_posix() == "index.html" for path in web_sources):
+              raise SystemExit("Standalone companion website is missing index.html.")
+          if not any(path.relative_to(web_root).as_posix().startswith("icons/") for path in web_sources):
+              raise SystemExit("Standalone companion website is missing its icons/ directory.")
+          web_items = []
+          for source in web_sources:
+              relative = source.relative_to(web_root).as_posix()
+              target = "web/companion-control/" + relative
+              content = source.read_bytes()
+              web_items.append({
+                  "path": target,
+                  "size": len(content),
+                  "sha256": hashlib.sha256(content).hexdigest(),
+                  "expected_original_sha256": None,
+              })
           item = {
               "path": "libs/GameServer.jar",
               "size": len(patched),
@@ -653,19 +665,19 @@ jobs:
               "product": "L2Hub AI Companions",
               "target": "ct26_highfive",
               "version": component_version,
-              "files": [item, data_item, memo_item],
+              "files": [item, data_item, memo_item, *web_items],
           }
           package = Path(f"dist/L2Hub-AI-Companions-HighFive-{component_version}.zip")
           readme = f"""L2Hub AI Companions — High Five Alpha {component_version}
 
-          This package updates libs/GameServer.jar, game/data/L2HubPhantoms.xml, and game/data/scripts/handlers/bypass/communityboard/MemoBoard.java.
-          The built-in Memo tab opens the personal companion panel with L2Hub styling and companion actions. The standard L2HubBoard and .buddy command remain separate.
+          This package updates the GameServer API, game/data/L2HubPhantoms.xml, the Memo handler, and the standalone website in web/companion-control/.
+          The website files (index.html and icons/) are installed as a separate folder and are not embedded in GameServer.jar. The built-in Memo tab opens the personal companion panel with L2Hub styling and companion actions. The standard L2HubBoard and .buddy command remain separate.
           The hire menu now offers all 36 High Five third professions, including dedicated personal templates for classes that previously existed only as hunters,
           with explicit High Five class progression IDs and compatible base gear.
           It corrects support danger detection; enables Dreadnought Provoke, Shock Stomp, Howl, War Frenzy, emergency Revival/Braveheart and polearm AoE; gives Titan a weapon-aware attack rotation; makes mages yield threats to a ready tank with timeout recovery; enables learned warrior/mage buffs and safe HP/MP-managed toggles; and keeps class combos and force charges active for personal DD companions.
           It also provides every personal companion with a native inventory action, refreshes that window after loot, respects the party leader's loot mode for ordinary items, connects safe ground pickup, preserves acquired items through gear progression, and equips compatible better loot.
           It was compiled against the exact GameServer.jar uploaded to this repository.
-          The installer verifies the original SHA-256 hashes for the server JAR and companion XML, and backs up all three replaced files.
+          The installer verifies the original SHA-256 hashes for the server JAR and companion XML, and backs up every replaced file including the standalone website assets.
           The game server must be stopped before installation.
 
           IMPORTANT: compilation and bytecode verification passed, including the Memo handler against
@@ -677,6 +689,9 @@ jobs:
               z.write(patched_path, "libs/GameServer.jar")
               z.write(patched_data_path, "game/data/L2HubPhantoms.xml")
               z.write(memo_script_path, "game/data/scripts/handlers/bypass/communityboard/MemoBoard.java")
+              for source in web_sources:
+                  relative = source.relative_to(web_root).as_posix()
+                  z.write(source, "web/companion-control/" + relative)
               z.writestr("README.txt", readme)
           # Validate the exact package structure and both hashes before publishing.
           with zipfile.ZipFile(package) as z:
@@ -686,6 +701,8 @@ jobs:
               assert hashlib.sha256(z.read("libs/GameServer.jar")).hexdigest() == item["sha256"]
               assert hashlib.sha256(z.read("game/data/L2HubPhantoms.xml")).hexdigest() == data_item["sha256"]
               assert hashlib.sha256(z.read("game/data/scripts/handlers/bypass/communityboard/MemoBoard.java")).hexdigest() == memo_item["sha256"]
+              for web_item in web_items:
+                  assert hashlib.sha256(z.read(web_item["path"])).hexdigest() == web_item["sha256"]
               assert item["expected_original_sha256"] == hashlib.sha256(original).hexdigest()
               assert data_item["expected_original_sha256"] == hashlib.sha256(original_data).hexdigest()
           print(f"Created {package} ({package.stat().st_size} bytes)")
