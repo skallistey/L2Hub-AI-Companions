@@ -239,6 +239,14 @@ public final class PersonalCompanionTrading
 
     private static long usefulCount(Item item, Player donor, Player recipient)
     {
+        // Armor is never distributed as an independent upgrade. PersonalArmorSetManager
+        // owns all armor decisions and transfers only pieces selected for a complete,
+        // class-compatible set. Allowing armor through canUseAsUpgrade() here bypasses
+        // the set policy and can give (for example) robe pieces to a physical DD.
+        if (item.isArmor())
+        {
+            return 0;
+        }
         if (isEquipment(item))
         {
             return canUseAsUpgrade(item, recipient) ? 1 : 0;
