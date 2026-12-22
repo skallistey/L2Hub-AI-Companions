@@ -25,7 +25,7 @@ public final class PersonalCompanionTrading
     private static final Logger LOGGER = Logger.getLogger(PersonalCompanionTrading.class.getName());
     private static final long COOLDOWN_MS = 8000;
     private static final int MAX_TRANSFERS_PER_PASS = 8;
-    private static final double MAX_DISTANCE = 1800;
+    private static final double MAX_DISTANCE = 5000;
     private static final Map<Integer, Long> NEXT_CHECK = new ConcurrentHashMap<>();
 
     private PersonalCompanionTrading()
@@ -44,14 +44,27 @@ public final class PersonalCompanionTrading
         {
             return 0;
         }
-        int transferred = 0;
-        for (Player donor : party.getMembers())
+        final List<Player> personalMembers = new ArrayList<>();
+        for (Player companion : party.getMembers())
         {
-            final PhantomTemplate template = PhantomData.getInstance().getTemplate(donor.getName());
-            if (PhantomManager.getInstance().isPhantom(donor) && PersonalCompanions.personal(template))
+            final PhantomTemplate template = PhantomData.getInstance().getTemplate(companion.getName());
+            if (PhantomManager.getInstance().isPhantom(companion) && PersonalCompanions.personal(template))
             {
-                transferred += balance(donor);
+                personalMembers.add(companion);
             }
+        }
+
+        // Phase 1: everyone equips their own best usable gear first.
+        for (Player companion : personalMembers)
+        {
+            PersonalGearLifecycle.evaluateOwnedInventory(companion);
+        }
+
+        // Phase 2: only unequipped surplus is considered for transfer.
+        int transferred = 0;
+        for (Player donor : personalMembers)
+        {
+            transferred += balance(donor);
         }
         return transferred;
     }
@@ -237,6 +250,13 @@ public final class PersonalCompanionTrading
         {
             return false;
         }
+        for (Item owned : recipient.getInventory().getItems())
+        {
+            if (owned.getId() == candidate.getId())
+            {
+                return false;
+            }
+        }
         final PhantomTemplate recipientTemplate = PhantomData.getInstance().getTemplate(recipient.getName());
         if (PersonalEpicJewelryManager.isPriorityJewelry(candidate))
         {
@@ -245,20 +265,6 @@ public final class PersonalCompanionTrading
         final int slot = BodyPart.getPaperdollIndex(candidate.getTemplate().getBodyPart());
         final int[] slots = slots(candidate.getTemplate().getBodyPart(), slot);
         if (slots.length == 0)
-        {
-            return false;
-        }
-
-        boolean hasSame = false;
-        for (Item owned : recipient.getInventory().getItems())
-        {
-            if (owned.getId() == candidate.getId())
-            {
-                hasSame = true;
-                break;
-            }
-        }
-        if (hasSame)
         {
             return false;
         }
@@ -324,18 +330,12 @@ public final class PersonalCompanionTrading
 
     private static boolean isTradeable(Item item)
     {
+        // Internal companion-to-companion movement may be allowed by native inventory
+        // transfer even when the ordinary player-trade flag is false.
         final Boolean itemFlag = booleanMethod(item, "isTradeable");
-        if (itemFlag != null)
-        {
-            return itemFlag;
-        }
         final Boolean templateFlag = booleanMethod(item.getTemplate(), "isTradeable");
-        if (templateFlag != null)
-        {
-            return templateFlag;
-        }
         final Boolean dropable = booleanMethod(item, "isDropable");
-        return Boolean.TRUE.equals(dropable);
+        return Boolean.TRUE.equals(itemFlag) || Boolean.TRUE.equals(templateFlag) || Boolean.TRUE.equals(dropable);
     }
 
     private static Boolean booleanMethod(Object target, String name)
