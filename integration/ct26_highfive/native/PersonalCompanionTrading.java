@@ -162,6 +162,15 @@ public final class PersonalCompanionTrading
         }
 
         final int id = item.getId();
+        if ((id != PersonalCompanions.HP) && (id != PersonalCompanions.MP))
+        {
+            final PhantomTemplate recipientTemplate = PhantomData.getInstance().getTemplate(recipient.getName());
+            final PhantomTemplate.Gear recipientGear = recipientTemplate == null ? null : recipientTemplate.getGear(recipient.getLevel());
+            if ((recipientGear == null) || (recipientGear.shots != id))
+            {
+                return 0;
+            }
+        }
         final long current = countItem(recipient, id);
         final long target = (id == PersonalCompanions.HP || id == PersonalCompanions.MP) ? 100 : 3000;
         final long donorCurrent = countItem(donor, id);
@@ -272,7 +281,12 @@ public final class PersonalCompanionTrading
             return itemFlag;
         }
         final Boolean templateFlag = booleanMethod(item.getTemplate(), "isTradeable");
-        return Boolean.TRUE.equals(templateFlag);
+        if (templateFlag != null)
+        {
+            return templateFlag;
+        }
+        final Boolean dropable = booleanMethod(item, "isDropable");
+        return Boolean.TRUE.equals(dropable);
     }
 
     private static Boolean booleanMethod(Object target, String name)
