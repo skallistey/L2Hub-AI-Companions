@@ -418,7 +418,7 @@ public final class PersonalArmorSetManager
                     continue;
                 }
 
-                final Map<Integer, Item> pieces = completePieces(definition, inventoryItems, expertise);
+                final Map<Integer, Item> pieces = completePieces(companion, definition, inventoryItems, expertise);
                 if (pieces == null)
                 {
                     continue;
@@ -603,7 +603,7 @@ public final class PersonalArmorSetManager
         }
     }
 
-    private static Map<Integer, Item> completePieces(SetDefinition definition, List<Item> items, int expertise)
+    private static Map<Integer, Item> completePieces(Player companion, SetDefinition definition, List<Item> items, int expertise)
     {
         final Map<Integer, Item> result = new LinkedHashMap<>();
         for (int slot : definition.requiredSlots())
