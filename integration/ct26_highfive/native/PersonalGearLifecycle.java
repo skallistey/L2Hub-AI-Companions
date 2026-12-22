@@ -151,9 +151,8 @@ public final class PersonalGearLifecycle
         {
             return 0;
         }
-        int changed = PhantomHunterOutfit.equipBetterDrops(companion);
+        int changed = PersonalArmorSetManager.equipNonSetDrops(companion, template);
         changed += PersonalEpicJewelryManager.equipPreferred(companion, template);
-        changed += PersonalArmorSetManager.equipBestCompleteSet(companion, template);
         if (changed > 0)
         {
             PhantomCompat.refreshExpertisePenalty(companion);
