@@ -11,6 +11,7 @@ import java.util.logging.Logger;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.groups.Party;
 import org.l2jmobius.gameserver.entity.item.enums.BodyPart;
+import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
 
@@ -23,7 +24,7 @@ public final class PersonalCompanionTrading
 {
     private static final Logger LOGGER = Logger.getLogger(PersonalCompanionTrading.class.getName());
     private static final long COOLDOWN_MS = 8000;
-    private static final int MAX_TRANSFERS_PER_PASS = 3;
+    private static final int MAX_TRANSFERS_PER_PASS = 8;
     private static final double MAX_DISTANCE = 1800;
     private static final Map<Integer, Long> NEXT_CHECK = new ConcurrentHashMap<>();
 
@@ -31,10 +32,40 @@ public final class PersonalCompanionTrading
     {
     }
 
-    /** Called after a personal companion picks up loot. */
+    /** Rebalance every personal companion in the party, not only the companion that triggered the check. */
+    public static int balanceParty(Player member)
+    {
+        if ((member == null) || !member.isOnline() || !member.isInParty())
+        {
+            return 0;
+        }
+        final Party party = member.getParty();
+        if (party == null)
+        {
+            return 0;
+        }
+        int transferred = 0;
+        for (Player donor : party.getMembers())
+        {
+            final PhantomTemplate template = PhantomData.getInstance().getTemplate(donor.getName());
+            if (PhantomManager.getInstance().isPhantom(donor) && PersonalCompanions.personal(template))
+            {
+                transferred += balance(donor);
+            }
+        }
+        return transferred;
+    }
+
+    /** Called after gear changes or loot pickup. */
     public static int balance(Player donor)
     {
         if ((donor == null) || !donor.isOnline() || donor.isDead() || donor.isInCombat() || !donor.isInParty())
+        {
+            return 0;
+        }
+
+        final PhantomTemplate donorTemplate = PhantomData.getInstance().getTemplate(donor.getName());
+        if (!PersonalCompanions.personal(donorTemplate))
         {
             return 0;
         }
@@ -131,7 +162,9 @@ public final class PersonalCompanionTrading
         return (slot == Inventory.PAPERDOLL_RHAND) || (slot == Inventory.PAPERDOLL_LHAND)
             || (slot == Inventory.PAPERDOLL_NECK) || (slot == Inventory.PAPERDOLL_LEAR)
             || (slot == Inventory.PAPERDOLL_REAR) || (slot == Inventory.PAPERDOLL_LFINGER)
-            || (slot == Inventory.PAPERDOLL_RFINGER);
+            || (slot == Inventory.PAPERDOLL_RFINGER) || (slot == Inventory.PAPERDOLL_CHEST)
+            || (slot == Inventory.PAPERDOLL_LEGS) || (slot == Inventory.PAPERDOLL_HEAD)
+            || (slot == Inventory.PAPERDOLL_GLOVES) || (slot == Inventory.PAPERDOLL_FEET);
     }
 
     private static boolean isConsumable(Item item)
@@ -262,9 +295,11 @@ public final class PersonalCompanionTrading
         {
             return new int[] { Inventory.PAPERDOLL_LHAND };
         }
-        if (slot == Inventory.PAPERDOLL_NECK)
+        if (slot == Inventory.PAPERDOLL_NECK) || (slot == Inventory.PAPERDOLL_CHEST)
+            || (slot == Inventory.PAPERDOLL_LEGS) || (slot == Inventory.PAPERDOLL_HEAD)
+            || (slot == Inventory.PAPERDOLL_GLOVES) || (slot == Inventory.PAPERDOLL_FEET))
         {
-            return new int[] { Inventory.PAPERDOLL_NECK };
+            return new int[] { slot };
         }
         return new int[0];
     }
@@ -316,7 +351,7 @@ public final class PersonalCompanionTrading
             for (Method method : source.getClass().getMethods())
             {
                 final Class<?>[] p = method.getParameterTypes();
-                if (!method.getName().equals("transferItem") || (p.length != 6) || (p[0] != String.class)
+                if (!method.getName().equals("transferItem") || (p.length != 6) || (p[0] != ItemProcessType.class)
                     || ((p[1] != int.class) && (p[1] != Integer.class))
                     || ((p[2] != long.class) && (p[2] != Long.class))
                     || !p[3].isAssignableFrom(target.getClass()) || !p[4].isAssignableFrom(donor.getClass()))
@@ -325,7 +360,7 @@ public final class PersonalCompanionTrading
                 }
 
                 final long before = item.getCount();
-                final Object result = method.invoke(source, "L2HUB_COMPANION_TRADE", item.getObjectId(), count, target, donor, null);
+                final Object result = method.invoke(source, ItemProcessType.TRANSFER, item.getObjectId(), count, target, donor, null);
                 final Item remaining = donor.getInventory().getItemByObjectId(item.getObjectId());
                 return (result != null) && ((remaining == null) || (remaining.getCount() <= (before - count)));
             }
