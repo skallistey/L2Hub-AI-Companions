@@ -422,6 +422,7 @@ jobs:
             integration/ct26_highfive/native/PersonalCompanionInventoryUi.java \
             integration/ct26_highfive/native/PersonalCompanionConsumableEconomy.java \
             integration/ct26_highfive/native/PersonalCompanionLiveShop.java \
+            integration/ct26_highfive/native/PersonalCompanionJunkSale.java \
             "${SOURCE_ROOT}/PersonalCompanions.java" \
             "${SOURCE_ROOT}/HunterShopPrices.java" \
             "${SOURCE_ROOT}/PhantomSupport.java" \
@@ -446,6 +447,7 @@ jobs:
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomUi.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalCompanionInventoryUi.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalCompanionLiveShop.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalCompanionJunkSale.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalArmorSetManager.class
           test -s build/classes/highfive-armor-set-preferences.tsv
           jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
