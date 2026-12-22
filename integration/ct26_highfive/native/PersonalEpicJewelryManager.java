@@ -46,6 +46,70 @@ public final class PersonalEpicJewelryManager
         return changed;
     }
 
+    /** True when this item belongs to one of the role-prioritized High Five epic jewelry groups. */
+    public static boolean isPriorityJewelry(Item item)
+    {
+        if ((item == null) || (item.getTemplate().getBodyPart() == null))
+        {
+            return false;
+        }
+        final String name = normalize(item.getTemplate().getName());
+        return name.contains("ring of baium") || name.contains("ring of beleth") || name.contains("ring of queen ant")
+            || name.contains("ring of core") || name.contains("zaken earring") || name.contains("antharas earring")
+            || name.contains("orfen earring") || name.contains("valakas necklace") || name.contains("freya necklace")
+            || name.contains("blessed freya necklace") || name.contains("frintezza necklace");
+    }
+
+    /** Uses the same profession priority table as the actual paperdoll evaluator. */
+    public static boolean isPreferredUpgrade(Item candidate, Player companion, PhantomTemplate template)
+    {
+        if ((candidate == null) || (companion == null) || (template == null) || !isPriorityJewelry(candidate))
+        {
+            return false;
+        }
+        final int classId = template.getClassId(99);
+        final boolean support = isSupport(classId);
+        final boolean mage = isMage(classId);
+        final boolean tank = isTank(classId);
+        final BodyPart part = candidate.getTemplate().getBodyPart();
+        final int[] slots;
+        final String[] priorities;
+        if ((part == BodyPart.R_FINGER) || (part == BodyPart.L_FINGER) || (part == BodyPart.LR_FINGER))
+        {
+            slots = RING_SLOTS;
+            priorities = support ? new String[] { "ring of beleth", "ring of baium", "ring of queen ant", "ring of core" } : (mage || tank) ? new String[] { "ring of baium", "ring of beleth", "ring of queen ant", "ring of core" } : new String[] { "ring of baium", "ring of queen ant", "ring of beleth", "ring of core" };
+        }
+        else if ((part == BodyPart.R_EAR) || (part == BodyPart.L_EAR) || (part == BodyPart.LR_EAR))
+        {
+            slots = EAR_SLOTS;
+            priorities = support ? new String[] { "zaken earring", "antharas earring", "orfen earring" } : new String[] { "antharas earring", "zaken earring", "orfen earring" };
+        }
+        else if (part == BodyPart.NECK)
+        {
+            slots = new int[] { Inventory.PAPERDOLL_NECK };
+            priorities = support ? new String[] { "blessed freya necklace", "valakas necklace", "freya necklace", "frintezza necklace" } : new String[] { "valakas necklace", "blessed freya necklace", "freya necklace", "frintezza necklace" };
+        }
+        else
+        {
+            return false;
+        }
+
+        final int candidateRank = priority(normalize(candidate.getTemplate().getName()), priorities);
+        if (candidateRank <= 0)
+        {
+            return false;
+        }
+        for (int slot : slots)
+        {
+            final Item worn = companion.getInventory().getPaperdollItem(slot);
+            if ((worn == null) || (candidateRank > priority(normalize(worn.getTemplate().getName()), priorities)))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static int equipGroup(Player companion, List<Item> items, int[] slots, String[] priorities)
     {
         int changed = 0;
