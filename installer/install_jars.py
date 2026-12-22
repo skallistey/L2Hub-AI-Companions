@@ -38,11 +38,12 @@ def safe_rel(value: str) -> Path:
     # geodata, logs or arbitrary files elsewhere in the server installation.
     allowed_html_resource = normalized.startswith("game/data/html/") and len(p.parts) >= 4
     allowed_script_resource = normalized.startswith("game/data/scripts/") and len(p.parts) >= 4
+    allowed_companion_web = normalized.startswith("web/companion-control/") and len(p.parts) >= 3
     if not (allowed_library or allowed_game_core or allowed_companion_data
-            or allowed_html_resource or allowed_script_resource):
+            or allowed_html_resource or allowed_script_resource or allowed_companion_web):
         raise InstallError(
-            f"Разрешены JAR в libs/, GameServer.jar, companion XML и ресурсы "
-            f"game/data/html/ или game/data/scripts/: {value}"
+            f"Разрешены JAR в libs/, GameServer.jar, companion XML, ресурсы "
+            f"game/data/html/, game/data/scripts/ и сайт web/companion-control/: {value}"
         )
     return Path(*p.parts)
 
