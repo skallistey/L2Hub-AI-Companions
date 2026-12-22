@@ -165,7 +165,7 @@ jobs:
           SOURCE_COMMIT="e33f9c344f148837b648244b137cbc610573bec2"
           SOURCE_ROOT="phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
           mkdir -p "build/source/${SOURCE_ROOT}" build/classes dist
-          for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java PhantomHunterOutfit.java PhantomOutfit.java PersonalBattleCatalog.java PhantomUi.java PhantomPartyRules.java PersonalCompanions.java HunterShopPrices.java; do
+          for SOURCE_FILE in PhantomManager.java PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java PhantomHunterOutfit.java PhantomOutfit.java PersonalBattleCatalog.java PhantomUi.java PhantomPartyRules.java PersonalCompanions.java HunterShopPrices.java; do
             curl --fail --silent --show-error --location --retry 6 --retry-all-errors --retry-delay 2 \
               "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/${SOURCE_ROOT}/${SOURCE_FILE}" \
               -o "build/source/${SOURCE_ROOT}/${SOURCE_FILE}"
