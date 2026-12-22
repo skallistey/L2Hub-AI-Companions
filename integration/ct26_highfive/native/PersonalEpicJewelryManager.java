@@ -30,9 +30,11 @@ public final class PersonalEpicJewelryManager
         }
 
         int changed = 0;
-        final boolean support = isSupport(template.getClassId(99));
+        final int classId = template.getClassId(99);
+        final boolean support = isSupport(classId);
+        final boolean mage = isMage(classId);
         final List<Item> items = new ArrayList<>(companion.getInventory().getItems());
-        changed += equipGroup(companion, items, RING_SLOTS, support ? new String[] { "ring of beleth", "ring of baium", "ring of queen ant", "ring of core" } : new String[] { "ring of baium", "ring of queen ant", "ring of beleth", "ring of core" });
+        changed += equipGroup(companion, items, RING_SLOTS, support ? new String[] { "ring of beleth", "ring of baium", "ring of queen ant", "ring of core" } : mage ? new String[] { "ring of baium", "ring of beleth", "ring of queen ant", "ring of core" } : new String[] { "ring of baium", "ring of queen ant", "ring of beleth", "ring of core" });
         changed += equipGroup(companion, items, EAR_SLOTS, support ? new String[] { "antharas earring", "zaken earring", "orfen earring" } : new String[] { "antharas earring", "zaken earring", "orfen earring" });
         changed += equipGroup(companion, items, new int[] { Inventory.PAPERDOLL_NECK }, support ? new String[] { "blessed freya necklace", "valakas necklace", "freya necklace", "frintezza necklace" } : new String[] { "valakas necklace", "blessed freya necklace", "freya necklace", "frintezza necklace" });
         if (changed > 0)
@@ -154,7 +156,16 @@ public final class PersonalEpicJewelryManager
     {
         return switch (classId)
         {
-            case 97, 98, 105, 112, 115, 116 -> true;
+            case 97, 98, 100, 105, 107, 112, 115, 116 -> true;
+            default -> false;
+        };
+    }
+
+    private static boolean isMage(int classId)
+    {
+        return switch (classId)
+        {
+            case 94, 95, 96, 103, 104, 110, 111 -> true;
             default -> false;
         };
     }
