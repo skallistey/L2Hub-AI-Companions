@@ -125,7 +125,7 @@ public final class PersonalCompanionTrading
             {
                 if (transferred >= MAX_TRANSFERS_PER_PASS)
                 {
-                    return transferred;
+                    break;
                 }
                 if (!eligibleDonorItem(item, donor))
                 {
@@ -154,6 +154,10 @@ public final class PersonalCompanionTrading
                         PersonalEpicJewelryManager.equipPreferred(recipient, recipientTemplate);
                     }
                 }
+            }
+            if (transferred >= MAX_TRANSFERS_PER_PASS)
+            {
+                break;
             }
         }
         if (transferred > 0)
