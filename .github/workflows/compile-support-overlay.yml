@@ -170,7 +170,7 @@ jobs:
           anchor = "PhantomGestures.getInstance().start();"
           if source.count(anchor) != 1:
               raise SystemExit(f"Expected one PhantomManager startup anchor, found {source.count(anchor)}.")
-          source = source.replace(anchor, anchor + "\\n\\t\\tCompanionWebApi.start();", 1)
+          source = source.replace(anchor, anchor + "\n\t\tCompanionWebApi.start();", 1)
           path.write_text(source, encoding="utf-8")
           print("Started the loopback companion web API with GameServer.")
           PY
