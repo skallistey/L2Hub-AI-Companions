@@ -440,7 +440,7 @@ jobs:
           set -euo pipefail
           SOURCE_ROOT="build/source/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
           PACKAGE="org.l2jmobius.gameserver.managers.phantom"
-          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit PhantomPartyRules; do
+          for CLASS in PhantomManager PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit PhantomPartyRules; do
             javap -classpath "libs/GameServer.jar" -public "${PACKAGE}.${CLASS}" > "build/original-${CLASS}-api.txt"
           done
           mapfile -t BRAIN_SOURCES < <(find brains/highfive/src/main/java -name '*.java' -print | sort)
@@ -468,6 +468,7 @@ jobs:
             "${SOURCE_ROOT}/PhantomCompanionManager.java" \
             "${SOURCE_ROOT}/PhantomClassCombos.java" \
             "${SOURCE_ROOT}/PhantomHunterOutfit.java" \
+            "${SOURCE_ROOT}/PhantomManager.java" \
             "${SOURCE_ROOT}/PhantomOutfit.java" \
             "${SOURCE_ROOT}/PersonalBattleCatalog.java" \
             "${SOURCE_ROOT}/PhantomUi.java" \
@@ -478,6 +479,7 @@ jobs:
           mkdir -p build/classes/web
           cp integration/ct26_highfive/web/index.html build/classes/web/index.html
           find build/classes -type f -name '*.class' -print | sort
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomManager.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.class
@@ -503,7 +505,7 @@ jobs:
             -C build/classes highfive-armor-set-preferences.tsv
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar | grep -Fq highfive-armor-set-preferences.tsv
-          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit PhantomPartyRules; do
+          for CLASS in PhantomManager PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit PhantomPartyRules; do
             javap -classpath "dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar:libs/GameServer.jar" \
               -public "${PACKAGE}.${CLASS}" > "dist/COMPILED-${CLASS}-API.txt"
             diff -u "build/original-${CLASS}-api.txt" "dist/COMPILED-${CLASS}-API.txt"
