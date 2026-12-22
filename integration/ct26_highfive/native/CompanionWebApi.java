@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -76,21 +78,22 @@ public final class CompanionWebApi
                 return;
             }
             final String path = x.getRequestURI().getPath();
-            if ("/".equals(path) || "/index.html".equals(path))
+            if (path.startsWith("/api/"))
             {
-                try (var in = CompanionWebApi.class.getResourceAsStream("/web/index.html"))
+                if (!authorized(x))
                 {
-                    if (in == null) { send(x, 500, "text/plain; charset=utf-8", "Web UI resource missing"); return; }
-                    final String html = new String(in.readAllBytes(), StandardCharsets.UTF_8)
-                        .replace("__L2HUB_TOKEN__", TOKEN)
-                        .replace("__L2HUB_API__", "http://127.0.0.1:" + PORT);
-                    send(x, 200, "text/html; charset=utf-8", html);
+                    send(x, 401, "application/json; charset=utf-8", "{\"error\":\"Unauthorized\"}");
+                    return;
                 }
-                return;
             }
-            if (!path.startsWith("/api/") || !authorized(x))
+            else
             {
-                send(x, 401, "application/json; charset=utf-8", "{\"error\":\"Unauthorized\"}");
+                if ("GET".equalsIgnoreCase(x.getRequestMethod()))
+                {
+                    serveStatic(x, path);
+                    return;
+                }
+                send(x, 405, "text/plain; charset=utf-8", "Method not allowed");
                 return;
             }
             if ("GET".equalsIgnoreCase(x.getRequestMethod()) && "/api/health".equals(path))
@@ -143,6 +146,45 @@ public final class CompanionWebApi
         {
             x.close();
         }
+    }
+
+    /**
+     * Serves the independently installed website from <server>/web/companion-control.
+     * Only the HTML entry point receives the per-start API token; image assets remain static files.
+     */
+    private static void serveStatic(HttpExchange x, String requestPath) throws IOException
+    {
+        final Path root = Path.of("web", "companion-control").toAbsolutePath().normalize();
+        final String relative = ("/".equals(requestPath) || "/index.html".equals(requestPath))
+            ? "index.html" : requestPath.startsWith("/") ? requestPath.substring(1) : requestPath;
+        final Path file = root.resolve(relative).normalize();
+        if (!file.startsWith(root) || !Files.isRegularFile(file))
+        {
+            send(x, 404, "text/plain; charset=utf-8", "Not found");
+            return;
+        }
+        final byte[] bytes = Files.readAllBytes(file);
+        if ("index.html".equals(relative))
+        {
+            final String html = new String(bytes, StandardCharsets.UTF_8)
+                .replace("__L2HUB_TOKEN__", TOKEN)
+                .replace("__L2HUB_API__", "http://127.0.0.1:" + PORT);
+            send(x, 200, "text/html; charset=utf-8", html);
+            return;
+        }
+        final String lower = file.getFileName().toString().toLowerCase(Locale.ROOT);
+        final String type = lower.endsWith(".webp") ? "image/webp"
+            : lower.endsWith(".png") ? "image/png"
+            : lower.endsWith(".jpg") || lower.endsWith(".jpeg") ? "image/jpeg"
+            : lower.endsWith(".svg") ? "image/svg+xml"
+            : lower.endsWith(".css") ? "text/css; charset=utf-8"
+            : lower.endsWith(".js") ? "application/javascript; charset=utf-8"
+            : "application/octet-stream";
+        x.getResponseHeaders().set("Content-Type", type);
+        x.getResponseHeaders().set("Cache-Control", "public, max-age=3600");
+        x.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
+        x.sendResponseHeaders(200, bytes.length);
+        x.getResponseBody().write(bytes);
     }
 
     private static boolean authorized(HttpExchange x)
