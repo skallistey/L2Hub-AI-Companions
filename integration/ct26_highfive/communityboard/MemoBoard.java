@@ -52,7 +52,9 @@ public class MemoBoard implements IParseBoardHandler
 				final String selected = selectedCompanion(player);
 				if (selected != null)
 				{
-					final String error = PhantomUi.handle(player, action, selected);
+					final String error = "selljunk".equalsIgnoreCase(action)
+						? org.l2jmobius.gameserver.managers.phantom.PersonalCompanionJunkSale.sell(player, selected)
+						: PhantomUi.handle(player, action, selected);
 					if (error != null)
 					{
 						player.sendMessage(error);
@@ -173,6 +175,7 @@ public class MemoBoard implements IParseBoardHandler
 		{
 			column = commandButton(html, column, "Баффы себе", "selfbuff", selected);
 			column = commandButton(html, column, "Инвентарь", "inventory", selected);
+			column = commandButton(html, column, "Продай мусор", "selljunk", selected);
 		}
 		column = commandButton(html, column, "Отпустить", "dismiss", selected);
 		while (column > 0 && column < BUTTONS_PER_ROW)
