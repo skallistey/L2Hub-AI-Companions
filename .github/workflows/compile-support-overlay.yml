@@ -117,7 +117,9 @@ jobs:
         run: |
           set -euo pipefail
           javap -classpath "libs/*" -p org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer | tee build/item-container-transfer-api.txt
-          grep -F 'transferItem(java.lang.String, int, long, org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer, org.l2jmobius.gameserver.entity.actor.Player, java.lang.Object)' build/item-container-transfer-api.txt
+          grep -F 'transferItem(org.l2jmobius.gameserver.entity.item.enums.ItemProcessType, int, long, org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer, org.l2jmobius.gameserver.entity.actor.Player, java.lang.Object)' build/item-container-transfer-api.txt
+          javap -classpath "libs/*" -p org.l2jmobius.gameserver.entity.item.enums.ItemProcessType | tee build/item-process-types.txt
+          grep -F 'TRANSFER' build/item-process-types.txt
 
       - name: Locate the native AutoUse pre-cast decision point
         shell: bash
