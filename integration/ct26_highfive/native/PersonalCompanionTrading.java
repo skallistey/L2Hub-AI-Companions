@@ -131,6 +131,11 @@ public final class PersonalCompanionTrading
                     notifyParty(party, donor, recipient, item, count);
                     if (isEquipment(item))
                     {
+                        // Once transferred, the item is no longer template-issued to its former owner.
+                        PersonalGearRegistry.clearTemplateMarker(item);
+                    }
+                    if (isEquipment(item))
+                    {
                         final PhantomTemplate recipientTemplate = PhantomData.getInstance().getTemplate(recipient.getName());
                         PhantomHunterOutfit.equipBetterDrops(recipient, false);
                         PersonalEpicJewelryManager.equipPreferred(recipient, recipientTemplate);
@@ -144,8 +149,8 @@ public final class PersonalCompanionTrading
 
     private static boolean eligibleDonorItem(Item item, Player donor)
     {
-        if ((item == null) || item.isEquipped() || item.isQuestItem() || !item.isEquipable() && !isConsumable(item)
-            || (item.getOwnerId() != donor.getId()) || PersonalGearRegistry.isTemplateIssuedTo(item, donor))
+        if ((item == null) || item.isEquipped() || item.isQuestItem() || (!item.isEquipable() && !isConsumable(item))
+            || (item.getOwnerId() != donor.getId()))
         {
             return false;
         }
@@ -232,6 +237,11 @@ public final class PersonalCompanionTrading
         {
             return false;
         }
+        final PhantomTemplate recipientTemplate = PhantomData.getInstance().getTemplate(recipient.getName());
+        if (PersonalEpicJewelryManager.isPriorityJewelry(candidate))
+        {
+            return PersonalEpicJewelryManager.isPreferredUpgrade(candidate, recipient, recipientTemplate);
+        }
         final int slot = BodyPart.getPaperdollIndex(candidate.getTemplate().getBodyPart());
         final int[] slots = slots(candidate.getTemplate().getBodyPart(), slot);
         if (slots.length == 0)
@@ -295,7 +305,7 @@ public final class PersonalCompanionTrading
         {
             return new int[] { Inventory.PAPERDOLL_LHAND };
         }
-        if (slot == Inventory.PAPERDOLL_NECK) || (slot == Inventory.PAPERDOLL_CHEST)
+        if ((slot == Inventory.PAPERDOLL_NECK) || (slot == Inventory.PAPERDOLL_CHEST)
             || (slot == Inventory.PAPERDOLL_LEGS) || (slot == Inventory.PAPERDOLL_HEAD)
             || (slot == Inventory.PAPERDOLL_GLOVES) || (slot == Inventory.PAPERDOLL_FEET))
         {
