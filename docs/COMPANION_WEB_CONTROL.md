@@ -30,6 +30,7 @@ All API routes require the per-GameServer-start bearer token injected into the l
 - `GET /api/health`
 - `GET /api/companions`
 - `GET /api/companions/{name}/inventory`
+- `POST /api/companions/{name}/save`
 - `POST /api/companions/{name}/items/{objectId}/equip`
 - `POST /api/companions/{name}/items/{objectId}/unequip`
 - `POST /api/companions/{name}/items/{objectId}/destroy`
