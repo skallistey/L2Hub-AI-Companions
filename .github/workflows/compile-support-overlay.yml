@@ -348,6 +348,18 @@ jobs:
           path.write_text(source, encoding="utf-8")
           print("Added automatic better-gear evaluation after successful ground pickup.")
           PY
+          python3 - "build/source/${SOURCE_ROOT}/PhantomCompanionManager.java" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          needle = "PersonalCompanions.tick(phantom, now);"
+          if source.count(needle) != 1:
+              raise SystemExit(f"Expected exactly one personal companion tick, found {source.count(needle)}.")
+          source = source.replace(needle, needle + "\\n\\t\\tPersonalGearLifecycle.evaluateParty(phantom, now);", 1)
+          path.write_text(source, encoding="utf-8")
+          print("Added throttled periodic party self-equip and surplus-trading pass.")
+          PY
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0002-personal-tank-guard.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0002-personal-tank-guard.patch
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0003-companion-threat-control.patch
