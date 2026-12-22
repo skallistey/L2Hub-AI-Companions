@@ -109,6 +109,9 @@
 103|DAMAGE|ROBE|A|2|Robe of Nightmare
 104|DAMAGE|ROBE|A|1|Dark Crystal Robe
 104|DAMAGE|ROBE|A|2|Robe of Nightmare
+96|DAMAGE|ROBE|A|1|Dark Crystal Robe
+110|DAMAGE|ROBE|A|1|Dark Crystal Robe
+111|DAMAGE|ROBE|A|1|Dark Crystal Robe
 97|HEALER|ROBE|A|1|Majestic Robe
 105|HEALER|ROBE|A|1|Majestic Robe
 112|HEALER|ROBE|A|1|Majestic Robe
@@ -140,6 +143,10 @@
 113|DAMAGE|HEAVY|A|2|Majestic Plate Armor
 117|DAMAGE|HEAVY|A|1|Tallum Plate Armor
 118|DAMAGE|HEAVY|A|1|Tallum Plate Armor
+100|BUFFER|HEAVY|A|1|Tallum Plate Armor
+100|BUFFER|HEAVY|A|2|Majestic Plate Armor
+107|BUFFER|HEAVY|A|1|Tallum Plate Armor
+107|BUFFER|HEAVY|A|2|Majestic Plate Armor
 100|BUFFER|HEAVY|S|1|Imperial Crusader Breastplate
 107|BUFFER|HEAVY|S|1|Imperial Crusader Breastplate
 #
