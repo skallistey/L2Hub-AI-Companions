@@ -254,9 +254,13 @@ public final class PersonalCompanionTrading
         {
             return new int[] { Inventory.PAPERDOLL_LFINGER, Inventory.PAPERDOLL_RFINGER };
         }
-        if ((slot == Inventory.PAPERDOLL_RHAND) || (slot == Inventory.PAPERDOLL_LHAND))
+        if (slot == Inventory.PAPERDOLL_RHAND)
         {
-            return new int[] { Inventory.PAPERDOLL_RHAND, Inventory.PAPERDOLL_LHAND };
+            return new int[] { Inventory.PAPERDOLL_RHAND };
+        }
+        if (slot == Inventory.PAPERDOLL_LHAND)
+        {
+            return new int[] { Inventory.PAPERDOLL_LHAND };
         }
         if (slot == Inventory.PAPERDOLL_NECK)
         {
