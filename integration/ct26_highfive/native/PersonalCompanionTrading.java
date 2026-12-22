@@ -1,0 +1,343 @@
+package org.l2jmobius.gameserver.managers.phantom;
+
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.groups.Party;
+import org.l2jmobius.gameserver.entity.item.enums.BodyPart;
+import org.l2jmobius.gameserver.entity.item.instance.Item;
+import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
+
+/**
+ * Automatic item exchange between personal companions in the same party.
+ * Only exact native inventory transfers are used; item instances keep enchant,
+ * augmentation, attributes and their object identity.
+ */
+public final class PersonalCompanionTrading
+{
+    private static final Logger LOGGER = Logger.getLogger(PersonalCompanionTrading.class.getName());
+    private static final long COOLDOWN_MS = 8000;
+    private static final int MAX_TRANSFERS_PER_PASS = 3;
+    private static final double MAX_DISTANCE = 1800;
+    private static final Map<Integer, Long> NEXT_CHECK = new ConcurrentHashMap<>();
+
+    private PersonalCompanionTrading()
+    {
+    }
+
+    /** Called after a personal companion picks up loot. */
+    public static int balance(Player donor)
+    {
+        if ((donor == null) || !donor.isOnline() || donor.isDead() || donor.isInCombat() || !donor.isInParty())
+        {
+            return 0;
+        }
+
+        final long now = System.currentTimeMillis();
+        final long next = NEXT_CHECK.getOrDefault(donor.getObjectId(), 0L);
+        if (now < next)
+        {
+            return 0;
+        }
+        NEXT_CHECK.put(donor.getObjectId(), now + COOLDOWN_MS);
+
+        final Party party = donor.getParty();
+        if (party == null)
+        {
+            return 0;
+        }
+
+        final List<Player> recipients = new ArrayList<>();
+        for (Player member : party.getMembers())
+        {
+            if ((member == donor) || !member.isOnline() || member.isDead() || member.isInCombat()
+                || (member.getInstanceId() != donor.getInstanceId()) || (donor.calculateDistance2D(member) > MAX_DISTANCE)
+                || !PhantomManager.getInstance().isPhantom(member))
+            {
+                continue;
+            }
+
+            final PhantomTemplate template = PhantomData.getInstance().getTemplate(member.getName());
+            if (PersonalCompanions.personal(template))
+            {
+                recipients.add(member);
+            }
+        }
+        if (recipients.isEmpty())
+        {
+            return 0;
+        }
+
+        int transferred = 0;
+        for (Player recipient : recipients)
+        {
+            for (Item item : new ArrayList<>(donor.getInventory().getItems()))
+            {
+                if (transferred >= MAX_TRANSFERS_PER_PASS)
+                {
+                    return transferred;
+                }
+                if (!eligibleDonorItem(item, donor))
+                {
+                    continue;
+                }
+
+                final int count = usefulCount(item, recipient);
+                if (count <= 0)
+                {
+                    continue;
+                }
+
+                if (transfer(donor, recipient, item, count))
+                {
+                    transferred++;
+                    notifyParty(party, donor, recipient, item, count);
+                    if (isEquipment(item))
+                    {
+                        final PhantomTemplate recipientTemplate = PhantomData.getInstance().getTemplate(recipient.getName());
+                        PhantomHunterOutfit.equipBetterDrops(recipient, false);
+                        PersonalEpicJewelryManager.equipPreferred(recipient, recipientTemplate);
+                        PersonalArmorSetManager.equipBestCompleteSet(recipient, recipientTemplate);
+                    }
+                }
+            }
+        }
+        return transferred;
+    }
+
+    private static boolean eligibleDonorItem(Item item, Player donor)
+    {
+        if ((item == null) || item.isEquipped() || item.isQuestItem() || !item.isEquipable() && !isConsumable(item)
+            || (item.getOwnerId() != donor.getId()) || PersonalGearRegistry.isTemplateIssuedTo(item, donor))
+        {
+            return false;
+        }
+        return isTradeable(item);
+    }
+
+    private static boolean isEquipment(Item item)
+    {
+        if ((item == null) || !item.isEquipable() || (item.getTemplate().getBodyPart() == null))
+        {
+            return false;
+        }
+        final int slot = BodyPart.getPaperdollIndex(item.getTemplate().getBodyPart());
+        return (slot == Inventory.PAPERDOLL_RHAND) || (slot == Inventory.PAPERDOLL_LHAND)
+            || (slot == Inventory.PAPERDOLL_NECK) || (slot == Inventory.PAPERDOLL_LEAR)
+            || (slot == Inventory.PAPERDOLL_REAR) || (slot == Inventory.PAPERDOLL_LFINGER)
+            || (slot == Inventory.PAPERDOLL_RFINGER);
+    }
+
+    private static boolean isConsumable(Item item)
+    {
+        if (item == null)
+        {
+            return false;
+        }
+        final int id = item.getId();
+        if ((id == PersonalCompanions.HP) || (id == PersonalCompanions.MP))
+        {
+            return true;
+        }
+        final PhantomTemplate template = PhantomData.getInstance().getTemplate(item.getOwnerName());
+        final PhantomTemplate.Gear gear = template == null ? null : template.getGear(99);
+        return (gear != null) && (id == gear.shots);
+    }
+
+    private static int usefulCount(Item item, Player recipient)
+    {
+        if (isEquipment(item))
+        {
+            return canUseAsUpgrade(item, recipient) ? 1 : 0;
+        }
+
+        if (!isConsumable(item))
+        {
+            return 0;
+        }
+
+        final int id = item.getId();
+        final long current = countItem(recipient, id);
+        final long target = (id == PersonalCompanions.HP || id == PersonalCompanions.MP) ? 100 : 3000;
+        final long donorCurrent = countItem(item.getOwnerId(), id);
+        final long donorReserve = target;
+        final long deficit = target - current;
+        final long surplus = donorCurrent - donorReserve;
+        return (int) Math.max(0, Math.min(Math.min(item.getCount(), deficit), surplus));
+    }
+
+    private static long countItem(Player player, int itemId)
+    {
+        long total = 0;
+        for (Item item : player.getInventory().getItems())
+        {
+            if (item.getId() == itemId)
+            {
+                total += item.getCount();
+            }
+        }
+        return total;
+    }
+
+    private static long countItem(int ownerId, int itemId)
+    {
+        final Player owner = org.l2jmobius.gameserver.entity.World.getPlayer(ownerId);
+        return owner == null ? 0 : countItem(owner, itemId);
+    }
+
+    private static boolean canUseAsUpgrade(Item candidate, Player recipient)
+    {
+        if (!candidate.getTemplate().checkCondition(recipient, recipient, true))
+        {
+            return false;
+        }
+        final int slot = BodyPart.getPaperdollIndex(candidate.getTemplate().getBodyPart());
+        final int[] slots = slots(candidate.getTemplate().getBodyPart(), slot);
+        if (slots.length == 0)
+        {
+            return false;
+        }
+
+        boolean hasSame = false;
+        for (Item owned : recipient.getInventory().getItems())
+        {
+            if (owned.getId() == candidate.getId())
+            {
+                hasSame = true;
+                break;
+            }
+        }
+        if (hasSame)
+        {
+            return false;
+        }
+
+        Item weakest = null;
+        int weakestSlot = -1;
+        for (int paperdollSlot : slots)
+        {
+            final Item worn = recipient.getInventory().getPaperdollItem(paperdollSlot);
+            if (worn == null)
+            {
+                return true;
+            }
+            if ((weakest == null) || weaker(worn, weakest))
+            {
+                weakest = worn;
+                weakestSlot = paperdollSlot;
+            }
+        }
+        if ((weakest == null) || !weaker(weakest, candidate))
+        {
+            return false;
+        }
+
+        // A two-handed weapon occupies both hands; the normal equip path decides the final slot.
+        return weakestSlot >= 0;
+    }
+
+    private static int[] slots(BodyPart part, int slot)
+    {
+        if ((part == BodyPart.R_EAR) || (part == BodyPart.L_EAR) || (part == BodyPart.LR_EAR))
+        {
+            return new int[] { Inventory.PAPERDOLL_LEAR, Inventory.PAPERDOLL_REAR };
+        }
+        if ((part == BodyPart.R_FINGER) || (part == BodyPart.L_FINGER) || (part == BodyPart.LR_FINGER))
+        {
+            return new int[] { Inventory.PAPERDOLL_LFINGER, Inventory.PAPERDOLL_RFINGER };
+        }
+        if ((slot == Inventory.PAPERDOLL_RHAND) || (slot == Inventory.PAPERDOLL_LHAND))
+        {
+            return new int[] { Inventory.PAPERDOLL_RHAND, Inventory.PAPERDOLL_LHAND };
+        }
+        if (slot == Inventory.PAPERDOLL_NECK)
+        {
+            return new int[] { Inventory.PAPERDOLL_NECK };
+        }
+        return new int[0];
+    }
+
+    private static boolean weaker(Item left, Item right)
+    {
+        final int leftGrade = left.getTemplate().getCrystalType().getLevel();
+        final int rightGrade = right.getTemplate().getCrystalType().getLevel();
+        return (leftGrade < rightGrade) || ((leftGrade == rightGrade)
+            && (left.getTemplate().getReferencePrice() < right.getTemplate().getReferencePrice()));
+    }
+
+    private static boolean weaker(Item worn, Item candidate)
+    {
+        return weaker(worn, candidate);
+    }
+
+    private static boolean isTradeable(Item item)
+    {
+        final Boolean itemFlag = booleanMethod(item, "isTradeable");
+        if (itemFlag != null)
+        {
+            return itemFlag;
+        }
+        final Boolean templateFlag = booleanMethod(item.getTemplate(), "isTradeable");
+        return Boolean.TRUE.equals(templateFlag);
+    }
+
+    private static Boolean booleanMethod(Object target, String name)
+    {
+        try
+        {
+            final Method method = target.getClass().getMethod(name);
+            final Object value = method.invoke(target);
+            return (value instanceof Boolean flag) ? flag : null;
+        }
+        catch (Exception e)
+        {
+            return null;
+        }
+    }
+
+    private static boolean transfer(Player donor, Player recipient, Item item, int count)
+    {
+        try
+        {
+            final Object source = donor.getInventory();
+            final Object target = recipient.getInventory();
+            for (Method method : source.getClass().getMethods())
+            {
+                final Class<?>[] p = method.getParameterTypes();
+                if (!method.getName().equals("transferItem") || (p.length != 6) || (p[0] != String.class)
+                    || ((p[1] != int.class) && (p[1] != Integer.class))
+                    || ((p[2] != long.class) && (p[2] != Long.class))
+                    || !p[3].isAssignableFrom(target.getClass()) || !p[4].isAssignableFrom(donor.getClass()))
+                {
+                    continue;
+                }
+
+                final Object result = method.invoke(source, "L2HUB_COMPANION_TRADE", item.getObjectId(), (long) count, target, donor, null);
+                return (result != null) && ((item.getCount() < count) || (donor.getInventory().getItemByObjectId(item.getObjectId()) == null));
+            }
+        }
+        catch (Exception e)
+        {
+            LOGGER.log(Level.FINE, "Native companion item transfer failed.", e);
+        }
+        return false;
+    }
+
+    private static void notifyParty(Party party, Player donor, Player recipient, Item item, int count)
+    {
+        final String message = donor.getName() + " передал " + recipient.getName() + ": " + item.getName() + " x" + count + ".";
+        for (Player member : party.getMembers())
+        {
+            if (member.isPlayer())
+            {
+                member.sendMessage(message);
+            }
+        }
+    }
+}
