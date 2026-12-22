@@ -140,6 +140,36 @@ public final class PersonalArmorSetManager
     }
 
     /** @return number of armor pieces changed; incomplete sets never change the paperdoll. */
+    /**
+     * Run the upstream drop evaluator for weapons and jewelry without allowing it to
+     * break a complete armor set by equipping one armor piece at a time.
+     * Armor is restored to its previous paperdoll state before complete-set selection.
+     */
+    public static int equipNonSetDrops(Player companion, PhantomTemplate template)
+    {
+        if ((companion == null) || (template == null) || !companion.isOnline())
+        {
+            return 0;
+        }
+
+        final Map<Integer, Item> previous = snapshotPaperdoll(companion);
+        final int drops = PhantomHunterOutfit.equipBetterDrops(companion);
+        boolean armorChanged = false;
+        for (int slot : ARMOR_SLOTS)
+        {
+            if (companion.getInventory().getPaperdollItem(slot) != previous.get(slot))
+            {
+                armorChanged = true;
+                break;
+            }
+        }
+        if (armorChanged)
+        {
+            restorePaperdoll(companion, previous);
+        }
+        return drops + equipBestCompleteSet(companion, template);
+    }
+
     public static int equipBestCompleteSet(Player companion, PhantomTemplate template)
     {
         if ((companion == null) || (template == null) || !PersonalCompanions.personal(template) || !companion.isOnline())
