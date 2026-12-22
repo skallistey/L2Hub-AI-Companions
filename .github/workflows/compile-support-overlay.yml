@@ -1,6 +1,14 @@
 name: Compile High Five Companion Overlay # inventory-ui validation
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "libs/**"
+      - "integration/ct26_highfive/**"
+      - "brains/highfive/src/main/java/**"
+      - "brains/highfive/src/main/resources/**"
+      - ".github/workflows/compile-support-overlay.yml"
   push:
     branches: [main]
     paths:
@@ -15,6 +23,7 @@ on:
       - "integration/ct26_highfive/audit_party_loot_bytecode.py"
       - "integration/ct26_highfive/audit_gm_shop_and_item_use_api.py"
       - "integration/ct26_highfive/native/**"
+      - "integration/ct26_highfive/web/**"
       - "brains/highfive/src/main/java/**"
       - "brains/highfive/src/main/resources/**"
       - "installer/install_jars.py"
@@ -156,11 +165,23 @@ jobs:
           SOURCE_COMMIT="e33f9c344f148837b648244b137cbc610573bec2"
           SOURCE_ROOT="phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
           mkdir -p "build/source/${SOURCE_ROOT}" build/classes dist
-          for SOURCE_FILE in PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java PhantomHunterOutfit.java PhantomOutfit.java PersonalBattleCatalog.java PhantomUi.java PhantomPartyRules.java PersonalCompanions.java HunterShopPrices.java; do
+          for SOURCE_FILE in PhantomManager.java PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java PhantomHunterOutfit.java PhantomOutfit.java PersonalBattleCatalog.java PhantomUi.java PhantomPartyRules.java PersonalCompanions.java HunterShopPrices.java; do
             curl --fail --silent --show-error --location --retry 6 --retry-all-errors --retry-delay 2 \
               "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/${SOURCE_ROOT}/${SOURCE_FILE}" \
               -o "build/source/${SOURCE_ROOT}/${SOURCE_FILE}"
           done
+          python3 - "build/source/${SOURCE_ROOT}/PhantomManager.java" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          anchor = "PhantomGestures.getInstance().start();"
+          if source.count(anchor) != 1:
+              raise SystemExit(f"Expected one PhantomManager startup anchor, found {source.count(anchor)}.")
+          source = source.replace(anchor, anchor + "\n\t\tCompanionWebApi.start();", 1)
+          path.write_text(source, encoding="utf-8")
+          print("Started the loopback companion web API with GameServer.")
+          PY
           mkdir -p build/source/handlers/chat/commands/voiced
           curl --fail --silent --show-error --location --retry 6 --retry-all-errors --retry-delay 2 \
             "https://raw.githubusercontent.com/kraffty4/L2Hub/${SOURCE_COMMIT}/phantoms/core/dist/game/data/scripts/handlers/chat/commands/voiced/Buddy.java" \
@@ -427,7 +448,7 @@ jobs:
           set -euo pipefail
           SOURCE_ROOT="build/source/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
           PACKAGE="org.l2jmobius.gameserver.managers.phantom"
-          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit PhantomPartyRules; do
+          for CLASS in PhantomManager PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit PhantomPartyRules; do
             javap -classpath "libs/GameServer.jar" -public "${PACKAGE}.${CLASS}" > "build/original-${CLASS}-api.txt"
           done
           mapfile -t BRAIN_SOURCES < <(find brains/highfive/src/main/java -name '*.java' -print | sort)
@@ -447,6 +468,7 @@ jobs:
             integration/ct26_highfive/native/PersonalCompanionConsumableEconomy.java \
             integration/ct26_highfive/native/PersonalCompanionLiveShop.java \
             integration/ct26_highfive/native/PersonalCompanionJunkSale.java \
+            integration/ct26_highfive/native/CompanionWebApi.java \
             "${SOURCE_ROOT}/PersonalCompanions.java" \
             "${SOURCE_ROOT}/HunterShopPrices.java" \
             "${SOURCE_ROOT}/PhantomSupport.java" \
@@ -454,6 +476,7 @@ jobs:
             "${SOURCE_ROOT}/PhantomCompanionManager.java" \
             "${SOURCE_ROOT}/PhantomClassCombos.java" \
             "${SOURCE_ROOT}/PhantomHunterOutfit.java" \
+            "${SOURCE_ROOT}/PhantomManager.java" \
             "${SOURCE_ROOT}/PhantomOutfit.java" \
             "${SOURCE_ROOT}/PersonalBattleCatalog.java" \
             "${SOURCE_ROOT}/PhantomUi.java" \
@@ -461,7 +484,10 @@ jobs:
             build/source/handlers/chat/commands/voiced/Buddy.java
           cp brains/highfive/src/main/resources/highfive-class-skill-trees.tsv build/classes/
           cp brains/highfive/src/main/resources/highfive-armor-set-preferences.tsv build/classes/
+          mkdir -p build/classes/web
+          cp integration/ct26_highfive/web/index.html build/classes/web/index.html
           find build/classes -type f -name '*.class' -print | sort
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomManager.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomSupport.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomTactics.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PhantomCompanionManager.class
@@ -475,16 +501,19 @@ jobs:
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalArmorSetManager.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalEpicJewelryManager.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalCompanionTrading.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/phantom/CompanionWebApi.class
+          test -s build/classes/web/index.html
           test -s build/classes/highfive-armor-set-preferences.tsv
           jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
             -C build/classes org/l2jmobius/gameserver/managers/phantom \
             -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
+            -C build/classes web \
             -C build/classes handlers/chat/commands/voiced/Buddy.class \
             -C build/classes highfive-class-skill-trees.tsv \
             -C build/classes highfive-armor-set-preferences.tsv
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar | grep -Fq highfive-armor-set-preferences.tsv
-          for CLASS in PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit PhantomPartyRules; do
+          for CLASS in PhantomManager PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit PhantomPartyRules; do
             javap -classpath "dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar:libs/GameServer.jar" \
               -public "${PACKAGE}.${CLASS}" > "dist/COMPILED-${CLASS}-API.txt"
             diff -u "build/original-${CLASS}-api.txt" "dist/COMPILED-${CLASS}-API.txt"
@@ -493,6 +522,7 @@ jobs:
           jar --update --file dist/GameServer-patched-experimental.jar \
             -C build/classes org/l2jmobius/gameserver/managers/phantom \
             -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
+            -C build/classes web \
             -C build/classes highfive-class-skill-trees.tsv \
             -C build/classes highfive-armor-set-preferences.tsv
           ASM_JAR="build/asm-9.11.1.jar"
@@ -683,15 +713,18 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Check out installer source
+        if: github.event_name == 'push'
         uses: actions/checkout@v4
 
       - name: Download verified High Five server package
+        if: github.event_name == 'push'
         uses: actions/download-artifact@v4
         with:
           name: highfive-phantom-support-overlay-experimental
           path: incoming
 
       - name: Read component version and retrieve updater
+        if: github.event_name == 'push'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -712,6 +745,7 @@ jobs:
           "APP_VERSION=$($published.app_version)" | Add-Content $env:GITHUB_ENV
 
       - name: Prepare version manifest and stable release assets
+        if: github.event_name == 'push'
         shell: pwsh
         run: |
           $componentVersion = $env:COMPONENT_VERSION
@@ -743,6 +777,7 @@ jobs:
           "@ | Set-Content -Path 'release/README-FIRST.txt' -Encoding UTF8
 
       - name: Refuse to republish an unchanged component version
+        if: github.event_name == 'push'
         shell: pwsh
         run: |
           $componentVersion = $env:COMPONENT_VERSION
@@ -755,6 +790,7 @@ jobs:
           }
 
       - name: Publish latest updater and component packages
+        if: github.event_name == 'push'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -770,6 +806,7 @@ jobs:
           gh release upload $tag --repo $repo release/L2Hub-AI-Companions.exe release/L2Hub-AI-Companions-HighFive.zip release/latest.json release/README-FIRST.txt --clobber
 
       - name: Upload ready-to-download Windows package
+        if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
         with:
           name: highfive-ready-to-download-windows
