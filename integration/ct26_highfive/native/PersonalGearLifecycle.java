@@ -110,9 +110,8 @@ public final class PersonalGearLifecycle
             // Unmarked acquired/transferred items are deliberately retained in the inventory.
         }
 
-        changed |= PhantomHunterOutfit.equipBetterDrops(companion) > 0;
+        changed |= PersonalArmorSetManager.equipNonSetDrops(companion, template) > 0;
         changed |= PersonalEpicJewelryManager.equipPreferred(companion, template) > 0;
-        changed |= PersonalArmorSetManager.equipBestCompleteSet(companion, template) > 0;
         changed |= PersonalArmorSetManager.equipStarterKit(companion, gear) > 0;
         PersonalCompanionTrading.balanceParty(companion);
         if (changed)
@@ -184,9 +183,8 @@ public final class PersonalGearLifecycle
             }
         }
 
-        int changed = PhantomHunterOutfit.equipBetterDrops(companion);
+        int changed = PersonalArmorSetManager.equipNonSetDrops(companion, template);
         changed += PersonalEpicJewelryManager.equipPreferred(companion, template);
-        changed += PersonalArmorSetManager.equipBestCompleteSet(companion, template);
         PersonalCompanionTrading.balanceParty(companion);
 
         // Retire only template-issued pieces that were actually worn before this evaluation.
