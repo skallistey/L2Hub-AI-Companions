@@ -114,7 +114,11 @@ public final class PersonalEpicJewelryManager
         {
             return part == BodyPart.NECK;
         }
-        return (part == BodyPart.LR_FINGER) || (part == BodyPart.R_FINGER) || (part == BodyPart.L_EAR) || (part == BodyPart.R_EAR) || (part == BodyPart.LR_EAR);
+        if (slots[0] == Inventory.PAPERDOLL_LFINGER)
+        {
+            return (part == BodyPart.LR_FINGER) || (part == BodyPart.R_FINGER);
+        }
+        return (part == BodyPart.LR_EAR) || (part == BodyPart.R_EAR) || (part == BodyPart.L_EAR);
     }
 
     private static boolean isSameItemWornInOtherSlot(Player companion, int itemId, int slot, int[] slots)
