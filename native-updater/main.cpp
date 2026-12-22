@@ -318,21 +318,32 @@ static bool resolveServer(const fs::path& home,fs::path& server) {
     server=candidate;
     return fs::is_directory(server/L"libs") && fs::is_directory(server/L"game") && fs::is_directory(server/L"login");
 }
-static bool safePackagePath(const std::wstring& s) {
-    fs::path p(s);
-    if(p.empty()||p.is_absolute()||p.has_root_name()) return false;
-    for(const auto& x:p) if(x==L".."||x==L"."||x.empty()) return false;
-    const std::wstring n=p.generic_wstring();
-    const bool libraryJar=(n.rfind(L"libs/",0)==0) && (p.extension()==L".jar");
+static bool safePackagePath(const std::wstring& input) {
+    // Validate portable relative paths before constructing filesystem paths.
+    // ZIP manifests use '/', but accept and normalize Windows separators too.
+    if(input.empty()) return false;
+    std::wstring n=input;
+    for(auto& ch:n) {
+        if(ch==L'\\') ch=L'/';
+        if(ch==L':') return false; // drive names and alternate data streams
+    }
+    if(n.empty() || n.front()==L'/') return false;
+    size_t pos=0;
+    while(pos<=n.size()) {
+        const size_t slash=n.find(L'/',pos);
+        const size_t stop=(slash==std::wstring::npos)?n.size():slash;
+        const std::wstring part=n.substr(pos,stop-pos);
+        if(part.empty() || part==L"." || part==L"..") return false;
+        if(slash==std::wstring::npos) break;
+        pos=slash+1;
+    }
+    const bool libraryJar=(n.rfind(L"libs/",0)==0) &&
+        n.size()>9 && n.substr(n.size()-4)==L".jar";
     const bool gameCore=(n==L"game/GameServer.jar");
     const bool companionData=(n==L"game/data/L2HubPhantoms.xml");
-    // Resource overlays are limited to data-owned runtime content. Server configs,
-    // databases, geodata, logs and arbitrary files outside these roots stay protected.
-    const bool htmlResource=(n.rfind(L"game/data/html/",0)==0) && (n.size()>16);
-    const bool scriptResource=(n.rfind(L"game/data/scripts/",0)==0) && (n.size()>19);
-    // The companion control panel is installed as standalone static files beside
-    // the server, never embedded in GameServer.jar. Keep this root narrowly scoped.
-    const bool companionWeb=(n.rfind(L"web/companion-control/",0)==0) && (n.size()>23);
+    const bool htmlResource=(n.rfind(L"game/data/html/",0)==0) && n.size()>15;
+    const bool scriptResource=(n.rfind(L"game/data/scripts/",0)==0) && n.size()>19;
+    const bool companionWeb=(n.rfind(L"web/companion-control/",0)==0) && n.size()>22;
     return libraryJar||gameCore||companionData||htmlResource||scriptResource||companionWeb;
 }
 struct Entry {std::wstring path,hash,oldHash,expectedOriginal; unsigned long long size=0; bool existed=false;};
@@ -850,6 +861,9 @@ static int runSelfTest() {
     if(!safePackagePath(L"web/companion-control/icons/accessary_demon_circlet_i00.webp")) return 20;
     if(safePackagePath(L"web/other/index.html")) return 21;
     if(safePackagePath(L"web/companion-control/../outside.txt")) return 22;
+    if(!safePackagePath(L"web\\companion-control\\index.html")) return 23;
+    if(safePackagePath(L"C:\\outside.txt")) return 24;
+    if(safePackagePath(L"web/companion-control/")) return 25;
     return 0;
 }
 int WINAPI wWinMain(HINSTANCE inst,HINSTANCE, PWSTR cmd,int show) {
