@@ -81,6 +81,17 @@ jobs:
       - name: Run roster and installer regression tests
         run: python3 -m unittest discover -s tests -v
 
+      - name: Validate editable equipment JSON against the exact Mobius ItemData
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/skallistey/ct26_highfive.git build/ct26_highfive-source
+          git -C build/ct26_highfive-source sparse-checkout set game/data/stats/items
+          python3 tests/validate_equipment_preferences.py \
+            --preferences brains/highfive/src/main/resources/highfive-armor-set-preferences-v3.json \
+            --items-root build/ct26_highfive-source/game/data/stats/items \
+            --report build/equipment-item-catalog-report.json
+
       - name: Verify uploaded High Five JARs
         shell: bash
         run: |
