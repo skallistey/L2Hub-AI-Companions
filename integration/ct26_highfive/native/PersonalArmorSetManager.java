@@ -953,6 +953,7 @@ public final class PersonalArmorSetManager
             final Preference preference = expanded.get(i);
             out.append("    {\n")
                 .append("      \"classId\": ").append(preference.classId()).append(",\n")
+                .append("      \"profession\": ").append(jsonString(professionName(preference.classId()))).append(",\n")
                 .append("      \"role\": ").append(jsonString(preference.role())).append(",\n")
                 .append("      \"armor\": ").append(jsonString(preference.armor())).append(",\n")
                 .append("      \"grade\": ").append(jsonString(preference.grade())).append(",\n")
@@ -1094,6 +1095,23 @@ public final class PersonalArmorSetManager
             || name.contains("olympiad") || name.contains("hero") || name.contains("lord")
             || name.contains("test") || name.contains("monster") || name.contains("pvp")
             || name.contains("retail") || name.contains("baguette");
+    }
+
+    private static String professionName(int classId)
+    {
+        return switch (classId)
+        {
+            case 88 -> "Duelist"; case 89 -> "Dreadnought"; case 90 -> "Phoenix Knight"; case 91 -> "Hell Knight";
+            case 92 -> "Sagittarius"; case 93 -> "Adventurer"; case 94 -> "Archmage"; case 95 -> "Soultaker";
+            case 96 -> "Arcana Lord"; case 97 -> "Cardinal"; case 98 -> "Hierophant"; case 99 -> "Eva Templar";
+            case 100 -> "Shillien Templar"; case 101 -> "Moonlight Sentinel"; case 102 -> "Ghost Sentinel";
+            case 103 -> "Mystic Muse"; case 104 -> "Storm Screamer"; case 105 -> "Eva Saint"; case 106 -> "Shillien Saint";
+            case 107 -> "Doomcryer"; case 108 -> "Wind Rider"; case 109 -> "Ghost Hunter"; case 110 -> "Elemental Master";
+            case 111 -> "Spectral Master"; case 112 -> "Shillien Elder"; case 113 -> "Titan"; case 114 -> "Grand Khavatari";
+            case 115 -> "Dominator"; case 116 -> "Fortune Seeker"; case 117 -> "Maestro"; case 118 -> "Doombringer";
+            case 131 -> "Inspector"; case 132 -> "Soul Hound (Male)"; case 133 -> "Soul Hound (Female)";
+            case 134 -> "Trickster"; case 136 -> "Judicator"; default -> "All professions";
+        };
     }
 
     private static String professionRole(int classId)
