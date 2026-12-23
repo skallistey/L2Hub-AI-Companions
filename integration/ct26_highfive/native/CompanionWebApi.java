@@ -582,7 +582,7 @@ public final class CompanionWebApi
     {
         final StringBuilder out = new StringBuilder("{\"gms\":[");
         boolean first = true;
-        for (Player gm : AdminData.getInstance().getAllGms(false))
+        for (Player gm : liveGmPlayers())
         {
             if ((gm == null) || !gm.isOnline() || !gm.isGM()) continue;
             if (!first) out.append(',');
@@ -590,6 +590,36 @@ public final class CompanionWebApi
             out.append('"').append(esc(gm.getName())).append('"');
         }
         return out.append("]}").toString();
+    }
+
+    /** Enumerate the actual live GameServer player registry; AdminData's GM cache can omit an already-online GM. */
+    private static List<Player> liveGmPlayers()
+    {
+        for (String className : new String[] { "org.l2jmobius.gameserver.world.World", "org.l2jmobius.gameserver.model.World" })
+        {
+            try
+            {
+                final Class<?> type = Class.forName(className);
+                final Object world = type.getMethod("getInstance").invoke(null);
+                final Object result = type.getMethod("getPlayers").invoke(world);
+                final List<Player> players = new ArrayList<>();
+                if (result instanceof Iterable<?> iterable)
+                {
+                    for (Object value : iterable) if (value instanceof Player player) players.add(player);
+                    return players;
+                }
+                if (result instanceof Map<?, ?> map)
+                {
+                    for (Object value : map.values()) if (value instanceof Player player) players.add(player);
+                    return players;
+                }
+            }
+            catch (ReflectiveOperationException ignored)
+            {
+                // Try the other known Mobius World package before falling back to AdminData.
+            }
+        }
+        return new ArrayList<>(AdminData.getInstance().getAllGms(false));
     }
 
     /** Dispatch through Mobius' native AdminCommandHandler, which enforces GM and access-level rights. */
@@ -600,7 +630,7 @@ public final class CompanionWebApi
         {
             return error("GM character and one-line admin command are required");
         }
-        final Player gm = AdminData.getInstance().getAllGms(false).stream()
+        final Player gm = liveGmPlayers().stream()
             .filter(p -> (p != null) && p.isOnline() && p.isGM() && p.getName().equalsIgnoreCase(gmName.trim()))
             .findFirst().orElse(null);
         if (gm == null) return error("Selected GM character is not online or has no GM status");
