@@ -142,7 +142,7 @@ public final class CompanionWebApi
     /** Publish a compact event to every connected browser without client-side polling. */
     private static void publishEvent(String type, String payload)
     {
-        final String event = "{\\"type\\":\\"" + esc(type) + "\\",\\"payload\\":" + payload + "}";
+        final String event = "{\"type\":\"" + esc(type) + "\",\"payload\":" + payload + "}";
         for (BlockingQueue<String> queue : EVENT_CLIENTS)
         {
             if (!queue.offer(event))
@@ -602,7 +602,7 @@ public final class CompanionWebApi
     private static String esc(String s)
     {
         if (s == null) return "";
-        return s.replace("\\", "\\").replace("\"", "\"")
+        return s.replace("\", "\").replace("\"", "\"")
             .replace("\r", "\\r").replace("\n", "\n").replace("\t", "\\t");
     }
 
