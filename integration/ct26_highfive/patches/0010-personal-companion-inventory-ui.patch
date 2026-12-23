@@ -1,6 +1,6 @@
 --- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomUi.java
 +++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomUi.java
-@@ -56,2 +56,10 @@
+@@ -76,2 +76,10 @@
  	public static String handle(Player player, String action, String key)
  	{
 +		if ("inventory".equalsIgnoreCase(action))
@@ -11,7 +11,7 @@
 +		{
 +			return PersonalCompanionInventoryUi.handle(player, action, key);
 +		}
-@@ -161,2 +169,7 @@
+@@ -212,2 +220,7 @@
  	public static String render(Player player, String bypass)
  	{
 +		final String inventory = PersonalCompanionInventoryUi.render(player, bypass);
