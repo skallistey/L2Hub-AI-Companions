@@ -876,7 +876,24 @@ public final class PersonalArmorSetManager
                     final boolean version2 = Pattern.compile("\"version\"\\s*:\\s*2").matcher(existingJson).find()
                         && Pattern.compile("\"professions\"\\s*:\\s*\\[").matcher(existingJson).find()
                         && Pattern.compile("\"jewelryPreferences\"\\s*:\\s*\\[").matcher(existingJson).find();
-                    if (!version2 && !version3)
+                    if (version2)
+                    {
+                        // Keep the previous editable file intact as a side-by-side backup during the v2 -> v3 transition.
+                        final Path backup = file.resolveSibling(file.getFileName().toString() + ".v2.bak");
+                        if (!Files.exists(backup)) Files.copy(file, backup);
+                        final String bundledV3 = bundledV3Json();
+                        if (bundledV3 != null)
+                        {
+                            final List<Preference> migrated = parsePreferencesJson(bundledV3);
+                            if (!migrated.isEmpty())
+                            {
+                                Files.writeString(file, bundledV3, StandardCharsets.UTF_8, StandardOpenOption.TRUNCATE_EXISTING);
+                                PREFERENCES_MODIFIED = Files.getLastModifiedTime(file).toMillis();
+                                return migrated;
+                            }
+                        }
+                    }
+                    else if (!version3)
                     {
                         Files.writeString(file, preferencesJson(loaded), StandardCharsets.UTF_8, StandardOpenOption.TRUNCATE_EXISTING);
                     }
