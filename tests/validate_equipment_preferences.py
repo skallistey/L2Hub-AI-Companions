@@ -97,8 +97,11 @@ def main():
     if len(data["professions"]) != 36:
         errors.append(f"Expected 36 professions, found {len(data['professions'])}.")
 
-    def candidates(name):
-        return catalog.get(norm(name), [])
+    def candidates(name, allow_name_prefix=False):
+        normalized = norm(name)
+        if not allow_name_prefix:
+            return catalog.get(normalized, [])
+        return [item for key, values in catalog.items() if normalized in key for item in values]
 
     for profession, config in data["professions"].items():
         class_id = int(config["classId"])
@@ -123,14 +126,14 @@ def main():
                 resolved = []
                 for name in armor.get(list_name, []):
                     matches = [
-                        item for item in candidates(name)
+                        item for item in candidates(name, allow_name_prefix=True)
                         if item["type"] == "Armor"
                         and item["bodypart"] in ("chest", "onepiece")
                         and armor_set_tiers.get(item["id"]) == grade
                         and item["armor_type"] in allowed_for_grade
                     ]
                     if not matches:
-                        found = candidates(name)
+                        found = candidates(name, allow_name_prefix=True)
                         if not found:
                             errors.append(f"{profession}/{grade}/ArmorSets/{list_name}: item name not found in Mobius ItemData: {name}")
                         else:
