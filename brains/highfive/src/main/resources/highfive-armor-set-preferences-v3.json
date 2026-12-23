@@ -4180,13 +4180,13 @@
                 "S": {
                     "ArmorSets": {
                         "preferred": [
-                            "Draconic Leather Armor"
-                        ],
-                        "alternative": [
                             "Major Arcana Robe"
                         ],
+                        "alternative": [
+                            "Dynasty Tunic"
+                        ],
                         "fallback": [
-                            "Dynasty Leather Armor"
+                            "Draconic Leather Armor"
                         ]
                     },
                     "Jewels": {
@@ -4228,13 +4228,13 @@
                 "S80": {
                     "ArmorSets": {
                         "preferred": [
-                            "Moirai Leather Breastplate"
-                        ],
-                        "alternative": [
                             "Moirai Tunic"
                         ],
+                        "alternative": [
+                            "Dynasty Tunic"
+                        ],
                         "fallback": [
-                            "Dynasty Leather Armor"
+                            "Dynasty Silver Satin Tunic"
                         ]
                     },
                     "Jewels": {
@@ -4618,13 +4618,13 @@
                 "S": {
                     "ArmorSets": {
                         "preferred": [
-                            "Draconic Leather Armor"
-                        ],
-                        "alternative": [
                             "Major Arcana Robe"
                         ],
+                        "alternative": [
+                            "Dynasty Tunic"
+                        ],
                         "fallback": [
-                            "Dynasty Leather Armor"
+                            "Draconic Leather Armor"
                         ]
                     },
                     "Jewels": {
@@ -4666,13 +4666,13 @@
                 "S80": {
                     "ArmorSets": {
                         "preferred": [
-                            "Moirai Leather Breastplate"
-                        ],
-                        "alternative": [
                             "Moirai Tunic"
                         ],
+                        "alternative": [
+                            "Dynasty Tunic"
+                        ],
                         "fallback": [
-                            "Dynasty Leather Armor"
+                            "Dynasty Silver Satin Tunic"
                         ]
                     },
                     "Jewels": {
@@ -7652,13 +7652,13 @@
                 "S": {
                     "ArmorSets": {
                         "preferred": [
-                            "Draconic Leather Armor"
-                        ],
-                        "alternative": [
                             "Major Arcana Robe"
                         ],
+                        "alternative": [
+                            "Dynasty Tunic"
+                        ],
                         "fallback": [
-                            "Dynasty Leather Armor"
+                            "Draconic Leather Armor"
                         ]
                     },
                     "Jewels": {
@@ -7700,13 +7700,13 @@
                 "S80": {
                     "ArmorSets": {
                         "preferred": [
-                            "Moirai Leather Breastplate"
-                        ],
-                        "alternative": [
                             "Moirai Tunic"
                         ],
+                        "alternative": [
+                            "Dynasty Tunic"
+                        ],
                         "fallback": [
-                            "Dynasty Leather Armor"
+                            "Dynasty Silver Satin Tunic"
                         ]
                     },
                     "Jewels": {
@@ -10686,13 +10686,13 @@
                 "S": {
                     "ArmorSets": {
                         "preferred": [
-                            "Draconic Leather Armor"
-                        ],
-                        "alternative": [
                             "Major Arcana Robe"
                         ],
+                        "alternative": [
+                            "Dynasty Tunic"
+                        ],
                         "fallback": [
-                            "Dynasty Leather Armor"
+                            "Draconic Leather Armor"
                         ]
                     },
                     "Jewels": {
@@ -10734,13 +10734,13 @@
                 "S80": {
                     "ArmorSets": {
                         "preferred": [
-                            "Moirai Leather Breastplate"
-                        ],
-                        "alternative": [
                             "Moirai Tunic"
                         ],
+                        "alternative": [
+                            "Dynasty Tunic"
+                        ],
                         "fallback": [
-                            "Dynasty Leather Armor"
+                            "Dynasty Silver Satin Tunic"
                         ]
                     },
                     "Jewels": {
@@ -11986,13 +11986,13 @@
                 "S": {
                     "ArmorSets": {
                         "preferred": [
-                            "Draconic Leather Armor"
-                        ],
-                        "alternative": [
                             "Major Arcana Robe"
                         ],
+                        "alternative": [
+                            "Dynasty Tunic"
+                        ],
                         "fallback": [
-                            "Dynasty Leather Armor"
+                            "Draconic Leather Armor"
                         ]
                     },
                     "Jewels": {
@@ -12034,13 +12034,13 @@
                 "S80": {
                     "ArmorSets": {
                         "preferred": [
-                            "Moirai Leather Breastplate"
-                        ],
-                        "alternative": [
                             "Moirai Tunic"
                         ],
+                        "alternative": [
+                            "Dynasty Tunic"
+                        ],
                         "fallback": [
-                            "Dynasty Leather Armor"
+                            "Dynasty Silver Satin Tunic"
                         ]
                     },
                     "Jewels": {
@@ -12424,13 +12424,13 @@
                 "S": {
                     "ArmorSets": {
                         "preferred": [
-                            "Draconic Leather Armor"
-                        ],
-                        "alternative": [
                             "Major Arcana Robe"
                         ],
+                        "alternative": [
+                            "Dynasty Tunic"
+                        ],
                         "fallback": [
-                            "Dynasty Leather Armor"
+                            "Draconic Leather Armor"
                         ]
                     },
                     "Jewels": {
@@ -12472,13 +12472,13 @@
                 "S80": {
                     "ArmorSets": {
                         "preferred": [
-                            "Moirai Leather Breastplate"
-                        ],
-                        "alternative": [
                             "Moirai Tunic"
                         ],
+                        "alternative": [
+                            "Dynasty Tunic"
+                        ],
                         "fallback": [
-                            "Dynasty Leather Armor"
+                            "Dynasty Silver Satin Tunic"
                         ]
                     },
                     "Jewels": {
@@ -12574,9 +12574,11 @@
                 "NG": {
                     "ArmorSets": {
                         "preferred": [
+                            "Bronze Breastplate"
+                        ],
+                        "alternative": [
                             "Wooden Breastplate"
                         ],
-                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -12629,12 +12631,14 @@
                 "D": {
                     "ArmorSets": {
                         "preferred": [
-                            "Manticore Skin Shirt"
+                            "Brigandine Tunic"
                         ],
                         "alternative": [
-                            "Reinforced Leather Shirt"
+                            "Manticore Skin Shirt"
                         ],
-                        "fallback": []
+                        "fallback": [
+                            "Mithril Breastplate"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -12684,13 +12688,13 @@
                 "C": {
                     "ArmorSets": {
                         "preferred": [
-                            "Plated Leather"
+                            "Full Plate Armor"
                         ],
                         "alternative": [
-                            "Theca Leather Armor"
+                            "Plated Leather"
                         ],
                         "fallback": [
-                            "Drake Leather Armor"
+                            "Composite Armor"
                         ]
                     },
                     "Jewels": {
@@ -12741,13 +12745,13 @@
                 "B": {
                     "ArmorSets": {
                         "preferred": [
-                            "Leather Armor of Doom"
+                            "Blue Wolf Breastplate"
                         ],
                         "alternative": [
-                            "Blue Wolf Leather Armor"
+                            "Leather Armor of Doom"
                         ],
                         "fallback": [
-                            "Zubei's Leather Shirt"
+                            "Doom Plate Armor"
                         ]
                     },
                     "Jewels": {
@@ -12804,13 +12808,13 @@
                 "A": {
                     "ArmorSets": {
                         "preferred": [
-                            "Majestic Leather Armor"
+                            "Tallum Plate Armor"
                         ],
                         "alternative": [
-                            "Tallum Leather Armor"
+                            "Majestic Leather Armor"
                         ],
                         "fallback": [
-                            "Leather Armor of Nightmare"
+                            "Majestic Plate Armor"
                         ]
                     },
                     "Jewels": {
@@ -12856,12 +12860,14 @@
                 "S": {
                     "ArmorSets": {
                         "preferred": [
-                            "Draconic Leather Armor"
+                            "Imperial Crusader Breastplate"
                         ],
                         "alternative": [
-                            "Dynasty Leather Armor"
+                            "Draconic Leather Armor"
                         ],
-                        "fallback": []
+                        "fallback": [
+                            "Dynasty Breast Plate"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -12902,13 +12908,13 @@
                 "S80": {
                     "ArmorSets": {
                         "preferred": [
-                            "Moirai Leather Breastplate"
+                            "Moirai Breastplate"
                         ],
                         "alternative": [
-                            "Dynasty Leather Armor"
+                            "Moirai Leather Breastplate"
                         ],
                         "fallback": [
-                            "Dynasty Jeweled Leather Armor"
+                            "Dynasty Breast Plate"
                         ]
                     },
                     "Jewels": {
@@ -12947,13 +12953,13 @@
                 "S84": {
                     "ArmorSets": {
                         "preferred": [
-                            "Elegia Leather Breastplate"
+                            "Elegia Breastplate"
                         ],
                         "alternative": [
-                            "Vorpal Leather Breastplate"
+                            "Elegia Leather Breastplate"
                         ],
                         "fallback": [
-                            "Vesper Leather Breastplate"
+                            "Vorpal Breastplate"
                         ]
                     },
                     "Jewels": {
