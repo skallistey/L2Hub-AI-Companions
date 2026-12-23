@@ -254,7 +254,7 @@ public final class PersonalEpicJewelryManager
                                         int rank = type.equals("epic") ? 1 : 100;
                                         for (String configuredName : PersonalArmorSetManager.jsonStringArray(group, slotName))
                                         {
-                                            final var template = PersonalArmorSetManager.findTemplateByName(configuredName);
+                                            final var template = PersonalArmorSetManager.findTemplateByName(configuredName, grade.getKey());
                                             if (template == null)
                                             {
                                                 java.util.logging.Logger.getLogger(PersonalEpicJewelryManager.class.getName()).warning("Unknown jewelry preference in " + profession.getKey() + "/" + grade.getKey() + "/" + type + "/" + slotName + ": " + configuredName);
