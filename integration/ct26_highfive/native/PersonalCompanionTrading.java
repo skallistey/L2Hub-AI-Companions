@@ -158,7 +158,6 @@ public final class PersonalCompanionTrading
                     }
                     if (isEquipment(item))
                     {
-                        final PhantomTemplate recipientTemplate = PhantomData.getInstance().getTemplate(recipient.getName());
                         PersonalArmorSetManager.equipNonSetDrops(recipient, recipientTemplate);
                         PersonalEpicJewelryManager.equipPreferred(recipient, recipientTemplate);
                     }
