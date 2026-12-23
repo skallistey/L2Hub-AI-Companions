@@ -884,6 +884,18 @@ public final class PersonalArmorSetManager
                     return loaded;
                 }
             }
+            final String bundledV3 = bundledV3Json();
+            if (bundledV3 != null)
+            {
+                final List<Preference> configured = parsePreferencesJson(bundledV3);
+                if (!configured.isEmpty())
+                {
+                    Files.createDirectories(file.getParent());
+                    Files.writeString(file, bundledV3, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+                    PREFERENCES_MODIFIED = Files.getLastModifiedTime(file).toMillis();
+                    return configured;
+                }
+            }
             final List<Preference> legacy = loadLegacyPreferences();
             Files.createDirectories(file.getParent());
             Files.writeString(file, preferencesJson(legacy), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
@@ -891,6 +903,19 @@ public final class PersonalArmorSetManager
             return legacy;
         }
         catch (Exception e) { LOGGER.log(Level.WARNING, "Could not load High Five armor set preferences.", e); return loadLegacyPreferences(); }
+    }
+
+    private static String bundledV3Json()
+    {
+        try (InputStream stream = PersonalArmorSetManager.class.getResourceAsStream("/highfive-armor-set-preferences-v3.json"))
+        {
+            return (stream == null) ? null : new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        catch (Exception e)
+        {
+            LOGGER.log(Level.WARNING, "Could not read bundled High Five v3 equipment preferences.", e);
+            return null;
+        }
     }
 
     private static List<Preference> loadLegacyPreferences()
