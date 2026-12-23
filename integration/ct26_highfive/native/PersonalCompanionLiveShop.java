@@ -165,7 +165,26 @@ final class PersonalCompanionLiveShop
         catch (Exception e)
         {
             LOGGER.warning("Native companion Multisell purchase failed for " + player.getName() + " item " + itemId + ": " + e);
-            return new PurchaseResult(false, itemId, 0, 0, totalPrice, adenaBefore, player.getAdena(), "Native Multisell execution failed: " + e.getMessage());
+            final long adenaAfter = player.getAdena();
+            final long itemsAfter = player.getInventory().getInventoryItemCount(itemId, -1);
+            final long spent = Math.max(0, adenaBefore - adenaAfter);
+            final long received = Math.max(0, itemsAfter - itemsBefore);
+            final double unitPrice = (double) offer.adenaCount() / Math.max(1, offer.productCount());
+            if ((spent == totalPrice) && (received == quantity))
+            {
+                try
+                {
+                    player.storeMe();
+                    return new PurchaseResult(true, itemId, received, unitPrice, spent, adenaBefore, adenaAfter,
+                        "Native Multisell completed; post-processing reported: " + e.getMessage());
+                }
+                catch (Exception saveError)
+                {
+                    LOGGER.warning("Native Multisell inventory save failed for " + player.getName() + ": " + saveError);
+                }
+            }
+            return new PurchaseResult(false, itemId, received, unitPrice, spent, adenaBefore, adenaAfter,
+                "Native Multisell execution failed: " + e.getMessage());
         }
         finally
         {
