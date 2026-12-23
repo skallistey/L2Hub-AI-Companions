@@ -16,6 +16,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
@@ -26,6 +27,8 @@ import com.sun.net.httpserver.HttpServer;
 
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.data.xml.AdminData;
+import org.l2jmobius.gameserver.data.xml.ItemData;
+import org.l2jmobius.gameserver.entity.item.ItemTemplate;
 import org.l2jmobius.gameserver.handler.AdminCommandHandler;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
@@ -223,6 +226,11 @@ public final class CompanionWebApi
                 send(x, 200, "application/json; charset=utf-8", eventsJson());
                 return;
             }
+            if ("GET".equalsIgnoreCase(x.getRequestMethod()) && "/api/shop/offers".equals(path))
+            {
+                send(x, 200, "application/json; charset=utf-8", onGameThread(() -> shopOffersJson()));
+                return;
+            }
             if ("GET".equalsIgnoreCase(x.getRequestMethod()) && "/api/gm/online".equals(path))
             {
                 send(x, 200, "application/json; charset=utf-8", onGameThread(() -> onlineGmsJson()));
@@ -250,6 +258,25 @@ public final class CompanionWebApi
                 if ("POST".equalsIgnoreCase(x.getRequestMethod()) && "save".equals(parts[4]))
                 {
                     final String result = onGameThread(() -> saveCompanion(name));
+                    send(x, 200, "application/json; charset=utf-8", result);
+                    return;
+                }
+                if ("POST".equalsIgnoreCase(x.getRequestMethod()) && "buy".equals(parts[4]))
+                {
+                    final String body = new String(x.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                    final int itemId;
+                    final long packs;
+                    try
+                    {
+                        itemId = Integer.parseInt(formValue(body, "itemId"));
+                        packs = Long.parseLong(formValue(body, "packs"));
+                    }
+                    catch (NumberFormatException e)
+                    {
+                        send(x, 400, "application/json; charset=utf-8", error("Invalid item ID or Multisell pack count"));
+                        return;
+                    }
+                    final String result = onGameThread(() -> buyCompanionItem(name, itemId, packs));
                     send(x, 200, "application/json; charset=utf-8", result);
                     return;
                 }
@@ -426,6 +453,79 @@ public final class CompanionWebApi
         }
         return out.append("],\"totalAdena\":").append(total)
             .append(",\"ledgerAvailable\":true,\"purchasesAvailable\":false,\"salesAvailable\":true}").toString();
+    }
+
+    private static String shopOffersJson()
+    {
+        final StringBuilder out = new StringBuilder("{\"offers\":[");
+        boolean first = true;
+        for (Map.Entry<Integer, PersonalCompanionLiveShop.Offer> item : PersonalCompanionLiveShop.allOffers().entrySet())
+        {
+            final ItemTemplate template = ItemData.getInstance().getTemplate(item.getKey());
+            if (template == null) continue;
+            final PersonalCompanionLiveShop.Offer offer = item.getValue();
+            if (!first) out.append(',');
+            first = false;
+            out.append("{\"itemId\":").append(item.getKey())
+                .append(",\"name\":\"").append(esc(template.getName()))
+                .append("\",\"listId\":").append(offer.listId())
+                .append(",\"entryId\":").append(offer.entryId())
+                .append(",\"productCount\":").append(offer.productCount())
+                .append(",\"adenaCount\":").append(offer.adenaCount())
+                .append(",\"unitPrice\":").append((double) offer.adenaCount() / Math.max(1, offer.productCount()))
+                .append('}');
+        }
+        return out.append("]}").toString();
+    }
+
+    private static String buyCompanionItem(String name, int itemId, long packs)
+    {
+        final PhantomTemplate template = personalTemplate(name);
+        if (template == null) return error("Personal companion not found");
+        final Player owner = PhantomCompanionManager.getInstance().ownerOf(template);
+        final Player companion = PhantomManager.getInstance().getPhantom(template);
+        if ((owner == null) || (companion == null)) return error("Companion owner or live character is unavailable");
+        final PersonalCompanionLiveShop.PurchaseResult result = PersonalCompanionLiveShop.buy(companion, itemId, packs);
+        return "{\"ok\":" + result.success() + ",\"message\":\"" + esc(result.message())
+            + "\",\"itemId\":" + result.itemId() + ",\"quantity\":" + result.quantity()
+            + ",\"unitPrice\":" + result.unitPrice() + ",\"totalAdenaSpent\":" + result.totalPrice()
+            + ",\"adenaBefore\":" + result.adenaBefore() + ",\"adenaAfter\":" + result.adenaAfter() + "}";
+    }
+
+    /** Called by the live shop transaction wrapper so manual and automatic purchases share one ledger. */
+    static void recordPurchase(Player companion, int itemId, PersonalCompanionLiveShop.PurchaseResult result)
+    {
+        if ((companion == null) || (result == null)) return;
+        final Player owner = PhantomCompanionManager.getInstance().ownerOf(companion.getName());
+        final ItemTemplate template = ItemData.getInstance().getTemplate(itemId);
+        final String itemName = template == null ? ("Item " + itemId) : template.getName();
+        final String ownerName = owner == null ? "UNKNOWN" : owner.getName();
+        final String status = result.success() ? "SUCCESS" : ("FAILED: " + result.message());
+        appendPurchaseTransaction(ownerName, companion.getName(), itemId, itemName, result.quantity(),
+            result.unitPrice(), result.totalPrice(), result.adenaBefore(), result.adenaAfter(), status);
+        publishEvent("economy", "{\"companion\":\"" + esc(companion.getName()) + "\",\"itemId\":" + itemId
+            + ",\"quantity\":" + result.quantity() + ",\"adenaAfter\":" + result.adenaAfter()
+            + ",\"status\":\"" + esc(status) + "\"}");
+    }
+
+    private static synchronized void appendPurchaseTransaction(String owner, String companion, int itemId,
+        String itemName, long quantity, double unitPrice, long totalPrice, long before, long after, String result)
+    {
+        final String line = "{\"time\":\"" + Instant.now().toString() + "\",\"type\":\"MULTISELL_PURCHASE\","
+            + "\"owner\":\"" + esc(owner) + "\",\"companion\":\"" + esc(companion) + "\",\"itemId\":" + itemId
+            + ",\"itemName\":\"" + esc(itemName) + "\",\"quantity\":" + quantity + ",\"unitPrice\":" + unitPrice
+            + ",\"totalAdenaSpent\":" + Math.max(0, before - after) + ",\"adenaBefore\":" + before
+            + ",\"adenaAfter\":" + after + ",\"result\":\"" + esc(result) + "\"}";
+        try
+        {
+            final Path ledger = webDataDirectory().resolve("transactions.jsonl");
+            Files.createDirectories(ledger.getParent());
+            Files.writeString(ledger, line + System.lineSeparator(), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        }
+        catch (IOException e)
+        {
+            LOGGER.log(Level.WARNING, "Could not append companion Multisell transaction.", e);
+        }
     }
 
     private static String onlineGmsJson()
