@@ -13,6 +13,7 @@ import java.util.logging.Logger;
 import org.l2jmobius.gameserver.config.ServerConfig;
 import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.data.xml.MultisellData;
+import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.ItemTemplate;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
@@ -42,7 +43,6 @@ final class PersonalCompanionLiveShop
     private static volatile Map<Integer, Offer> _offers;
     private static final ConcurrentMap<Integer, Long> PURCHASE_COOLDOWNS = new ConcurrentHashMap<>();
     private static final long PURCHASE_COOLDOWN_MS = 750;
-    private static final long MAX_PACKS_PER_PURCHASE = 1000;
 
     record PurchaseResult(boolean success, int itemId, long quantity, double unitPrice, long totalPrice,
         long adenaBefore, long adenaAfter, String message)
@@ -56,6 +56,11 @@ final class PersonalCompanionLiveShop
     static Offer find(int itemId)
     {
         return catalog().get(itemId);
+    }
+
+    static long maxPacks()
+    {
+        return GeneralConfig.MULTISELL_AMOUNT_LIMIT;
     }
 
     static Map<Integer, Offer> allOffers()
@@ -89,7 +94,7 @@ final class PersonalCompanionLiveShop
     private static PurchaseResult buyInternal(Player player, int itemId, long packs)
     {
         final Offer offer = find(itemId);
-        if ((player == null) || (offer == null) || (packs < 1) || (packs > MAX_PACKS_PER_PURCHASE))
+        if ((player == null) || (offer == null) || (packs < 1) || (packs > GeneralConfig.MULTISELL_AMOUNT_LIMIT))
         {
             return new PurchaseResult(false, itemId, 0, 0, 0, 0, 0, "Invalid Multisell offer or pack count");
         }
