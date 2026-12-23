@@ -124,6 +124,8 @@ class ArmorSetPreferenceTests(unittest.TestCase):
         self.assertFalse(any(row[3] == "S" and any("Dynasty" in alias for alias in row[5].split(";")) for row in rows))
         tiers = (ROOT / "brains" / "highfive" / "src" / "main" / "resources" / "highfive-armor-set-tiers.tsv").read_text(encoding="utf-8")
         self.assertIn("9417|S80|65|s80_dynasty", tiers)
+        tier_rows = [line for line in tiers.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+        self.assertEqual(137, len(tier_rows), "bundled tier map must cover all current Mobius ArmorSetData chest IDs")
 
     def test_current_companion_class_overrides_exist(self):
         rows = [
@@ -135,6 +137,12 @@ class ArmorSetPreferenceTests(unittest.TestCase):
         for class_id in ("88", "89", "113", "114", "94", "95", "103", "110"):
             self.assertIn((class_id, "DAMAGE", "A"), selectors)
 
+
+    def test_workflow_packages_v3_and_armor_tier_resources(self):
+        workflow = (ROOT / ".github" / "workflows" / "compile-support-overlay.yml").read_text(encoding="utf-8")
+        self.assertIn("--tier-map brains/highfive/src/main/resources/highfive-armor-set-tiers.tsv", workflow)
+        self.assertIn("highfive-armor-set-preferences-v3.json", workflow)
+        self.assertIn("highfive-armor-set-tiers.tsv", workflow)
 
 if __name__ == "__main__":
     unittest.main()
