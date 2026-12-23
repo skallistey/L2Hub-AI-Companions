@@ -153,6 +153,12 @@ public final class CompanionWebApi
         }
     }
 
+    /** Public bridge for lifecycle events emitted by the live phantom manager. */
+    public static void publishGameEvent(String type, String name, String status)
+    {
+        publishEvent(type, "{\"name\":\"" + esc(name) + "\",\"status\":\"" + esc(status) + "\"}");
+    }
+
     private static void handle(HttpExchange x) throws IOException
     {
         try
