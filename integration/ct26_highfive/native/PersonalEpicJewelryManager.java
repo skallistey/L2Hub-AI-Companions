@@ -51,11 +51,8 @@ public final class PersonalEpicJewelryManager
         {
             return false;
         }
-        final String name = normalize(item.getTemplate().getName());
-        return name.contains("ring of baium") || name.contains("ring of beleth") || name.contains("ring of queen ant")
-            || name.contains("ring of core") || name.contains("zaken earring") || name.contains("antharas earring")
-            || name.contains("orfen earring") || name.contains("valakas necklace") || name.contains("freya necklace")
-            || name.contains("blessed freya necklace") || name.contains("frintezza necklace");
+        final String slot = preferenceSlot(item.getTemplate().getBodyPart());
+        return (slot != null) && JewelryRules.isEpic(slot, item.getId(), normalize(item.getTemplate().getName()));
     }
 
     /** Higher values mean a better profession-specific epic preference loaded from armor-set-preferences.json. */
@@ -197,6 +194,7 @@ public final class PersonalEpicJewelryManager
     private static final class JewelryRules
     {
         private static volatile Map<String, Integer> RANKS = Map.of();
+        private static volatile java.util.Set<String> EPIC_KEYS = java.util.Set.of();
         private static volatile long MODIFIED = Long.MIN_VALUE;
         private static volatile long CHECK_AT;
 
@@ -208,6 +206,13 @@ public final class PersonalEpicJewelryManager
             return RANKS.getOrDefault(classId + "|" + slot + "|" + itemKey,
                 RANKS.getOrDefault(classId + "|" + slot + "|" + nameKey,
                     RANKS.getOrDefault("0|" + slot + "|" + itemKey, RANKS.getOrDefault("0|" + slot + "|" + nameKey, 0))));
+        }
+
+        private static boolean isEpic(String slot, int itemId, String normalizedName)
+        {
+            reload();
+            return EPIC_KEYS.contains("*|" + slot + "|id:" + itemId)
+                || EPIC_KEYS.contains("*|" + slot + "|name:" + normalizedName);
         }
 
         private static synchronized void reload()
@@ -232,6 +237,7 @@ public final class PersonalEpicJewelryManager
                 }
                 final String json = java.nio.file.Files.readString(file, java.nio.charset.StandardCharsets.UTF_8);
                 final Map<String, Integer> parsed = new java.util.HashMap<>();
+                final java.util.Set<String> epicKeys = new java.util.HashSet<>();
                 final java.util.regex.Matcher array = java.util.regex.Pattern.compile("\"jewelryPreferences\"\\s*:\\s*\\[(.*?)]", java.util.regex.Pattern.DOTALL).matcher(json);
                 if (!array.find())
                 {
@@ -246,15 +252,27 @@ public final class PersonalEpicJewelryManager
                     final int itemId = integer(object, "itemId");
                     final String category = string(object, "slot");
                     final String name = string(object, "item");
+                    final boolean epic = bool(object, "epic");
                     if ((id >= 0) && (rank > 0) && (category != null) && ((itemId > 0) || (name != null)))
                     {
-                        final String keyPrefix = id + "|" + category.toUpperCase(Locale.ROOT) + "|";
+                        final String slot = category.toUpperCase(Locale.ROOT);
+                        final String keyPrefix = id + "|" + slot + "|";
                         final int value = Math.max(1, 10000 - rank);
-                        if (itemId > 0) parsed.put(keyPrefix + "id:" + itemId, value);
-                        if (name != null) parsed.put(keyPrefix + "name:" + normalize(name), value);
+                        if (itemId > 0)
+                        {
+                            parsed.put(keyPrefix + "id:" + itemId, value);
+                            if (epic) epicKeys.add("*|" + slot + "|id:" + itemId);
+                        }
+                        if (name != null)
+                        {
+                            final String normalized = normalize(name);
+                            parsed.put(keyPrefix + "name:" + normalized, value);
+                            if (epic) epicKeys.add("*|" + slot + "|name:" + normalized);
+                        }
                     }
                 }
                 RANKS = Map.copyOf(parsed);
+                EPIC_KEYS = java.util.Set.copyOf(epicKeys);
                 MODIFIED = modified;
             }
             catch (Exception e)
@@ -267,6 +285,12 @@ public final class PersonalEpicJewelryManager
         {
             final java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"" + key + "\"\\s*:\\s*(\\d+)").matcher(object);
             return m.find() ? Integer.parseInt(m.group(1)) : 0;
+        }
+
+        private static boolean bool(String object, String key)
+        {
+            final java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\"" + key + "\\"\\s*:\\s*(true|false)", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(object);
+            return m.find() && Boolean.parseBoolean(m.group(1));
         }
 
         private static String string(String object, String key)
