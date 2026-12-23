@@ -340,8 +340,12 @@
                         "preferred": [
                             "Moirai Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Breast Plate"
+                        ],
+                        "fallback": [
+                            "Dynasty Platinum Plate"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -766,8 +770,12 @@
                         "preferred": [
                             "Moirai Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Breast Plate"
+                        ],
+                        "fallback": [
+                            "Dynasty Platinum Plate"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -1192,8 +1200,12 @@
                         "preferred": [
                             "Moirai Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Breast Plate"
+                        ],
+                        "fallback": [
+                            "Dynasty Platinum Plate"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -1618,8 +1630,12 @@
                         "preferred": [
                             "Moirai Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Breast Plate"
+                        ],
+                        "fallback": [
+                            "Dynasty Platinum Plate"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -2044,8 +2060,12 @@
                         "preferred": [
                             "Moirai Leather Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Leather Armor"
+                        ],
+                        "fallback": [
+                            "Dynasty Jeweled Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -2470,8 +2490,12 @@
                         "preferred": [
                             "Moirai Leather Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Leather Armor"
+                        ],
+                        "fallback": [
+                            "Dynasty Jeweled Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -2898,8 +2922,12 @@
                         "preferred": [
                             "Moirai Tunic"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Tunic"
+                        ],
+                        "fallback": [
+                            "Dynasty Silver Satin Tunic"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -3326,8 +3354,12 @@
                         "preferred": [
                             "Moirai Tunic"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Tunic"
+                        ],
+                        "fallback": [
+                            "Dynasty Silver Satin Tunic"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -3658,10 +3690,10 @@
                 "A": {
                     "ArmorSets": {
                         "preferred": [
-                            "Majestic Leather Armor"
+                            "Dark Crystal Robe"
                         ],
                         "alternative": [
-                            "Dark Crystal Robe"
+                            "Majestic Leather Armor"
                         ],
                         "fallback": [
                             "Tallum Leather Armor"
@@ -3763,7 +3795,9 @@
                         "alternative": [
                             "Moirai Tunic"
                         ],
-                        "fallback": []
+                        "fallback": [
+                            "Dynasty Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -4094,10 +4128,10 @@
                 "A": {
                     "ArmorSets": {
                         "preferred": [
-                            "Majestic Leather Armor"
+                            "Majestic Robe"
                         ],
                         "alternative": [
-                            "Majestic Robe"
+                            "Majestic Leather Armor"
                         ],
                         "fallback": [
                             "Dark Crystal Robe"
@@ -4199,7 +4233,9 @@
                         "alternative": [
                             "Moirai Tunic"
                         ],
-                        "fallback": []
+                        "fallback": [
+                            "Dynasty Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -4530,10 +4566,10 @@
                 "A": {
                     "ArmorSets": {
                         "preferred": [
-                            "Majestic Leather Armor"
+                            "Majestic Robe"
                         ],
                         "alternative": [
-                            "Majestic Robe"
+                            "Majestic Leather Armor"
                         ],
                         "fallback": [
                             "Dark Crystal Robe"
@@ -4635,7 +4671,9 @@
                         "alternative": [
                             "Moirai Tunic"
                         ],
-                        "fallback": []
+                        "fallback": [
+                            "Dynasty Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -5060,8 +5098,12 @@
                         "preferred": [
                             "Moirai Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Breast Plate"
+                        ],
+                        "fallback": [
+                            "Dynasty Platinum Plate"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -5390,13 +5432,13 @@
                 "A": {
                     "ArmorSets": {
                         "preferred": [
-                            "Majestic Leather Armor"
-                        ],
-                        "alternative": [
                             "Tallum Plate Armor"
                         ],
-                        "fallback": [
+                        "alternative": [
                             "Majestic Plate Armor"
+                        ],
+                        "fallback": [
+                            "Majestic Leather Armor"
                         ]
                     },
                     "Jewels": {
@@ -5442,10 +5484,10 @@
                 "S": {
                     "ArmorSets": {
                         "preferred": [
-                            "Draconic Leather Armor"
+                            "Imperial Crusader Breastplate"
                         ],
                         "alternative": [
-                            "Imperial Crusader Breastplate"
+                            "Draconic Leather Armor"
                         ],
                         "fallback": [
                             "Dynasty Breast Plate"
@@ -5495,7 +5537,9 @@
                         "alternative": [
                             "Moirai Leather Breastplate"
                         ],
-                        "fallback": []
+                        "fallback": [
+                            "Dynasty Breast Plate"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -5920,8 +5964,12 @@
                         "preferred": [
                             "Moirai Leather Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Leather Armor"
+                        ],
+                        "fallback": [
+                            "Dynasty Jeweled Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -6346,8 +6394,12 @@
                         "preferred": [
                             "Moirai Leather Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Leather Armor"
+                        ],
+                        "fallback": [
+                            "Dynasty Jeweled Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -6774,8 +6826,12 @@
                         "preferred": [
                             "Moirai Tunic"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Tunic"
+                        ],
+                        "fallback": [
+                            "Dynasty Silver Satin Tunic"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -7106,13 +7162,13 @@
                 "A": {
                     "ArmorSets": {
                         "preferred": [
-                            "Majestic Leather Armor"
-                        ],
-                        "alternative": [
                             "Dark Crystal Robe"
                         ],
+                        "alternative": [
+                            "Robe of Nightmare"
+                        ],
                         "fallback": [
-                            "Tallum Leather Armor"
+                            "Majestic Leather Armor"
                         ]
                     },
                     "Jewels": {
@@ -7211,7 +7267,9 @@
                         "alternative": [
                             "Moirai Tunic"
                         ],
-                        "fallback": []
+                        "fallback": [
+                            "Dynasty Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -7542,10 +7600,10 @@
                 "A": {
                     "ArmorSets": {
                         "preferred": [
-                            "Majestic Leather Armor"
+                            "Majestic Robe"
                         ],
                         "alternative": [
-                            "Majestic Robe"
+                            "Majestic Leather Armor"
                         ],
                         "fallback": [
                             "Dark Crystal Robe"
@@ -7647,7 +7705,9 @@
                         "alternative": [
                             "Moirai Tunic"
                         ],
-                        "fallback": []
+                        "fallback": [
+                            "Dynasty Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -8072,8 +8132,12 @@
                         "preferred": [
                             "Moirai Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Breast Plate"
+                        ],
+                        "fallback": [
+                            "Dynasty Platinum Plate"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -8402,13 +8466,13 @@
                 "A": {
                     "ArmorSets": {
                         "preferred": [
-                            "Majestic Leather Armor"
-                        ],
-                        "alternative": [
                             "Tallum Plate Armor"
                         ],
-                        "fallback": [
+                        "alternative": [
                             "Majestic Plate Armor"
+                        ],
+                        "fallback": [
+                            "Majestic Leather Armor"
                         ]
                     },
                     "Jewels": {
@@ -8454,10 +8518,10 @@
                 "S": {
                     "ArmorSets": {
                         "preferred": [
-                            "Draconic Leather Armor"
+                            "Imperial Crusader Breastplate"
                         ],
                         "alternative": [
-                            "Imperial Crusader Breastplate"
+                            "Draconic Leather Armor"
                         ],
                         "fallback": [
                             "Dynasty Breast Plate"
@@ -8507,7 +8571,9 @@
                         "alternative": [
                             "Moirai Leather Breastplate"
                         ],
-                        "fallback": []
+                        "fallback": [
+                            "Dynasty Breast Plate"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -8932,8 +8998,12 @@
                         "preferred": [
                             "Moirai Leather Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Leather Armor"
+                        ],
+                        "fallback": [
+                            "Dynasty Jeweled Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -9358,8 +9428,12 @@
                         "preferred": [
                             "Moirai Leather Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Leather Armor"
+                        ],
+                        "fallback": [
+                            "Dynasty Jeweled Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -9786,8 +9860,12 @@
                         "preferred": [
                             "Moirai Tunic"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Tunic"
+                        ],
+                        "fallback": [
+                            "Dynasty Silver Satin Tunic"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -10118,10 +10196,10 @@
                 "A": {
                     "ArmorSets": {
                         "preferred": [
-                            "Majestic Leather Armor"
+                            "Dark Crystal Robe"
                         ],
                         "alternative": [
-                            "Dark Crystal Robe"
+                            "Majestic Leather Armor"
                         ],
                         "fallback": [
                             "Tallum Leather Armor"
@@ -10223,7 +10301,9 @@
                         "alternative": [
                             "Moirai Tunic"
                         ],
-                        "fallback": []
+                        "fallback": [
+                            "Dynasty Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -10554,10 +10634,10 @@
                 "A": {
                     "ArmorSets": {
                         "preferred": [
-                            "Majestic Leather Armor"
+                            "Majestic Robe"
                         ],
                         "alternative": [
-                            "Majestic Robe"
+                            "Majestic Leather Armor"
                         ],
                         "fallback": [
                             "Dark Crystal Robe"
@@ -10659,7 +10739,9 @@
                         "alternative": [
                             "Moirai Tunic"
                         ],
-                        "fallback": []
+                        "fallback": [
+                            "Dynasty Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -11086,8 +11168,12 @@
                         "preferred": [
                             "Moirai Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Breast Plate"
+                        ],
+                        "fallback": [
+                            "Dynasty Platinum Plate"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -11412,10 +11498,10 @@
                 "A": {
                     "ArmorSets": {
                         "preferred": [
-                            "Majestic Leather Armor"
+                            "Tallum Leather Armor"
                         ],
                         "alternative": [
-                            "Tallum Leather Armor"
+                            "Majestic Leather Armor"
                         ],
                         "fallback": [
                             "Leather Armor of Nightmare"
@@ -11512,8 +11598,12 @@
                         "preferred": [
                             "Moirai Leather Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Leather Armor"
+                        ],
+                        "fallback": [
+                            "Dynasty Jeweled Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -11844,10 +11934,10 @@
                 "A": {
                     "ArmorSets": {
                         "preferred": [
-                            "Majestic Leather Armor"
+                            "Majestic Robe"
                         ],
                         "alternative": [
-                            "Majestic Robe"
+                            "Majestic Leather Armor"
                         ],
                         "fallback": [
                             "Dark Crystal Robe"
@@ -11949,7 +12039,9 @@
                         "alternative": [
                             "Moirai Tunic"
                         ],
-                        "fallback": []
+                        "fallback": [
+                            "Dynasty Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -12280,10 +12372,10 @@
                 "A": {
                     "ArmorSets": {
                         "preferred": [
-                            "Majestic Leather Armor"
+                            "Majestic Robe"
                         ],
                         "alternative": [
-                            "Majestic Robe"
+                            "Majestic Leather Armor"
                         ],
                         "fallback": [
                             "Dark Crystal Robe"
@@ -12385,7 +12477,9 @@
                         "alternative": [
                             "Moirai Tunic"
                         ],
-                        "fallback": []
+                        "fallback": [
+                            "Dynasty Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -12810,8 +12904,12 @@
                         "preferred": [
                             "Moirai Leather Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Leather Armor"
+                        ],
+                        "fallback": [
+                            "Dynasty Jeweled Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -13236,8 +13334,12 @@
                         "preferred": [
                             "Moirai Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Breast Plate"
+                        ],
+                        "fallback": [
+                            "Dynasty Platinum Plate"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -13662,8 +13764,12 @@
                         "preferred": [
                             "Moirai Leather Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Leather Armor"
+                        ],
+                        "fallback": [
+                            "Dynasty Jeweled Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -14088,8 +14194,12 @@
                         "preferred": [
                             "Moirai Leather Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Leather Armor"
+                        ],
+                        "fallback": [
+                            "Dynasty Jeweled Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -14514,8 +14624,12 @@
                         "preferred": [
                             "Moirai Leather Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Leather Armor"
+                        ],
+                        "fallback": [
+                            "Dynasty Jeweled Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -14940,8 +15054,12 @@
                         "preferred": [
                             "Moirai Leather Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Leather Armor"
+                        ],
+                        "fallback": [
+                            "Dynasty Jeweled Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
@@ -15362,8 +15480,12 @@
                         "preferred": [
                             "Moirai Leather Breastplate"
                         ],
-                        "alternative": [],
-                        "fallback": []
+                        "alternative": [
+                            "Dynasty Leather Armor"
+                        ],
+                        "fallback": [
+                            "Dynasty Jeweled Leather Armor"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
