@@ -521,7 +521,8 @@ public final class CompanionWebApi
     static void recordPurchase(Player companion, int itemId, PersonalCompanionLiveShop.PurchaseResult result)
     {
         if ((companion == null) || (result == null)) return;
-        final Player owner = PhantomCompanionManager.getInstance().ownerOf(companion.getName());
+        final PhantomTemplate companionTemplate = PhantomData.getInstance().getTemplate(companion.getName());
+        final Player owner = companionTemplate == null ? null : PhantomCompanionManager.getInstance().ownerOf(companionTemplate);
         final ItemTemplate template = ItemData.getInstance().getTemplate(itemId);
         final String itemName = template == null ? ("Item " + itemId) : template.getName();
         final String ownerName = owner == null ? "UNKNOWN" : owner.getName();
