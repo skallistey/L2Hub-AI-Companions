@@ -871,10 +871,12 @@ public final class PersonalArmorSetManager
                 {
                     // Version 2 is the user's live policy. Never regenerate it on startup:
                     // doing so would overwrite manually edited profession/jewelry priorities.
-                    final boolean version2 = Pattern.compile("\\\"version\\\"\\s*:\\s*2").matcher(existingJson).find()
-                        && Pattern.compile("\\\"professions\\\"\\s*:\\s*\\[").matcher(existingJson).find()
-                        && Pattern.compile("\\\"jewelryPreferences\\\"\\s*:\\s*\\[").matcher(existingJson).find();
-                    if (!version2)
+                    final boolean version3 = Pattern.compile("\"version\"\\s*:\\s*3").matcher(existingJson).find()
+                        && Pattern.compile("\"professions\"\\s*:\\s*\\{").matcher(existingJson).find();
+                    final boolean version2 = Pattern.compile("\"version\"\\s*:\\s*2").matcher(existingJson).find()
+                        && Pattern.compile("\"professions\"\\s*:\\s*\\[").matcher(existingJson).find()
+                        && Pattern.compile("\"jewelryPreferences\"\\s*:\\s*\\[").matcher(existingJson).find();
+                    if (!version2 && !version3)
                     {
                         Files.writeString(file, preferencesJson(loaded), StandardCharsets.UTF_8, StandardOpenOption.TRUNCATE_EXISTING);
                     }
@@ -1147,6 +1149,10 @@ public final class PersonalArmorSetManager
 
     private static List<Preference> parsePreferencesJson(String json)
     {
+        if (Pattern.compile("\"version\"\\s*:\\s*3").matcher(json).find())
+        {
+            return parseV3PreferencesJson(json);
+        }
         final List<Preference> result = new ArrayList<>();
         final Matcher objects = Pattern.compile("\\{([^{}]*)\\}").matcher(json);
         while (objects.find())
@@ -1165,6 +1171,148 @@ public final class PersonalArmorSetManager
             result.add(new Preference(classId, role.toUpperCase(Locale.ROOT), armor.toUpperCase(Locale.ROOT), grade.toUpperCase(Locale.ROOT), Integer.parseInt(rankText), List.copyOf(aliases)));
         }
         return List.copyOf(result);
+    }
+
+    private static List<Preference> parseV3PreferencesJson(String json)
+    {
+        final List<Preference> result = new ArrayList<>();
+        final String professions = jsonObjectValue(json, "professions");
+        if (professions == null) return List.of();
+        final Map<String, ItemTemplate> templates = new HashMap<>();
+        for (ItemTemplate item : ItemData.getInstance().getAllItems())
+        {
+            if (item != null) templates.putIfAbsent(normalize(item.getName()), item);
+        }
+        for (Map.Entry<String, String> entry : jsonObjectEntries(professions).entrySet())
+        {
+            final String profession = entry.getValue();
+            final String classText = jsonValue(profession, "classId");
+            final String roleText = jsonValue(profession, "role");
+            if ((classText == null) || (roleText == null)) continue;
+            final int classId = Integer.parseInt(classText);
+            final String role = roleText.toUpperCase(Locale.ROOT);
+            final String grades = jsonObjectValue(profession, "grades");
+            if (grades == null) continue;
+            for (String gradeName : new String[] { "NG", "D", "C", "B", "A", "S", "S80", "S84" })
+            {
+                final String gradeObject = jsonObjectValue(grades, gradeName);
+                final String armorSets = (gradeObject == null) ? null : jsonObjectValue(gradeObject, "ArmorSets");
+                if (armorSets == null) continue;
+                int categoryRank = 0;
+                for (String listName : new String[] { "preferred", "alternative", "fallback" })
+                {
+                    categoryRank++;
+                    int itemRank = 0;
+                    for (String configuredName : jsonStringArray(armorSets, listName))
+                    {
+                        final String normalized = normalize(configuredName);
+                        final ItemTemplate item = templates.get(normalized);
+                        if (item == null)
+                        {
+                            LOGGER.warning("Unknown armor preference in " + entry.getKey() + "/" + gradeName + "/" + listName + ": " + configuredName);
+                            continue;
+                        }
+                        if (!item.isArmor() || (BodyPart.getPaperdollIndex(item.getBodyPart()) != Inventory.PAPERDOLL_CHEST)
+                            || !gradeFor(item).equals(gradeName))
+                        {
+                            LOGGER.warning("Armor preference is not an exact chest item/grade match: " + configuredName + " (itemId=" + item.getId() + ")");
+                            continue;
+                        }
+                        final String armor = armorType(item);
+                        if (!allowedArmorType(classId, armor, gradeName))
+                        {
+                            LOGGER.warning("Disallowed " + armor + " armor for " + entry.getKey() + ": " + configuredName);
+                            continue;
+                        }
+                        result.add(new Preference(classId, role, armor, gradeName, (categoryRank * 100) + (++itemRank), List.of(normalized)));
+                    }
+                }
+            }
+        }
+        return List.copyOf(result);
+    }
+
+    static String jsonObjectValue(String source, String key)
+    {
+        final Matcher matcher = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*\\{").matcher(source);
+        return matcher.find() ? jsonObjectAt(source, matcher.end() - 1) : null;
+    }
+
+    static Map<String, String> jsonObjectEntries(String object)
+    {
+        final Map<String, String> entries = new LinkedHashMap<>();
+        int position = object.indexOf('{') + 1;
+        while ((position > 0) && (position < object.length()))
+        {
+            while ((position < object.length()) && (Character.isWhitespace(object.charAt(position)) || (object.charAt(position) == ','))) position++;
+            if ((position >= object.length()) || (object.charAt(position) != '"')) break;
+            final int keyStart = ++position;
+            boolean escaped = false;
+            while (position < object.length())
+            {
+                final char c = object.charAt(position++);
+                if (escaped) escaped = false;
+                else if (c == '\\') escaped = true;
+                else if (c == '"') break;
+            }
+            final String key = object.substring(keyStart, position - 1);
+            while ((position < object.length()) && Character.isWhitespace(object.charAt(position))) position++;
+            if ((position >= object.length()) || (object.charAt(position++) != ':')) break;
+            while ((position < object.length()) && Character.isWhitespace(object.charAt(position))) position++;
+            if ((position >= object.length()) || (object.charAt(position) != '{')) break;
+            final String value = jsonObjectAt(object, position);
+            if (value == null) break;
+            entries.put(key, value);
+            position += value.length();
+        }
+        return entries;
+    }
+
+    private static String jsonObjectAt(String source, int start)
+    {
+        int depth = 0;
+        boolean quoted = false;
+        boolean escaped = false;
+        for (int i = start; i < source.length(); i++)
+        {
+            final char c = source.charAt(i);
+            if (quoted)
+            {
+                if (escaped) escaped = false;
+                else if (c == '\\') escaped = true;
+                else if (c == '"') quoted = false;
+                continue;
+            }
+            if (c == '"') quoted = true;
+            else if (c == '{') depth++;
+            else if ((c == '}') && (--depth == 0)) return source.substring(start, i + 1);
+        }
+        return null;
+    }
+
+    static List<String> jsonStringArray(String source, String key)
+    {
+        final Matcher array = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*\\[(.*?)\\]", Pattern.DOTALL).matcher(source);
+        if (!array.find()) return List.of();
+        final List<String> values = new ArrayList<>();
+        final Matcher strings = Pattern.compile("\"((?:\\\\.|[^\"])*)\"").matcher(array.group(1));
+        while (strings.find()) values.add(strings.group(1).replace("\\\"", "\"").replace("\\\\", "\\"));
+        return List.copyOf(values);
+    }
+
+    static ItemTemplate findTemplateByName(String name)
+    {
+        final String normalized = normalize(name);
+        for (ItemTemplate item : ItemData.getInstance().getAllItems())
+        {
+            if ((item != null) && normalize(item.getName()).equals(normalized)) return item;
+        }
+        return null;
+    }
+
+    static String gradeFor(ItemTemplate item)
+    {
+        return (item == null) ? "UNKNOWN" : grade(item.getCrystalType().getLevel());
     }
 
     private static String jsonValue(String object, String key)
