@@ -9,8 +9,8 @@ class PersonalConsumableEconomyTests(unittest.TestCase):
     def test_automatic_companion_item_grants_are_disabled_until_native_multisell_purchase(self):
         economy = (ROOT / "integration/ct26_highfive/native/PersonalCompanionConsumableEconomy.java").read_text(encoding="utf-8")
 
-        self.assertIn("Automatic inventory grants are intentionally disabled", economy)
-        self.assertIn("native High Five multisell purchase path", economy)
+        self.assertIn("Automatic companion consumable purchases are paused", economy)
+        self.assertIn("native High Five multisell transaction", economy)
         self.assertIn("static boolean replenish(Player player, int shotItemId, long now)", economy)
         self.assertIn("return false;", economy)
         self.assertNotIn("PhantomCompat.addItem", economy)
