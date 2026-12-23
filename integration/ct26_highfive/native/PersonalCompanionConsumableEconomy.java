@@ -25,30 +25,17 @@ final class PersonalCompanionConsumableEconomy
     {
     }
 
+    /**
+     * Automatic inventory grants are intentionally disabled.
+     *
+     * The previous implementation debited Adena and then inserted products directly
+     * into the inventory with addItem(). That is not a real GM Shop transaction and
+     * is not acceptable for the companion economy. Purchases must be routed through
+     * the native High Five multisell purchase path before this method is re-enabled.
+     */
     static boolean replenish(Player player, int shotItemId, long now)
     {
-        if ((player == null) || !PersonalCompanions.owned(player) || player.isDead() || player.isTeleporting())
-        {
-            return false;
-        }
-
-        final int objectId = player.getObjectId();
-        if (now < NEXT_CHECK.getOrDefault(objectId, 0L))
-        {
-            return false;
-        }
-        NEXT_CHECK.put(objectId, now + CHECK_INTERVAL_MS);
-
-        boolean purchased = false;
-        if (shotItemId > 0)
-        {
-            purchased |= buyToTarget(player, shotItemId, SHOT_LOW_WATER, SHOT_TARGET, "соски", now);
-        }
-        purchased |= buyToTarget(player, PersonalCompanions.HP, POTION_LOW_WATER, POTION_TARGET, "HP-банки", now);
-        purchased |= buyToTarget(player, PersonalCompanions.MP, POTION_LOW_WATER, POTION_TARGET, "MP-банки", now);
-        PhantomCompat.setAutoMana(player,
-            player.getInventory().getInventoryItemCount(PersonalCompanions.MP, -1) > 0 ? PersonalCompanions.MP : 0, 50);
-        return purchased;
+        return false;
     }
 
     private static boolean buyToTarget(Player player, int itemId, int lowWater, int target, String label, long now)
