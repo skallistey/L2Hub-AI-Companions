@@ -5404,12 +5404,14 @@
                 "A": {
                     "ArmorSets": {
                         "preferred": [
-                            "Tallum Plate Armor"
-                        ],
-                        "alternative": [
                             "Majestic Plate Armor"
                         ],
-                        "fallback": []
+                        "alternative": [
+                            "Dark Crystal Breastplate"
+                        ],
+                        "fallback": [
+                            "Armor of Nightmare"
+                        ]
                     },
                     "Jewels": {
                         "epic": {
