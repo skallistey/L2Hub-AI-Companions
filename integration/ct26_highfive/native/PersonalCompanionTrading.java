@@ -159,7 +159,6 @@ public final class PersonalCompanionTrading
                     if (isEquipment(item))
                     {
                         PersonalArmorSetManager.equipNonSetDrops(recipient, recipientTemplate);
-                        PersonalEpicJewelryManager.equipPreferred(recipient, recipientTemplate);
                     }
                 }
             }
