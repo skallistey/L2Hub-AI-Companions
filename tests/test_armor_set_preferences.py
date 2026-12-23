@@ -18,6 +18,8 @@ class ArmorSetPreferenceTests(unittest.TestCase):
         self.assertIn(r'\"version\": 2', manager)
         self.assertIn(r'\"jewelryPreferences\"', manager)
         self.assertIn(r'\"itemId\"', manager)
+        self.assertIn("Never regenerate it on startup", manager)
+        self.assertIn("if (!version2)", manager)
         self.assertIn('"RING"', manager)
         self.assertIn('"EARRING"', manager)
         self.assertIn('"NECKLACE"', manager)
