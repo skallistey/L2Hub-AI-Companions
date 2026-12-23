@@ -401,6 +401,7 @@ public final class CompanionWebApi
     }
 
     /** Executes the existing strict allow-list sale policy for the companion's real owner. */
+    // The owner is resolved from PhantomCompanionManager's live summon registry, never from browser input.
     private static String sellJunk(String name)
     {
         final PhantomTemplate template = personalTemplate(name);
