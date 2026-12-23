@@ -1057,16 +1057,16 @@ public final class PersonalArmorSetManager
                 out.append("    { \"classId\": 0, \"profession\": \"All professions\", \"slot\": ")
                     .append(jsonString(slot)).append(", \"rank\": ").append(rank++)
                     .append(", \"itemId\": ").append(item.getId())
-                    .append(", \"item\": ").append(jsonString(item.getName())).append(" },\\n");
+                    .append(", \"item\": ").append(jsonString(item.getName())).append(" },\n");
                 emitted++;
             }
         }
         if (emitted > 0)
         {
-            final int last = out.lastIndexOf(",\\n");
+            final int last = out.lastIndexOf(",\n");
             if (last >= 0) out.delete(last, last + 1);
         }
-        return out.append("  ]\\n}\\n").toString();
+        return out.append("  ]\n}\n").toString();
     }
 
     private static String jewelryCategory(ItemTemplate item)
@@ -1119,7 +1119,7 @@ public final class PersonalArmorSetManager
                 case '\\' -> out.append("\\\\");
                 case '\b' -> out.append("\\b");
                 case '\f' -> out.append("\\f");
-                case '\n' -> out.append("\\n");
+                case '\n' -> out.append("\n");
                 case '\r' -> out.append("\\r");
                 case '\t' -> out.append("\\t");
                 default ->
