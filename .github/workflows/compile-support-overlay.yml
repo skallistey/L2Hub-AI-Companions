@@ -304,10 +304,14 @@ jobs:
               raise SystemExit("Could not locate the successful summon event hook.")
           source = source.replace(summon_anchor, summon_anchor + '\n\t\tCompanionWebApi.publishGameEvent("phantom", template.getName(), "summoned");', 1)
 
+          dismiss_start = source.index('public synchronized String dismiss(Player owner, PhantomTemplate template, boolean quiet)')
+          dismiss_end = source.index('\n\t}', dismiss_start) + 3
+          dismiss_block = source[dismiss_start:dismiss_end]
           dismiss_anchor = '\t\tPhantomManager.getInstance().despawn(template);'
-          if source.count(dismiss_anchor) != 1:
-              raise SystemExit("Could not locate the successful dismiss event hook.")
-          source = source.replace(dismiss_anchor, dismiss_anchor + '\n\t\tCompanionWebApi.publishGameEvent("phantom", template.getName(), "dismissed");', 1)
+          if dismiss_block.count(dismiss_anchor) != 1:
+              raise SystemExit("Could not locate the successful dismiss event hook inside dismiss().")
+          dismiss_block = dismiss_block.replace(dismiss_anchor, dismiss_anchor + '\n\t\tCompanionWebApi.publishGameEvent("phantom", template.getName(), "dismissed");', 1)
+          source = source[:dismiss_start] + dismiss_block + source[dismiss_end:]
 
           release_start = source.index('public synchronized void release(PhantomTemplate template, boolean quiet)')
           release_end = source.index('\n\t}', release_start) + 3
