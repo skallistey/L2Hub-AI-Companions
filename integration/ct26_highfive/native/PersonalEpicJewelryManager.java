@@ -61,7 +61,7 @@ public final class PersonalEpicJewelryManager
     /** Higher values mean a better profession-specific epic preference loaded from armor-set-preferences.json. */
     public static int preferenceRank(Item candidate, PhantomTemplate template)
     {
-        if ((candidate == null) || (template == null) || !isPriorityJewelry(candidate))
+        if ((candidate == null) || (template == null))
         {
             return 0;
         }
@@ -75,13 +75,13 @@ public final class PersonalEpicJewelryManager
         {
             return 0;
         }
-        return JewelryRules.rank(classId, slot, normalize(candidate.getTemplate().getName()));
+        return JewelryRules.rank(classId, slot, candidate.getId(), normalize(candidate.getTemplate().getName()));
     }
 
     /** Uses the same JSON rules as self-equipping and party redistribution. */
     public static boolean isPreferredUpgrade(Item candidate, Player companion, PhantomTemplate template)
     {
-        if ((candidate == null) || (companion == null) || (template == null) || !isPriorityJewelry(candidate))
+        if ((candidate == null) || (companion == null) || (template == null) || !isConfiguredJewelry(candidate, template))
         {
             return false;
         }
@@ -100,6 +100,11 @@ public final class PersonalEpicJewelryManager
             }
         }
         return false;
+    }
+
+    public static boolean isConfiguredJewelry(Item item, PhantomTemplate template)
+    {
+        return (item != null) && (template != null) && (preferenceRank(item, template) > 0);
     }
 
     private static int equipGroup(Player companion, List<Item> items, int[] slots, int classId, String category)
@@ -130,7 +135,7 @@ public final class PersonalEpicJewelryManager
                     continue;
                 }
                 final int rank = preferenceRank(candidate, classId);
-                if ((rank <= 0) || ((slots.length == 2) && isSameItemWornInOtherSlot(companion, candidate.getId(), slot, slots)))
+                if ((rank <= 0) || (isPriorityJewelry(candidate) && (slots.length == 2) && isSameItemWornInOtherSlot(companion, candidate.getId(), slot, slots)))
                 {
                     continue;
                 }
@@ -195,10 +200,14 @@ public final class PersonalEpicJewelryManager
         private static volatile long MODIFIED = Long.MIN_VALUE;
         private static volatile long CHECK_AT;
 
-        private static int rank(int classId, String slot, String normalizedName)
+        private static int rank(int classId, String slot, int itemId, String normalizedName)
         {
             reload();
-            return RANKS.getOrDefault(classId + "|" + slot + "|" + normalizedName, 0);
+            final String itemKey = "id:" + itemId;
+            final String nameKey = "name:" + normalizedName;
+            return RANKS.getOrDefault(classId + "|" + slot + "|" + itemKey,
+                RANKS.getOrDefault(classId + "|" + slot + "|" + nameKey,
+                    RANKS.getOrDefault("0|" + slot + "|" + itemKey, RANKS.getOrDefault("0|" + slot + "|" + nameKey, 0))));
         }
 
         private static synchronized void reload()
@@ -234,11 +243,15 @@ public final class PersonalEpicJewelryManager
                     final String object = objects.group(1);
                     final int id = integer(object, "classId");
                     final int rank = integer(object, "rank");
+                    final int itemId = integer(object, "itemId");
                     final String category = string(object, "slot");
                     final String name = string(object, "item");
-                    if ((id > 0) && (rank > 0) && (category != null) && (name != null))
+                    if ((id >= 0) && (rank > 0) && (category != null) && ((itemId > 0) || (name != null)))
                     {
-                        parsed.put(id + "|" + category.toUpperCase(Locale.ROOT) + "|" + normalize(name), Math.max(1, 10000 - rank));
+                        final String keyPrefix = id + "|" + category.toUpperCase(Locale.ROOT) + "|";
+                        final int value = Math.max(1, 10000 - rank);
+                        if (itemId > 0) parsed.put(keyPrefix + "id:" + itemId, value);
+                        if (name != null) parsed.put(keyPrefix + "name:" + normalize(name), value);
                     }
                 }
                 if (!parsed.isEmpty())
