@@ -235,6 +235,12 @@ jobs:
               "  }\n  PersonalCompanionConsumableEconomy.replenish(p,shot,System.currentTimeMillis());\n  p.getAutoUseSettings().getAutoSupplyItems().remove(QUICK_HP);p.getAutoUseSettings().setAutoPotionItem(HP);\n  if(shot>0){p.addAutoSoulShot(shot);PhantomCompat.rechargeShots(p);}\n  PhantomCompat.setAutoMana(p,p.getInventory().getInventoryItemCount(MP,-1)>0?MP:0,50);",
               "paid supply refill hook",
           )
+          personal = replace_once(
+              personal,
+              "  for(var e:stockFor(p.getAllSkills(),p.getAutoUseSettings().getAutoSkills(),PhantomSummoner.summonSkill(p),shot,PhantomsConfig.PHANTOM_SHOT_COUNT).entrySet()){\\n   long have=p.getInventory().getInventoryItemCount(e.getKey(),-1),missing=e.getValue()-have;\\n   if(missing>0)PhantomCompat.addItem(p,ItemProcessType.REWARD,e.getKey(),missing,null);\\n  }",
+              "  PersonalCompanionConsumableEconomy.replenish(p,shot,System.currentTimeMillis());",
+              "normal-mode free skill consumable grants",
+          )
 
           # ESSENCE_STOCK has a separate refillEssence() implementation. Remove its
           # direct REWARD grants for shots and HP/MP, and route that mode through the
@@ -242,7 +248,7 @@ jobs:
           personal = replace_once(
               personal,
               " /** Called on native build/refresh, after class learning and equipment. Hunters/reaper are untouched. */",
-              "  private static void replenishPaidConsumables(Player p,PhantomTemplate t,long now){\n   var gear=t.getGear(p.getLevel());int shot=gear==null?0:gear.shots;\n   if(PersonalCompanionConsumableEconomy.replenish(p,shot,now)&&shot>0){p.addAutoSoulShot(shot);PhantomCompat.rechargeShots(p);}\n   p.getAutoUseSettings().getAutoSupplyItems().remove(QUICK_HP);p.getAutoUseSettings().setAutoPotionItem(HP);\n   PhantomCompat.setAutoMana(p,p.getInventory().getInventoryItemCount(MP,-1)>0?MP:0,50);\n  }\n  private static boolean consumablesLowStock(Player p,PhantomTemplate t){\n   var gear=t.getGear(p.getLevel());int shot=gear==null?0:gear.shots;\n   return p.getInventory().getInventoryItemCount(HP,-1)<=10 || p.getInventory().getInventoryItemCount(MP,-1)<=10 || (shot>0 && p.getInventory().getInventoryItemCount(shot,-1)<=300);\n  }\n  /** Called on native build/refresh, after class learning and equipment. Hunters/reaper are untouched. */",
+              "  private static void replenishPaidConsumables(Player p,PhantomTemplate t,long now){\n   var gear=t.getGear(p.getLevel());int shot=gear==null?0:gear.shots;\n   if(PersonalCompanionConsumableEconomy.replenish(p,shot,now)&&shot>0){p.addAutoSoulShot(shot);PhantomCompat.rechargeShots(p);}\n   p.getAutoUseSettings().getAutoSupplyItems().remove(QUICK_HP);p.getAutoUseSettings().setAutoPotionItem(HP);\n   PhantomCompat.setAutoMana(p,p.getInventory().getInventoryItemCount(MP,-1)>0?MP:0,50);\n  }\n  private static boolean consumablesLowStock(Player p,PhantomTemplate t){\n   var gear=t.getGear(p.getLevel());int shot=gear==null?0:gear.shots;\n   if(p.getInventory().getInventoryItemCount(HP,-1)<=10 || p.getInventory().getInventoryItemCount(MP,-1)<=10 || (shot>0 && p.getInventory().getInventoryItemCount(shot,-1)<=300))return true;\n   int soulshot=PhantomHunterOutfit.shotId(p,false),spiritshot=PhantomHunterOutfit.shotId(p,true);\n   if((soulshot>0 && p.getInventory().getInventoryItemCount(soulshot,-1)<=300)||(spiritshot>0 && p.getInventory().getInventoryItemCount(spiritshot,-1)<=300))return true;\n   for(var entry:PersonalCompanions.stockFor(p.getAllSkills(),p.getAutoUseSettings().getAutoSkills(),PhantomSummoner.summonSkill(p),shot,0).entrySet()){\n    long target=entry.getValue(),low=Math.min(10L,Math.max(1L,target/10L));\n    if(p.getInventory().getInventoryItemCount(entry.getKey(),-1)<=low)return true;\n   }\n   return false;\n  }\n  /** Called on native build/refresh, after class learning and equipment. Hunters/reaper are untouched. */",
               "ESSENCE_STOCK paid-consumable helpers",
           )
           personal = replace_once(
@@ -254,8 +260,14 @@ jobs:
           personal = replace_once(
               personal,
               "supplies.entrySet().removeIf(entry -> !allowedItem(entry.getKey()) || ItemData.getInstance().getTemplate(entry.getKey()) == null);",
-              "supplies.entrySet().removeIf(entry -> (entry.getKey()==HP) || (entry.getKey()==MP) || (entry.getKey()==shot) || (entry.getKey()==soulshot) || (entry.getKey()==spiritshot) || !allowedItem(entry.getKey()) || ItemData.getInstance().getTemplate(entry.getKey()) == null);",
+              "supplies.entrySet().removeIf(entry -> !allowedItem(entry.getKey()) || ItemData.getInstance().getTemplate(entry.getKey()) == null);",
               "exclude all consumables from free ESSENCE_STOCK grants",
+          )
+          personal = replace_once(
+              personal,
+              "  for (var entry : supplies.entrySet()) {\\n   final int itemId = entry.getKey();\\n   final long missing = entry.getValue() - p.getInventory().getInventoryItemCount(itemId, -1);\\n   if (missing > 0 && PhantomCompat.addItem(p, ItemProcessType.REWARD, itemId, missing, null) == null) failed = true;\\n  }",
+              "  // All entries are purchased by replenishPaidConsumables(); never grant skill supplies as REWARD.\\n  boolean failed = false;",
+              "ESSENCE_STOCK free skill consumable grants",
           )
           personal = replace_once(
               personal,

@@ -2,6 +2,7 @@ package org.l2jmobius.gameserver.managers.phantom;
 
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.Map;
 
 import org.l2jmobius.gameserver.entity.actor.Player;
 
@@ -34,6 +35,35 @@ final class PersonalCompanionConsumableEconomy
         }
         topUp(player, PersonalCompanions.HP, POTION_LOW, POTION_TARGET);
         topUp(player, PersonalCompanions.MP, POTION_LOW, POTION_TARGET);
+
+        // Essence uses distinct Soulshot/Spiritshot item IDs in addition to the
+        // template's preferred shot. They must also be bought, never REWARD-granted.
+        final int soulshot = PhantomHunterOutfit.shotId(player, false);
+        final int spiritshot = PhantomHunterOutfit.shotId(player, true);
+        if ((soulshot > 0) && (soulshot != shotItemId))
+        {
+            topUp(player, soulshot, SHOT_LOW, SHOT_TARGET);
+        }
+        if ((spiritshot > 0) && (spiritshot != shotItemId) && (spiritshot != soulshot))
+        {
+            topUp(player, spiritshot, SHOT_LOW, SHOT_TARGET);
+        }
+
+        // Skill costs retain their native per-class reserve quantities, but are paid.
+        final Map<Integer, Long> skillStock = PersonalCompanions.stockFor(player.getAllSkills(),
+            player.getAutoUseSettings().getAutoSkills(), PhantomSummoner.summonSkill(player), shotItemId, 0);
+        for (Map.Entry<Integer, Long> entry : skillStock.entrySet())
+        {
+            final int itemId = entry.getKey();
+            if ((itemId <= 0) || (itemId == shotItemId) || (itemId == PersonalCompanions.HP)
+                || (itemId == PersonalCompanions.MP) || (itemId == soulshot) || (itemId == spiritshot))
+            {
+                continue;
+            }
+            final long target = entry.getValue();
+            final long low = Math.min(10L, Math.max(1L, target / 10L));
+            topUp(player, itemId, low, target);
+        }
         return (shotItemId > 0) && (count(player, shotItemId) > 0);
     }
 
