@@ -322,6 +322,15 @@ jobs:
           release_block = release_block.replace(release_remove, release_remove + '\n\t\tCompanionWebApi.publishGameEvent("phantom", template.getName(), "released");', 1)
           source = source[:release_start] + release_block + source[release_end:]
 
+          think_start = source.index('private void think(Companion companion, long now)')
+          think_end = source.index('\n\t}', think_start) + 3
+          think_block = source[think_start:think_end]
+          snapshot_anchor = '\t\tcompanion.ownerAwaySince = 0;'
+          if think_block.count(snapshot_anchor) != 1:
+              raise SystemExit("Could not locate the live companion tick snapshot hook.")
+          think_block = think_block.replace(snapshot_anchor, snapshot_anchor + '\n\t\tCompanionWebApi.publishCompanionSnapshot(phantom);', 1)
+          source = source[:think_start] + think_block + source[think_end:]
+
           path.write_text(source, encoding="utf-8")
           print("Exposed the authoritative live companion owner lookup and wired summon/dismiss lifecycle events.")
           PY
