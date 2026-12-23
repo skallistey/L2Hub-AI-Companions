@@ -218,7 +218,8 @@ public final class PersonalCompanionTrading
 
     private static boolean eligibleDonorItem(Item item, Player donor)
     {
-        if ((item == null) || item.isEquipped() || item.isQuestItem() || (!item.isEquipable() && !isConsumable(item)))
+        if ((item == null) || item.isEquipped() || item.isQuestItem()
+            || (!item.isEquipable() && !item.isStackable() && !isConsumable(item)))
         {
             return false;
         }
@@ -254,7 +255,8 @@ public final class PersonalCompanionTrading
             return true;
         }
         final String name = item.getName().toLowerCase(java.util.Locale.ROOT);
-        return name.contains("soulshot") || name.contains("spiritshot") || name.contains("соска") || name.contains("заряд духа");
+        return name.contains("soulshot") || name.contains("spiritshot") || name.contains("соска") || name.contains("заряд духа")
+            || name.contains("arrow") || name.contains("bolt") || name.contains("стрел") || name.contains("болт");
     }
 
     private static long usefulCount(Item item, Player donor, Player recipient)
@@ -272,23 +274,28 @@ public final class PersonalCompanionTrading
             return canUseAsUpgrade(item, recipient) ? 1 : 0;
         }
 
-        if (!isConsumable(item))
+        final int id = item.getId();
+        final PhantomTemplate recipientTemplate = PhantomData.getInstance().getTemplate(recipient.getName());
+        final PhantomTemplate.Gear recipientGear = recipientTemplate == null ? null : recipientTemplate.getGear(recipient.getLevel());
+        final int configuredShot = recipientGear == null ? 0 : recipientGear.shots;
+        final int ammo = PhantomHunterOutfit.ammoId(recipient);
+        final int soulshot = PhantomHunterOutfit.shotId(recipient, false);
+        final int spiritshot = PhantomHunterOutfit.shotId(recipient, true);
+        final Map<Integer, Long> skillStock = PersonalCompanions.stockFor(recipient.getAllSkills(),
+            recipient.getAutoUseSettings().getAutoSkills(), PhantomSummoner.summonSkill(recipient), configuredShot, 0);
+        final boolean skillSupply = skillStock.containsKey(id);
+        final boolean ammunition = (id == configuredShot) || (id == ammo) || (id == soulshot) || (id == spiritshot);
+        if (!isConsumable(item) && !skillSupply)
         {
             return 0;
         }
-
-        final int id = item.getId();
-        if ((id != PersonalCompanions.HP) && (id != PersonalCompanions.MP))
+        if ((id != PersonalCompanions.HP) && (id != PersonalCompanions.MP) && !ammunition && !skillSupply)
         {
-            final PhantomTemplate recipientTemplate = PhantomData.getInstance().getTemplate(recipient.getName());
-            final PhantomTemplate.Gear recipientGear = recipientTemplate == null ? null : recipientTemplate.getGear(recipient.getLevel());
-            if ((recipientGear == null) || (recipientGear.shots != id))
-            {
-                return 0;
-            }
+            return 0;
         }
         final long current = countItem(recipient, id);
-        final long target = (id == PersonalCompanions.HP || id == PersonalCompanions.MP) ? 100 : 3000;
+        final long target = (id == PersonalCompanions.HP || id == PersonalCompanions.MP) ? 100
+            : (ammunition ? 3000 : skillStock.getOrDefault(id, 0L));
         final long donorCurrent = countItem(donor, id);
         final long donorReserve = target;
         final long deficit = target - current;
