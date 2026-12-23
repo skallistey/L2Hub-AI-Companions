@@ -29,15 +29,12 @@ public final class PersonalEpicJewelryManager
             return 0;
         }
 
-        int changed = 0;
         final int classId = template.getClassId(99);
-        final boolean support = isSupport(classId);
-        final boolean mage = isMage(classId);
-        final boolean tank = isTank(classId);
         final List<Item> items = new ArrayList<>(companion.getInventory().getItems());
-        changed += equipGroup(companion, items, RING_SLOTS, support ? new String[] { "ring of beleth", "ring of baium", "ring of queen ant", "ring of core" } : (mage || tank) ? new String[] { "ring of baium", "ring of beleth", "ring of queen ant", "ring of core" } : new String[] { "ring of baium", "ring of queen ant", "ring of beleth", "ring of core" });
-        changed += equipGroup(companion, items, EAR_SLOTS, support ? new String[] { "zaken earring", "antharas earring", "orfen earring" } : new String[] { "antharas earring", "zaken earring", "orfen earring" });
-        changed += equipGroup(companion, items, new int[] { Inventory.PAPERDOLL_NECK }, support ? new String[] { "blessed freya necklace", "valakas necklace", "freya necklace", "frintezza necklace" } : new String[] { "valakas necklace", "blessed freya necklace", "freya necklace", "frintezza necklace" });
+        int changed = 0;
+        changed += equipGroup(companion, items, RING_SLOTS, classId, "RING");
+        changed += equipGroup(companion, items, EAR_SLOTS, classId, "EARRING");
+        changed += equipGroup(companion, items, new int[] { Inventory.PAPERDOLL_NECK }, classId, "NECKLACE");
         if (changed > 0)
         {
             PhantomCompat.refreshExpertisePenalty(companion);
@@ -60,84 +57,43 @@ public final class PersonalEpicJewelryManager
             || name.contains("blessed freya necklace") || name.contains("frintezza necklace");
     }
 
-    /** Higher values mean a better epic preference for this companion's profession. */
+    /** Higher values mean a better profession-specific epic preference loaded from armor-set-preferences.json. */
     public static int preferenceRank(Item candidate, PhantomTemplate template)
     {
         if ((candidate == null) || (template == null) || !isPriorityJewelry(candidate))
         {
             return 0;
         }
-        final int classId = template.getClassId(99);
-        final boolean support = isSupport(classId);
-        final boolean mage = isMage(classId);
-        final boolean tank = isTank(classId);
-        final BodyPart part = candidate.getTemplate().getBodyPart();
-        if ((part == BodyPart.R_FINGER) || (part == BodyPart.L_FINGER) || (part == BodyPart.LR_FINGER))
-        {
-            return priority(normalize(candidate.getTemplate().getName()), support
-                ? new String[] { "ring of beleth", "ring of baium", "ring of queen ant", "ring of core" }
-                : (mage || tank)
-                    ? new String[] { "ring of baium", "ring of beleth", "ring of queen ant", "ring of core" }
-                    : new String[] { "ring of baium", "ring of queen ant", "ring of beleth", "ring of core" });
-        }
-        if ((part == BodyPart.R_EAR) || (part == BodyPart.L_EAR) || (part == BodyPart.LR_EAR))
-        {
-            return priority(normalize(candidate.getTemplate().getName()), support
-                ? new String[] { "zaken earring", "antharas earring", "orfen earring" }
-                : new String[] { "antharas earring", "zaken earring", "orfen earring" });
-        }
-        if (part == BodyPart.NECK)
-        {
-            return priority(normalize(candidate.getTemplate().getName()), support
-                ? new String[] { "blessed freya necklace", "valakas necklace", "freya necklace", "frintezza necklace" }
-                : new String[] { "valakas necklace", "blessed freya necklace", "freya necklace", "frintezza necklace" });
-        }
-        return 0;
+        return preferenceRank(candidate, template.getClassId(99));
     }
 
-    /** Uses the same profession priority table as the actual paperdoll evaluator. */
+    private static int preferenceRank(Item candidate, int classId)
+    {
+        final String slot = preferenceSlot(candidate.getTemplate().getBodyPart());
+        if (slot == null)
+        {
+            return 0;
+        }
+        return JewelryRules.rank(classId, slot, normalize(candidate.getTemplate().getName()));
+    }
+
+    /** Uses the same JSON rules as self-equipping and party redistribution. */
     public static boolean isPreferredUpgrade(Item candidate, Player companion, PhantomTemplate template)
     {
         if ((candidate == null) || (companion == null) || (template == null) || !isPriorityJewelry(candidate))
         {
             return false;
         }
-        final int classId = template.getClassId(99);
-        final boolean support = isSupport(classId);
-        final boolean mage = isMage(classId);
-        final boolean tank = isTank(classId);
-        final BodyPart part = candidate.getTemplate().getBodyPart();
-        final int[] slots;
-        final String[] priorities;
-        if ((part == BodyPart.R_FINGER) || (part == BodyPart.L_FINGER) || (part == BodyPart.LR_FINGER))
-        {
-            slots = RING_SLOTS;
-            priorities = support ? new String[] { "ring of beleth", "ring of baium", "ring of queen ant", "ring of core" } : (mage || tank) ? new String[] { "ring of baium", "ring of beleth", "ring of queen ant", "ring of core" } : new String[] { "ring of baium", "ring of queen ant", "ring of beleth", "ring of core" };
-        }
-        else if ((part == BodyPart.R_EAR) || (part == BodyPart.L_EAR) || (part == BodyPart.LR_EAR))
-        {
-            slots = EAR_SLOTS;
-            priorities = support ? new String[] { "zaken earring", "antharas earring", "orfen earring" } : new String[] { "antharas earring", "zaken earring", "orfen earring" };
-        }
-        else if (part == BodyPart.NECK)
-        {
-            slots = new int[] { Inventory.PAPERDOLL_NECK };
-            priorities = support ? new String[] { "blessed freya necklace", "valakas necklace", "freya necklace", "frintezza necklace" } : new String[] { "valakas necklace", "blessed freya necklace", "freya necklace", "frintezza necklace" };
-        }
-        else
-        {
-            return false;
-        }
-
-        final int candidateRank = priority(normalize(candidate.getTemplate().getName()), priorities);
+        final int candidateRank = preferenceRank(candidate, template);
         if (candidateRank <= 0)
         {
             return false;
         }
+        final int[] slots = slotsFor(candidate.getTemplate().getBodyPart());
         for (int slot : slots)
         {
             final Item worn = companion.getInventory().getPaperdollItem(slot);
-            if ((worn == null) || (candidateRank > priority(normalize(worn.getTemplate().getName()), priorities)))
+            if ((worn == null) || (candidateRank > preferenceRank(worn, template.getClassId(99))))
             {
                 return true;
             }
@@ -145,16 +101,17 @@ public final class PersonalEpicJewelryManager
         return false;
     }
 
-    private static int equipGroup(Player companion, List<Item> items, int[] slots, String[] priorities)
+    private static int equipGroup(Player companion, List<Item> items, int[] slots, int classId, String category)
     {
         int changed = 0;
 
-        // A duplicate copy of the same ring/earring may never occupy both paperdoll slots.
+        // Prevent one epic item template from occupying both finger/ear slots.
+        // Ordinary duplicate rings/earrings are deliberately unaffected.
         if (slots.length == 2)
         {
             final Item left = companion.getInventory().getPaperdollItem(slots[0]);
             final Item right = companion.getInventory().getPaperdollItem(slots[1]);
-            if ((left != null) && (right != null) && (left.getId() == right.getId()))
+            if ((left != null) && (right != null) && isPriorityJewelry(left) && isPriorityJewelry(right) && (left.getId() == right.getId()))
             {
                 companion.getInventory().unEquipItemInSlot(slots[1]);
                 changed++;
@@ -164,20 +121,15 @@ public final class PersonalEpicJewelryManager
         for (int slot : slots)
         {
             Item best = null;
-            int bestRank = Integer.MIN_VALUE;
+            int bestRank = 0;
             for (Item candidate : items)
             {
                 if (!candidate.isEquipable() || candidate.isEquipped() || (candidate.getTemplate().getBodyPart() == null) || !fits(candidate.getTemplate().getBodyPart(), slots))
                 {
                     continue;
                 }
-                final String name = normalize(candidate.getTemplate().getName());
-                final int rank = priority(name, priorities);
-                if (rank <= 0)
-                {
-                    continue;
-                }
-                if ((slots.length == 2) && isSameItemWornInOtherSlot(companion, candidate.getId(), slot, slots))
+                final int rank = preferenceRank(candidate, classId);
+                if ((rank <= 0) || ((slots.length == 2) && isSameItemWornInOtherSlot(companion, candidate.getId(), slot, slots)))
                 {
                     continue;
                 }
@@ -189,7 +141,7 @@ public final class PersonalEpicJewelryManager
             }
 
             final Item worn = companion.getInventory().getPaperdollItem(slot);
-            final int wornRank = (worn == null) ? 0 : priority(normalize(worn.getTemplate().getName()), priorities);
+            final int wornRank = (worn == null) ? 0 : preferenceRank(worn, classId);
             if ((best != null) && (bestRank > wornRank))
             {
                 if (worn != null)
@@ -208,6 +160,109 @@ public final class PersonalEpicJewelryManager
             }
         }
         return changed;
+    }
+
+    private static String preferenceSlot(BodyPart part)
+    {
+        if ((part == BodyPart.R_FINGER) || (part == BodyPart.L_FINGER) || (part == BodyPart.LR_FINGER))
+        {
+            return "RING";
+        }
+        if ((part == BodyPart.R_EAR) || (part == BodyPart.L_EAR) || (part == BodyPart.LR_EAR))
+        {
+            return "EARRING";
+        }
+        return part == BodyPart.NECK ? "NECKLACE" : null;
+    }
+
+    private static int[] slotsFor(BodyPart part)
+    {
+        if ("RING".equals(preferenceSlot(part)))
+        {
+            return RING_SLOTS;
+        }
+        if ("EARRING".equals(preferenceSlot(part)))
+        {
+            return EAR_SLOTS;
+        }
+        return "NECKLACE".equals(preferenceSlot(part)) ? new int[] { Inventory.PAPERDOLL_NECK } : new int[0];
+    }
+
+    private static final class JewelryRules
+    {
+        private static volatile Map<String, Integer> RANKS = Map.of();
+        private static volatile long MODIFIED = Long.MIN_VALUE;
+        private static volatile long CHECK_AT;
+
+        private static int rank(int classId, String slot, String normalizedName)
+        {
+            reload();
+            return RANKS.getOrDefault(classId + "|" + slot + "|" + normalizedName, 0);
+        }
+
+        private static synchronized void reload()
+        {
+            final long now = System.currentTimeMillis();
+            if (now < CHECK_AT)
+            {
+                return;
+            }
+            CHECK_AT = now + 1000;
+            try
+            {
+                final java.nio.file.Path file = PersonalArmorSetManager.preferencesFile();
+                if (!java.nio.file.Files.isRegularFile(file))
+                {
+                    return;
+                }
+                final long modified = java.nio.file.Files.getLastModifiedTime(file).toMillis();
+                if (modified == MODIFIED)
+                {
+                    return;
+                }
+                final String json = java.nio.file.Files.readString(file, java.nio.charset.StandardCharsets.UTF_8);
+                final Map<String, Integer> parsed = new java.util.HashMap<>();
+                final java.util.regex.Matcher array = java.util.regex.Pattern.compile("\\"jewelryPreferences\\"\\s*:\\s*\\[(.*?)]", java.util.regex.Pattern.DOTALL).matcher(json);
+                if (!array.find())
+                {
+                    return;
+                }
+                final java.util.regex.Matcher objects = java.util.regex.Pattern.compile("\\{([^{}]*)\\}").matcher(array.group(1));
+                while (objects.find())
+                {
+                    final String object = objects.group(1);
+                    final int id = integer(object, "classId");
+                    final int rank = integer(object, "rank");
+                    final String category = string(object, "slot");
+                    final String name = string(object, "item");
+                    if ((id > 0) && (rank > 0) && (category != null) && (name != null))
+                    {
+                        parsed.put(id + "|" + category.toUpperCase(Locale.ROOT) + "|" + normalize(name), Math.max(1, 10000 - rank));
+                    }
+                }
+                if (!parsed.isEmpty())
+                {
+                    RANKS = Map.copyOf(parsed);
+                    MODIFIED = modified;
+                }
+            }
+            catch (Exception e)
+            {
+                java.util.logging.Logger.getLogger(PersonalEpicJewelryManager.class.getName()).warning("Could not reload epic jewelry preferences: " + e);
+            }
+        }
+
+        private static int integer(String object, String key)
+        {
+            final java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\"" + key + "\\"\\s*:\\s*(\\d+)").matcher(object);
+            return m.find() ? Integer.parseInt(m.group(1)) : 0;
+        }
+
+        private static String string(String object, String key)
+        {
+            final java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\"" + key + "\\"\\s*:\\s*\\"([^\\"]*)\\"").matcher(object);
+            return m.find() ? m.group(1) : null;
+        }
     }
 
     private static boolean fits(BodyPart part, int[] slots)
@@ -237,46 +292,6 @@ public final class PersonalEpicJewelryManager
             }
         }
         return false;
-    }
-
-    private static int priority(String name, String[] names)
-    {
-        for (int i = 0; i < names.length; i++)
-        {
-            if (name.contains(names[i]))
-            {
-                // Frintezza is intentionally only a last-resort epic necklace.
-                return (names.length - i) * 100;
-            }
-        }
-        return 0;
-    }
-
-    private static boolean isSupport(int classId)
-    {
-        return switch (classId)
-        {
-            case 97, 98, 100, 105, 107, 112, 115, 116 -> true;
-            default -> false;
-        };
-    }
-
-    private static boolean isTank(int classId)
-    {
-        return switch (classId)
-        {
-            case 90, 91, 99, 106 -> true;
-            default -> false;
-        };
-    }
-
-    private static boolean isMage(int classId)
-    {
-        return switch (classId)
-        {
-            case 94, 95, 96, 103, 104, 110, 111 -> true;
-            default -> false;
-        };
     }
 
     private static String normalize(String value)
