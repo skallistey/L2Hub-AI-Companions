@@ -865,8 +865,18 @@ public final class PersonalArmorSetManager
         {
             if (Files.isRegularFile(file))
             {
-                final List<Preference> loaded = parsePreferencesJson(Files.readString(file, StandardCharsets.UTF_8));
-                if (!loaded.isEmpty()) { PREFERENCES_MODIFIED = Files.getLastModifiedTime(file).toMillis(); return loaded; }
+                final String existingJson = Files.readString(file, StandardCharsets.UTF_8);
+                final List<Preference> loaded = parsePreferencesJson(existingJson);
+                if (!loaded.isEmpty())
+                {
+                    final String readableJson = preferencesJson(loaded);
+                    if (!existingJson.equals(readableJson))
+                    {
+                        Files.writeString(file, readableJson, StandardCharsets.UTF_8, StandardOpenOption.TRUNCATE_EXISTING);
+                    }
+                    PREFERENCES_MODIFIED = Files.getLastModifiedTime(file).toMillis();
+                    return loaded;
+                }
             }
             final List<Preference> legacy = loadLegacyPreferences();
             Files.createDirectories(file.getParent());
