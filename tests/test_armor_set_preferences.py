@@ -88,7 +88,7 @@ class ArmorSetPreferenceTests(unittest.TestCase):
         grades = {row[3] for row in rows}
         self.assertEqual({"NG", "D", "C", "B", "A", "S", "S80", "S84"}, grades)
 
-    def test_s80_has_real_dynasty_and_moirai_preferences_for_each_armor_type(self):
+    def test_s80_has_moirai_preferences_and_s_grade_has_dynasty_preferences(self):
         rows = [
             line.split("|", 5)
             for line in TABLE.read_text(encoding="utf-8").splitlines()
@@ -102,17 +102,23 @@ class ArmorSetPreferenceTests(unittest.TestCase):
                 for alias in row[5].split(";")
             }
             self.assertTrue(any("Moirai" in alias for alias in aliases), f"missing S80 Moirai {armor} preference")
-            self.assertTrue(any("Dynasty" in alias for alias in aliases), f"missing S80 Dynasty {armor} preference")
+            self.assertFalse(any("Dynasty" in alias for alias in aliases), f"Dynasty is S grade in Mobius ItemData, not S80: {armor}")
+        s_aliases = {
+            alias.strip()
+            for row in rows
+            if row[2] in ("HEAVY", "LIGHT", "ROBE") and row[3] == "S"
+            for alias in row[5].split(";")
+        }
+        self.assertTrue(any("Dynasty" in alias for alias in s_aliases), "missing Mobius S-grade Dynasty preference")
 
-    def test_dynasty_is_not_misclassified_as_s_grade(self):
+    def test_dynasty_is_classified_as_s_grade_in_mobius_itemdata(self):
         rows = [
             line.split("|", 5)
             for line in TABLE.read_text(encoding="utf-8").splitlines()
             if line.strip() and not line.startswith("#")
         ]
-        for row in rows:
-            if row[3] == "S":
-                self.assertFalse(any("Dynasty" in alias for alias in row[5].split(";")), row)
+        self.assertTrue(any(row[3] == "S" and any("Dynasty" in alias for alias in row[5].split(";")) for row in rows))
+        self.assertFalse(any(row[3] == "S80" and any("Dynasty" in alias for alias in row[5].split(";")) for row in rows))
 
     def test_current_companion_class_overrides_exist(self):
         rows = [
