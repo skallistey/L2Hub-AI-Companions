@@ -80,7 +80,7 @@ for name in candidates[:50]:
     class_name = name[:-6].replace("/", ".")
     print(f"=== JAVAP {class_name} ===")
     result = subprocess.run(
-        ["javap", "-classpath", str(JAR), "-p", "-c", class_name],
+        ["javap", "-classpath", f"{JAR}:libs/*", "-p", "-c", class_name],
         text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False,
     )
     output = result.stdout
