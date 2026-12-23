@@ -18,7 +18,7 @@ class PersonalConsumableEconomyTests(unittest.TestCase):
         self.assertIn("PersonalCompanionLiveShop.buy(player, itemId, packs)", economy)
         self.assertIn("new MultiSellChoose()", shop)
         self.assertIn("runImpl.invoke(packet)", shop)
-        self.assertIn("GmShopEnchantPolicy.filter(prepared, player)", shop)
+        self.assertIn("GmShopEnchantPolicy.filter(prepared, null)", shop)
         self.assertIn("synchronized (player)", shop)
         self.assertIn("PURCHASE_COOLDOWNS.get(cooldownKey)", shop)
         self.assertNotIn("PURCHASE_COOLDOWNS.put(cooldownKey, now)", shop)
