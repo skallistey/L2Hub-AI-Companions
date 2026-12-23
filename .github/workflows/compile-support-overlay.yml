@@ -1,4 +1,5 @@
 name: Compile High Five Companion Overlay # inventory-ui validation
+# Validate this workflow file before compiling the High Five overlay.
 
 on:
   pull_request:
