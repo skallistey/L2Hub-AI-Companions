@@ -470,6 +470,7 @@ public final class CompanionWebApi
         final Player p = PhantomManager.getInstance().getPhantom(t);
         if (p == null) return error("Companion is offline");
         p.storeMe();
+        publishEvent("companion", "{\"name\":\"" + esc(p.getName()) + "\"}");
         return "{\"ok\":true,\"message\":\"Character and inventory saved to the configured Mobius database\"}";
     }
 
@@ -528,6 +529,7 @@ public final class CompanionWebApi
                 return error("Unsupported action");
         }
         p.storeMe();
+        publishEvent("inventory", "{\"name\":\"" + esc(p.getName()) + "\"}");
         return "{\"ok\":true,\"message\":\"Saved through Mobius character persistence\"}";
     }
 
@@ -560,6 +562,8 @@ public final class CompanionWebApi
                 if (moved == null) return error("Mobius rejected the item transfer");
                 donor.storeMe();
                 recipient.storeMe();
+                publishEvent("inventory", "{\"name\":\"" + esc(donor.getName()) + "\"}");
+                publishEvent("inventory", "{\"name\":\"" + esc(recipient.getName()) + "\"}");
                 return "{\"ok\":true,\"message\":\"Transferred to " + esc(recipient.getName()) + "\"}";
             }
         }
