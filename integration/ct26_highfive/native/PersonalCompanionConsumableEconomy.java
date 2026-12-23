@@ -28,6 +28,17 @@ final class PersonalCompanionConsumableEconomy
         {
             return false;
         }
+        final Map<Integer, Long> skillStock = PersonalCompanions.stockFor(player.getAllSkills(),
+            player.getAutoUseSettings().getAutoSkills(), PhantomSummoner.summonSkill(player), shotItemId, 0);
+        return replenish(player, shotItemId, now, skillStock);
+    }
+
+    static boolean replenish(Player player, int shotItemId, long now, Map<Integer, Long> requestedSkillStock)
+    {
+        if (player == null)
+        {
+            return false;
+        }
 
         if (shotItemId > 0)
         {
@@ -50,8 +61,7 @@ final class PersonalCompanionConsumableEconomy
         }
 
         // Skill costs retain their native per-class reserve quantities, but are paid.
-        final Map<Integer, Long> skillStock = PersonalCompanions.stockFor(player.getAllSkills(),
-            player.getAutoUseSettings().getAutoSkills(), PhantomSummoner.summonSkill(player), shotItemId, 0);
+        final Map<Integer, Long> skillStock = requestedSkillStock == null ? Map.of() : requestedSkillStock;
         for (Map.Entry<Integer, Long> entry : skillStock.entrySet())
         {
             final int itemId = entry.getKey();
