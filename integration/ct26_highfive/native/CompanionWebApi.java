@@ -729,9 +729,8 @@ public final class CompanionWebApi
             + ",\"adenaDelta\":" + (after - before) + ",\"message\":\"" + esc(message) + "\"}";
         try
         {
-            final Path ledger = webDataDirectory().resolve("transactions.jsonl");
-            Files.createDirectories(ledger.getParent());
-            Files.writeString(ledger, line + System.lineSeparator(), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            appendBoundedJournal(webDataDirectory().resolve("transactions.jsonl"),
+                webDataDirectory().resolve("transactions.archive.jsonl"), line);
         }
         catch (IOException e)
         {
