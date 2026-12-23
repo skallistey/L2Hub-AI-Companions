@@ -288,6 +288,18 @@ jobs:
           prices_path.write_text(prices, encoding="utf-8")
           print("Removed free personal shots/HP/MP potion grants; added direct GM Shop Adena purchase policy.")
           PY
+          python3 - "build/source/${SOURCE_ROOT}/PhantomCompanionManager.java" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          anchor = "\tpublic boolean isOwner(Player player, PhantomTemplate template)\n"
+          method = "\t/** Returns the live player who currently owns this summoned personal companion. */\n\tpublic Player ownerOf(PhantomTemplate template)\n\t{\n\t\tif (template == null)\n\t\t{\n\t\t\treturn null;\n\t\t}\n\t\tfinal Companion companion = _companions.get(key(template.getName()));\n\t\treturn companion == null ? null : World.getPlayer(companion.ownerId);\n\t}\n\n"
+          if source.count(anchor) != 1:
+              raise SystemExit(f"Expected one owner check insertion point, found {source.count(anchor)}.")
+          path.write_text(source.replace(anchor, method + anchor, 1), encoding="utf-8")
+          print("Exposed the authoritative live companion owner lookup for the local web API.")
+          PY
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0011-native-companion-inventory-window.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0011-native-companion-inventory-window.patch
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0012-personal-companion-party-loot.patch
