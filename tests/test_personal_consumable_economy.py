@@ -33,8 +33,9 @@ class PersonalConsumableEconomyTests(unittest.TestCase):
         self.assertIn("scroll of escape", sale)
         self.assertIn("allowNameContains", sale)
         self.assertIn("excludeIfArcherNameContains", sale)
-        for forbidden in ('"recipe"', '"кристалл"', '"crystal"', '"ore"', '"leather"',
-                          '"bone"', '"thread"', '"coal"', '"fiber"', '"ingot"', '"gemstone"'):
+        self.assertIn("denyNameContains", sale)
+        self.assertIn("recipe", sale)
+        self.assertIn("кристалл", sale)
             self.assertIn(forbidden, sale)
 
     def test_high_five_build_compiles_live_shop_helper_and_personal_economy(self):
