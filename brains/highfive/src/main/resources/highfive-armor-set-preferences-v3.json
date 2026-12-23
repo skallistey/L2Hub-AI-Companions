@@ -7,9 +7,7 @@
             "grades": {
                 "NG": {
                     "ArmorSets": {
-                        "preferred": [
-                            "Bronze Breastplate"
-                        ],
+                        "preferred": [],
                         "alternative": [],
                         "fallback": []
                     },
@@ -437,9 +435,7 @@
             "grades": {
                 "NG": {
                     "ArmorSets": {
-                        "preferred": [
-                            "Bronze Breastplate"
-                        ],
+                        "preferred": [],
                         "alternative": [],
                         "fallback": []
                     },
@@ -865,9 +861,7 @@
             "grades": {
                 "NG": {
                     "ArmorSets": {
-                        "preferred": [
-                            "Bronze Breastplate"
-                        ],
+                        "preferred": [],
                         "alternative": [],
                         "fallback": []
                     },
@@ -1293,9 +1287,7 @@
             "grades": {
                 "NG": {
                     "ArmorSets": {
-                        "preferred": [
-                            "Bronze Breastplate"
-                        ],
+                        "preferred": [],
                         "alternative": [],
                         "fallback": []
                     },
@@ -2580,9 +2572,7 @@
                         "preferred": [
                             "Tunic of Devotion"
                         ],
-                        "alternative": [
-                            "Apprentice's Tunic"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -3010,9 +3000,7 @@
                         "preferred": [
                             "Tunic of Devotion"
                         ],
-                        "alternative": [
-                            "Apprentice's Tunic"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -3443,9 +3431,7 @@
                         "alternative": [
                             "Tunic of Devotion"
                         ],
-                        "fallback": [
-                            "Apprentice's Tunic"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -3879,9 +3865,7 @@
                         "alternative": [
                             "Tunic of Devotion"
                         ],
-                        "fallback": [
-                            "Apprentice's Tunic"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -4315,9 +4299,7 @@
                         "alternative": [
                             "Tunic of Devotion"
                         ],
-                        "fallback": [
-                            "Apprentice's Tunic"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -4745,9 +4727,7 @@
             "grades": {
                 "NG": {
                     "ArmorSets": {
-                        "preferred": [
-                            "Bronze Breastplate"
-                        ],
+                        "preferred": [],
                         "alternative": [],
                         "fallback": []
                     },
@@ -5174,11 +5154,9 @@
                 "NG": {
                     "ArmorSets": {
                         "preferred": [
-                            "Bronze Breastplate"
-                        ],
-                        "alternative": [
                             "Wooden Breastplate"
                         ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -6466,9 +6444,7 @@
                         "preferred": [
                             "Tunic of Devotion"
                         ],
-                        "alternative": [
-                            "Apprentice's Tunic"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -6899,9 +6875,7 @@
                         "alternative": [
                             "Tunic of Devotion"
                         ],
-                        "fallback": [
-                            "Apprentice's Tunic"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -7335,9 +7309,7 @@
                         "alternative": [
                             "Tunic of Devotion"
                         ],
-                        "fallback": [
-                            "Apprentice's Tunic"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -7765,9 +7737,7 @@
             "grades": {
                 "NG": {
                     "ArmorSets": {
-                        "preferred": [
-                            "Bronze Breastplate"
-                        ],
+                        "preferred": [],
                         "alternative": [],
                         "fallback": []
                     },
@@ -8194,11 +8164,9 @@
                 "NG": {
                     "ArmorSets": {
                         "preferred": [
-                            "Bronze Breastplate"
-                        ],
-                        "alternative": [
                             "Wooden Breastplate"
                         ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -9486,9 +9454,7 @@
                         "preferred": [
                             "Tunic of Devotion"
                         ],
-                        "alternative": [
-                            "Apprentice's Tunic"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -9919,9 +9885,7 @@
                         "alternative": [
                             "Tunic of Devotion"
                         ],
-                        "fallback": [
-                            "Apprentice's Tunic"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -10355,9 +10319,7 @@
                         "alternative": [
                             "Tunic of Devotion"
                         ],
-                        "fallback": [
-                            "Apprentice's Tunic"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -10785,9 +10747,7 @@
             "grades": {
                 "NG": {
                     "ArmorSets": {
-                        "preferred": [
-                            "Bronze Breastplate"
-                        ],
+                        "preferred": [],
                         "alternative": [],
                         "fallback": []
                     },
@@ -11649,9 +11609,7 @@
                         "alternative": [
                             "Tunic of Devotion"
                         ],
-                        "fallback": [
-                            "Apprentice's Tunic"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -12085,9 +12043,7 @@
                         "alternative": [
                             "Tunic of Devotion"
                         ],
-                        "fallback": [
-                            "Apprentice's Tunic"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -12516,11 +12472,9 @@
                 "NG": {
                     "ArmorSets": {
                         "preferred": [
-                            "Bronze Breastplate"
-                        ],
-                        "alternative": [
                             "Wooden Breastplate"
                         ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -12949,9 +12903,7 @@
             "grades": {
                 "NG": {
                     "ArmorSets": {
-                        "preferred": [
-                            "Bronze Breastplate"
-                        ],
+                        "preferred": [],
                         "alternative": [],
                         "fallback": []
                     },
