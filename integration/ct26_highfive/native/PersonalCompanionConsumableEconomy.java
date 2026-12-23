@@ -1,5 +1,8 @@
 package org.l2jmobius.gameserver.managers.phantom;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+
 import org.l2jmobius.gameserver.entity.actor.Player;
 
 /**
@@ -12,6 +15,7 @@ final class PersonalCompanionConsumableEconomy
     private static final long SHOT_TARGET = 3000;
     private static final long POTION_LOW = 10;
     private static final long POTION_TARGET = 100;
+    private static final ConcurrentMap<String, Boolean> PENDING_RESTOCKS = new ConcurrentHashMap<>();
 
     private PersonalCompanionConsumableEconomy()
     {
@@ -39,21 +43,33 @@ final class PersonalCompanionConsumableEconomy
         {
             return;
         }
+        final String key = player.getObjectId() + ":" + itemId;
         final long current = count(player, itemId);
-        if (current > low)
+        if (current <= low)
         {
+            PENDING_RESTOCKS.put(key, Boolean.TRUE);
+        }
+        if (!PENDING_RESTOCKS.containsKey(key))
+        {
+            return;
+        }
+        if (current >= target)
+        {
+            PENDING_RESTOCKS.remove(key);
             return;
         }
 
         final PersonalCompanionLiveShop.Offer offer = PersonalCompanionLiveShop.find(itemId);
         if (offer == null)
         {
+            PENDING_RESTOCKS.remove(key);
             notifyParty(player, "В GM Shop нет предложения для предмета ID " + itemId + "; напарник не получил бесплатные предметы.");
             return;
         }
 
         final long missing = Math.max(0, target - current);
-        final long packs = (missing + offer.productCount() - 1) / offer.productCount();
+        final long requiredPacks = (missing + offer.productCount() - 1) / offer.productCount();
+        final long packs = Math.min(requiredPacks, PersonalCompanionLiveShop.maxPacks());
         if (packs <= 0)
         {
             return;
@@ -63,6 +79,11 @@ final class PersonalCompanionConsumableEconomy
         if (!result.success())
         {
             notifyParty(player, "Не удалось купить расходники для " + player.getName() + ": " + result.message());
+            return;
+        }
+        if (count(player, itemId) >= target)
+        {
+            PENDING_RESTOCKS.remove(key);
         }
     }
 
