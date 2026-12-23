@@ -748,6 +748,7 @@ jobs:
 
           This package updates the GameServer API, game/data/L2HubPhantoms.xml, the Memo handler, and the standalone website in web/companion-control/.
           The website files (index.html and icons/) are installed as a separate folder and are not embedded in GameServer.jar. The built-in Memo tab opens the personal companion panel with L2Hub styling and companion actions. The standard L2HubBoard and .buddy command remain separate.
+          The web console now dispatches GM commands through Mobius AdminCommandHandler with an online GM character and native access checks; purchases run through the native MultiSellChoose transaction using live NPC 50010 offers; junk sales use the strict server allow-list. Transactions and server events persist under <server>/.l2hub-web-console/, and SSE pushes companion status changes to the browser.
           The hire menu now offers all 36 High Five third professions, including dedicated personal templates for classes that previously existed only as hunters,
           with explicit High Five class progression IDs and compatible base gear.
           It corrects support danger detection; enables Dreadnought Provoke, Shock Stomp, Howl, War Frenzy, emergency Revival/Braveheart and polearm AoE; gives Titan a weapon-aware attack rotation; makes mages yield threats to a ready tank with timeout recovery; enables learned warrior/mage buffs and safe HP/MP-managed toggles; and keeps class combos and force charges active for personal DD companions.
