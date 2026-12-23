@@ -40,6 +40,9 @@ class CompanionWebConsoleTests(unittest.TestCase):
         self.assertIn(".l2hub-web-console", api)
         self.assertIn("adenaBefore", api)
         self.assertIn("adenaAfter", api)
+        self.assertIn("transactions.archive.jsonl", api)
+        self.assertIn("events.archive.jsonl", api)
+        self.assertIn("records.size() > 50", api)
 
     def test_gm_shop_purchase_uses_native_multisell_transaction(self):
         api = (ROOT / "integration/ct26_highfive/native/CompanionWebApi.java").read_text(encoding="utf-8")
@@ -51,7 +54,7 @@ class CompanionWebConsoleTests(unittest.TestCase):
         self.assertIn("new MultiSellChoose()", shop)
         self.assertIn("runImpl.invoke(packet)", shop)
         self.assertIn("new PreparedListContainer(list, false, player, null)", shop)
-        self.assertIn("GmShopEnchantPolicy.filter(prepared, player)", shop)
+        self.assertIn("GmShopEnchantPolicy.filter(prepared, null)", shop)
         self.assertIn("PURCHASE_COOLDOWNS.get(cooldownKey)", shop)
         self.assertIn("PURCHASE_COOLDOWNS.put(cooldownKey, System.currentTimeMillis())", shop)
         self.assertIn("PersonalCompanionLiveShop.buy(player, itemId, packs)", economy)
