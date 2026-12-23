@@ -593,10 +593,13 @@ public final class CompanionWebApi
         {
             return error("This GM character does not have access to: " + commandKey);
         }
+        final boolean requiresConfirmation = AdminData.getInstance().requireConfirm(commandKey);
         AdminCommandHandler.getInstance().onCommand(gm, normalizedCommand, true);
-        appendTransaction("GM_COMMAND_QUEUED", gm.getName(), "", 0, 0, normalizedCommand);
-        publishEvent("gm", "{\"gm\":\"" + esc(gm.getName()) + "\",\"command\":\"" + esc(command.trim()) + "\",\"status\":\"queued\"}");
-        return "{\"ok\":true,\"message\":\"Команда передана штатному AdminCommandHandler; права проверены сервером. Если требуется подтверждение, подтверди его в игре.\",\"gm\":\"" + esc(gm.getName()) + "\"}";
+        final String status = requiresConfirmation ? "AWAITING_CONFIRMATION" : "DISPATCHED";
+        appendTransaction("GM_COMMAND_" + status, gm.getName(), "", 0, 0, normalizedCommand);
+        publishEvent("gm", "{\"gm\":\"" + esc(gm.getName()) + "\",\"command\":\"" + esc(normalizedCommand) + "\",\"status\":\"" + status + "\"}");
+        final String message = requiresConfirmation ? "Команда ожидает подтверждения в игре." : "Команда отправлена штатному AdminCommandHandler.";
+        return "{\"ok\":true,\"message\":\"" + esc(message) + "\",\"gm\":\"" + esc(gm.getName()) + "\"}";
     }
 
     private static String formValue(String body, String key)
