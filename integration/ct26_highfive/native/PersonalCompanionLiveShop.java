@@ -204,7 +204,7 @@ final class PersonalCompanionLiveShop
         unsafeField.setAccessible(true);
         final Object unsafe = unsafeField.get(null);
         final GameClient client = (GameClient) unsafeClass.getMethod("allocateInstance", Class.class).invoke(unsafe, GameClient.class);
-        setField(client, "_ip", "127.0.0.1");
+        setField(client, "_ip", "127.0.0." + (1 + Math.floorMod(player.getObjectId(), 254)));
         setField(client, "_player", player);
         setField(client, "_floodProtectors", new FloodProtectors(client));
         return client;
