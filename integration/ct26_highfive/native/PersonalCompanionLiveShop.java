@@ -303,7 +303,7 @@ final class PersonalCompanionLiveShop
                 _offersLoadedAt = System.currentTimeMillis();
             }
         }
-        return offers;
+        return _offers;
     }
 
     private static Map<Integer, Offer> loadLiveCatalog()
