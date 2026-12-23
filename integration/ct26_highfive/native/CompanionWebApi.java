@@ -571,6 +571,34 @@ public final class CompanionWebApi
             + ",\"adenaBefore\":" + result.adenaBefore() + ",\"adenaAfter\":" + result.adenaAfter() + "}";
     }
 
+    /** Records Adena-paid companion-to-companion sales in the same economy journal as GM Shop purchases. */
+    static void recordCompanionTrade(Player seller, Player buyer, Item item, long quantity, long price,
+        long buyerBefore, long buyerAfter, long sellerBefore, long sellerAfter)
+    {
+        if ((seller == null) || (buyer == null) || (item == null) || (quantity <= 0) || (price <= 0))
+        {
+            return;
+        }
+        final String line = "{\"time\":\"" + Instant.now().toString() + "\",\"type\":\"COMPANION_TRADE\","
+            + "\"seller\":\"" + esc(seller.getName()) + "\",\"buyer\":\"" + esc(buyer.getName())
+            + "\",\"itemId\":" + item.getId() + ",\"itemName\":\"" + esc(item.getName())
+            + "\",\"quantity\":" + quantity + ",\"totalAdena\":" + price
+            + ",\"buyerAdenaBefore\":" + buyerBefore + ",\"buyerAdenaAfter\":" + buyerAfter
+            + ",\"sellerAdenaBefore\":" + sellerBefore + ",\"sellerAdenaAfter\":" + sellerAfter + "}";
+        try
+        {
+            appendBoundedJournal(webDataDirectory().resolve("transactions.jsonl"),
+                webDataDirectory().resolve("transactions.archive.jsonl"), line);
+        }
+        catch (IOException e)
+        {
+            LOGGER.log(Level.WARNING, "Could not append companion-to-companion trade transaction.", e);
+        }
+        publishEvent("economy", "{\"type\":\"COMPANION_TRADE\",\"seller\":\"" + esc(seller.getName())
+            + "\",\"buyer\":\"" + esc(buyer.getName()) + "\",\"itemId\":" + item.getId()
+            + ",\"quantity\":" + quantity + ",\"adena\":" + price + "}");
+    }
+
     /** Called by the live shop transaction wrapper so manual and automatic purchases share one ledger. */
     static void recordPurchase(Player companion, int itemId, PersonalCompanionLiveShop.PurchaseResult result)
     {

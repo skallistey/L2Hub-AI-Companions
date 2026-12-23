@@ -411,6 +411,8 @@ public final class PersonalCompanionTrading
             return false;
         }
         // The recipient is the buyer; Adena must flow from buyer to the item owner.
+        final long buyerAdenaBefore = recipient.getAdena();
+        final long sellerAdenaBefore = donor.getAdena();
         final Item adena = recipient.getInventory().getItemByItemId(57);
         if ((adena == null) || (adena.getCount() < price))
         {
@@ -424,6 +426,15 @@ public final class PersonalCompanionTrading
         }
         if (transfer(donor, recipient, item, count))
         {
+            try
+            {
+                CompanionWebApi.recordCompanionTrade(donor, recipient, item, count, price,
+                    buyerAdenaBefore, recipient.getAdena(), sellerAdenaBefore, donor.getAdena());
+            }
+            catch (Exception e)
+            {
+                LOGGER.log(Level.WARNING, "Could not record companion-to-companion trade.", e);
+            }
             final String message = recipient.getName() + " купил у " + donor.getName() + " предмет " + item.getName() + " за " + price + " адены.";
             donor.sendMessage(message);
             recipient.sendMessage(message);
