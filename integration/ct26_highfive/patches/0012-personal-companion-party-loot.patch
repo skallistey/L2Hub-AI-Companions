@@ -5,7 +5,7 @@
  	 */
  	public static boolean takesLoot(Player member)
  	{
--		return PhantomPartyConfig.PHANTOM_PARTY_LOOT_SHARE || !isCompanion(member);
+-		return PhantomPartyConfig.PHANTOM_PARTY_LOOT_SHARE || (!PhantomCompat.isAccountCompanion(member) && !isCompanion(member));
 +		// Personal companions are real party loot recipients. Mobius Party still applies the leader's selected distribution mode.
 +		// Keep XP/SP eligibility separate; PhantomPartyLootShare is no longer allowed to redirect a companion's loot to its owner.
 +		return PhantomPartyConfig.PHANTOM_PARTY_LOOT_SHARE || !isCompanion(member) || isPersonalCompanion(member);
