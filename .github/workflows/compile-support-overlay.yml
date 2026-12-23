@@ -405,15 +405,13 @@ jobs:
           path = Path(sys.argv[1])
           source = path.read_text(encoding="utf-8")
           condition = "if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)"
-          if source.count(condition) != 2:
-              raise SystemExit(f"Expected two template gear guards, found {source.count(condition)}.")
-          source = source.replace(condition, "if (!PersonalCompanions.personal(template) && player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)")
-          build_refill = "refill(player, template.getGear(level));"
-          refresh_refill = "refill(player, gear);"
-          if source.count(build_refill) != 1 or source.count(refresh_refill) != 1:
-              raise SystemExit("Expected unique build and refresh refill hooks.")
-          source = source.replace(build_refill, "PersonalGearLifecycle.applyTemplateGear(player, template, template.getGear(level));\n\t\t" + build_refill, 1)
-          source = source.replace(refresh_refill, "PersonalGearLifecycle.applyTemplateGear(player, template, gear);\n\t\t" + refresh_refill, 1)
+          if source.count(condition) != 1:
+              raise SystemExit(f"Expected one refresh gear guard in L2Hub 1.5.14, found {source.count(condition)}.")
+          source = source.replace(condition, "if (!PersonalCompanions.personal(template) && player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)", 1)
+          refill_anchor = "refill(player, gear);"
+          if source.count(refill_anchor) != 2:
+              raise SystemExit(f"Expected build and refresh refill hooks in L2Hub 1.5.14, found {source.count(refill_anchor)}.")
+          source = source.replace(refill_anchor, "PersonalGearLifecycle.applyTemplateGear(player, template, gear);\n\t\t" + refill_anchor)
           path.write_text(source, encoding="utf-8")
           print("Connected managed personal gear progression to build and refresh.")
           PY
