@@ -904,7 +904,7 @@ public final class CompanionWebApi
     private static String esc(String s)
     {
         if (s == null) return "";
-        return s.replace("\", "\\\").replace("\"", "\\"")
+        return s.replace("\", "\").replace("\"", "\\"")
             .replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t");
     }
 
