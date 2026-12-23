@@ -925,14 +925,32 @@ public final class PersonalArmorSetManager
 
     private static String preferencesJson(List<Preference> preferences)
     {
-        final StringBuilder out = new StringBuilder();
-        out.append("{\n")
-            .append("  \"version\": 1,\n")
-            .append("  \"preferences\": [\n");
-
-        for (int preferenceIndex = 0; preferenceIndex < preferences.size(); preferenceIndex++)
+        // Expand wildcard/role defaults into explicit profession rows. Profession-specific
+        // overrides remain more specific and continue to win in preferenceRank().
+        final int[] classIds = { 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 131, 132, 133, 134, 136 };
+        final List<Preference> expanded = new ArrayList<>();
+        for (Preference preference : preferences)
         {
-            final Preference preference = preferences.get(preferenceIndex);
+            if (preference.classId() != 0)
+            {
+                expanded.add(preference);
+                continue;
+            }
+            for (int classId : classIds)
+            {
+                final String role = professionRole(classId);
+                if (preference.role().equals("*") || preference.role().equals(role))
+                {
+                    expanded.add(new Preference(classId, preference.role(), preference.armor(), preference.grade(), preference.rank(), preference.aliases()));
+                }
+            }
+        }
+
+        final StringBuilder out = new StringBuilder();
+        out.append("{\n  \"version\": 2,\n  \"preferences\": [\n");
+        for (int i = 0; i < expanded.size(); i++)
+        {
+            final Preference preference = expanded.get(i);
             out.append("    {\n")
                 .append("      \"classId\": ").append(preference.classId()).append(",\n")
                 .append("      \"role\": ").append(jsonString(preference.role())).append(",\n")
@@ -940,31 +958,89 @@ public final class PersonalArmorSetManager
                 .append("      \"grade\": ").append(jsonString(preference.grade())).append(",\n")
                 .append("      \"rank\": ").append(preference.rank()).append(",\n")
                 .append("      \"aliases\": [");
-
             if (!preference.aliases().isEmpty())
             {
                 out.append("\n");
-                for (int aliasIndex = 0; aliasIndex < preference.aliases().size(); aliasIndex++)
+                for (int j = 0; j < preference.aliases().size(); j++)
                 {
-                    out.append("        ").append(jsonString(preference.aliases().get(aliasIndex)));
-                    if (aliasIndex + 1 < preference.aliases().size())
-                    {
-                        out.append(',');
-                    }
+                    out.append("        ").append(jsonString(preference.aliases().get(j)));
+                    if (j + 1 < preference.aliases().size()) out.append(',');
                     out.append("\n");
                 }
                 out.append("      ");
             }
-
             out.append("]\n    }");
-            if (preferenceIndex + 1 < preferences.size())
-            {
-                out.append(',');
-            }
+            if (i + 1 < expanded.size()) out.append(',');
             out.append("\n");
         }
 
+        out.append("  ],\n  \"professions\": [\n");
+        final String[][] professions = {
+            {"88","Duelist"},{"89","Dreadnought"},{"90","Phoenix Knight"},{"91","Hell Knight"},{"92","Sagittarius"},{"93","Adventurer"},
+            {"94","Archmage"},{"95","Soultaker"},{"96","Arcana Lord"},{"97","Cardinal"},{"98","Hierophant"},{"99","Eva Templar"},
+            {"100","Shillien Templar"},{"101","Moonlight Sentinel"},{"102","Ghost Sentinel"},{"103","Mystic Muse"},{"104","Storm Screamer"},
+            {"105","Eva Saint"},{"106","Shillien Saint"},{"107","Doomcryer"},{"108","Wind Rider"},{"109","Ghost Hunter"},
+            {"110","Elemental Master"},{"111","Spectral Master"},{"112","Shillien Elder"},{"113","Titan"},{"114","Grand Khavatari"},
+            {"115","Dominator"},{"116","Fortune Seeker"},{"117","Maestro"},{"118","Doombringer"},{"131","Inspector"},
+            {"132","Soul Hound (Male)"},{"133","Soul Hound (Female)"},{"134","Trickster"},{"136","Judicator"}
+        };
+        for (int i = 0; i < professions.length; i++)
+        {
+            out.append("    { \"classId\": ").append(professions[i][0]).append(", \"name\": ").append(jsonString(professions[i][1])).append(" }");
+            if (i + 1 < professions.length) out.append(',');
+            out.append("\n");
+        }
+
+        out.append("  ],\n  \"jewelryPreferences\": [\n");
+        int emitted = 0;
+        for (String[] profession : professions)
+        {
+            final int classId = Integer.parseInt(profession[0]);
+            final String role = professionRole(classId);
+            final String[] rings = role.equals("HEALER") || role.equals("BUFFER")
+                ? new String[] { "Ring of Beleth", "Ring of Baium", "Ring of Queen Ant", "Ring of Core" }
+                : role.equals("MAGE") || role.equals("TANK")
+                    ? new String[] { "Ring of Baium", "Ring of Beleth", "Ring of Queen Ant", "Ring of Core" }
+                    : new String[] { "Ring of Baium", "Ring of Queen Ant", "Ring of Beleth", "Ring of Core" };
+            final String[] ears = role.equals("HEALER") || role.equals("BUFFER")
+                ? new String[] { "Zaken Earring", "Antharas Earring", "Orfen Earring" }
+                : new String[] { "Antharas Earring", "Zaken Earring", "Orfen Earring" };
+            final String[] necklaces = role.equals("HEALER") || role.equals("BUFFER")
+                ? new String[] { "Blessed Freya Necklace", "Valakas Necklace", "Freya Necklace", "Frintezza Necklace" }
+                : new String[] { "Valakas Necklace", "Blessed Freya Necklace", "Freya Necklace", "Frintezza Necklace" };
+            final String[][] groups = { { "RING", rings }, { "EARRING", ears }, { "NECKLACE", necklaces } };
+            for (String[] group : groups)
+            {
+                final String slot = group[0];
+                final String[] names = group[1];
+                for (int rank = 0; rank < names.length; rank++)
+                {
+                    out.append("    { \"classId\": ").append(classId)
+                        .append(", \"profession\": ").append(jsonString(profession[1]))
+                        .append(", \"slot\": ").append(jsonString(slot))
+                        .append(", \"rank\": ").append(rank + 1)
+                        .append(", \"item\": ").append(jsonString(names[rank])).append(" },\n");
+                    emitted++;
+                }
+            }
+        }
+        if (emitted > 0)
+        {
+            final int last = out.lastIndexOf(",\n");
+            if (last >= 0) out.delete(last, last + 1);
+        }
         return out.append("  ]\n}\n").toString();
+    }
+
+    private static String professionRole(int classId)
+    {
+        return switch (classId)
+        {
+            case 97, 98, 100, 105, 107, 112, 115, 116, 136 -> "SUPPORT";
+            case 90, 91, 99, 106 -> "TANK";
+            case 94, 95, 96, 103, 104, 110, 111 -> "MAGE";
+            default -> "DAMAGE";
+        };
     }
 
     private static String jsonString(String value)
