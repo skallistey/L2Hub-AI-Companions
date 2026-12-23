@@ -1001,7 +1001,7 @@ public final class PersonalArmorSetManager
             final boolean support = role.equals("HEALER") || role.equals("BUFFER");
             final boolean mageOrTank = switch (classId)
             {
-                case 90, 91, 94, 95, 96, 99, 103, 104, 106, 110, 111 -> true;
+                case 90, 91, 94, 95, 96, 99, 100, 103, 104, 110, 111 -> true;
                 default -> false;
             };
             final String[] rings = support
@@ -1118,9 +1118,9 @@ public final class PersonalArmorSetManager
     {
         return switch (classId)
         {
-            case 97, 105, 112 -> "HEALER";
-            case 98, 100, 107, 115, 116, 136 -> "BUFFER";
-            case 90, 91, 99, 106 -> "TANK";
+            case 97, 105, 106, 112 -> "HEALER";
+            case 98, 107, 115, 136 -> "BUFFER";
+            case 90, 91, 99, 100 -> "TANK";
             default -> "DAMAGE";
         };
     }
