@@ -232,7 +232,7 @@ jobs:
           personal = replace_once(
               personal,
               "  }\n  p.getAutoUseSettings().getAutoSupplyItems().remove(QUICK_HP);p.getAutoUseSettings().setAutoPotionItem(HP);\n  if(shot>0){p.addAutoSoulShot(shot);PhantomCompat.rechargeShots(p);}",
-              "  }\n  PersonalCompanionConsumableEconomy.replenish(p,shot,System.currentTimeMillis());\n  p.getAutoUseSettings().getAutoSupplyItems().remove(QUICK_HP);p.getAutoUseSettings().setAutoPotionItem(HP);\n  if(shot>0){p.addAutoSoulShot(shot);PhantomCompat.rechargeShots(p);}\n  PhantomCompat.setAutoMana(p,p.getInventory().getInventoryItemCount(MP,-1)>0?MP:0,50);",
+              "  }\n  p.getAutoUseSettings().getAutoSupplyItems().remove(QUICK_HP);p.getAutoUseSettings().setAutoPotionItem(HP);\n  if(shot>0){p.addAutoSoulShot(shot);PhantomCompat.rechargeShots(p);}\n  PhantomCompat.setAutoMana(p,p.getInventory().getInventoryItemCount(MP,-1)>0?MP:0,50);",
               "paid supply refill hook",
           )
           personal = replace_once(
@@ -266,7 +266,7 @@ jobs:
           personal = replace_once(
               personal,
               "  for (var entry : supplies.entrySet()) {\\n   final int itemId = entry.getKey();\\n   final long missing = entry.getValue() - p.getInventory().getInventoryItemCount(itemId, -1);\\n   if (missing > 0 && PhantomCompat.addItem(p, ItemProcessType.REWARD, itemId, missing, null) == null) failed = true;\\n  }",
-              "  // All entries are purchased by replenishPaidConsumables(); never grant skill supplies as REWARD.\\n  boolean failed = false;",
+              "  // All entries are purchased by replenishPaidConsumables(); never grant skill supplies as REWARD.",
               "ESSENCE_STOCK free skill consumable grants",
           )
           personal = replace_once(
