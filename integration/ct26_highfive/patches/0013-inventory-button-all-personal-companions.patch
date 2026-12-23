@@ -1,22 +1,17 @@
 --- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomUi.java
 +++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomUi.java
-@@ -288,11 +288,19 @@
+@@ -296,8 +296,16 @@
  	private static void row(StringBuilder sb, Player player, PhantomTemplate template, String bypass, String label, String action)
  	{
--		sb.append("<table width=280><tr><td width=195><font color=\"LEVEL\">").append(template.getName()).append("</font> — ").append(caption(template));
--		sb.append("<br1>").append(profile(player, template, PhantomManager.getInstance().getPhantom(template)));
--		sb.append("<br1><font color=\"B09878\">").append(PhantomCompanionManager.getInstance().describe(player, template)).append("</font></td>");
 +		final PhantomCompanionManager companions = PhantomCompanionManager.getInstance();
 +		final Player phantom = PhantomManager.getInstance().getPhantom(template);
-+		sb.append("<table width=280><tr><td width=110><font color=\"LEVEL\">").append(template.getName()).append("</font> — ").append(caption(template));
-+		sb.append("<br1>").append(profile(player, template, phantom));
-+		sb.append("<br1><font color=\"B09878\">").append(companions.describe(player, template)).append("</font></td>");
+ 		sb.append("<table width=280><tr><td width=195><font color=\"LEVEL\">").append(template.getName()).append("</font> — ").append(caption(template));
+ 		sb.append("<br1>").append(profile(player, template, PhantomManager.getInstance().getPhantom(template)));
+ 		sb.append("<br1><font color=\"B09878\">").append(PhantomCompanionManager.getInstance().describe(player, template)).append("</font></td>");
  		if (label != null)
  		{
  			cell(sb, bypass, label, action, template.getName());
  		}
-+		// Compact rows are used for personal companions after the first two full blocks.
-+		// Keep the native inventory action available for every summoned companion in its owner's party.
 +		if ((phantom != null) && companions.isOwner(player, template) && companions.isPartiedWith(player, template))
 +		{
 +			cell(sb, bypass, tr("Инвентарь"), "inventory", template.getName());
