@@ -6,6 +6,8 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.time.Instant;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -119,6 +121,11 @@ public final class CompanionWebApi
                 send(x, 200, "application/json; charset=utf-8", json);
                 return;
             }
+            if ("GET".equalsIgnoreCase(x.getRequestMethod()) && "/api/transactions".equals(path))
+            {
+                send(x, 200, "application/json; charset=utf-8", transactionsJson());
+                return;
+            }
             final String[] parts = path.split("/");
             if (parts.length >= 5 && "companions".equals(parts[2]))
             {
@@ -132,6 +139,12 @@ public final class CompanionWebApi
                 if ("POST".equalsIgnoreCase(x.getRequestMethod()) && "save".equals(parts[4]))
                 {
                     final String result = onGameThread(() -> saveCompanion(name));
+                    send(x, 200, "application/json; charset=utf-8", result);
+                    return;
+                }
+                if ("POST".equalsIgnoreCase(x.getRequestMethod()) && "sell-junk".equals(parts[4]))
+                {
+                    final String result = onGameThread(() -> sellJunk(name));
                     send(x, 200, "application/json; charset=utf-8", result);
                     return;
                 }
@@ -301,7 +314,70 @@ public final class CompanionWebApi
                 .append(",\"level\":").append(p.getLevel()).append('}');
         }
         return out.append("],\"totalAdena\":").append(total)
-            .append(",\"ledgerAvailable\":false,\"purchasesAvailable\":false,\"salesAvailable\":false}").toString();
+            .append(",\"ledgerAvailable\":true,\"purchasesAvailable\":false,\"salesAvailable\":true}").toString();
+    }
+
+    /** Executes the existing strict allow-list sale policy for the companion's real owner. */
+    private static String sellJunk(String name)
+    {
+        final PhantomTemplate template = personalTemplate(name);
+        if (template == null) return error("Personal companion not found");
+        final Player owner = PhantomCompanionManager.getInstance().ownerOf(template);
+        final Player companion = PhantomManager.getInstance().getPhantom(template);
+        if ((owner == null) || (companion == null)) return error("Companion owner or live character is unavailable");
+        final long before = companion.getAdena();
+        final String message = PersonalCompanionJunkSale.sell(owner, name);
+        final long after = companion.getAdena();
+        if (after > before)
+        {
+            companion.storeMe();
+            appendTransaction("JUNK_SALE", owner.getName(), companion.getName(), before, after, message);
+            publishEvent("economy", "{\"companion\":\"" + esc(companion.getName()) + "\",\"adena\":" + after + "}");
+        }
+        return "{\"ok\":true,\"message\":\"" + esc(message) + "\",\"adenaBefore\":" + before + ",\"adenaAfter\":" + after + "}";
+    }
+
+    private static synchronized void appendTransaction(String type, String owner, String companion, long before, long after, String message)
+    {
+        final String line = "{\"time\":\"" + Instant.now().toString() + "\",\"type\":\"" + esc(type)
+            + "\",\"owner\":\"" + esc(owner) + "\",\"companion\":\"" + esc(companion)
+            + "\",\"adenaBefore\":" + before + ",\"adenaAfter\":" + after
+            + ",\"adenaDelta\":" + (after - before) + ",\"message\":\"" + esc(message) + "\"}";
+        try
+        {
+            final Path ledger = Path.of("data", "companion-web-ledger.jsonl");
+            Files.createDirectories(ledger.getParent());
+            Files.writeString(ledger, line + System.lineSeparator(), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        }
+        catch (IOException e)
+        {
+            LOGGER.log(Level.WARNING, "Could not append companion web transaction ledger.", e);
+        }
+    }
+
+    private static String transactionsJson()
+    {
+        final StringBuilder out = new StringBuilder("{\"transactions\":[");
+        try
+        {
+            final Path ledger = Path.of("data", "companion-web-ledger.jsonl");
+            if (Files.isRegularFile(ledger))
+            {
+                boolean first = true;
+                for (String line : Files.readAllLines(ledger, StandardCharsets.UTF_8))
+                {
+                    if (line.isBlank()) continue;
+                    if (!first) out.append(',');
+                    first = false;
+                    out.append(line);
+                }
+            }
+        }
+        catch (IOException e)
+        {
+            LOGGER.log(Level.WARNING, "Could not read companion web transaction ledger.", e);
+        }
+        return out.append("]}").toString();
     }
 
     private static String saveCompanion(String name)
