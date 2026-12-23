@@ -124,7 +124,13 @@ public final class PersonalCompanionTrading
         int transferred = 0;
         for (Player recipient : recipients)
         {
-            for (Item item : new ArrayList<>(donor.getInventory().getItems()))
+            final PhantomTemplate recipientTemplate = PhantomData.getInstance().getTemplate(recipient.getName());
+            final List<Item> donorItems = new ArrayList<>(donor.getInventory().getItems());
+            // Offer the recipient's highest-priority suitable epics first, independent of bag order.
+            donorItems.sort((left, right) -> Integer.compare(
+                PersonalEpicJewelryManager.preferenceRank(right, recipientTemplate),
+                PersonalEpicJewelryManager.preferenceRank(left, recipientTemplate)));
+            for (Item item : donorItems)
             {
                 if (transferred >= MAX_TRANSFERS_PER_PASS)
                 {
