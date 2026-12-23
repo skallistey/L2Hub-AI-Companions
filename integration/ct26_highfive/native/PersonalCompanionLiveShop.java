@@ -41,6 +41,8 @@ final class PersonalCompanionLiveShop
     }
 
     private static volatile Map<Integer, Offer> _offers;
+    private static volatile long _offersLoadedAt;
+    private static final long CATALOG_CACHE_TTL_MS = 5000;
     private static final ConcurrentMap<Long, Long> PURCHASE_COOLDOWNS = new ConcurrentHashMap<>();
     private static final long PURCHASE_COOLDOWN_MS = 750;
 
@@ -55,7 +57,7 @@ final class PersonalCompanionLiveShop
 
     static Offer find(int itemId)
     {
-        return catalog().get(itemId);
+        return refreshCatalog().get(itemId);
     }
 
     static long maxPacks()
@@ -271,10 +273,21 @@ final class PersonalCompanionLiveShop
         return player.getInventory().validateWeight(weight) && player.getInventory().validateCapacity(slots);
     }
 
+    private static Map<Integer, Offer> refreshCatalog()
+    {
+        synchronized (PersonalCompanionLiveShop.class)
+        {
+            _offers = null;
+            _offersLoadedAt = 0;
+            return catalog();
+        }
+    }
+
     private static Map<Integer, Offer> catalog()
     {
         Map<Integer, Offer> offers = _offers;
-        if (offers != null)
+        long now = System.currentTimeMillis();
+        if ((offers != null) && ((now - _offersLoadedAt) < CATALOG_CACHE_TTL_MS))
         {
             return offers;
         }
@@ -282,10 +295,12 @@ final class PersonalCompanionLiveShop
         synchronized (PersonalCompanionLiveShop.class)
         {
             offers = _offers;
-            if (offers == null)
+            now = System.currentTimeMillis();
+            if ((offers == null) || ((now - _offersLoadedAt) >= CATALOG_CACHE_TTL_MS))
             {
                 offers = loadLiveCatalog();
                 _offers = Map.copyOf(offers);
+                _offersLoadedAt = System.currentTimeMillis();
             }
         }
         return offers;
