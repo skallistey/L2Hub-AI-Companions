@@ -15,9 +15,9 @@ class ArmorSetPreferenceTests(unittest.TestCase):
         for class_id in expected_ids:
             self.assertIn(f"case {class_id} ->", manager, f"missing readable profession name for {class_id}")
             self.assertIn(str(class_id), manager, f"missing profession id {class_id} in JSON generator")
-        self.assertIn(r'\\"version\\": 2', manager)
-        self.assertIn(r'\\"jewelryPreferences\\"', manager)
-        self.assertIn(r'\\"itemId\\"', manager)
+        self.assertIn(r'\"version\": 2', manager)
+        self.assertIn(r'\"jewelryPreferences\"', manager)
+        self.assertIn(r'\"itemId\"', manager)
         self.assertIn('"RING"', manager)
         self.assertIn('"EARRING"', manager)
         self.assertIn('"NECKLACE"', manager)
