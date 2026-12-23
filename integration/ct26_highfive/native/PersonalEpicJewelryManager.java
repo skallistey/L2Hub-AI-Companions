@@ -60,6 +60,41 @@ public final class PersonalEpicJewelryManager
             || name.contains("blessed freya necklace") || name.contains("frintezza necklace");
     }
 
+    /** Higher values mean a better epic preference for this companion's profession. */
+    public static int preferenceRank(Item candidate, PhantomTemplate template)
+    {
+        if ((candidate == null) || (template == null) || !isPriorityJewelry(candidate))
+        {
+            return 0;
+        }
+        final int classId = template.getClassId(99);
+        final boolean support = isSupport(classId);
+        final boolean mage = isMage(classId);
+        final boolean tank = isTank(classId);
+        final BodyPart part = candidate.getTemplate().getBodyPart();
+        if ((part == BodyPart.R_FINGER) || (part == BodyPart.L_FINGER) || (part == BodyPart.LR_FINGER))
+        {
+            return priority(normalize(candidate.getTemplate().getName()), support
+                ? new String[] { "ring of beleth", "ring of baium", "ring of queen ant", "ring of core" }
+                : (mage || tank)
+                    ? new String[] { "ring of baium", "ring of beleth", "ring of queen ant", "ring of core" }
+                    : new String[] { "ring of baium", "ring of queen ant", "ring of beleth", "ring of core" });
+        }
+        if ((part == BodyPart.R_EAR) || (part == BodyPart.L_EAR) || (part == BodyPart.LR_EAR))
+        {
+            return priority(normalize(candidate.getTemplate().getName()), support
+                ? new String[] { "zaken earring", "antharas earring", "orfen earring" }
+                : new String[] { "antharas earring", "zaken earring", "orfen earring" });
+        }
+        if (part == BodyPart.NECK)
+        {
+            return priority(normalize(candidate.getTemplate().getName()), support
+                ? new String[] { "blessed freya necklace", "valakas necklace", "freya necklace", "frintezza necklace" }
+                : new String[] { "valakas necklace", "blessed freya necklace", "freya necklace", "frintezza necklace" });
+        }
+        return 0;
+    }
+
     /** Uses the same profession priority table as the actual paperdoll evaluator. */
     public static boolean isPreferredUpgrade(Item candidate, Player companion, PhantomTemplate template)
     {
