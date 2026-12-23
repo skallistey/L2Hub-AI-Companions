@@ -307,7 +307,7 @@ public final class PersonalCompanionTrading
             }
         }
         final PhantomTemplate recipientTemplate = PhantomData.getInstance().getTemplate(recipient.getName());
-        if (PersonalEpicJewelryManager.isPriorityJewelry(candidate))
+        if (PersonalEpicJewelryManager.isConfiguredJewelry(candidate, recipientTemplate))
         {
             return PersonalEpicJewelryManager.isPreferredUpgrade(candidate, recipient, recipientTemplate);
         }
