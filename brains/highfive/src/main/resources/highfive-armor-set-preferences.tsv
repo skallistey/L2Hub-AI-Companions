@@ -14,7 +14,7 @@
 #
 # D
 *|*|HEAVY|D|1|Brigandine Tunic
-*|*|HEAVY|D|2|Mithril Scale Mail
+*|*|HEAVY|D|2|Mithril Breastplate
 *|*|LIGHT|D|1|Manticore Skin Shirt
 *|*|LIGHT|D|2|Reinforced Leather Shirt
 *|*|ROBE|D|1|Mithril Tunic
@@ -74,19 +74,19 @@
 # S
 *|TANK|HEAVY|S|1|Imperial Crusader Breastplate
 *|DAMAGE|HEAVY|S|1|Imperial Crusader Breastplate
-*|DAMAGE|HEAVY|S|2|Majestic Plate Armor
+*|DAMAGE|HEAVY|S|2|Dynasty Breast Plate
 *|*|LIGHT|S|1|Draconic Leather Armor
-*|*|LIGHT|S|2|Majestic Leather Armor
+*|*|LIGHT|S|2|Dynasty Leather Armor
 *|*|ROBE|S|1|Major Arcana Robe
-*|*|ROBE|S|2|Dark Crystal Robe
+*|*|ROBE|S|2|Dynasty Tunic
 #
 # S80
 *|*|HEAVY|S80|1|Moirai Breastplate
-*|*|HEAVY|S80|2|Dynasty Breast Plate;Dynasty Platinum Plate
+
 *|*|LIGHT|S80|1|Moirai Leather Breastplate
-*|*|LIGHT|S80|2|Dynasty Leather Armor;Dynasty Jeweled Leather Armor;Dynasty Jewel Leather Armor
+
 *|*|ROBE|S80|1|Moirai Tunic
-*|*|ROBE|S80|2|Dynasty Tunic;Dynasty Silver Satin Tunic
+
 #
 # S84
 *|*|HEAVY|S84|1|Elegia Breastplate
