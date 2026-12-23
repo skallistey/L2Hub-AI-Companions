@@ -74,11 +74,8 @@
 # S
 *|TANK|HEAVY|S|1|Imperial Crusader Breastplate
 *|DAMAGE|HEAVY|S|1|Imperial Crusader Breastplate
-*|*|HEAVY|S|2|Dynasty Breast Plate
 *|*|LIGHT|S|1|Draconic Leather Armor
-*|*|LIGHT|S|2|Dynasty Leather Armor
 *|*|ROBE|S|1|Major Arcana Robe
-*|*|ROBE|S|2|Dynasty Tunic
 #
 # S80
 *|*|HEAVY|S80|1|Moirai Breastplate
@@ -169,12 +166,6 @@
 134|DAMAGE|LIGHT|A|1|Majestic Leather Armor
 136|BUFFER|LIGHT|A|1|Majestic Leather Armor
 
-97|HEALER|ROBE|S|1|Major Arcana Robe;Dynasty Tunic
-105|HEALER|ROBE|S|1|Major Arcana Robe;Dynasty Tunic
-112|HEALER|ROBE|S|1|Major Arcana Robe;Dynasty Tunic
-98|BUFFER|ROBE|S|1|Major Arcana Robe;Dynasty Tunic
-115|BUFFER|ROBE|S|1|Major Arcana Robe;Dynasty Tunic
-116|BUFFER|ROBE|S|1|Major Arcana Robe;Dynasty Tunic
 97|HEALER|ROBE|S80|1|Moirai Tunic;Dynasty Tunic;Dynasty Silver Satin Tunic
 105|HEALER|ROBE|S80|1|Moirai Tunic;Dynasty Tunic;Dynasty Silver Satin Tunic
 112|HEALER|ROBE|S80|1|Moirai Tunic;Dynasty Tunic;Dynasty Silver Satin Tunic
