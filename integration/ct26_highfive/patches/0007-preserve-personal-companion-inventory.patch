@@ -1,23 +1,18 @@
 --- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomOutfit.java
 +++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomOutfit.java
-@@ -39,7 +39,6 @@
- 		final boolean relearn = (player.getLevel() != level) || (player.getPlayerClass().getId() != classId) || player.getAllSkills().isEmpty();
- 
--		// Сначала снять и уничтожить старый шмот: его скиллы не должны пережить пересборку.
--		player.getInventory().destroyAllItems(ItemProcessType.DESTROY, player, null);
-+		// Не очищаем инвентарь: личная добыча и переданные вещи должны переживать пересборку напарника.
- 		player.getAutoSoulShot().clear();
- 
- 		setLevel(player, level);
-@@ -49,5 +48,10 @@
- 			relearn(player, classId);
+@@ -39,11 +39,14 @@
+ 		final PhantomTemplate.Gear gear = template.getGear(level);
+ 		final IntFunction<Item> saved = profession ? PhantomCompat.resetProfessionGear(player, template, gear) : null;
+-		if (saved == null)
++		if ((saved == null) && !PersonalCompanions.personal(template))
+ 		{
+ 			player.getInventory().destroyAllItems(ItemProcessType.DESTROY, player, null);
  		}
- 
--		dress(player, template.getGear(level));
-+		// Стартовый комплект выдаём только при отсутствии оружия в правой руке.
-+		// При повторном призыве/relevel нельзя заменять экипировку и уничтожать/терять личные предметы.
-+		if (player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)
+ 		player.getAutoSoulShot().clear();
+@@ -57,7 +60,10 @@
+-		dress(player, gear, saved);
++		if (!PersonalCompanions.personal(template))
 +		{
-+			dress(player, template.getGear(level));
++			dress(player, gear, saved);
 +		}
- 		refill(player, template.getGear(level));
+ 		refill(player, gear);
