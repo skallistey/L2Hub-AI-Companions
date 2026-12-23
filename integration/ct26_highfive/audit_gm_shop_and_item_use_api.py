@@ -51,7 +51,8 @@ with zipfile.ZipFile(JAR) as archive:
 # remains available for follow-up without spawning javap once per incidental caller.
 api_name = ("multisell", "MultiSell", "Multisell", "buylist", "BuyList",
             "AutoUseTaskManager", "RequestUseItem", "RequestMultiSell",
-            "Player.class", "Inventory.class")
+            "Player.class", "Inventory.class", "AdminCommandHandler", "AdminData",
+            "GameClient", "ClientPacket", "FloodProtectors")
 full_api_classes = {
     "org/l2jmobius/gameserver/data/xml/MultisellData.class",
     "org/l2jmobius/gameserver/mechanics/multisell/ListContainer.class",
@@ -63,7 +64,13 @@ full_api_classes = {
     "org/l2jmobius/gameserver/taskmanagers/AutoPotionTaskManager.class",
     "org/l2jmobius/gameserver/taskmanagers/AutoUseTaskManager$AutoUse.class",
     "org/l2jmobius/gameserver/entity/actor/holders/player/AutoUseSettingsHolder.class",
+    "org/l2jmobius/gameserver/handler/AdminCommandHandler.class",
+    "org/l2jmobius/gameserver/data/xml/AdminData.class",
+    "org/l2jmobius/gameserver/network/GameClient.class",
+    "org/l2jmobius/gameserver/network/clientpackets/ClientPacket.class",
+    "org/l2jmobius/gameserver/util/FloodProtectors.class",
 }
+selected.update(full_api_classes)
 candidates = [name for name in sorted(selected) if any(token in name for token in api_name)]
 print(f"Disassembling {len(candidates)} focused API classes (of {len(selected)} references).")
 for name in candidates[:50]:
