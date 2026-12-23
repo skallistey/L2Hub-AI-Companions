@@ -35,6 +35,16 @@ class CompanionWebConsoleTests(unittest.TestCase):
         self.assertIn("adenaBefore", api)
         self.assertIn("adenaAfter", api)
 
+    def test_gm_console_uses_native_handler_and_server_access_checks(self):
+        html = (ROOT / "integration/ct26_highfive/web/index.html").read_text(encoding="utf-8")
+        api = (ROOT / "integration/ct26_highfive/native/CompanionWebApi.java").read_text(encoding="utf-8")
+        self.assertIn("/api/gm/execute", html)
+        self.assertIn("/api/gm/online", html)
+        self.assertIn("AdminCommandHandler.getInstance().onCommand(gm, command.trim(), true)", api)
+        self.assertIn("AdminData.getInstance().hasAccess(commandKey, gm.getAccessLevel())", api)
+        self.assertIn("gm.isGM()", api)
+        self.assertIn("commandKey.startsWith(\"admin_\")", api)
+
     def test_sse_push_is_used_instead_of_browser_polling(self):
         html = (ROOT / "integration/ct26_highfive/web/index.html").read_text(encoding="utf-8")
         api = (ROOT / "integration/ct26_highfive/native/CompanionWebApi.java").read_text(encoding="utf-8")
