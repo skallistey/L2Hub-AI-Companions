@@ -755,20 +755,23 @@ public final class PersonalArmorSetManager
 
     private static boolean allowedArmorType(int classId, String armor, String grade)
     {
-        // The normal armor mastery is the default. Only documented High Five
-        // alternatives are opened for the specific class and grade.
         return switch (classId)
         {
-            // Duelist and Titan can use Draconic Light at S grade as a damage/limit set.
+            // Duelist and Titan have a documented S-grade light alternative.
             case 88, 113 -> "HEAVY".equals(armor) || ("LIGHT".equals(armor) && "S".equals(grade));
-            // Dreadnought, tank knights and dwarves remain heavy.
-            case 89, 90, 91, 99, 106, 117, 118, 100, 107 -> "HEAVY".equals(armor);
-            // Daggers, archers, Grand Khavatari and most Kamael.
-            case 92, 93, 101, 102, 108, 109, 114, 131, 134, 136 -> "LIGHT".equals(armor);
-            // Soul Hounds may use the Dynasty Robe alternative at S80 only.
-            case 132, 133 -> "LIGHT".equals(armor) || ("ROBE".equals(armor) && "S80".equals(grade));
-            // Nukers, summoners, healers and robe buffers.
-            case 94, 95, 96, 97, 98, 103, 104, 105, 110, 111, 112, 115, 116 -> "ROBE".equals(armor);
+            // Knight tanks, Shillien Templar and Maestro use heavy armor.
+            case 89, 90, 91, 99, 106, 118 -> "HEAVY".equals(armor);
+            // Sword Muse and Spectral Dancer can use heavy/light; the configured policy
+            // ranks only the sets explicitly present for their class.
+            case 100, 107 -> "HEAVY".equals(armor) || "LIGHT".equals(armor);
+            // Daggers, archers, Grand Khavatari, Fortune Seeker and Kamael fighters.
+            case 92, 93, 101, 102, 108, 109, 114, 117, 131, 132, 133, 134, 136 -> "LIGHT".equals(armor);
+            // Wizards.
+            case 94, 95, 103, 110 -> "ROBE".equals(armor);
+            // Summoners and healers: light or robe. The JSON determines the preferred grade/set.
+            case 96, 97, 104, 105, 111, 112 -> "LIGHT".equals(armor) || "ROBE".equals(armor);
+            // Enchanters have robe preferences and a light A-grade alternative.
+            case 98, 115, 116 -> "LIGHT".equals(armor) || "ROBE".equals(armor);
             default -> false;
         };
     }
@@ -1151,9 +1154,9 @@ public final class PersonalArmorSetManager
     {
         return switch (classId)
         {
-            case 97, 105 -> "HEALER";
-            case 98, 112, 115, 136 -> "BUFFER";
-            case 90, 91, 99, 100 -> "TANK";
+            case 97, 105, 112 -> "HEALER";
+            case 98, 100, 107, 115, 116, 136 -> "BUFFER";
+            case 90, 91, 99, 106 -> "TANK";
             default -> "DAMAGE";
         };
     }
