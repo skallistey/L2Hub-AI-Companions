@@ -54,10 +54,37 @@ def read_catalog(root: Path):
             catalog.setdefault(norm(name), []).append(entry)
     return catalog
 
+def read_armor_set_tiers(root: Path):
+    tiers = {}
+    ambiguous = set()
+    for path in sorted(root.glob("*.xml")):
+        stem = path.stem
+        if stem.startswith("s80_"):
+            grade = "S80"
+        elif stem.startswith("s84_"):
+            grade = "S84"
+        elif stem == "s_grade":
+            grade = "S"
+        elif stem in ("a_grade", "b_grade", "c_grade", "d_grade", "no_grade"):
+            grade = {"a_grade": "A", "b_grade": "B", "c_grade": "C", "d_grade": "D", "no_grade": "NG"}[stem]
+        else:
+            continue
+        document = ET.parse(path)
+        for chest in document.findall(".//set/chest"):
+            item_id = int(chest.get("id"))
+            if item_id in tiers and tiers[item_id] != grade:
+                ambiguous.add(item_id)
+            else:
+                tiers[item_id] = grade
+    for item_id in ambiguous:
+        tiers.pop(item_id, None)
+    return tiers
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--preferences", required=True, type=Path)
     parser.add_argument("--items-root", required=True, type=Path)
+    parser.add_argument("--armor-sets-root", required=True, type=Path)
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
 
@@ -65,6 +92,7 @@ def main():
     if data.get("version") != 3 or not isinstance(data.get("professions"), dict):
         raise SystemExit("Expected version 3 and a keyed professions object.")
     catalog = read_catalog(args.items_root)
+    armor_set_tiers = read_armor_set_tiers(args.armor_sets_root)
     errors, report = [], {}
     if len(data["professions"]) != 36:
         errors.append(f"Expected 36 professions, found {len(data['professions'])}.")
@@ -98,7 +126,7 @@ def main():
                         item for item in candidates(name)
                         if item["type"] == "Armor"
                         and item["bodypart"] in ("chest", "onepiece")
-                        and item["grade"] == grade
+                        and armor_set_tiers.get(item["id"]) == grade
                         and item["armor_type"] in allowed_for_grade
                     ]
                     if not matches:
@@ -106,8 +134,8 @@ def main():
                         if not found:
                             errors.append(f"{profession}/{grade}/ArmorSets/{list_name}: item name not found in Mobius ItemData: {name}")
                         else:
-                            details = ", ".join(f"id={x['id']} grade={x['grade']} bodypart={x['bodypart']} armor={x['armor_type']}" for x in found[:6])
-                            errors.append(f"{profession}/{grade}/ArmorSets/{list_name}: no matching Mobius chest/grade/class armor for {name}: {details}")
+                            details = ", ".join(f"id={x['id']} itemGrade={x['grade']} setGrade={armor_set_tiers.get(x['id'], 'NOT_IN_COMPLETE_SET')} bodypart={x['bodypart']} armor={x['armor_type']}" for x in found[:8])
+                            errors.append(f"{profession}/{grade}/ArmorSets/{list_name}: no matching Mobius ArmorSetData chest/grade/class armor for {name}: {details}")
                         continue
                     resolved.append({"ids": sorted({item["id"] for item in matches}), "name": matches[0]["name"], "armorType": matches[0]["armor_type"]})
                 grade_report["armor"][list_name] = resolved
@@ -140,6 +168,7 @@ def main():
         args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     catalog_count = sum(len(values) for values in catalog.values())
     print(f"Mobius ItemData catalog entries: {catalog_count}")
+    print(f"Mobius ArmorSetData chest mappings: {len(armor_set_tiers)}")
     print(f"Validated professions: {len(data['professions'])}; configured grades: {len(data['professions']) * len(GRADES)}")
     print(f"Validation errors: {len(errors)}")
     for search in ("mithril", "apprentice", "knowledge", "earring", "necklace", "ring", "dynasty", "moirai", "tateossian", "baylor", "freya", "beleth"):
@@ -152,7 +181,7 @@ def main():
         print(f"... and {len(errors) - 250} more errors.")
     if errors:
         return 1
-    print("Every configured name matches Mobius ItemData by exact name, item ID, grade, slot and armor type.")
+    print("Every configured name matches Mobius ItemData and complete-set membership from Mobius ArmorSetData.")
     return 0
 
 if __name__ == "__main__":
