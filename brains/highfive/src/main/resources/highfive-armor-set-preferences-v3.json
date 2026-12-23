@@ -5167,9 +5167,9 @@
                 }
             }
         },
-        "Shillien Templar": {
+        "Sword Muse": {
             "classId": 100,
-            "role": "TANK",
+            "role": "BUFFER",
             "grades": {
                 "NG": {
                     "ArmorSets": {
@@ -5595,7 +5595,7 @@
                 }
             }
         },
-        "Moonlight Sentinel": {
+        "Wind Rider": {
             "classId": 101,
             "role": "DAMAGE",
             "grades": {
@@ -6025,7 +6025,7 @@
                 }
             }
         },
-        "Ghost Sentinel": {
+        "Moonlight Sentinel": {
             "classId": 102,
             "role": "DAMAGE",
             "grades": {
@@ -6887,7 +6887,7 @@
                 }
             }
         },
-        "Storm Screamer": {
+        "Elemental Master": {
             "classId": 104,
             "role": "DAMAGE",
             "grades": {
@@ -7751,7 +7751,7 @@
                 }
             }
         },
-        "Shillien Saint": {
+        "Shillien Templar": {
             "classId": 106,
             "role": "TANK",
             "grades": {
@@ -8179,7 +8179,7 @@
                 }
             }
         },
-        "Doomcryer": {
+        "Spectral Dancer": {
             "classId": 107,
             "role": "BUFFER",
             "grades": {
@@ -8605,7 +8605,7 @@
                 }
             }
         },
-        "Wind Rider": {
+        "Ghost Hunter": {
             "classId": 108,
             "role": "DAMAGE",
             "grades": {
@@ -9035,7 +9035,7 @@
                 }
             }
         },
-        "Ghost Hunter": {
+        "Ghost Sentinel": {
             "classId": 109,
             "role": "DAMAGE",
             "grades": {
@@ -9465,7 +9465,7 @@
                 }
             }
         },
-        "Elemental Master": {
+        "Storm Screamer": {
             "classId": 110,
             "role": "DAMAGE",
             "grades": {
@@ -10329,7 +10329,7 @@
                 }
             }
         },
-        "Shillien Elder": {
+        "Shillien Saint": {
             "classId": 112,
             "role": "HEALER",
             "grades": {
@@ -12055,9 +12055,9 @@
                 }
             }
         },
-        "Fortune Seeker": {
+        "Doomcryer": {
             "classId": 116,
-            "role": "DAMAGE",
+            "role": "BUFFER",
             "grades": {
                 "NG": {
                     "ArmorSets": {
@@ -12487,7 +12487,7 @@
                 }
             }
         },
-        "Maestro": {
+        "Fortune Seeker": {
             "classId": 117,
             "role": "DAMAGE",
             "grades": {
@@ -12917,7 +12917,7 @@
                 }
             }
         },
-        "Doombringer": {
+        "Maestro": {
             "classId": 118,
             "role": "DAMAGE",
             "grades": {
@@ -13347,7 +13347,7 @@
                 }
             }
         },
-        "Inspector": {
+        "Doombringer": {
             "classId": 131,
             "role": "DAMAGE",
             "grades": {
