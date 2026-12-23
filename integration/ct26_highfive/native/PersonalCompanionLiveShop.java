@@ -365,7 +365,7 @@ final class PersonalCompanionLiveShop
         }
 
         final Item existing = player.getInventory().getItemByItemId(itemId);
-        final long slots = template.isStackable() && (existing != null) ? 0 : 1;
+        final long slots = template.isStackable() ? ((existing != null) ? 0 : 1) : count;
         return player.getInventory().validateWeight(weight) && player.getInventory().validateCapacity(slots);
     }
 
