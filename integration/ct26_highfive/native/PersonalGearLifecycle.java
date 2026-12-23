@@ -111,7 +111,6 @@ public final class PersonalGearLifecycle
         }
 
         changed |= PersonalArmorSetManager.equipNonSetDrops(companion, template) > 0;
-        changed |= PersonalEpicJewelryManager.equipPreferred(companion, template) > 0;
         changed |= PersonalArmorSetManager.equipStarterKit(companion, gear) > 0;
         PersonalCompanionTrading.balanceParty(companion);
         if (changed)
@@ -151,7 +150,6 @@ public final class PersonalGearLifecycle
             return 0;
         }
         int changed = PersonalArmorSetManager.equipNonSetDrops(companion, template);
-        changed += PersonalEpicJewelryManager.equipPreferred(companion, template);
         if (changed > 0)
         {
             PhantomCompat.refreshExpertisePenalty(companion);
@@ -184,7 +182,6 @@ public final class PersonalGearLifecycle
         }
 
         int changed = PersonalArmorSetManager.equipNonSetDrops(companion, template);
-        changed += PersonalEpicJewelryManager.equipPreferred(companion, template);
         PersonalCompanionTrading.balanceParty(companion);
 
         // Retire only template-issued pieces that were actually worn before this evaluation.
