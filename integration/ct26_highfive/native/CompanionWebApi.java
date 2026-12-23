@@ -11,6 +11,9 @@ import java.time.Instant;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
@@ -37,6 +40,7 @@ public final class CompanionWebApi
     private static final int PORT = 8787;
     private static volatile HttpServer server;
     private static final String TOKEN = createToken();
+    private static final CopyOnWriteArrayList<BlockingQueue<String>> EVENT_CLIENTS = new CopyOnWriteArrayList<>();
 
     private CompanionWebApi() {}
 
@@ -46,8 +50,9 @@ public final class CompanionWebApi
         try
         {
             final HttpServer http = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT), 0);
+            http.createContext("/api/events", CompanionWebApi::handleEvents);
             http.createContext("/", CompanionWebApi::handle);
-            http.setExecutor(java.util.concurrent.Executors.newFixedThreadPool(3, r ->
+            http.setExecutor(java.util.concurrent.Executors.newFixedThreadPool(12, r ->
             {
                 final Thread t = new Thread(r, "L2Hub-Companion-Web");
                 t.setDaemon(true);
@@ -68,6 +73,84 @@ public final class CompanionWebApi
         final byte[] bytes = new byte[32];
         new SecureRandom().nextBytes(bytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    /** Authenticated Server-Sent Events stream. Each connected browser receives pushed server events. */
+    private static void handleEvents(HttpExchange x) throws IOException
+    {
+        final String token = queryValue(x.getRequestURI().getRawQuery(), "token");
+        if (!x.getRemoteAddress().getAddress().isLoopbackAddress() || !("Bearer " + TOKEN).equals(x.getRequestHeaders().getFirst("Authorization")) && !TOKEN.equals(token))
+        {
+            send(x, 401, "text/plain; charset=utf-8", "Unauthorized");
+            x.close();
+            return;
+        }
+        final BlockingQueue<String> queue = new ArrayBlockingQueue<>(32);
+        EVENT_CLIENTS.add(queue);
+        try
+        {
+            x.getResponseHeaders().set("Content-Type", "text/event-stream; charset=utf-8");
+            x.getResponseHeaders().set("Cache-Control", "no-cache, no-transform");
+            x.getResponseHeaders().set("Connection", "keep-alive");
+            x.getResponseHeaders().set("X-Accel-Buffering", "no");
+            x.sendResponseHeaders(200, 0);
+            final var output = x.getResponseBody();
+            output.write("retry: 3000\\n\\n".getBytes(StandardCharsets.UTF_8));
+            output.flush();
+            while (server != null && !Thread.currentThread().isInterrupted())
+            {
+                final String event;
+                try
+                {
+                    event = queue.poll(15, TimeUnit.SECONDS);
+                }
+                catch (InterruptedException e)
+                {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+                final String frame = event == null ? ": keepalive\\n\\n" : "data: " + event + "\\n\\n";
+                output.write(frame.getBytes(StandardCharsets.UTF_8));
+                output.flush();
+            }
+        }
+        catch (IOException disconnected)
+        {
+            // Browser closed the stream; this is a normal disconnect.
+        }
+        finally
+        {
+            EVENT_CLIENTS.remove(queue);
+            x.close();
+        }
+    }
+
+    private static String queryValue(String query, String key)
+    {
+        if (query == null) return "";
+        for (String pair : query.split("&"))
+        {
+            final int equals = pair.indexOf('=');
+            if ((equals > 0) && key.equals(decode(pair.substring(0, equals))))
+            {
+                return decode(pair.substring(equals + 1));
+            }
+        }
+        return "";
+    }
+
+    /** Publish a compact event to every connected browser without client-side polling. */
+    private static void publishEvent(String type, String payload)
+    {
+        final String event = "{\\"type\\":\\"" + esc(type) + "\\",\\"payload\\":" + payload + "}";
+        for (BlockingQueue<String> queue : EVENT_CLIENTS)
+        {
+            if (!queue.offer(event))
+            {
+                queue.poll();
+                queue.offer(event);
+            }
+        }
     }
 
     private static void handle(HttpExchange x) throws IOException
