@@ -531,10 +531,10 @@ jobs:
           if source.count(reset_anchor) != 1:
               raise SystemExit(f"Expected one personal gear reset anchor, found {source.count(reset_anchor)}.")
           source = source.replace(reset_anchor, "final IntFunction<Item> saved = (profession && !PersonalCompanions.personal(template)) ? PhantomCompat.resetProfessionGear(player, template, gear) : null;", 1)
-          destroy_anchor = "if (saved == null)\\n\\t\\t{\\n\\t\\t\\tplayer.getInventory().destroyAllItems(ItemProcessType.DESTROY, player, null);\\n\\t\\t}"
+          destroy_anchor = "if (saved == null)\n\t\t{\n\t\t\tplayer.getInventory().destroyAllItems(ItemProcessType.DESTROY, player, null);\n\t\t}"
           if source.count(destroy_anchor) != 1:
               raise SystemExit(f"Expected one full inventory reset guard, found {source.count(destroy_anchor)}.")
-          source = source.replace(destroy_anchor, "if ((saved == null) && !PersonalCompanions.personal(template))\\n\\t\\t{\\n\\t\\t\\tplayer.getInventory().destroyAllItems(ItemProcessType.DESTROY, player, null);\\n\\t\\t}", 1)
+          source = source.replace(destroy_anchor, "if ((saved == null) && !PersonalCompanions.personal(template))\n\t\t{\n\t\t\tplayer.getInventory().destroyAllItems(ItemProcessType.DESTROY, player, null);\n\t\t}", 1)
           dress_anchor = "dress(player, gear, saved);"
           if source.count(dress_anchor) != 1:
               raise SystemExit(f"Expected one personal build dress hook in L2Hub 1.5.14, found {source.count(dress_anchor)}.")
