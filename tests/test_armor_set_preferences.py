@@ -7,12 +7,30 @@ TABLE = ROOT / "brains" / "highfive" / "src" / "main" / "resources" / "highfive-
 
 
 class ArmorSetPreferenceTests(unittest.TestCase):
-    def test_runtime_json_v2_covers_every_high_five_profession_and_jewelry_slot(self):
+    def test_runtime_json_v3_covers_every_high_five_profession_and_jewelry_slot(self):
         manager = (ROOT / "integration" / "ct26_highfive" / "native" / "PersonalArmorSetManager.java").read_text(encoding="utf-8")
         jewelry = (ROOT / "integration" / "ct26_highfive" / "native" / "PersonalEpicJewelryManager.java").read_text(encoding="utf-8")
         defaults = (ROOT / "brains" / "highfive" / "src" / "main" / "resources" / "highfive-jewelry-preferences.tsv").read_text(encoding="utf-8")
         expected_ids = {88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 131, 132, 133, 134, 136}
         self.assertEqual(36, len(expected_ids))
+        import json
+        config = json.loads((ROOT / "brains" / "highfive" / "src" / "main" / "resources" / "highfive-armor-set-preferences-v3.json").read_text(encoding="utf-8"))
+        self.assertEqual(3, config["version"])
+        self.assertEqual(36, len(config["professions"]))
+        for profession, data in config["professions"].items():
+            self.assertEqual({"NG", "D", "C", "B", "A", "S", "S80", "S84"}, set(data["grades"]), profession)
+            for grade, rules in data["grades"].items():
+                self.assertEqual({"preferred", "alternative", "fallback"}, set(rules["ArmorSets"]), f"{profession}/{grade}")
+                self.assertEqual({"epic", "standard"}, set(rules["Jewels"]), f"{profession}/{grade}")
+                for kind in ("epic", "standard"):
+                    self.assertEqual({"rings", "earrings", "necklaces"}, set(rules["Jewels"][kind]), f"{profession}/{grade}/{kind}")
+        hell_knight = config["professions"]["Hell Knight"]
+        self.assertEqual(91, hell_knight["classId"])
+        self.assertEqual("TANK", hell_knight["role"])
+        for grade, rules in hell_knight["grades"].items():
+            for name in sum((rules["ArmorSets"][key] for key in ("preferred", "alternative", "fallback")), []):
+                self.assertNotIn("Leather", name, f"Hell Knight light armor in {grade}: {name}")
+                self.assertNotIn("Tunic", name, f"Hell Knight robe armor in {grade}: {name}")
         for class_id in expected_ids:
             self.assertIn(f"{class_id}|", defaults, f"missing profession jewelry defaults for {class_id}")
         rows = [line.split("|", 4) for line in defaults.splitlines() if line.strip() and not line.startswith("#")]
@@ -24,14 +42,18 @@ class ArmorSetPreferenceTests(unittest.TestCase):
         self.assertIn(r'\"jewelryPreferences\"', manager)
         self.assertIn(r'\"itemId\"', manager)
         self.assertIn("Never regenerate it on startup", manager)
-        self.assertIn("if (!version2)", manager)
+        self.assertIn("parseV3PreferencesJson", manager)
+        self.assertIn("findTemplateByName", manager)
+        self.assertIn("jsonObjectEntries", jewelry)
+        self.assertIn("gradeFor(template)", jewelry)
+        self.assertIn("if (!version2 && !version3)", manager)
         self.assertIn('"RING"', manager)
         self.assertIn('"EARRING"', manager)
         self.assertIn('"NECKLACE"', manager)
         self.assertIn("loadJewelryPreferences", manager)
         self.assertNotIn("Ring of Baium", manager)
         self.assertNotIn("Ring of Baium", jewelry)
-        self.assertIn('RANKS.getOrDefault("0|"', jewelry, "ordinary jewelry should use shared default rows")
+        self.assertIn('RANKS.getOrDefault(classId + "|"', jewelry, "v3 jewelry rules should be class-specific")
         self.assertIn('isPriorityJewelry(candidate)', jewelry, "epic duplicate-slot protection must remain separate from ordinary jewelry")
 
     def test_equipping_and_party_transfer_use_the_same_json_jewelry_rules(self):
