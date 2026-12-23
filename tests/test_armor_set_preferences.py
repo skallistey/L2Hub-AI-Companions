@@ -7,6 +7,30 @@ TABLE = ROOT / "brains" / "highfive" / "src" / "main" / "resources" / "highfive-
 
 
 class ArmorSetPreferenceTests(unittest.TestCase):
+    def test_runtime_json_v2_covers_every_high_five_profession_and_jewelry_slot(self):
+        manager = (ROOT / "integration" / "ct26_highfive" / "native" / "PersonalArmorSetManager.java").read_text(encoding="utf-8")
+        jewelry = (ROOT / "integration" / "ct26_highfive" / "native" / "PersonalEpicJewelryManager.java").read_text(encoding="utf-8")
+        expected_ids = {88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 131, 132, 133, 134, 136}
+        self.assertEqual(36, len(expected_ids))
+        for class_id in expected_ids:
+            self.assertIn(f"case {class_id} ->", manager, f"missing readable profession name for {class_id}")
+            self.assertIn(str(class_id), manager, f"missing profession id {class_id} in JSON generator")
+        self.assertIn('"version": 2', manager)
+        self.assertIn('"jewelryPreferences"', manager)
+        self.assertIn('"itemId"', manager)
+        self.assertIn('"RING"', manager)
+        self.assertIn('"EARRING"', manager)
+        self.assertIn('"NECKLACE"', manager)
+        self.assertIn('RANKS.getOrDefault("0|"', jewelry, "ordinary jewelry should use shared default rows")
+        self.assertIn('isPriorityJewelry(candidate)', jewelry, "epic duplicate-slot protection must remain separate from ordinary jewelry")
+
+    def test_equipping_and_party_transfer_use_the_same_json_jewelry_rules(self):
+        armor = (ROOT / "integration" / "ct26_highfive" / "native" / "PersonalArmorSetManager.java").read_text(encoding="utf-8")
+        trading = (ROOT / "integration" / "ct26_highfive" / "native" / "PersonalCompanionTrading.java").read_text(encoding="utf-8")
+        self.assertIn("PersonalEpicJewelryManager.equipPreferred(companion, template)", armor)
+        self.assertIn("PersonalEpicJewelryManager.isConfiguredJewelry(candidate, recipientTemplate)", trading)
+        self.assertIn("PersonalEpicJewelryManager.preferenceRank(right, recipientTemplate)", trading)
+
     def test_rows_match_runtime_schema(self):
         rows = []
         for line_number, line in enumerate(TABLE.read_text(encoding="utf-8").splitlines(), 1):
