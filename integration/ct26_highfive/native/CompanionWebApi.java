@@ -142,6 +142,7 @@ public final class CompanionWebApi
     /** Publish a compact event to every connected browser without client-side polling. */
     private static void publishEvent(String type, String payload)
     {
+        appendEvent(type, payload);
         final String event = "{\"type\":\"" + esc(type) + "\",\"payload\":" + payload + "}";
         for (BlockingQueue<String> queue : EVENT_CLIENTS)
         {
@@ -213,6 +214,11 @@ public final class CompanionWebApi
             if ("GET".equalsIgnoreCase(x.getRequestMethod()) && "/api/transactions".equals(path))
             {
                 send(x, 200, "application/json; charset=utf-8", transactionsJson());
+                return;
+            }
+            if ("GET".equalsIgnoreCase(x.getRequestMethod()) && "/api/events/history".equals(path))
+            {
+                send(x, 200, "application/json; charset=utf-8", eventsJson());
                 return;
             }
             final String[] parts = path.split("/");
@@ -435,7 +441,7 @@ public final class CompanionWebApi
             + ",\"adenaDelta\":" + (after - before) + ",\"message\":\"" + esc(message) + "\"}";
         try
         {
-            final Path ledger = Path.of("data", "companion-web-ledger.jsonl");
+            final Path ledger = webDataDirectory().resolve("transactions.jsonl");
             Files.createDirectories(ledger.getParent());
             Files.writeString(ledger, line + System.lineSeparator(), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         }
@@ -445,12 +451,65 @@ public final class CompanionWebApi
         }
     }
 
+    private static Path webDataDirectory()
+    {
+        Path probe = Path.of("").toAbsolutePath().normalize();
+        for (int depth = 0; (probe != null) && (depth < 8); depth++, probe = probe.getParent())
+        {
+            if (Files.isDirectory(probe.resolve("game")) && Files.isDirectory(probe.resolve("login")))
+            {
+                return probe.resolve(".l2hub-web-console");
+            }
+        }
+        return Path.of(".l2hub-web-console").toAbsolutePath().normalize();
+    }
+
+    private static void appendEvent(String type, String payload)
+    {
+        final String line = "{\"time\":\"" + Instant.now().toString() + "\",\"type\":\"" + esc(type) + "\",\"payload\":" + payload + "}";
+        try
+        {
+            final Path file = webDataDirectory().resolve("events.jsonl");
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, line + System.lineSeparator(), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        }
+        catch (IOException e)
+        {
+            LOGGER.log(Level.WARNING, "Could not append companion web event journal.", e);
+        }
+    }
+
+    private static String eventsJson()
+    {
+        final StringBuilder out = new StringBuilder("{\"events\":[");
+        try
+        {
+            final Path file = webDataDirectory().resolve("events.jsonl");
+            if (Files.isRegularFile(file))
+            {
+                boolean first = true;
+                for (String line : Files.readAllLines(file, StandardCharsets.UTF_8))
+                {
+                    if (line.isBlank()) continue;
+                    if (!first) out.append(',');
+                    first = false;
+                    out.append(line);
+                }
+            }
+        }
+        catch (IOException e)
+        {
+            LOGGER.log(Level.WARNING, "Could not read companion web event journal.", e);
+        }
+        return out.append("]}").toString();
+    }
+
     private static String transactionsJson()
     {
         final StringBuilder out = new StringBuilder("{\"transactions\":[");
         try
         {
-            final Path ledger = Path.of("data", "companion-web-ledger.jsonl");
+            final Path ledger = webDataDirectory().resolve("transactions.jsonl");
             if (Files.isRegularFile(ledger))
             {
                 boolean first = true;
