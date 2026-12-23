@@ -238,12 +238,67 @@ public final class PersonalEpicJewelryManager
                 final String json = java.nio.file.Files.readString(file, java.nio.charset.StandardCharsets.UTF_8);
                 final Map<String, Integer> parsed = new java.util.HashMap<>();
                 final java.util.Set<String> epicKeys = new java.util.HashSet<>();
-                final java.util.regex.Matcher array = java.util.regex.Pattern.compile("\"jewelryPreferences\"\\s*:\\s*\\[(.*?)]", java.util.regex.Pattern.DOTALL).matcher(json);
-                if (!array.find())
+                if (java.util.regex.Pattern.compile("\"version\"\\s*:\\s*3").matcher(json).find())
                 {
-                    return;
+                    final String professions = PersonalArmorSetManager.jsonObjectValue(json, "professions");
+                    if (professions != null)
+                    {
+                        for (Map.Entry<String, String> profession : PersonalArmorSetManager.jsonObjectEntries(professions).entrySet())
+                        {
+                            final int classId = integer(profession.getValue(), "classId");
+                            final String grades = PersonalArmorSetManager.jsonObjectValue(profession.getValue(), "grades");
+                            if ((classId <= 0) || (grades == null)) continue;
+                            for (Map.Entry<String, String> grade : PersonalArmorSetManager.jsonObjectEntries(grades).entrySet())
+                            {
+                                final String jewels = PersonalArmorSetManager.jsonObjectValue(grade.getValue(), "Jewels");
+                                if (jewels == null) continue;
+                                for (String type : new String[] { "epic", "standard" })
+                                {
+                                    final String group = PersonalArmorSetManager.jsonObjectValue(jewels, type);
+                                    if (group == null) continue;
+                                    for (String slotName : new String[] { "rings", "earrings", "necklaces" })
+                                    {
+                                        final String slot = slotName.equals("rings") ? "RING" : slotName.equals("earrings") ? "EARRING" : "NECKLACE";
+                                        int rank = type.equals("epic") ? 1 : 100;
+                                        for (String configuredName : PersonalArmorSetManager.jsonStringArray(group, slotName))
+                                        {
+                                            final var template = PersonalArmorSetManager.findTemplateByName(configuredName);
+                                            if (template == null)
+                                            {
+                                                java.util.logging.Logger.getLogger(PersonalEpicJewelryManager.class.getName()).warning("Unknown jewelry preference in " + profession.getKey() + "/" + grade.getKey() + "/" + type + "/" + slotName + ": " + configuredName);
+                                                continue;
+                                            }
+                                            if (!slot.equals(preferenceSlot(template.getBodyPart())) || !grade.getKey().equals(PersonalArmorSetManager.gradeFor(template)))
+                                            {
+                                                java.util.logging.Logger.getLogger(PersonalEpicJewelryManager.class.getName()).warning("Jewelry preference does not match ItemData slot/grade: " + configuredName + " (itemId=" + template.getId() + ")");
+                                                continue;
+                                            }
+                                            final int value = 10000 - rank++;
+                                            final String keyPrefix = classId + "|" + slot + "|";
+                                            parsed.put(keyPrefix + "id:" + template.getId(), value);
+                                            parsed.put(keyPrefix + "name:" + normalize(template.getName()), value);
+                                            if (type.equals("epic"))
+                                            {
+                                                epicKeys.add("*|" + slot + "|id:" + template.getId());
+                                                epicKeys.add("*|" + slot + "|name:" + normalize(template.getName()));
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
-                final java.util.regex.Matcher objects = java.util.regex.Pattern.compile("\\{([^{}]*)\\}").matcher(array.group(1));
+                else
+                {
+                    final java.util.regex.Matcher array = java.util.regex.Pattern.compile("\"jewelryPreferences\"\\s*:\\s*\\[(.*?)]", java.util.regex.Pattern.DOTALL).matcher(json);
+                if (!java.util.regex.Pattern.compile("\"version\"\\s*:\\s*3").matcher(json).find())
+                {
+                    if (!array.find())
+                    {
+                        return;
+                    }
+                    final java.util.regex.Matcher objects = java.util.regex.Pattern.compile("\\{([^{}]*)\\}").matcher(array.group(1));
                 while (objects.find())
                 {
                     final String object = objects.group(1);
