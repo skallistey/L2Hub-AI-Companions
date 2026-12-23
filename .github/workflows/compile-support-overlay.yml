@@ -591,6 +591,7 @@ jobs:
             -C build/classes highfive-jewelry-preferences.tsv
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar | grep -Fq highfive-armor-set-preferences.tsv
+          jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar | grep -Fq highfive-jewelry-preferences.tsv
           for CLASS in PhantomManager PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit PhantomPartyRules; do
             javap -classpath "dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar:libs/GameServer.jar" \
               -public "${PACKAGE}.${CLASS}" > "dist/COMPILED-${CLASS}-API.txt"
@@ -607,7 +608,8 @@ jobs:
             -C build/classes org/l2jmobius/gameserver/managers/GmShopEnchantPolicy.class \
             -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
             -C build/classes highfive-class-skill-trees.tsv \
-            -C build/classes highfive-armor-set-preferences.tsv
+            -C build/classes highfive-armor-set-preferences.tsv \
+            -C build/classes highfive-jewelry-preferences.tsv
           ASM_JAR="build/asm-9.11.1.jar"
           ASM_URLS=(
             "https://maven-central.storage-download.googleapis.com/maven2/org/ow2/asm/asm/9.11.1/asm-9.11.1.jar"
@@ -648,6 +650,7 @@ jobs:
           diff -u build/original-autouse-gate-api.txt build/patched-autouse-gate-api.txt
           jar tf dist/GameServer-patched-experimental.jar >/dev/null
           jar tf dist/GameServer-patched-experimental.jar | grep -Fq highfive-armor-set-preferences.tsv
+          jar tf dist/GameServer-patched-experimental.jar | grep -Fq highfive-jewelry-preferences.tsv
           python3 - <<'PY'
           from pathlib import Path
           classes = []
