@@ -235,6 +235,40 @@ jobs:
               "  }\n  PersonalCompanionConsumableEconomy.replenish(p,shot,System.currentTimeMillis());\n  p.getAutoUseSettings().getAutoSupplyItems().remove(QUICK_HP);p.getAutoUseSettings().setAutoPotionItem(HP);\n  if(shot>0){p.addAutoSoulShot(shot);PhantomCompat.rechargeShots(p);}\n  PhantomCompat.setAutoMana(p,p.getInventory().getInventoryItemCount(MP,-1)>0?MP:0,50);",
               "paid supply refill hook",
           )
+
+          # ESSENCE_STOCK has a separate refillEssence() implementation. Remove its
+          # direct REWARD grants for shots and HP/MP, and route that mode through the
+          # same native GM Shop MultiSell purchase entry point.
+          personal = replace_once(
+              personal,
+              "  /** Called on native build/refresh, after class learning and equipment. Hunters/reaper are untouched. */",
+              "  private static void replenishPaidConsumables(Player p,PhantomTemplate t,long now){\n   var gear=t.getGear(p.getLevel());int shot=gear==null?0:gear.shots;\n   if(PersonalCompanionConsumableEconomy.replenish(p,shot,now)&&shot>0){p.addAutoSoulShot(shot);PhantomCompat.rechargeShots(p);}\n   p.getAutoUseSettings().getAutoSupplyItems().remove(QUICK_HP);p.getAutoUseSettings().setAutoPotionItem(HP);\n   PhantomCompat.setAutoMana(p,p.getInventory().getInventoryItemCount(MP,-1)>0?MP:0,50);\n  }\n  private static boolean consumablesLowStock(Player p,PhantomTemplate t){\n   var gear=t.getGear(p.getLevel());int shot=gear==null?0:gear.shots;\n   return p.getInventory().getInventoryItemCount(HP,-1)<=10 || p.getInventory().getInventoryItemCount(MP,-1)<=10 || (shot>0 && p.getInventory().getInventoryItemCount(shot,-1)<=300);\n  }\n  /** Called on native build/refresh, after class learning and equipment. Hunters/reaper are untouched. */",
+              "ESSENCE_STOCK paid-consumable helpers",
+          )
+          personal = replace_once(
+              personal,
+              "ESSENCE_STOCK_STATE.put(p.getObjectId(), refillEssence(p,t,System.currentTimeMillis()));",
+              "ESSENCE_STOCK_STATE.put(p.getObjectId(), refillEssence(p,t,System.currentTimeMillis()));\n    replenishPaidConsumables(p,t,System.currentTimeMillis());",
+              "initial ESSENCE_STOCK paid purchase",
+          )
+          personal = replace_once(
+              personal,
+              "supplies.entrySet().removeIf(entry -> !allowedItem(entry.getKey()) || ItemData.getInstance().getTemplate(entry.getKey()) == null);",
+              "supplies.entrySet().removeIf(entry -> (entry.getKey()==HP) || (entry.getKey()==MP) || (entry.getKey()==shot) || (entry.getKey()==soulshot) || (entry.getKey()==spiritshot) || !allowedItem(entry.getKey()) || ItemData.getInstance().getTemplate(entry.getKey()) == null);",
+              "exclude all consumables from free ESSENCE_STOCK grants",
+          )
+          personal = replace_once(
+              personal,
+              "if (state == null || ((t.getProfession() != null) && (state.learnedLevel() != p.getLevel())) || now >= state.nextRefill() || (now >= state.nextLowRefill() && lowStock(p,state))) {",
+              "if (state == null || ((t.getProfession() != null) && (state.learnedLevel() != p.getLevel())) || now >= state.nextRefill() || (now >= state.nextLowRefill() && (lowStock(p,state) || consumablesLowStock(p,t)))) {",
+              "ESSENCE_STOCK low-consumable refill trigger",
+          )
+          personal = replace_once(
+              personal,
+              "ESSENCE_STOCK_STATE.put(p.getObjectId(), refillEssence(p,t,now));",
+              "ESSENCE_STOCK_STATE.put(p.getObjectId(), refillEssence(p,t,now));\n     replenishPaidConsumables(p,t,now);",
+              "periodic ESSENCE_STOCK paid purchase",
+          )
           personal = replace_once(
               personal,
               "  p.getAutoUseSettings().getAutoSupplyItems().remove(QUICK_HP);p.getAutoUseSettings().setAutoPotionItem(HP);\n  PhantomCompat.personalMana(p);",
