@@ -294,11 +294,45 @@ jobs:
           path = Path(sys.argv[1])
           source = path.read_text(encoding="utf-8")
           anchor = "\tpublic boolean isOwner(Player player, PhantomTemplate template)\n"
-          method = "\t/** Returns the live player who currently owns this summoned personal companion. */\n\tpublic Player ownerOf(PhantomTemplate template)\n\t{\n\t\tif (template == null)\n\t\t{\n\t\t\treturn null;\n\t\t}\n\t\tfinal Companion companion = _companions.get(key(template.getName()));\n\t\treturn companion == null ? null : World.getPlayer(companion.ownerId);\n\t}\n\n"
+          method = "\t/** Returns the live player who currently owns this summoned personal companion. */\n\tpublic Player ownerOf(PhantomTemplate template)\n\t{\n\t\treturn template == null ? null : ownerOf(template.getName());\n\t}\n\n\t/** Returns the live owner by the summoned companion character name. */\n\tpublic Player ownerOf(String companionName)\n\t{\n\t\tif ((companionName == null) || companionName.isBlank())\n\t\t{\n\t\t\treturn null;\n\t\t}\n\t\tfinal Companion companion = _companions.get(key(companionName));\n\t\treturn companion == null ? null : World.getPlayer(companion.ownerId);\n\t}\n\n"
           if source.count(anchor) != 1:
               raise SystemExit(f"Expected one owner check insertion point, found {source.count(anchor)}.")
-          path.write_text(source.replace(anchor, method + anchor, 1), encoding="utf-8")
-          print("Exposed the authoritative live companion owner lookup for the local web API.")
+          source = source.replace(anchor, method + anchor, 1)
+
+          summon_anchor = '\t\tLOGGER.info(getClass().getSimpleName() + ": " + owner.getName() + " summoned " + template.getName() + ".");'
+          if source.count(summon_anchor) != 1:
+              raise SystemExit("Could not locate the successful summon event hook.")
+          source = source.replace(summon_anchor, summon_anchor + '\n\t\tCompanionWebApi.publishGameEvent("phantom", template.getName(), "summoned");', 1)
+
+          dismiss_start = source.index('public synchronized String dismiss(Player owner, PhantomTemplate template, boolean quiet)')
+          dismiss_end = source.index('\n\t}', dismiss_start) + 3
+          dismiss_block = source[dismiss_start:dismiss_end]
+          dismiss_anchor = '\t\tPhantomManager.getInstance().despawn(template);'
+          if dismiss_block.count(dismiss_anchor) != 1:
+              raise SystemExit("Could not locate the successful dismiss event hook inside dismiss().")
+          dismiss_block = dismiss_block.replace(dismiss_anchor, dismiss_anchor + '\n\t\tCompanionWebApi.publishGameEvent("phantom", template.getName(), "dismissed");', 1)
+          source = source[:dismiss_start] + dismiss_block + source[dismiss_end:]
+
+          release_start = source.index('public synchronized void release(PhantomTemplate template, boolean quiet)')
+          release_end = source.index('\n\t}', release_start) + 3
+          release_block = source[release_start:release_end]
+          release_remove = '\t\t_companions.remove(key(template.getName()));'
+          if release_block.count(release_remove) != 1:
+              raise SystemExit("Could not locate the release event hook.")
+          release_block = release_block.replace(release_remove, release_remove + '\n\t\tCompanionWebApi.publishGameEvent("phantom", template.getName(), "released");', 1)
+          source = source[:release_start] + release_block + source[release_end:]
+
+          think_start = source.index('private void think(Companion companion, long now)')
+          think_end = source.index('\n\t}', think_start) + 3
+          think_block = source[think_start:think_end]
+          snapshot_anchor = '\t\tcompanion.ownerAwaySince = 0;'
+          if think_block.count(snapshot_anchor) != 1:
+              raise SystemExit("Could not locate the live companion tick snapshot hook.")
+          think_block = think_block.replace(snapshot_anchor, snapshot_anchor + '\n\t\tCompanionWebApi.publishCompanionSnapshot(phantom);', 1)
+          source = source[:think_start] + think_block + source[think_end:]
+
+          path.write_text(source, encoding="utf-8")
+          print("Exposed the authoritative live companion owner lookup and wired summon/dismiss lifecycle events.")
           PY
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0011-native-companion-inventory-window.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0011-native-companion-inventory-window.patch
@@ -476,6 +510,11 @@ jobs:
           echo "Personal companion inventory UI: owner-only .buddy opens native High Five GMViewItemList using the companion Player inventory, delivered to the owner; custom HTML inventory removed." >> dist/BUILD-INFO.txt
           echo "Personal companion ground loot: existing DropProtection, GeoEngine, ignored-item and native doPickupItem checks reused; FOLLOW/ASSIST/HUNT/LEAD may approach within existing pickup range; STAY does not leave its hold position to loot." >> dist/BUILD-INFO.txt
           echo "Personal companion shots and HP/MP potions are no longer granted as REWARD; they are bought from the live NPC 50010 MultisellData catalog with the companion own Adena and inventory (shots 300->3000; HP/MP potions 10->100); insufficient funds and unavailable offers are reported in party chat." >> dist/BUILD-INFO.txt
+          echo "Web console GM panel: commands are dispatched through native AdminCommandHandler for an online GM character, with native AdminData access checks and in-game confirmation where configured." >> dist/BUILD-INFO.txt
+          echo "Web console purchases: live NPC 50010 offers are prepared with native PreparedListContainer and executed by the native MultiSellChoose packet handler; real Adena and inventory deltas are verified and audited; no synthetic addItem/reduceAdena purchase path." >> dist/BUILD-INFO.txt
+          echo "Web console junk sale: owner-only action reuses PersonalCompanionJunkSale strict allow-list; resources and recipes are excluded." >> dist/BUILD-INFO.txt
+          echo "Web console ledger/events: persistent transactions.jsonl and events.jsonl live under server/.l2hub-web-console; SSE pushes GM, sale, purchase, summon/dismiss and 5-percent-bucket companion status changes without browser polling." >> dist/BUILD-INFO.txt
+          echo "Web UI files are installed separately under server/web/companion-control and are not embedded in GameServer.jar." >> dist/BUILD-INFO.txt
           echo "HP/MP consumables use native High Five AutoUse slots; Soulshots/Spiritshots use native AutoSoulShot and rechargeShots. Hunters/Reapers retain their separate economy." >> dist/BUILD-INFO.txt
           echo "Party loot: personal companions are eligible recipients; native Party distribution (Finder's Keepers, random, by turn, spoil) and party leader settings decide recipients. The legacy PhantomPartyLootShare=false exclusion is bypassed for personal companions; XP sharing is unchanged." >> dist/BUILD-INFO.txt
 
@@ -549,7 +588,12 @@ jobs:
           for CLASS in PhantomManager PhantomSupport PhantomTactics PhantomCompanionManager PhantomClassCombos PhantomHunterOutfit PhantomPartyRules; do
             javap -classpath "dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar:libs/GameServer.jar" \
               -public "${PACKAGE}.${CLASS}" > "dist/COMPILED-${CLASS}-API.txt"
-            diff -u "build/original-${CLASS}-api.txt" "dist/COMPILED-${CLASS}-API.txt"
+            if [[ "${CLASS}" == "PhantomCompanionManager" ]]; then
+              grep -v 'ownerOf(' "dist/COMPILED-${CLASS}-API.txt" > "build/compare-${CLASS}-API.txt"
+              diff -u "build/original-${CLASS}-api.txt" "build/compare-${CLASS}-API.txt"
+            else
+              diff -u "build/original-${CLASS}-api.txt" "dist/COMPILED-${CLASS}-API.txt"
+            fi
           done
           cp libs/GameServer.jar dist/GameServer-patched-experimental.jar
           jar --update --file dist/GameServer-patched-experimental.jar \
@@ -709,6 +753,7 @@ jobs:
 
           This package updates the GameServer API, game/data/L2HubPhantoms.xml, the Memo handler, and the standalone website in web/companion-control/.
           The website files (index.html and icons/) are installed as a separate folder and are not embedded in GameServer.jar. The built-in Memo tab opens the personal companion panel with L2Hub styling and companion actions. The standard L2HubBoard and .buddy command remain separate.
+          The web console now dispatches GM commands through Mobius AdminCommandHandler with an online GM character and native access checks; purchases run through the native MultiSellChoose transaction using live NPC 50010 offers; junk sales use the strict server allow-list. Transactions and server events persist under <server>/.l2hub-web-console/, and SSE pushes companion status changes to the browser.
           The hire menu now offers all 36 High Five third professions, including dedicated personal templates for classes that previously existed only as hunters,
           with explicit High Five class progression IDs and compatible base gear.
           It corrects support danger detection; enables Dreadnought Provoke, Shock Stomp, Howl, War Frenzy, emergency Revival/Braveheart and polearm AoE; gives Titan a weapon-aware attack rotation; makes mages yield threats to a ready tank with timeout recovery; enables learned warrior/mage buffs and safe HP/MP-managed toggles; and keeps class combos and force charges active for personal DD companions.

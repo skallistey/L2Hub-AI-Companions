@@ -51,7 +51,8 @@ with zipfile.ZipFile(JAR) as archive:
 # remains available for follow-up without spawning javap once per incidental caller.
 api_name = ("multisell", "MultiSell", "Multisell", "buylist", "BuyList",
             "AutoUseTaskManager", "RequestUseItem", "RequestMultiSell",
-            "Player.class", "Inventory.class")
+            "Player.class", "Inventory.class", "AdminCommandHandler", "AdminData",
+            "GameClient", "ClientPacket", "FloodProtectors", "FloodProtectorAction", "Connection", "Client", "ReadablePacket")
 full_api_classes = {
     "org/l2jmobius/gameserver/data/xml/MultisellData.class",
     "org/l2jmobius/gameserver/mechanics/multisell/ListContainer.class",
@@ -63,14 +64,24 @@ full_api_classes = {
     "org/l2jmobius/gameserver/taskmanagers/AutoPotionTaskManager.class",
     "org/l2jmobius/gameserver/taskmanagers/AutoUseTaskManager$AutoUse.class",
     "org/l2jmobius/gameserver/entity/actor/holders/player/AutoUseSettingsHolder.class",
+    "org/l2jmobius/gameserver/handler/AdminCommandHandler.class",
+    "org/l2jmobius/gameserver/data/xml/AdminData.class",
+    "org/l2jmobius/gameserver/network/GameClient.class",
+    "org/l2jmobius/gameserver/network/clientpackets/ClientPacket.class",
+    "org/l2jmobius/gameserver/util/FloodProtectors.class",
+    "org/l2jmobius/gameserver/util/FloodProtectorAction.class",
+    "org/l2jmobius/commons/network/Connection.class",
+    "org/l2jmobius/commons/network/Client.class",
+    "org/l2jmobius/commons/network/packet/ReadablePacket.class",
 }
+selected.update(full_api_classes)
 candidates = [name for name in sorted(selected) if any(token in name for token in api_name)]
 print(f"Disassembling {len(candidates)} focused API classes (of {len(selected)} references).")
 for name in candidates[:50]:
     class_name = name[:-6].replace("/", ".")
     print(f"=== JAVAP {class_name} ===")
     result = subprocess.run(
-        ["javap", "-classpath", str(JAR), "-p", "-c", class_name],
+        ["javap", "-classpath", f"{JAR}:libs/*", "-p", "-c", class_name],
         text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False,
     )
     output = result.stdout

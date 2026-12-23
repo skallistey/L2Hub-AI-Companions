@@ -14,8 +14,11 @@ import java.util.Base64;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
@@ -25,6 +28,10 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.data.xml.AdminData;
+import org.l2jmobius.gameserver.data.xml.ItemData;
+import org.l2jmobius.gameserver.entity.item.ItemTemplate;
+import org.l2jmobius.gameserver.handler.AdminCommandHandler;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.commons.threads.ThreadPool;
@@ -41,6 +48,7 @@ public final class CompanionWebApi
     private static volatile HttpServer server;
     private static final String TOKEN = createToken();
     private static final CopyOnWriteArrayList<BlockingQueue<String>> EVENT_CLIENTS = new CopyOnWriteArrayList<>();
+    private static final ConcurrentMap<String, String> LAST_COMPANION_SNAPSHOTS = new ConcurrentHashMap<>();
 
     private CompanionWebApi() {}
 
@@ -142,6 +150,7 @@ public final class CompanionWebApi
     /** Publish a compact event to every connected browser without client-side polling. */
     private static void publishEvent(String type, String payload)
     {
+        appendEvent(type, payload);
         final String event = "{\"type\":\"" + esc(type) + "\",\"payload\":" + payload + "}";
         for (BlockingQueue<String> queue : EVENT_CLIENTS)
         {
@@ -151,6 +160,34 @@ public final class CompanionWebApi
                 queue.offer(event);
             }
         }
+    }
+
+    /** Emits a push only when a live companion's health/mana bucket, level, Adena or death state changes. */
+    // Five-percent HP/MP buckets prevent one-second combat ticks from flooding SSE and the persistent event journal.
+    public static void publishCompanionSnapshot(Player companion)
+    {
+        if (companion == null) return;
+        final int hp = (int) Math.round(100.0 * companion.getCurrentHp() / Math.max(1.0, companion.getMaxHp()));
+        final int mp = (int) Math.round(100.0 * companion.getCurrentMp() / Math.max(1.0, companion.getMaxMp()));
+        final boolean dead = companion.isDead();
+        final long adena = companion.getAdena();
+        final String snapshot = companion.getLevel() + "|" + (hp / 5) + "|" + (mp / 5) + "|" + adena + "|" + dead;
+        final String previous = LAST_COMPANION_SNAPSHOTS.put(companion.getName(), snapshot);
+        if (!snapshot.equals(previous))
+        {
+            publishEvent("phantom-status", "{\"name\":\"" + esc(companion.getName()) + "\",\"level\":" + companion.getLevel()
+                + ",\"hp\":" + hp + ",\"mp\":" + mp + ",\"adena\":" + adena + ",\"dead\":" + dead + "}");
+        }
+    }
+
+    /** Public bridge for lifecycle events emitted by the live phantom manager. */
+    public static void publishGameEvent(String type, String name, String status)
+    {
+        if ("phantom".equals(type) && (("dismissed".equals(status)) || ("released".equals(status))))
+        {
+            LAST_COMPANION_SNAPSHOTS.remove(name);
+        }
+        publishEvent(type, "{\"name\":\"" + esc(name) + "\",\"status\":\"" + esc(status) + "\"}");
     }
 
     private static void handle(HttpExchange x) throws IOException
@@ -209,6 +246,30 @@ public final class CompanionWebApi
                 send(x, 200, "application/json; charset=utf-8", transactionsJson());
                 return;
             }
+            if ("GET".equalsIgnoreCase(x.getRequestMethod()) && "/api/events/history".equals(path))
+            {
+                send(x, 200, "application/json; charset=utf-8", eventsJson());
+                return;
+            }
+            if ("GET".equalsIgnoreCase(x.getRequestMethod()) && "/api/shop/offers".equals(path))
+            {
+                send(x, 200, "application/json; charset=utf-8", onGameThread(() -> shopOffersJson()));
+                return;
+            }
+            if ("GET".equalsIgnoreCase(x.getRequestMethod()) && "/api/gm/online".equals(path))
+            {
+                send(x, 200, "application/json; charset=utf-8", onGameThread(() -> onlineGmsJson()));
+                return;
+            }
+            if ("POST".equalsIgnoreCase(x.getRequestMethod()) && "/api/gm/execute".equals(path))
+            {
+                final String body = new String(x.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                final String gmName = formValue(body, "gmName");
+                final String command = formValue(body, "command");
+                final String result = onGameThread(() -> executeGmCommand(gmName, command));
+                send(x, 200, "application/json; charset=utf-8", result);
+                return;
+            }
             final String[] parts = path.split("/");
             if (parts.length >= 5 && "companions".equals(parts[2]))
             {
@@ -222,6 +283,25 @@ public final class CompanionWebApi
                 if ("POST".equalsIgnoreCase(x.getRequestMethod()) && "save".equals(parts[4]))
                 {
                     final String result = onGameThread(() -> saveCompanion(name));
+                    send(x, 200, "application/json; charset=utf-8", result);
+                    return;
+                }
+                if ("POST".equalsIgnoreCase(x.getRequestMethod()) && "buy".equals(parts[4]))
+                {
+                    final String body = new String(x.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                    final int itemId;
+                    final long packs;
+                    try
+                    {
+                        itemId = Integer.parseInt(formValue(body, "itemId"));
+                        packs = Long.parseLong(formValue(body, "packs"));
+                    }
+                    catch (NumberFormatException e)
+                    {
+                        send(x, 400, "application/json; charset=utf-8", error("Invalid item ID or Multisell pack count"));
+                        return;
+                    }
+                    final String result = onGameThread(() -> buyCompanionItem(name, itemId, packs));
                     send(x, 200, "application/json; charset=utf-8", result);
                     return;
                 }
@@ -397,10 +477,147 @@ public final class CompanionWebApi
                 .append(",\"level\":").append(p.getLevel()).append('}');
         }
         return out.append("],\"totalAdena\":").append(total)
-            .append(",\"ledgerAvailable\":true,\"purchasesAvailable\":false,\"salesAvailable\":true}").toString();
+            .append(",\"ledgerAvailable\":true,\"purchasesAvailable\":true,\"salesAvailable\":true}").toString();
+    }
+
+    private static String shopOffersJson()
+    {
+        final StringBuilder out = new StringBuilder("{\"offers\":[");
+        boolean first = true;
+        for (Map.Entry<Integer, PersonalCompanionLiveShop.Offer> item : PersonalCompanionLiveShop.allOffers().entrySet())
+        {
+            final ItemTemplate template = ItemData.getInstance().getTemplate(item.getKey());
+            if (template == null) continue;
+            final PersonalCompanionLiveShop.Offer offer = item.getValue();
+            if (!first) out.append(',');
+            first = false;
+            out.append("{\"itemId\":").append(item.getKey())
+                .append(",\"name\":\"").append(esc(template.getName()))
+                .append("\",\"listId\":").append(offer.listId())
+                .append(",\"entryId\":").append(offer.entryId())
+                .append(",\"productCount\":").append(offer.productCount())
+                .append(",\"adenaCount\":").append(offer.adenaCount())
+                .append(",\"unitPrice\":").append((double) offer.adenaCount() / Math.max(1, offer.productCount()))
+                .append('}');
+        }
+        return out.append("],\"maxPacks\":").append(PersonalCompanionLiveShop.maxPacks()).append('}').toString();
+    }
+
+    private static String buyCompanionItem(String name, int itemId, long packs)
+    {
+        final PhantomTemplate template = personalTemplate(name);
+        if (template == null) return error("Personal companion not found");
+        final Player owner = PhantomCompanionManager.getInstance().ownerOf(template);
+        final Player companion = PhantomManager.getInstance().getPhantom(template);
+        if ((owner == null) || (companion == null)) return error("Companion owner or live character is unavailable");
+        final PersonalCompanionLiveShop.PurchaseResult result = PersonalCompanionLiveShop.buy(companion, itemId, packs);
+        return "{\"ok\":" + result.success() + ",\"message\":\"" + esc(result.message())
+            + "\",\"itemId\":" + result.itemId() + ",\"quantity\":" + result.quantity()
+            + ",\"unitPrice\":" + result.unitPrice() + ",\"totalAdenaSpent\":" + result.totalPrice()
+            + ",\"adenaBefore\":" + result.adenaBefore() + ",\"adenaAfter\":" + result.adenaAfter() + "}";
+    }
+
+    /** Called by the live shop transaction wrapper so manual and automatic purchases share one ledger. */
+    static void recordPurchase(Player companion, int itemId, PersonalCompanionLiveShop.PurchaseResult result)
+    {
+        if ((companion == null) || (result == null)) return;
+        final Player owner = PhantomCompanionManager.getInstance().ownerOf(companion.getName());
+        final ItemTemplate template = ItemData.getInstance().getTemplate(itemId);
+        final String itemName = template == null ? ("Item " + itemId) : template.getName();
+        final String ownerName = owner == null ? "UNKNOWN" : owner.getName();
+        final String status = result.success() ? "SUCCESS" : ("FAILED: " + result.message());
+        appendPurchaseTransaction(ownerName, companion.getName(), itemId, itemName, result.quantity(),
+            result.unitPrice(), result.totalPrice(), result.adenaBefore(), result.adenaAfter(), status);
+        publishEvent("economy", "{\"companion\":\"" + esc(companion.getName()) + "\",\"itemId\":" + itemId
+            + ",\"quantity\":" + result.quantity() + ",\"adenaAfter\":" + result.adenaAfter()
+            + ",\"status\":\"" + esc(status) + "\"}");
+    }
+
+    private static synchronized void appendPurchaseTransaction(String owner, String companion, int itemId,
+        String itemName, long quantity, double unitPrice, long totalPrice, long before, long after, String result)
+    {
+        final String line = "{\"time\":\"" + Instant.now().toString() + "\",\"type\":\"MULTISELL_PURCHASE\","
+            + "\"owner\":\"" + esc(owner) + "\",\"companion\":\"" + esc(companion) + "\",\"itemId\":" + itemId
+            + ",\"itemName\":\"" + esc(itemName) + "\",\"quantity\":" + quantity + ",\"unitPrice\":" + unitPrice
+            + ",\"totalAdenaSpent\":" + Math.max(0, before - after) + ",\"expectedAdenaCost\":" + totalPrice + ",\"adenaBefore\":" + before
+            + ",\"adenaAfter\":" + after + ",\"result\":\"" + esc(result) + "\"}";
+        try
+        {
+            final Path ledger = webDataDirectory().resolve("transactions.jsonl");
+            Files.createDirectories(ledger.getParent());
+            Files.writeString(ledger, line + System.lineSeparator(), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        }
+        catch (IOException e)
+        {
+            LOGGER.log(Level.WARNING, "Could not append companion Multisell transaction.", e);
+        }
+    }
+
+    private static String onlineGmsJson()
+    {
+        final StringBuilder out = new StringBuilder("{\"gms\":[");
+        boolean first = true;
+        for (Player gm : AdminData.getInstance().getAllGms(false))
+        {
+            if ((gm == null) || !gm.isOnline() || !gm.isGM()) continue;
+            if (!first) out.append(',');
+            first = false;
+            out.append('"').append(esc(gm.getName())).append('"');
+        }
+        return out.append("]}").toString();
+    }
+
+    /** Dispatch through Mobius' native AdminCommandHandler, which enforces GM and access-level rights. */
+    private static String executeGmCommand(String gmName, String command)
+    {
+        if ((gmName == null) || gmName.isBlank() || (command == null) || command.isBlank()
+            || (command.length() > 256) || command.contains("\n") || command.contains("\r"))
+        {
+            return error("GM character and one-line admin command are required");
+        }
+        final Player gm = AdminData.getInstance().getAllGms(false).stream()
+            .filter(p -> (p != null) && p.isOnline() && p.isGM() && p.getName().equalsIgnoreCase(gmName.trim()))
+            .findFirst().orElse(null);
+        if (gm == null) return error("Selected GM character is not online or has no GM status");
+        final String normalizedCommand = command.trim().replaceAll("\\s+", " ");
+        final String commandKey = normalizedCommand.split(" ", 2)[0];
+        if (!commandKey.startsWith("admin_") || (commandKey.length() <= 6))
+        {
+            return error("Only native admin_* commands are accepted");
+        }
+        if (AdminCommandHandler.getInstance().getHandler(commandKey) == null)
+        {
+            return error("Unknown native GM command: " + commandKey);
+        }
+        if (!AdminData.getInstance().hasAccess(commandKey, gm.getAccessLevel()))
+        {
+            return error("This GM character does not have access to: " + commandKey);
+        }
+        final boolean requiresConfirmation = AdminData.getInstance().requireConfirm(commandKey);
+        AdminCommandHandler.getInstance().onCommand(gm, normalizedCommand, true);
+        final String status = requiresConfirmation ? "AWAITING_CONFIRMATION" : "DISPATCHED";
+        appendTransaction("GM_COMMAND_" + status, gm.getName(), "", 0, 0, normalizedCommand);
+        publishEvent("gm", "{\"gm\":\"" + esc(gm.getName()) + "\",\"command\":\"" + esc(normalizedCommand) + "\",\"status\":\"" + status + "\"}");
+        final String message = requiresConfirmation ? "Команда ожидает подтверждения в игре." : "Команда отправлена штатному AdminCommandHandler.";
+        return "{\"ok\":true,\"message\":\"" + esc(message) + "\",\"gm\":\"" + esc(gm.getName()) + "\"}";
+    }
+
+    private static String formValue(String body, String key)
+    {
+        if (body == null) return "";
+        for (String pair : body.split("&"))
+        {
+            final int equals = pair.indexOf('=');
+            if ((equals > 0) && key.equals(decode(pair.substring(0, equals))))
+            {
+                return decode(pair.substring(equals + 1));
+            }
+        }
+        return "";
     }
 
     /** Executes the existing strict allow-list sale policy for the companion's real owner. */
+    // The owner is resolved from PhantomCompanionManager's live summon registry, never from browser input.
     private static String sellJunk(String name)
     {
         final PhantomTemplate template = personalTemplate(name);
@@ -428,7 +645,7 @@ public final class CompanionWebApi
             + ",\"adenaDelta\":" + (after - before) + ",\"message\":\"" + esc(message) + "\"}";
         try
         {
-            final Path ledger = Path.of("data", "companion-web-ledger.jsonl");
+            final Path ledger = webDataDirectory().resolve("transactions.jsonl");
             Files.createDirectories(ledger.getParent());
             Files.writeString(ledger, line + System.lineSeparator(), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         }
@@ -438,12 +655,65 @@ public final class CompanionWebApi
         }
     }
 
+    private static Path webDataDirectory()
+    {
+        Path probe = Path.of("").toAbsolutePath().normalize();
+        for (int depth = 0; (probe != null) && (depth < 8); depth++, probe = probe.getParent())
+        {
+            if (Files.isDirectory(probe.resolve("game")) && Files.isDirectory(probe.resolve("login")))
+            {
+                return probe.resolve(".l2hub-web-console");
+            }
+        }
+        return Path.of(".l2hub-web-console").toAbsolutePath().normalize();
+    }
+
+    private static void appendEvent(String type, String payload)
+    {
+        final String line = "{\"time\":\"" + Instant.now().toString() + "\",\"type\":\"" + esc(type) + "\",\"payload\":" + payload + "}";
+        try
+        {
+            final Path file = webDataDirectory().resolve("events.jsonl");
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, line + System.lineSeparator(), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        }
+        catch (IOException e)
+        {
+            LOGGER.log(Level.WARNING, "Could not append companion web event journal.", e);
+        }
+    }
+
+    private static String eventsJson()
+    {
+        final StringBuilder out = new StringBuilder("{\"events\":[");
+        try
+        {
+            final Path file = webDataDirectory().resolve("events.jsonl");
+            if (Files.isRegularFile(file))
+            {
+                boolean first = true;
+                for (String line : Files.readAllLines(file, StandardCharsets.UTF_8))
+                {
+                    if (line.isBlank()) continue;
+                    if (!first) out.append(',');
+                    first = false;
+                    out.append(line);
+                }
+            }
+        }
+        catch (IOException e)
+        {
+            LOGGER.log(Level.WARNING, "Could not read companion web event journal.", e);
+        }
+        return out.append("]}").toString();
+    }
+
     private static String transactionsJson()
     {
         final StringBuilder out = new StringBuilder("{\"transactions\":[");
         try
         {
-            final Path ledger = Path.of("data", "companion-web-ledger.jsonl");
+            final Path ledger = webDataDirectory().resolve("transactions.jsonl");
             if (Files.isRegularFile(ledger))
             {
                 boolean first = true;
