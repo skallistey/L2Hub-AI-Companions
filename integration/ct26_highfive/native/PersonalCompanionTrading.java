@@ -410,28 +410,29 @@ public final class PersonalCompanionTrading
             recipient.sendMessage("Обмен отменён: для предмета " + item.getName() + " не удалось определить цену.");
             return false;
         }
-        final Item adena = donor.getInventory().getItemByItemId(57);
+        // The recipient is the buyer; Adena must flow from buyer to the item owner.
+        final Item adena = recipient.getInventory().getItemByItemId(57);
         if ((adena == null) || (adena.getCount() < price))
         {
-            donor.sendMessage("Недостаточно адены для покупки " + item.getName() + ": требуется " + price + ".");
-            recipient.sendMessage(donor.getName() + " не может купить " + item.getName() + ": недостаточно адены.");
+            recipient.sendMessage("Недостаточно адены для покупки " + item.getName() + ": требуется " + price + ".");
+            donor.sendMessage(recipient.getName() + " не может купить " + item.getName() + ": недостаточно адены.");
             return false;
         }
-        if (!transfer(donor, recipient, adena, price))
+        if (!transfer(recipient, donor, adena, price))
         {
             return false;
         }
         if (transfer(donor, recipient, item, count))
         {
-            final String message = donor.getName() + " купил у " + recipient.getName() + " предмет " + item.getName() + " за " + price + " адены.";
+            final String message = recipient.getName() + " купил у " + donor.getName() + " предмет " + item.getName() + " за " + price + " адены.";
             donor.sendMessage(message);
             recipient.sendMessage(message);
             return true;
         }
 
         // Roll back the currency leg if the native item transfer did not complete.
-        final Item refund = recipient.getInventory().getItemByItemId(57);
-        if ((refund == null) || !transfer(recipient, donor, refund, price))
+        final Item refund = donor.getInventory().getItemByItemId(57);
+        if ((refund == null) || !transfer(donor, recipient, refund, price))
         {
             LOGGER.warning("Companion trade item transfer failed and Adena rollback also failed.");
             donor.sendMessage("Ошибка обмена: предмет не передан, возврат адены не подтверждён.");
