@@ -237,7 +237,7 @@ jobs:
           )
           personal = replace_once(
               personal,
-              "  for(var e:stockFor(p.getAllSkills(),p.getAutoUseSettings().getAutoSkills(),PhantomSummoner.summonSkill(p),shot,PhantomsConfig.PHANTOM_SHOT_COUNT).entrySet()){\\n   long have=p.getInventory().getInventoryItemCount(e.getKey(),-1),missing=e.getValue()-have;\\n   if(missing>0)PhantomCompat.addItem(p,ItemProcessType.REWARD,e.getKey(),missing,null);\\n  }",
+              "  for(var e:stockFor(p.getAllSkills(),p.getAutoUseSettings().getAutoSkills(),PhantomSummoner.summonSkill(p),shot,PhantomsConfig.PHANTOM_SHOT_COUNT).entrySet()){\n   long have=p.getInventory().getInventoryItemCount(e.getKey(),-1),missing=e.getValue()-have;\n   if(missing>0)PhantomCompat.addItem(p,ItemProcessType.REWARD,e.getKey(),missing,null);\n  }",
               "  PersonalCompanionConsumableEconomy.replenish(p,shot,System.currentTimeMillis());",
               "normal-mode free skill consumable grants",
           )
@@ -265,7 +265,7 @@ jobs:
           )
           personal = replace_once(
               personal,
-              "  for (var entry : supplies.entrySet()) {\\n   final int itemId = entry.getKey();\\n   final long missing = entry.getValue() - p.getInventory().getInventoryItemCount(itemId, -1);\\n   if (missing > 0 && PhantomCompat.addItem(p, ItemProcessType.REWARD, itemId, missing, null) == null) failed = true;\\n  }",
+              "  for (var entry : supplies.entrySet()) {\n   final int itemId = entry.getKey();\n   final long missing = entry.getValue() - p.getInventory().getInventoryItemCount(itemId, -1);\n   if (missing > 0 && PhantomCompat.addItem(p, ItemProcessType.REWARD, itemId, missing, null) == null) failed = true;\n  }",
               "  // All entries are purchased by replenishPaidConsumables(); never grant skill supplies as REWARD.",
               "ESSENCE_STOCK free skill consumable grants",
           )
