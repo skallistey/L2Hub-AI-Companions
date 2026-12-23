@@ -29,10 +29,10 @@ class PersonalConsumableEconomyTests(unittest.TestCase):
         self.assertIn('"Продай мусор", "selljunk"', memo)
         self.assertIn('ItemProcessType.SELL', sale)
         self.assertIn('PhantomCompat.addAdena', sale)
-        self.assertIn('name.contains(" part")', sale)
-        self.assertIn('name.contains("scroll of escape")', sale)
-        self.assertIn('name.contains("arrow")', sale)
-        self.assertIn('return !archer;', sale)
+        self.assertIn("allowNameEndsWith", sale)
+        self.assertIn("scroll of escape", sale)
+        self.assertIn("allowNameContains", sale)
+        self.assertIn("excludeIfArcherNameContains", sale)
         for forbidden in ('"recipe"', '"кристалл"', '"crystal"', '"ore"', '"leather"',
                           '"bone"', '"thread"', '"coal"', '"fiber"', '"ingot"', '"gemstone"'):
             self.assertIn(forbidden, sale)
