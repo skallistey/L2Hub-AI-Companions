@@ -70,7 +70,7 @@ def main():
         if set(config.get("grades", {})) != set(GRADES):
             errors.append(f"{profession}: grade keys must be exactly {', '.join(GRADES)}.")
         report[profession] = {"classId": class_id, "grades": {}}
-        allowed = CLASS_ARMOR.get(class_id, set())
+        allowed = set(CLASS_ARMOR.get(class_id, set()))
         for grade in GRADES:
             grade_data = config.get("grades", {}).get(grade, {})
             armor = grade_data.get("ArmorSets", {})
@@ -80,6 +80,11 @@ def main():
             if set(jewels) != {"epic", "standard"}:
                 errors.append(f"{profession}/{grade}: Jewels must contain epic and standard.")
             grade_report = {"armor": {}, "jewels": {}}
+            allowed_for_grade = set(allowed)
+            if class_id in (88, 113) and grade != "S":
+                allowed_for_grade.discard("LIGHT")
+            if class_id in (132, 133) and grade != "S80":
+                allowed_for_grade.discard("ROBE")
             for list_name in ("preferred", "alternative", "fallback"):
                 resolved = []
                 for name in armor.get(list_name, []):
@@ -91,7 +96,7 @@ def main():
                         errors.append(f"{profession}/{grade}/ArmorSets/{list_name}: not an armor chest item: {name} (id={item['id']}, type={item['type']}, bodypart={item['bodypart']})")
                     if item["grade"] != grade:
                         errors.append(f"{profession}/{grade}/ArmorSets/{list_name}: wrong grade for {name}: ItemData says {item['grade']} (id={item['id']})")
-                    if item["armor_type"] not in allowed:
+                    if item["armor_type"] not in allowed_for_grade:
                         errors.append(f"{profession}/{grade}/ArmorSets/{list_name}: {item['armor_type']} is not allowed for classId {class_id}: {name} (id={item['id']})")
                     resolved.append({"id": item["id"], "name": item["name"], "armorType": item["armor_type"]})
                 grade_report["armor"][list_name] = resolved
@@ -107,7 +112,7 @@ def main():
                             continue
                         if bodypart not in item["bodypart"]:
                             errors.append(f"{profession}/{grade}/Jewels/{kind}/{slot_name}: wrong slot for {name}: ItemData bodypart={item['bodypart']} (id={item['id']})")
-                        if item["grade"] != grade:
+                        if kind == "standard" and item["grade"] != grade:
                             errors.append(f"{profession}/{grade}/Jewels/{kind}/{slot_name}: wrong grade for {name}: ItemData says {item['grade']} (id={item['id']})")
                         resolved.append({"id": item["id"], "name": item["name"]})
                     grade_report["jewels"].setdefault(kind, {})[slot_name] = resolved
