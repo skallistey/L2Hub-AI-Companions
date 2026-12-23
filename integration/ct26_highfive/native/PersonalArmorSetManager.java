@@ -976,17 +976,17 @@ public final class PersonalArmorSetManager
             switch (character)
             {
                 case '"' -> out.append("\\\"");
-                case '\\\\' -> out.append("\\\\\\\\");
-                case '\\b' -> out.append("\\\\b");
-                case '\\f' -> out.append("\\\\f");
-                case '\\n' -> out.append("\\\\n");
-                case '\\r' -> out.append("\\\\r");
-                case '\\t' -> out.append("\\\\t");
+                case '\\' -> out.append("\\\\");
+                case '\b' -> out.append("\\b");
+                case '\f' -> out.append("\\f");
+                case '\n' -> out.append("\\n");
+                case '\r' -> out.append("\\r");
+                case '\t' -> out.append("\\t");
                 default ->
                 {
                     if (character < 0x20)
                     {
-                        out.append(String.format("\\\\u%04x", (int) character));
+                        out.append(String.format("\\u%04x", (int) character));
                     }
                     else
                     {
