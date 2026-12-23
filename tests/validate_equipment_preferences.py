@@ -14,13 +14,15 @@ SLOTS = {"rings": "finger", "earrings": "ear", "necklaces": "neck"}
 CLASS_ARMOR = {
     88: {"HEAVY", "LIGHT"}, 113: {"HEAVY", "LIGHT"},
     89: {"HEAVY"}, 90: {"HEAVY"}, 91: {"HEAVY"}, 99: {"HEAVY"},
-    106: {"HEAVY"}, 117: {"HEAVY"}, 118: {"HEAVY"}, 100: {"HEAVY"}, 107: {"HEAVY"},
+    106: {"HEAVY"}, 118: {"HEAVY"},
+    100: {"HEAVY", "LIGHT"}, 107: {"HEAVY", "LIGHT"},
     92: {"LIGHT"}, 93: {"LIGHT"}, 101: {"LIGHT"}, 102: {"LIGHT"}, 108: {"LIGHT"},
-    109: {"LIGHT"}, 114: {"LIGHT"}, 131: {"LIGHT"}, 134: {"LIGHT"}, 136: {"LIGHT"},
-    132: {"LIGHT", "ROBE"}, 133: {"LIGHT", "ROBE"},
-    94: {"ROBE"}, 95: {"ROBE"}, 96: {"ROBE"}, 97: {"ROBE"}, 98: {"ROBE"},
-    103: {"ROBE"}, 104: {"ROBE"}, 105: {"ROBE"}, 110: {"ROBE"}, 111: {"ROBE"},
-    112: {"ROBE"}, 115: {"ROBE"}, 116: {"ROBE"},
+    109: {"LIGHT"}, 114: {"LIGHT"}, 117: {"LIGHT"}, 131: {"LIGHT"}, 132: {"LIGHT"},
+    133: {"LIGHT"}, 134: {"LIGHT"}, 136: {"LIGHT"},
+    94: {"ROBE"}, 95: {"ROBE"}, 103: {"ROBE"}, 110: {"ROBE"},
+    96: {"LIGHT", "ROBE"}, 97: {"LIGHT", "ROBE"}, 104: {"LIGHT", "ROBE"},
+    105: {"LIGHT", "ROBE"}, 111: {"LIGHT", "ROBE"}, 112: {"LIGHT", "ROBE"},
+    98: {"LIGHT", "ROBE"}, 115: {"LIGHT", "ROBE"}, 116: {"LIGHT", "ROBE"},
 }
 
 def norm(value: str) -> str:
@@ -92,8 +94,8 @@ def main():
                     if item is None:
                         errors.append(f"{profession}/{grade}/ArmorSets/{list_name}: item name not found in Mobius ItemData: {name}")
                         continue
-                    if item["type"] != "Armor" or item["bodypart"] != "chest":
-                        errors.append(f"{profession}/{grade}/ArmorSets/{list_name}: not an armor chest item: {name} (id={item['id']}, type={item['type']}, bodypart={item['bodypart']})")
+                    if item["type"] != "Armor" or item["bodypart"] not in ("chest", "onepiece"):
+                        errors.append(f"{profession}/{grade}/ArmorSets/{list_name}: not an armor chest/onepiece item: {name} (id={item['id']}, type={item['type']}, bodypart={item['bodypart']})")
                     if item["grade"] != grade:
                         errors.append(f"{profession}/{grade}/ArmorSets/{list_name}: wrong grade for {name}: ItemData says {item['grade']} (id={item['id']})")
                     if item["armor_type"] not in allowed_for_grade:
@@ -124,6 +126,10 @@ def main():
     print(f"Mobius ItemData catalog entries: {len(catalog)}")
     print(f"Validated professions: {len(data['professions'])}; configured grades: {len(data['professions']) * len(GRADES)}")
     print(f"Validation errors: {len(errors)}")
+    for search in ("mithril scale", "earring", "necklace", "dynasty", "moirai", "tateossian"):
+        candidates = [item for item in catalog.values() if search in norm(item["name"])]
+        candidates.sort(key=lambda item: (item["grade"], item["name"].casefold()))
+        print(f"ITEMDATA CANDIDATES [{search}]: " + "; ".join(f"{x['id']} {x['name']} [{x['grade']}/{x['bodypart']}/{x['armor_type']}]" for x in candidates[:80]))
     for error in errors[:250]:
         print("ERROR: " + error)
     if len(errors) > 250:
