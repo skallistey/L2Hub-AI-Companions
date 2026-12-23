@@ -52,7 +52,7 @@ with zipfile.ZipFile(JAR) as archive:
 api_name = ("multisell", "MultiSell", "Multisell", "buylist", "BuyList",
             "AutoUseTaskManager", "RequestUseItem", "RequestMultiSell",
             "Player.class", "Inventory.class", "AdminCommandHandler", "AdminData",
-            "GameClient", "ClientPacket", "FloodProtectors", "Connection", "Client", "ReadablePacket")
+            "GameClient", "ClientPacket", "FloodProtectors", "FloodProtectorAction", "Connection", "Client", "ReadablePacket")
 full_api_classes = {
     "org/l2jmobius/gameserver/data/xml/MultisellData.class",
     "org/l2jmobius/gameserver/mechanics/multisell/ListContainer.class",
@@ -69,6 +69,7 @@ full_api_classes = {
     "org/l2jmobius/gameserver/network/GameClient.class",
     "org/l2jmobius/gameserver/network/clientpackets/ClientPacket.class",
     "org/l2jmobius/gameserver/util/FloodProtectors.class",
+    "org/l2jmobius/gameserver/util/FloodProtectorAction.class",
     "org/l2jmobius/commons/network/Connection.class",
     "org/l2jmobius/commons/network/Client.class",
     "org/l2jmobius/commons/network/packet/ReadablePacket.class",
