@@ -586,6 +586,7 @@ jobs:
           echo "Web console junk sale: owner-only action reuses PersonalCompanionJunkSale strict allow-list; resources and recipes are excluded." >> dist/BUILD-INFO.txt
           echo "Web console ledger/events: persistent transactions.jsonl and events.jsonl live under server/.l2hub-web-console; SSE pushes GM, sale, purchase, summon/dismiss and 5-percent-bucket companion status changes without browser polling." >> dist/BUILD-INFO.txt
           echo "Web UI files are installed separately under server/web/companion-control and are not embedded in GameServer.jar." >> dist/BUILD-INFO.txt
+          echo "Equipment preferences: editable JSON v3 is keyed by all 36 High Five professions; every grade has preferred/alternative/fallback armor and epic/standard jewelry. Item names, item IDs, slots, grades and armor types are validated against the exact ct26_highfive Mobius ItemData XML." >> dist/BUILD-INFO.txt
           echo "HP/MP consumables use native High Five AutoUse slots; Soulshots/Spiritshots use native AutoSoulShot and rechargeShots. Hunters/Reapers retain their separate economy." >> dist/BUILD-INFO.txt
           echo "Party loot: personal companions are eligible recipients; native Party distribution (Finder's Keepers, random, by turn, spoil) and party leader settings decide recipients. The legacy PhantomPartyLootShare=false exclusion is bypassed for personal companions; XP sharing is unchanged." >> dist/BUILD-INFO.txt
 
@@ -889,6 +890,7 @@ jobs:
             dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
             dist/GameServer-patched-experimental.jar
             dist/BUILD-INFO.txt
+            build/equipment-item-catalog-report.json
             dist/COMPANION-INVENTORY-UI-API-AUDIT.txt
             dist/COMPILED-*-API.txt
             dist/L2Hub-AI-Companions-HighFive-*.zip
