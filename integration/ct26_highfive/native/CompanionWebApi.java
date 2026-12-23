@@ -452,7 +452,7 @@ public final class CompanionWebApi
                 .append(",\"level\":").append(p.getLevel()).append('}');
         }
         return out.append("],\"totalAdena\":").append(total)
-            .append(",\"ledgerAvailable\":true,\"purchasesAvailable\":false,\"salesAvailable\":true}").toString();
+            .append(",\"ledgerAvailable\":true,\"purchasesAvailable\":true,\"salesAvailable\":true}").toString();
     }
 
     private static String shopOffersJson()
@@ -514,7 +514,7 @@ public final class CompanionWebApi
         final String line = "{\"time\":\"" + Instant.now().toString() + "\",\"type\":\"MULTISELL_PURCHASE\","
             + "\"owner\":\"" + esc(owner) + "\",\"companion\":\"" + esc(companion) + "\",\"itemId\":" + itemId
             + ",\"itemName\":\"" + esc(itemName) + "\",\"quantity\":" + quantity + ",\"unitPrice\":" + unitPrice
-            + ",\"totalAdenaSpent\":" + Math.max(0, before - after) + ",\"adenaBefore\":" + before
+            + ",\"totalAdenaSpent\":" + Math.max(0, before - after) + ",\"expectedAdenaCost\":" + totalPrice + ",\"adenaBefore\":" + before
             + ",\"adenaAfter\":" + after + ",\"result\":\"" + esc(result) + "\"}";
         try
         {
