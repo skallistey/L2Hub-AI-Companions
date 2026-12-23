@@ -578,7 +578,8 @@ public final class CompanionWebApi
             .filter(p -> (p != null) && p.isOnline() && p.isGM() && p.getName().equalsIgnoreCase(gmName.trim()))
             .findFirst().orElse(null);
         if (gm == null) return error("Selected GM character is not online or has no GM status");
-        final String commandKey = command.trim().split("\\s+", 2)[0];
+        final String normalizedCommand = command.trim().replaceAll("\\s+", " ");
+        final String commandKey = normalizedCommand.split(" ", 2)[0];
         if (!commandKey.startsWith("admin_") || (commandKey.length() <= 6))
         {
             return error("Only native admin_* commands are accepted");
@@ -591,8 +592,8 @@ public final class CompanionWebApi
         {
             return error("This GM character does not have access to: " + commandKey);
         }
-        AdminCommandHandler.getInstance().onCommand(gm, command.trim(), true);
-        appendTransaction("GM_COMMAND", gm.getName(), "", 0, 0, command.trim());
+        AdminCommandHandler.getInstance().onCommand(gm, normalizedCommand, true);
+        appendTransaction("GM_COMMAND_QUEUED", gm.getName(), "", 0, 0, normalizedCommand);
         publishEvent("gm", "{\"gm\":\"" + esc(gm.getName()) + "\",\"command\":\"" + esc(command.trim()) + "\",\"status\":\"queued\"}");
         return "{\"ok\":true,\"message\":\"Команда передана штатному AdminCommandHandler; права проверены сервером. Если требуется подтверждение, подтверди его в игре.\",\"gm\":\"" + esc(gm.getName()) + "\"}";
     }
