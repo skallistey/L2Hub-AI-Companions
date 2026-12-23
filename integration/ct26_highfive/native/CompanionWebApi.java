@@ -882,6 +882,15 @@ public final class CompanionWebApi
         return "{\"ok\":true,\"message\":\"Character and inventory saved to the configured Mobius database\"}";
     }
 
+    private static String normalizeIconName(String icon)
+    {
+        if (icon == null)
+        {
+            return "";
+        }
+        return icon.regionMatches(true, 0, "icon.", 0, 5) ? icon.substring(5) : icon;
+    }
+
     private static String inventoryJson(String name)
     {
         final PhantomTemplate t = personalTemplate(name);
@@ -904,7 +913,7 @@ public final class CompanionWebApi
                 .append(",\"equipped\":").append(item.isEquipped())
                 .append(",\"equipable\":").append(item.isEquipable())
                 .append(",\"slot\":\"").append(esc(String.valueOf(item.getTemplate().getBodyPart()))).append("\"")
-                .append(",\"icon\":\"").append(esc(item.getTemplate().getIcon())).append("\"}");
+                .append(",\"icon\":\"").append(esc(normalizeIconName(item.getTemplate().getIcon()))).append("\"}");
         }
         return out.append("]}").toString();
     }
