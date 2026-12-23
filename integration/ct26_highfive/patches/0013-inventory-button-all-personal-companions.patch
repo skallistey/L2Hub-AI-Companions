@@ -1,6 +1,6 @@
 --- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomUi.java
 +++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomUi.java
-@@ -296,11 +296,17 @@
+@@ -415,11 +415,17 @@
  	private static void row(StringBuilder sb, Player player, PhantomTemplate template, String bypass, String label, String action)
  	{
 +		final PhantomCompanionManager companions = PhantomCompanionManager.getInstance();
