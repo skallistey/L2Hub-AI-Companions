@@ -295,9 +295,7 @@
                         "alternative": [
                             "Draconic Leather Armor"
                         ],
-                        "fallback": [
-                            "Dynasty Breast Plate"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -724,9 +722,7 @@
                         "preferred": [
                             "Imperial Crusader Breastplate"
                         ],
-                        "alternative": [
-                            "Dynasty Breast Plate"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -1154,9 +1150,7 @@
                         "preferred": [
                             "Imperial Crusader Breastplate"
                         ],
-                        "alternative": [
-                            "Dynasty Breast Plate"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -1584,9 +1578,7 @@
                         "preferred": [
                             "Imperial Crusader Breastplate"
                         ],
-                        "alternative": [
-                            "Dynasty Breast Plate"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -2014,9 +2006,7 @@
                         "preferred": [
                             "Draconic Leather Armor"
                         ],
-                        "alternative": [
-                            "Dynasty Leather Armor"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -2444,9 +2434,7 @@
                         "preferred": [
                             "Draconic Leather Armor"
                         ],
-                        "alternative": [
-                            "Dynasty Leather Armor"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -2876,9 +2864,7 @@
                         "preferred": [
                             "Major Arcana Robe"
                         ],
-                        "alternative": [
-                            "Dynasty Tunic"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -3308,9 +3294,7 @@
                         "preferred": [
                             "Major Arcana Robe"
                         ],
-                        "alternative": [
-                            "Dynasty Tunic"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -3747,9 +3731,7 @@
                         "alternative": [
                             "Major Arcana Robe"
                         ],
-                        "fallback": [
-                            "Dynasty Leather Armor"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -4180,14 +4162,12 @@
                 "S": {
                     "ArmorSets": {
                         "preferred": [
-                            "Major Arcana Robe"
+                            "Draconic Leather Armor"
                         ],
                         "alternative": [
-                            "Dynasty Tunic"
+                            "Major Arcana Robe"
                         ],
-                        "fallback": [
-                            "Draconic Leather Armor"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -4618,14 +4598,12 @@
                 "S": {
                     "ArmorSets": {
                         "preferred": [
-                            "Major Arcana Robe"
+                            "Draconic Leather Armor"
                         ],
                         "alternative": [
-                            "Dynasty Tunic"
+                            "Major Arcana Robe"
                         ],
-                        "fallback": [
-                            "Draconic Leather Armor"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -5052,9 +5030,7 @@
                         "preferred": [
                             "Imperial Crusader Breastplate"
                         ],
-                        "alternative": [
-                            "Dynasty Breast Plate"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -5489,9 +5465,7 @@
                         "alternative": [
                             "Draconic Leather Armor"
                         ],
-                        "fallback": [
-                            "Dynasty Breast Plate"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -5918,9 +5892,7 @@
                         "preferred": [
                             "Draconic Leather Armor"
                         ],
-                        "alternative": [
-                            "Dynasty Leather Armor"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -6348,9 +6320,7 @@
                         "preferred": [
                             "Draconic Leather Armor"
                         ],
-                        "alternative": [
-                            "Dynasty Leather Armor"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -6780,9 +6750,7 @@
                         "preferred": [
                             "Major Arcana Robe"
                         ],
-                        "alternative": [
-                            "Dynasty Tunic"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -7219,9 +7187,7 @@
                         "alternative": [
                             "Major Arcana Robe"
                         ],
-                        "fallback": [
-                            "Dynasty Leather Armor"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -7652,14 +7618,12 @@
                 "S": {
                     "ArmorSets": {
                         "preferred": [
-                            "Major Arcana Robe"
+                            "Draconic Leather Armor"
                         ],
                         "alternative": [
-                            "Dynasty Tunic"
+                            "Major Arcana Robe"
                         ],
-                        "fallback": [
-                            "Draconic Leather Armor"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -8086,9 +8050,7 @@
                         "preferred": [
                             "Imperial Crusader Breastplate"
                         ],
-                        "alternative": [
-                            "Dynasty Breast Plate"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -8523,9 +8485,7 @@
                         "alternative": [
                             "Draconic Leather Armor"
                         ],
-                        "fallback": [
-                            "Dynasty Breast Plate"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -8952,9 +8912,7 @@
                         "preferred": [
                             "Draconic Leather Armor"
                         ],
-                        "alternative": [
-                            "Dynasty Leather Armor"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -9382,9 +9340,7 @@
                         "preferred": [
                             "Draconic Leather Armor"
                         ],
-                        "alternative": [
-                            "Dynasty Leather Armor"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -9814,9 +9770,7 @@
                         "preferred": [
                             "Major Arcana Robe"
                         ],
-                        "alternative": [
-                            "Dynasty Tunic"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -10253,9 +10207,7 @@
                         "alternative": [
                             "Major Arcana Robe"
                         ],
-                        "fallback": [
-                            "Dynasty Leather Armor"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -10686,14 +10638,12 @@
                 "S": {
                     "ArmorSets": {
                         "preferred": [
-                            "Major Arcana Robe"
+                            "Draconic Leather Armor"
                         ],
                         "alternative": [
-                            "Dynasty Tunic"
+                            "Major Arcana Robe"
                         ],
-                        "fallback": [
-                            "Draconic Leather Armor"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -11123,9 +11073,7 @@
                         "alternative": [
                             "Draconic Leather Armor"
                         ],
-                        "fallback": [
-                            "Dynasty Breast Plate"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -11552,9 +11500,7 @@
                         "preferred": [
                             "Draconic Leather Armor"
                         ],
-                        "alternative": [
-                            "Dynasty Leather Armor"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -11986,14 +11932,12 @@
                 "S": {
                     "ArmorSets": {
                         "preferred": [
-                            "Major Arcana Robe"
+                            "Draconic Leather Armor"
                         ],
                         "alternative": [
-                            "Dynasty Tunic"
+                            "Major Arcana Robe"
                         ],
-                        "fallback": [
-                            "Draconic Leather Armor"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -12424,14 +12368,12 @@
                 "S": {
                     "ArmorSets": {
                         "preferred": [
-                            "Major Arcana Robe"
+                            "Draconic Leather Armor"
                         ],
                         "alternative": [
-                            "Dynasty Tunic"
+                            "Major Arcana Robe"
                         ],
-                        "fallback": [
-                            "Draconic Leather Armor"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -12865,9 +12807,7 @@
                         "alternative": [
                             "Draconic Leather Armor"
                         ],
-                        "fallback": [
-                            "Dynasty Breast Plate"
-                        ]
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
@@ -13294,9 +13234,7 @@
                         "preferred": [
                             "Imperial Crusader Breastplate"
                         ],
-                        "alternative": [
-                            "Dynasty Breast Plate"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -13724,9 +13662,7 @@
                         "preferred": [
                             "Draconic Leather Armor"
                         ],
-                        "alternative": [
-                            "Dynasty Leather Armor"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -14154,9 +14090,7 @@
                         "preferred": [
                             "Draconic Leather Armor"
                         ],
-                        "alternative": [
-                            "Dynasty Leather Armor"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -14584,9 +14518,7 @@
                         "preferred": [
                             "Draconic Leather Armor"
                         ],
-                        "alternative": [
-                            "Dynasty Leather Armor"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -15014,9 +14946,7 @@
                         "preferred": [
                             "Draconic Leather Armor"
                         ],
-                        "alternative": [
-                            "Dynasty Leather Armor"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
@@ -15440,9 +15370,7 @@
                         "preferred": [
                             "Draconic Leather Armor"
                         ],
-                        "alternative": [
-                            "Dynasty Leather Armor"
-                        ],
+                        "alternative": [],
                         "fallback": []
                     },
                     "Jewels": {
