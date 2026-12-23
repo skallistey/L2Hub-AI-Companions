@@ -44,7 +44,7 @@ final class PersonalCompanionLiveShop
     private static final long PURCHASE_COOLDOWN_MS = 750;
     private static final long MAX_PACKS_PER_PURCHASE = 1000;
 
-    record PurchaseResult(boolean success, int itemId, long quantity, long unitPrice, long totalPrice,
+    record PurchaseResult(boolean success, int itemId, long quantity, double unitPrice, long totalPrice,
         long adenaBefore, long adenaAfter, String message)
     {
     }
@@ -69,6 +69,16 @@ final class PersonalCompanionLiveShop
      * attached to a real account or socket. All inventory and Adena changes happen inside runImpl().
      */
     static PurchaseResult buy(Player player, int itemId, long packs)
+    {
+        final PurchaseResult result = buyInternal(player, itemId, packs);
+        if (player != null)
+        {
+            CompanionWebApi.recordPurchase(player, itemId, result);
+        }
+        return result;
+    }
+
+    private static PurchaseResult buyInternal(Player player, int itemId, long packs)
     {
         final Offer offer = find(itemId);
         if ((player == null) || (offer == null) || (packs < 1) || (packs > MAX_PACKS_PER_PURCHASE))
@@ -141,7 +151,7 @@ final class PersonalCompanionLiveShop
                     "Native MultiSellChoose did not complete the exact offer. Expected " + quantity + " items for " + totalPrice + " Adena; received " + received + ", spent " + spent);
             }
             player.storeMe();
-            return new PurchaseResult(true, itemId, received, offer.adenaCount() / Math.max(1, offer.productCount()), spent,
+            return new PurchaseResult(true, itemId, received, (double) offer.adenaCount() / Math.max(1, offer.productCount()), spent,
                 adenaBefore, adenaAfter, "Purchased through native GM Shop Multisell");
         }
         catch (Exception e)
