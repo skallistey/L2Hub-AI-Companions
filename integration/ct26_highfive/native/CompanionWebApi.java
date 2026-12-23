@@ -101,8 +101,8 @@ public final class CompanionWebApi
                 final String type = lower.contains("сдал хлам") || lower.contains("junk sale") ? "PHANTOM_JUNK_SALE" : "PHANTOM_SUMMON_PURCHASE";
                 final String json = "{\"time\":\"" + Instant.ofEpochMilli(record.getMillis()).toString() + "\",\"type\":\"" + type
                     + "\",\"companion\":\"" + esc(name) + "\",\"level\":" + level + ",\"message\":\"" + esc(message) + "\",\"source\":\"GameServer logger\"}";
-                SERVER_ECONOMY_LOG_EVENTS.addLast(json);
-                while (SERVER_ECONOMY_LOG_EVENTS.size() > 500) SERVER_ECONOMY_LOG_EVENTS.pollFirst();
+                appendTransaction(type, "UNKNOWN", name, 0, 0, message);
+                appendEvent(type, "{\"companion\":\"" + esc(name) + "\",\"level\":" + level + ",\"message\":\"" + esc(message) + "\",\"source\":\"GameServer logger\"}");
                 publishPushEvent("economy", "{\"companion\":\"" + esc(name) + "\",\"source\":\"GameServer\"}");
             }
             @Override public void flush() {}
