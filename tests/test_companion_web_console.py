@@ -58,7 +58,7 @@ class CompanionWebConsoleTests(unittest.TestCase):
         api = (ROOT / "integration/ct26_highfive/native/CompanionWebApi.java").read_text(encoding="utf-8")
         self.assertIn("/api/gm/execute", html)
         self.assertIn("/api/gm/online", html)
-        self.assertIn("AdminCommandHandler.getInstance().onCommand(gm, command.trim(), true)", api)
+        self.assertIn("AdminCommandHandler.getInstance().onCommand(gm, normalizedCommand, true)", api)
         self.assertIn("AdminData.getInstance().hasAccess(commandKey, gm.getAccessLevel())", api)
         self.assertIn("gm.isGM()", api)
         self.assertIn("commandKey.startsWith(\"admin_\")", api)
@@ -69,6 +69,8 @@ class CompanionWebConsoleTests(unittest.TestCase):
         self.assertIn("new EventSource", html)
         self.assertIn('http.createContext("/api/events"', api)
         self.assertIn("publishEvent", api)
+        self.assertIn("publishCompanionSnapshot", api)
+        self.assertIn("phantom-status", api)
         self.assertNotIn("setInterval(load,30000)", html)
 
 
