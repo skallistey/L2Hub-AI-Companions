@@ -1223,10 +1223,10 @@ public final class PersonalArmorSetManager
         final List<Preference> result = new ArrayList<>();
         final String professions = jsonObjectValue(json, "professions");
         if (professions == null) return List.of();
-        final Map<String, ItemTemplate> templates = new HashMap<>();
+        final Map<String, List<ItemTemplate>> templates = new HashMap<>();
         for (ItemTemplate item : ItemData.getInstance().getAllItems())
         {
-            if (item != null) templates.putIfAbsent(normalize(item.getName()), item);
+            if (item != null) templates.computeIfAbsent(normalize(item.getName()), key -> new ArrayList<>()).add(item);
         }
         for (Map.Entry<String, String> entry : jsonObjectEntries(professions).entrySet())
         {
@@ -1251,7 +1251,12 @@ public final class PersonalArmorSetManager
                     for (String configuredName : jsonStringArray(armorSets, listName))
                     {
                         final String normalized = normalize(configuredName);
-                        final ItemTemplate item = templates.get(normalized);
+                        final ItemTemplate item = templates.getOrDefault(normalized, List.of()).stream()
+                            .filter(candidate -> candidate.isArmor()
+                                && (BodyPart.getPaperdollIndex(candidate.getBodyPart()) == Inventory.PAPERDOLL_CHEST)
+                                && gradeFor(candidate).equals(gradeName))
+                            .filter(candidate -> allowedArmorType(classId, armorType(candidate), gradeName))
+                            .findFirst().orElse(null);
                         if (item == null)
                         {
                             LOGGER.warning("Unknown armor preference in " + entry.getKey() + "/" + gradeName + "/" + listName + ": " + configuredName);
@@ -1347,10 +1352,19 @@ public final class PersonalArmorSetManager
 
     static ItemTemplate findTemplateByName(String name)
     {
+        return findTemplateByName(name, null);
+    }
+
+    static ItemTemplate findTemplateByName(String name, String expectedGrade)
+    {
         final String normalized = normalize(name);
         for (ItemTemplate item : ItemData.getInstance().getAllItems())
         {
-            if ((item != null) && normalize(item.getName()).equals(normalized)) return item;
+            if ((item != null) && normalize(item.getName()).equals(normalized)
+                && ((expectedGrade == null) || gradeFor(item).equals(expectedGrade)))
+            {
+                return item;
+            }
         }
         return null;
     }
