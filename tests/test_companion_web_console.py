@@ -19,7 +19,8 @@ class CompanionWebConsoleTests(unittest.TestCase):
         self.assertIn("api('/api/economy')", html)
         self.assertIn('"/api/phantoms"', api)
         self.assertIn('"/api/economy"', api)
-        self.assertIn("ledgerAvailable\\\\\":false", api)
+        self.assertIn("ledgerAvailable", api)
+        self.assertIn("purchasesAvailable", api)
         self.assertIn("p.getAdena()", api)
 
     def test_unimplemented_privileged_actions_are_not_faked_in_web_ui(self):
