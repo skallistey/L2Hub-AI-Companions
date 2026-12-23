@@ -16,6 +16,9 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.logging.Handler;
+import java.util.logging.LogRecord;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -49,6 +52,8 @@ public final class CompanionWebApi
     private static final String TOKEN = createToken();
     private static final CopyOnWriteArrayList<BlockingQueue<String>> EVENT_CLIENTS = new CopyOnWriteArrayList<>();
     private static final ConcurrentMap<String, String> LAST_COMPANION_SNAPSHOTS = new ConcurrentHashMap<>();
+    private static final ConcurrentLinkedDeque<String> SERVER_ECONOMY_LOG_EVENTS = new ConcurrentLinkedDeque<>();
+    private static volatile boolean _serverLogBridgeInstalled;
 
     private CompanionWebApi() {}
 
@@ -57,6 +62,7 @@ public final class CompanionWebApi
         if (server != null) return;
         try
         {
+            installServerLogBridge();
             final HttpServer http = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT), 0);
             http.createContext("/api/events", CompanionWebApi::handleEvents);
             http.createContext("/", CompanionWebApi::handle);
@@ -76,6 +82,34 @@ public final class CompanionWebApi
         }
     }
 
+    /** Mirrors selected existing PhantomHunterManager records into the web journal in memory only. */
+    private static synchronized void installServerLogBridge()
+    {
+        if (_serverLogBridgeInstalled) return;
+        Logger.getLogger(PhantomHunterManager.class.getName()).addHandler(new Handler()
+        {
+            @Override public void publish(LogRecord record)
+            {
+                if ((record == null) || (record.getMessage() == null)) return;
+                final String message = record.getMessage();
+                final String lower = message.toLowerCase(Locale.ROOT);
+                if (!lower.contains("сдал хлам") && !lower.contains("купил на призыв") && !lower.contains("junk sale") && !lower.contains("summon purchase")) return;
+                final java.util.regex.Matcher actor = java.util.regex.Pattern.compile(":\\s*([^ ]+)\\s*\\((\\d+)\\)").matcher(message);
+                String name = "UNKNOWN";
+                String level = "0";
+                if (actor.find()) { name = actor.group(1); level = actor.group(2); }
+                final String type = lower.contains("сдал хлам") || lower.contains("junk sale") ? "PHANTOM_JUNK_SALE" : "PHANTOM_SUMMON_PURCHASE";
+                final String json = "{\"time\":\"" + Instant.ofEpochMilli(record.getMillis()).toString() + "\",\"type\":\"" + type
+                    + "\",\"companion\":\"" + esc(name) + "\",\"level\":" + level + ",\"message\":\"" + esc(message) + "\",\"source\":\"GameServer logger\"}";
+                SERVER_ECONOMY_LOG_EVENTS.addLast(json);
+                while (SERVER_ECONOMY_LOG_EVENTS.size() > 500) SERVER_ECONOMY_LOG_EVENTS.pollFirst();
+                publishPushEvent("economy", "{\"companion\":\"" + esc(name) + "\",\"source\":\"GameServer\"}");
+            }
+            @Override public void flush() {}
+            @Override public void close() {}
+        });
+        _serverLogBridgeInstalled = true;
+    }
     private static String createToken()
     {
         final byte[] bytes = new byte[32];
@@ -162,21 +196,30 @@ public final class CompanionWebApi
         }
     }
 
+    /** Pushes transient UI state without creating duplicate persistent log files. */
+    private static void publishPushEvent(String type, String payload)
+    {
+        final String event = "{\"type\":\"" + esc(type) + "\",\"payload\":" + payload + "}";
+        for (BlockingQueue<String> queue : EVENT_CLIENTS)
+        {
+            if (!queue.offer(event)) { queue.poll(); queue.offer(event); }
+        }
+    }
+
     /** Emits a push only when a live companion's health/mana bucket, level, Adena or death state changes. */
     // Five-percent HP/MP buckets prevent one-second combat ticks from flooding SSE and the persistent event journal.
     public static void publishCompanionSnapshot(Player companion)
     {
         if (companion == null) return;
-        final int hp = (int) Math.round(100.0 * companion.getCurrentHp() / Math.max(1.0, companion.getMaxHp()));
-        final int mp = (int) Math.round(100.0 * companion.getCurrentMp() / Math.max(1.0, companion.getMaxMp()));
         final boolean dead = companion.isDead();
         final long adena = companion.getAdena();
-        final String snapshot = companion.getLevel() + "|" + (hp / 5) + "|" + (mp / 5) + "|" + adena + "|" + dead;
+        final String snapshot = companion.getLevel() + "|" + adena + "|" + dead;
         final String previous = LAST_COMPANION_SNAPSHOTS.put(companion.getName(), snapshot);
         if (!snapshot.equals(previous))
         {
-            publishEvent("phantom-status", "{\"name\":\"" + esc(companion.getName()) + "\",\"level\":" + companion.getLevel()
-                + ",\"hp\":" + hp + ",\"mp\":" + mp + ",\"adena\":" + adena + ",\"dead\":" + dead + "}");
+            // Status pushes are transient; do not append a second persistent server log for combat ticks.
+            publishPushEvent("phantom-status", "{\"name\":\"" + esc(companion.getName()) + "\",\"level\":" + companion.getLevel()
+                + ",\"adena\":" + adena + ",\"dead\":" + dead + "}");
         }
     }
 
@@ -410,23 +453,20 @@ public final class CompanionWebApi
         for (PhantomTemplate t : PhantomData.getInstance().getCompanions())
         {
             if (!PersonalCompanions.personal(t)) continue;
+            final Player owner = PhantomCompanionManager.getInstance().ownerOf(t);
+            if ((owner == null) || !PhantomCompanionManager.getInstance().isPartiedWith(owner, t)) continue;
             final Player p = PhantomManager.getInstance().getPhantom(t);
+            if (p == null) continue;
             if (!first) out.append(',');
             first = false;
             out.append("{\"name\":\"").append(esc(t.getName())).append("\",")
                 .append("\"role\":\"").append(t.getRole().name()).append("\",")
-                .append("\"online\":").append(p != null);
-            if (p != null)
-            {
-                out.append(",\"charId\":").append(p.getId())
-                    .append(",\"level\":").append(p.getLevel())
-                    .append(",\"className\":\"").append(esc(p.getPlayerClass().name().replace('_', ' '))).append("\"")
-                    .append(",\"hp\":").append(percent(p.getCurrentHp(), p.getMaxHp()))
-                    .append(",\"mp\":").append(percent(p.getCurrentMp(), p.getMaxMp()))
-                    .append(",\"cp\":").append(percent(p.getCurrentCp(), p.getMaxCp()))
-                    .append(",\"adena\":").append(p.getAdena());
-            }
-            out.append('}');
+                .append("\"online\":true")
+                .append(",\"charId\":").append(p.getId())
+                .append(",\"level\":").append(p.getLevel())
+                .append(",\"className\":\"").append(esc(p.getPlayerClass().name().replace('_', ' '))).append("\"")
+                .append(",\"adena\":").append(p.getAdena())
+                .append('}');
         }
         return out.append("]}").toString();
     }
@@ -459,25 +499,43 @@ public final class CompanionWebApi
     }
 
     /** Read-only live Adena overview. This endpoint never changes balances or grants items. */
+    /** Current balances split between personal companions in the owner's active party and other phantoms. */
     private static String economyJson()
     {
-        final StringBuilder out = new StringBuilder("{\"accounts\":[");
-        boolean first = true;
-        long total = 0;
-        for (PhantomTemplate t : PhantomData.getInstance().getCompanions())
+        final StringBuilder personal = new StringBuilder("[");
+        final StringBuilder phantoms = new StringBuilder("[");
+        boolean firstPersonal = true;
+        boolean firstPhantom = true;
+        long personalTotal = 0;
+        long phantomTotal = 0;
+        for (PhantomTemplate t : PhantomData.getInstance().getTemplates())
         {
-            if (!PersonalCompanions.personal(t)) continue;
             final Player p = PhantomManager.getInstance().getPhantom(t);
             if (p == null) continue;
-            if (!first) out.append(',');
-            first = false;
             final long adena = p.getAdena();
-            total += adena;
-            out.append("{\"name\":\"").append(esc(p.getName())).append("\",\"adena\":").append(adena)
-                .append(",\"level\":").append(p.getLevel()).append('}');
+            if (PersonalCompanions.personal(t))
+            {
+                final Player owner = PhantomCompanionManager.getInstance().ownerOf(t);
+                if ((owner == null) || !PhantomCompanionManager.getInstance().isPartiedWith(owner, t)) continue;
+                if (!firstPersonal) personal.append(',');
+                firstPersonal = false;
+                personal.append("{\"name\":\"").append(esc(p.getName())).append("\",\"adena\":").append(adena)
+                    .append(",\"level\":").append(p.getLevel()).append('}');
+                personalTotal += adena;
+            }
+            else
+            {
+                if (!firstPhantom) phantoms.append(',');
+                firstPhantom = false;
+                phantoms.append("{\"name\":\"").append(esc(p.getName())).append("\",\"adena\":").append(adena)
+                    .append(",\"level\":").append(p.getLevel()).append('}');
+                phantomTotal += adena;
+            }
         }
-        return out.append("],\"totalAdena\":").append(total)
-            .append(",\"ledgerAvailable\":true,\"purchasesAvailable\":true,\"salesAvailable\":true}").toString();
+        return "{\"companions\":" + personal.append(']') + ",\"phantoms\":" + phantoms.append(']')
+            + ",\"totalAdena\":" + (personalTotal + phantomTotal)
+            + ",\"personalAdena\":" + personalTotal + ",\"phantomAdena\":" + phantomTotal
+            + ",\"ledgerAvailable\":true,\"purchasesAvailable\":true,\"salesAvailable\":true}";
     }
 
     private static String shopOffersJson()
@@ -558,7 +616,7 @@ public final class CompanionWebApi
     {
         final StringBuilder out = new StringBuilder("{\"gms\":[");
         boolean first = true;
-        for (Player gm : AdminData.getInstance().getAllGms(false))
+        for (Player gm : liveGmPlayers())
         {
             if ((gm == null) || !gm.isOnline() || !gm.isGM()) continue;
             if (!first) out.append(',');
@@ -566,6 +624,36 @@ public final class CompanionWebApi
             out.append('"').append(esc(gm.getName())).append('"');
         }
         return out.append("]}").toString();
+    }
+
+    /** Enumerate the actual live GameServer player registry; AdminData's GM cache can omit an already-online GM. */
+    private static List<Player> liveGmPlayers()
+    {
+        for (String className : new String[] { "org.l2jmobius.gameserver.world.World", "org.l2jmobius.gameserver.model.World" })
+        {
+            try
+            {
+                final Class<?> type = Class.forName(className);
+                final Object world = type.getMethod("getInstance").invoke(null);
+                final Object result = type.getMethod("getPlayers").invoke(world);
+                final List<Player> players = new ArrayList<>();
+                if (result instanceof Iterable<?> iterable)
+                {
+                    for (Object value : iterable) if (value instanceof Player player) players.add(player);
+                    return players;
+                }
+                if (result instanceof Map<?, ?> map)
+                {
+                    for (Object value : map.values()) if (value instanceof Player player) players.add(player);
+                    return players;
+                }
+            }
+            catch (ReflectiveOperationException ignored)
+            {
+                // Try the other known Mobius World package before falling back to AdminData.
+            }
+        }
+        return new ArrayList<>(AdminData.getInstance().getAllGms(false));
     }
 
     /** Dispatch through Mobius' native AdminCommandHandler, which enforces GM and access-level rights. */
@@ -576,7 +664,7 @@ public final class CompanionWebApi
         {
             return error("GM character and one-line admin command are required");
         }
-        final Player gm = AdminData.getInstance().getAllGms(false).stream()
+        final Player gm = liveGmPlayers().stream()
             .filter(p -> (p != null) && p.isOnline() && p.isGM() && p.getName().equalsIgnoreCase(gmName.trim()))
             .findFirst().orElse(null);
         if (gm == null) return error("Selected GM character is not online or has no GM status");
@@ -706,6 +794,7 @@ public final class CompanionWebApi
         {
             LOGGER.log(Level.WARNING, "Could not read companion web event journal.", e);
         }
+        for (String event : SERVER_ECONOMY_LOG_EVENTS) { if (out.charAt(out.length() - 1) != '[') out.append(','); out.append(event); }
         return out.append("]}").toString();
     }
 
@@ -731,6 +820,7 @@ public final class CompanionWebApi
         {
             LOGGER.log(Level.WARNING, "Could not read companion web transaction ledger.", e);
         }
+        for (String event : SERVER_ECONOMY_LOG_EVENTS) { if (out.charAt(out.length() - 1) != '[') out.append(','); out.append(event); }
         return out.append("]}").toString();
     }
 
@@ -779,7 +869,7 @@ public final class CompanionWebApi
         final Player p = PhantomManager.getInstance().getPhantom(t);
         if (p == null) return error("Companion is offline");
         final Item item = p.getInventory().getItemByObjectId(objectId);
-        if ((item == null) || (item.getOwnerId() != p.getId())) return error("Item no longer belongs to this companion");
+        if (item == null) return error("Предмет уже отсутствует в инвентаре напарника. Обнови инвентарь.");
 
         switch (action)
         {
@@ -815,7 +905,7 @@ public final class CompanionWebApi
         if ((donor == null) || (recipient == null)) return error("Both companions must be summoned");
         if (donor.isInCombat() || recipient.isInCombat()) return error("Item transfer is blocked during combat");
         final Item item = donor.getInventory().getItemByObjectId(objectId);
-        if ((item == null) || (item.getOwnerId() != donor.getId()) || item.isEquipped() || item.isQuestItem())
+        if ((item == null) || item.isEquipped() || item.isQuestItem())
             return error("This item cannot be transferred");
         try
         {
@@ -845,11 +935,14 @@ public final class CompanionWebApi
         return error("Native inventory transfer method was not available");
     }
 
+    /** Resolve only a personal companion that is currently a member of its real owner's party. */
     private static PhantomTemplate personalTemplate(String name)
     {
         if ((name == null) || name.isBlank()) return null;
         final PhantomTemplate t = PhantomData.getInstance().getTemplate(name);
-        return (t != null) && PersonalCompanions.personal(t) ? t : null;
+        if ((t == null) || !PersonalCompanions.personal(t)) return null;
+        final Player owner = PhantomCompanionManager.getInstance().ownerOf(t);
+        return (owner != null) && PhantomCompanionManager.getInstance().isPartiedWith(owner, t) ? t : null;
     }
 
     private static <T> T onGameThread(java.util.concurrent.Callable<T> work) throws Exception

@@ -5,6 +5,11 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -45,7 +50,9 @@ public final class PersonalArmorSetManager
     };
     private static final Map<Integer, SetDefinition> SETS = new ConcurrentHashMap<>();
     private static final Set<Integer> NON_SET_CHESTS = ConcurrentHashMap.newKeySet();
-    private static final List<Preference> PREFERENCES = loadPreferences();
+    private static volatile List<Preference> PREFERENCES = loadPreferences();
+    private static volatile long PREFERENCES_MODIFIED = Long.MIN_VALUE;
+    private static volatile long PREFERENCES_CHECK_AT;
     private static volatile Object _armorSetData;
     private static volatile Method _getSet;
     private static volatile Method _containsItem;
@@ -801,7 +808,7 @@ public final class PersonalArmorSetManager
         final String name = normalize(chestName);
         int bestRank = 500;
         int bestSpecificity = -1;
-        for (Preference preference : PREFERENCES)
+        for (Preference preference : currentPreferences())
         {
             if (!preference.armor().equals(armor) || !preference.grade().equals(grade))
             {
@@ -830,30 +837,60 @@ public final class PersonalArmorSetManager
         return bestRank;
     }
 
+    private static List<Preference> currentPreferences()
+    {
+        final long now = System.currentTimeMillis();
+        if (now < PREFERENCES_CHECK_AT) return PREFERENCES;
+        PREFERENCES_CHECK_AT = now + 1000;
+        try
+        {
+            final Path file = preferencesFile();
+            if (!Files.isRegularFile(file)) return PREFERENCES;
+            final long modified = Files.getLastModifiedTime(file).toMillis();
+            if (modified != PREFERENCES_MODIFIED)
+            {
+                final List<Preference> loaded = parsePreferencesJson(Files.readString(file, StandardCharsets.UTF_8));
+                if (!loaded.isEmpty()) { PREFERENCES = loaded; PREFERENCES_MODIFIED = modified; }
+                else LOGGER.warning("Armor set preferences JSON is empty or invalid; keeping the last valid rules.");
+            }
+        }
+        catch (Exception e) { LOGGER.log(Level.WARNING, "Could not hot-reload armor set preferences.", e); }
+        return PREFERENCES;
+    }
+
     private static List<Preference> loadPreferences()
+    {
+        final Path file = preferencesFile();
+        try
+        {
+            if (Files.isRegularFile(file))
+            {
+                final List<Preference> loaded = parsePreferencesJson(Files.readString(file, StandardCharsets.UTF_8));
+                if (!loaded.isEmpty()) { PREFERENCES_MODIFIED = Files.getLastModifiedTime(file).toMillis(); return loaded; }
+            }
+            final List<Preference> legacy = loadLegacyPreferences();
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, preferencesJson(legacy), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+            PREFERENCES_MODIFIED = Files.getLastModifiedTime(file).toMillis();
+            return legacy;
+        }
+        catch (Exception e) { LOGGER.log(Level.WARNING, "Could not load High Five armor set preferences.", e); return loadLegacyPreferences(); }
+    }
+
+    private static List<Preference> loadLegacyPreferences()
     {
         final List<Preference> result = new ArrayList<>();
         try (InputStream stream = PersonalArmorSetManager.class.getResourceAsStream("/highfive-armor-set-preferences.tsv"))
         {
-            if (stream == null)
-            {
-                LOGGER.warning("Armor set preference table is missing; complete sets will use conservative fallback ranking.");
-                return List.of();
-            }
+            if (stream == null) { LOGGER.warning("Armor set preference table is missing; complete sets will use conservative fallback ranking."); return List.of(); }
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8)))
             {
                 String line;
                 while ((line = reader.readLine()) != null)
                 {
-                    if (line.isBlank() || line.startsWith("#"))
-                    {
-                        continue;
-                    }
+                    if (line.isBlank() || line.startsWith("#")) continue;
                     final String[] fields = line.split("\\|", 6);
-                    if (fields.length != 6)
-                    {
-                        throw new IllegalArgumentException("Invalid armor preference row: " + line);
-                    }
+                    if (fields.length != 6) throw new IllegalArgumentException("Invalid armor preference row: " + line);
                     final int classId = fields[0].equals("*") ? 0 : Integer.parseInt(fields[0]);
                     final String role = fields[1].toUpperCase(Locale.ROOT);
                     final String armor = fields[2].toUpperCase(Locale.ROOT);
@@ -864,14 +901,61 @@ public final class PersonalArmorSetManager
                 }
             }
         }
-        catch (Exception e)
+        catch (Exception e) { LOGGER.log(Level.WARNING, "Could not load bundled armor set preferences.", e); return List.of(); }
+        return List.copyOf(result);
+    }
+
+    private static Path preferencesFile()
+    {
+        Path probe = Path.of("").toAbsolutePath().normalize();
+        for (int depth = 0; (probe != null) && (depth < 8); depth++, probe = probe.getParent())
+            if (Files.isDirectory(probe.resolve("game")) && Files.isDirectory(probe.resolve("login"))) return probe.resolve(".l2hub-web-console").resolve("armor-set-preferences.json");
+        return Path.of(".l2hub-web-console").toAbsolutePath().normalize().resolve("armor-set-preferences.json");
+    }
+
+    private static String preferencesJson(List<Preference> preferences)
+    {
+        final StringBuilder out = new StringBuilder("{\"version\":1,\"preferences\":[");
+        boolean first = true;
+        for (Preference p : preferences)
         {
-            LOGGER.log(Level.WARNING, "Could not load High Five armor set preferences.", e);
-            return List.of();
+            if (!first) out.append(','); first = false;
+            out.append("{\"classId\":").append(p.classId()).append(",\"role\":\"").append(p.role())
+                .append("\",\"armor\":\"").append(p.armor()).append("\",\"grade\":\"").append(p.grade())
+                .append("\",\"rank\":").append(p.rank()).append(",\"aliases\":[");
+            for (int i = 0; i < p.aliases().size(); i++) { if (i > 0) out.append(','); out.append('\"').append(p.aliases().get(i).replace("\\\"", "\\\\\\\"")).append('\"'); }
+            out.append("]}");
+        }
+        return out.append("]}").toString();
+    }
+
+    private static List<Preference> parsePreferencesJson(String json)
+    {
+        final List<Preference> result = new ArrayList<>();
+        final Matcher objects = Pattern.compile("\\{([^{}]*)\\}").matcher(json);
+        while (objects.find())
+        {
+            final String object = objects.group(1);
+            final String classText = jsonValue(object, "classId");
+            final int classId = (classText == null || classText.equals("*")) ? 0 : Integer.parseInt(classText);
+            final String role = jsonValue(object, "role");
+            final String armor = jsonValue(object, "armor");
+            final String grade = jsonValue(object, "grade");
+            final String rankText = jsonValue(object, "rank");
+            if ((role == null) || (armor == null) || (grade == null) || (rankText == null)) continue;
+            final Matcher aliasesMatch = Pattern.compile("\\\"aliases\\\"\\s*:\\s*\\[(.*?)\\]", Pattern.DOTALL).matcher(object);
+            final List<String> aliases = new ArrayList<>();
+            if (aliasesMatch.find()) { final Matcher values = Pattern.compile("\\\"([^\\\"]*)\\\"").matcher(aliasesMatch.group(1)); while (values.find()) aliases.add(normalize(values.group(1))); }
+            result.add(new Preference(classId, role.toUpperCase(Locale.ROOT), armor.toUpperCase(Locale.ROOT), grade.toUpperCase(Locale.ROOT), Integer.parseInt(rankText), List.copyOf(aliases)));
         }
         return List.copyOf(result);
     }
 
+    private static String jsonValue(String object, String key)
+    {
+        final Matcher matcher = Pattern.compile("\\\"" + Pattern.quote(key) + "\\\"\\s*:\\s*(?:\\\"([^\\\"]*)\\\"|(\\d+))").matcher(object);
+        return matcher.find() ? (matcher.group(1) != null ? matcher.group(1) : matcher.group(2)) : null;
+    }
     private static String normalize(String value)
     {
         return (value == null) ? "" : value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();

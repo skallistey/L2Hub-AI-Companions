@@ -42,7 +42,7 @@ final class PersonalCompanionLiveShop
 
     private static volatile Map<Integer, Offer> _offers;
     private static volatile long _offersLoadedAt;
-    private static final long CATALOG_CACHE_TTL_MS = 5000;
+    private static final long CATALOG_CACHE_TTL_MS = 300000;
     private static final ConcurrentMap<Long, Long> PURCHASE_COOLDOWNS = new ConcurrentHashMap<>();
     private static final long PURCHASE_COOLDOWN_MS = 750;
 
@@ -57,7 +57,7 @@ final class PersonalCompanionLiveShop
 
     static Offer find(int itemId)
     {
-        return refreshCatalog().get(itemId);
+        return catalog().get(itemId);
     }
 
     static long maxPacks()
@@ -271,16 +271,6 @@ final class PersonalCompanionLiveShop
         final Item existing = player.getInventory().getItemByItemId(itemId);
         final long slots = template.isStackable() && (existing != null) ? 0 : 1;
         return player.getInventory().validateWeight(weight) && player.getInventory().validateCapacity(slots);
-    }
-
-    private static Map<Integer, Offer> refreshCatalog()
-    {
-        synchronized (PersonalCompanionLiveShop.class)
-        {
-            _offers = null;
-            _offersLoadedAt = 0;
-            return catalog();
-        }
     }
 
     private static Map<Integer, Offer> catalog()
