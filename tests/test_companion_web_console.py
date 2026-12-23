@@ -31,7 +31,8 @@ class CompanionWebConsoleTests(unittest.TestCase):
         self.assertIn('"/api/transactions"', api)
         self.assertIn('PersonalCompanionJunkSale.sell(owner, name)', api)
         self.assertIn("ownerOf(template)", api)
-        self.assertIn("companion-web-ledger.jsonl", api)
+        self.assertIn("transactions.jsonl", api)
+        self.assertIn(".l2hub-web-console", api)
         self.assertIn("adenaBefore", api)
         self.assertIn("adenaAfter", api)
 
