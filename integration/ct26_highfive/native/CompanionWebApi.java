@@ -794,7 +794,7 @@ public final class CompanionWebApi
         final Player p = PhantomManager.getInstance().getPhantom(t);
         if (p == null) return error("Companion is offline");
         final Item item = p.getInventory().getItemByObjectId(objectId);
-        if ((item == null) || (item.getOwnerId() != p.getId())) return error("Item no longer belongs to this companion");
+        if (item == null) return error("Предмет уже отсутствует в инвентаре напарника. Обнови инвентарь.");
 
         switch (action)
         {
@@ -830,7 +830,7 @@ public final class CompanionWebApi
         if ((donor == null) || (recipient == null)) return error("Both companions must be summoned");
         if (donor.isInCombat() || recipient.isInCombat()) return error("Item transfer is blocked during combat");
         final Item item = donor.getInventory().getItemByObjectId(objectId);
-        if ((item == null) || (item.getOwnerId() != donor.getId()) || item.isEquipped() || item.isQuestItem())
+        if ((item == null) || item.isEquipped() || item.isQuestItem())
             return error("This item cannot be transferred");
         try
         {
@@ -860,11 +860,14 @@ public final class CompanionWebApi
         return error("Native inventory transfer method was not available");
     }
 
+    /** Resolve only a personal companion that is currently a member of its real owner's party. */
     private static PhantomTemplate personalTemplate(String name)
     {
         if ((name == null) || name.isBlank()) return null;
         final PhantomTemplate t = PhantomData.getInstance().getTemplate(name);
-        return (t != null) && PersonalCompanions.personal(t) ? t : null;
+        if ((t == null) || !PersonalCompanions.personal(t)) return null;
+        final Player owner = PhantomCompanionManager.getInstance().ownerOf(t);
+        return (owner != null) && PhantomCompanionManager.getInstance().isPartiedWith(owner, t) ? t : null;
     }
 
     private static <T> T onGameThread(java.util.concurrent.Callable<T> work) throws Exception
