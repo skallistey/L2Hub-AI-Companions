@@ -254,11 +254,8 @@ public final class PersonalEpicJewelryManager
                         if (name != null) parsed.put(keyPrefix + "name:" + normalize(name), value);
                     }
                 }
-                if (!parsed.isEmpty())
-                {
-                    RANKS = Map.copyOf(parsed);
-                    MODIFIED = modified;
-                }
+                RANKS = Map.copyOf(parsed);
+                MODIFIED = modified;
             }
             catch (Exception e)
             {
