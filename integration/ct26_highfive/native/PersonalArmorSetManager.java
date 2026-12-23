@@ -49,6 +49,7 @@ public final class PersonalArmorSetManager
         Inventory.PAPERDOLL_FEET
     };
     private static final Map<Integer, SetDefinition> SETS = new ConcurrentHashMap<>();
+    private static final Map<Integer, String> ARMOR_SET_TIERS = loadArmorSetTiers();
     private static final Set<Integer> NON_SET_CHESTS = ConcurrentHashMap.newKeySet();
     private static volatile List<Preference> PREFERENCES = loadPreferences();
     private static volatile long PREFERENCES_MODIFIED = Long.MIN_VALUE;
@@ -300,7 +301,7 @@ public final class PersonalArmorSetManager
                 continue;
             }
             final String armor = armorType(chest.getTemplate());
-            final String grade = grade(chest.getTemplate().getCrystalType().getLevel());
+            final String grade = gradeFor(chest.getTemplate());
             if (!allowedArmorType(classId, armor, grade))
             {
                 continue;
@@ -765,7 +766,8 @@ public final class PersonalArmorSetManager
             // ranks only the sets explicitly present for their class.
             case 100, 107 -> "HEAVY".equals(armor) || "LIGHT".equals(armor);
             // Daggers, archers, Grand Khavatari, Fortune Seeker and Kamael fighters.
-            case 92, 93, 101, 102, 108, 109, 114, 117, 131, 132, 133, 134, 136 -> "LIGHT".equals(armor);
+            case 92, 93, 101, 102, 108, 109, 114, 131, 132, 133, 134, 136 -> "LIGHT".equals(armor);
+            case 117 -> "HEAVY".equals(armor) || "LIGHT".equals(armor);
             // Wizards.
             case 94, 95, 103, 110 -> "ROBE".equals(armor);
             // Summoners and healers: light or robe. The JSON determines the preferred grade/set.
@@ -1371,7 +1373,37 @@ public final class PersonalArmorSetManager
 
     static String gradeFor(ItemTemplate item)
     {
-        return (item == null) ? "UNKNOWN" : grade(item.getCrystalType().getLevel());
+        if (item == null) return "UNKNOWN";
+        return ARMOR_SET_TIERS.getOrDefault(item.getId(), grade(item.getCrystalType().getLevel()));
+    }
+
+    private static Map<Integer, String> loadArmorSetTiers()
+    {
+        final Map<Integer, String> tiers = new HashMap<>();
+        try (InputStream stream = PersonalArmorSetManager.class.getResourceAsStream("/highfive-armor-set-tiers.tsv"))
+        {
+            if (stream == null)
+            {
+                LOGGER.warning("Mobius armor set tier map is missing; using crystal grades for equipment preferences.");
+                return Map.of();
+            }
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8)))
+            {
+                String line;
+                while ((line = reader.readLine()) != null)
+                {
+                    if (line.isBlank() || line.startsWith("#")) continue;
+                    final String[] fields = line.split("\\\\|", 4);
+                    if (fields.length >= 2) tiers.put(Integer.parseInt(fields[0]), fields[1].toUpperCase(Locale.ROOT));
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            LOGGER.log(Level.WARNING, "Could not load Mobius armor set tier map.", e);
+            return Map.of();
+        }
+        return Map.copyOf(tiers);
     }
 
     private static String jsonValue(String object, String key)
