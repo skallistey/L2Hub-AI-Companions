@@ -78,7 +78,20 @@ final class PersonalCompanionLiveShop
     // Both the web console and periodic companion restock use this audited purchase entry point.
     static PurchaseResult buy(Player player, int itemId, long packs)
     {
-        final PurchaseResult result = buyInternal(player, itemId, packs);
+        final PurchaseResult result;
+        if (player == null)
+        {
+            result = buyInternal(null, itemId, packs);
+        }
+        else
+        {
+            // Automatic restock and web-panel clicks can arrive on different threads.
+            // Serialize purchases per live companion so two requests cannot both pass the cooldown check.
+            synchronized (player)
+            {
+                result = buyInternal(player, itemId, packs);
+            }
+        }
         if (player != null)
         {
             try
@@ -117,10 +130,9 @@ final class PersonalCompanionLiveShop
         }
         final long now = System.currentTimeMillis();
         final long cooldownKey = (((long) player.getObjectId()) << 32) ^ (itemId & 0xFFFFFFFFL);
-        final Long previous = PURCHASE_COOLDOWNS.put(cooldownKey, now);
+        final Long previous = PURCHASE_COOLDOWNS.get(cooldownKey);
         if ((previous != null) && ((now - previous) < PURCHASE_COOLDOWN_MS))
         {
-            PURCHASE_COOLDOWNS.put(cooldownKey, previous);
             return new PurchaseResult(false, itemId, quantity, 0, totalPrice, player.getAdena(), player.getAdena(), "Multisell purchase is rate limited");
         }
 
@@ -140,10 +152,16 @@ final class PersonalCompanionLiveShop
             }
             final PreparedListContainer prepared = new PreparedListContainer(list, false, player, null);
             prepared.setFromBoard(true);
+            // Mobius' native GM Shop policy accepts an NPC context, not a Player. The stock
+            // Multisell loader applies this same policy with a null NPC for board-based lists.
             GmShopEnchantPolicy.filter(prepared, null);
             if (prepared.getEntries().stream().noneMatch(entry -> entry.getEntryId() == offer.entryId()))
             {
-                return new PurchaseResult(false, itemId, quantity, 0, totalPrice, adenaBefore, adenaBefore, "The live GM Shop offer was filtered by native policy");
+                final String reason = "The live GM Shop offer was filtered by native policy (itemId=" + itemId
+                    + ", listId=" + offer.listId() + ", entryId=" + offer.entryId()
+                    + ", remainingEntries=" + prepared.getEntries().size() + ")";
+                LOGGER.warning("Companion GM Shop policy rejected " + player.getName() + ": " + reason);
+                return new PurchaseResult(false, itemId, quantity, 0, totalPrice, adenaBefore, adenaBefore, reason);
             }
             player.setMultiSell(prepared);
 
@@ -167,6 +185,7 @@ final class PersonalCompanionLiveShop
                     "Native MultiSellChoose did not complete the exact offer. Expected " + quantity + " items for " + totalPrice + " Adena; received " + received + ", spent " + spent);
             }
             player.storeMe();
+            PURCHASE_COOLDOWNS.put(cooldownKey, System.currentTimeMillis());
             return new PurchaseResult(true, itemId, received, (double) offer.adenaCount() / Math.max(1, offer.productCount()), spent,
                 adenaBefore, adenaAfter, "Purchased through native GM Shop Multisell");
         }
@@ -183,6 +202,7 @@ final class PersonalCompanionLiveShop
                 try
                 {
                     player.storeMe();
+                    PURCHASE_COOLDOWNS.put(cooldownKey, System.currentTimeMillis());
                     return new PurchaseResult(true, itemId, received, unitPrice, spent, adenaBefore, adenaAfter,
                         "Native Multisell completed; post-processing reported: " + e.getMessage());
                 }

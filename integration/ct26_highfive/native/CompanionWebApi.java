@@ -16,7 +16,6 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 import java.util.List;
@@ -52,7 +51,6 @@ public final class CompanionWebApi
     private static final String TOKEN = createToken();
     private static final CopyOnWriteArrayList<BlockingQueue<String>> EVENT_CLIENTS = new CopyOnWriteArrayList<>();
     private static final ConcurrentMap<String, String> LAST_COMPANION_SNAPSHOTS = new ConcurrentHashMap<>();
-    private static final ConcurrentLinkedDeque<String> SERVER_ECONOMY_LOG_EVENTS = new ConcurrentLinkedDeque<>();
     private static volatile boolean _serverLogBridgeInstalled;
 
     private CompanionWebApi() {}
@@ -99,10 +97,8 @@ public final class CompanionWebApi
                 String level = "0";
                 if (actor.find()) { name = actor.group(1); level = actor.group(2); }
                 final String type = lower.contains("сдал хлам") || lower.contains("junk sale") ? "PHANTOM_JUNK_SALE" : "PHANTOM_SUMMON_PURCHASE";
-                final String json = "{\"time\":\"" + Instant.ofEpochMilli(record.getMillis()).toString() + "\",\"type\":\"" + type
-                    + "\",\"companion\":\"" + esc(name) + "\",\"level\":" + level + ",\"message\":\"" + esc(message) + "\",\"source\":\"GameServer logger\"}";
-                SERVER_ECONOMY_LOG_EVENTS.addLast(json);
-                while (SERVER_ECONOMY_LOG_EVENTS.size() > 500) SERVER_ECONOMY_LOG_EVENTS.pollFirst();
+                appendTransaction(type, "UNKNOWN", name, 0, 0, message);
+                appendEvent(type, "{\"companion\":\"" + esc(name) + "\",\"level\":" + level + ",\"message\":\"" + esc(message) + "\",\"source\":\"GameServer logger\"}");
                 publishPushEvent("economy", "{\"companion\":\"" + esc(name) + "\",\"source\":\"GameServer\"}");
             }
             @Override public void flush() {}
@@ -602,9 +598,8 @@ public final class CompanionWebApi
             + ",\"adenaAfter\":" + after + ",\"result\":\"" + esc(result) + "\"}";
         try
         {
-            final Path ledger = webDataDirectory().resolve("transactions.jsonl");
-            Files.createDirectories(ledger.getParent());
-            Files.writeString(ledger, line + System.lineSeparator(), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            appendBoundedJournal(webDataDirectory().resolve("transactions.jsonl"),
+                webDataDirectory().resolve("transactions.archive.jsonl"), line);
         }
         catch (IOException e)
         {
@@ -734,13 +729,68 @@ public final class CompanionWebApi
             + ",\"adenaDelta\":" + (after - before) + ",\"message\":\"" + esc(message) + "\"}";
         try
         {
-            final Path ledger = webDataDirectory().resolve("transactions.jsonl");
-            Files.createDirectories(ledger.getParent());
-            Files.writeString(ledger, line + System.lineSeparator(), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            appendBoundedJournal(webDataDirectory().resolve("transactions.jsonl"),
+                webDataDirectory().resolve("transactions.archive.jsonl"), line);
         }
         catch (IOException e)
         {
             LOGGER.log(Level.WARNING, "Could not append companion web transaction ledger.", e);
+        }
+    }
+
+    /**
+     * Keeps only the newest 50 records in the active journal. Older lines are appended
+     * to a separate archive file and are never loaded by the web panel.
+     * The active file is therefore bounded, even when migrating an older unbounded journal.
+     */
+    /** Migrates any legacy oversized journal on first read and returns only its newest 50 rows. */
+    private static synchronized List<String> readRecentJournal(Path active, Path archive) throws IOException
+    {
+        if (!Files.isRegularFile(active))
+        {
+            return List.of();
+        }
+        final List<String> records = new ArrayList<>(Files.readAllLines(active, StandardCharsets.UTF_8));
+        if (records.size() > 50)
+        {
+            final List<String> older = new ArrayList<>(records.subList(0, records.size() - 50));
+            final List<String> recent = new ArrayList<>(records.subList(records.size() - 50, records.size()));
+            Files.writeString(archive, String.join(System.lineSeparator(), older) + System.lineSeparator(),
+                StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            Files.writeString(active, String.join(System.lineSeparator(), recent) + System.lineSeparator(),
+                StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+            return recent;
+        }
+        return records;
+    }
+
+    private static synchronized void appendBoundedJournal(Path active, Path archive, String line) throws IOException
+    {
+        Files.createDirectories(active.getParent());
+        final List<String> records = Files.isRegularFile(active)
+            ? new ArrayList<>(Files.readAllLines(active, StandardCharsets.UTF_8)) : new ArrayList<>();
+        final List<String> older = new ArrayList<>();
+        if (records.size() > 50)
+        {
+            older.addAll(records.subList(0, records.size() - 50));
+            records.subList(0, records.size() - 50).clear();
+        }
+        records.add(line);
+        if (records.size() > 50)
+        {
+            older.add(records.remove(0));
+        }
+        if (!older.isEmpty())
+        {
+            Files.writeString(archive, String.join(System.lineSeparator(), older) + System.lineSeparator(),
+                StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            Files.writeString(active, String.join(System.lineSeparator(), records) + System.lineSeparator(),
+                StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+        }
+        else
+        {
+            Files.writeString(active, line + System.lineSeparator(), StandardCharsets.UTF_8,
+                StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         }
     }
 
@@ -762,9 +812,8 @@ public final class CompanionWebApi
         final String line = "{\"time\":\"" + Instant.now().toString() + "\",\"type\":\"" + esc(type) + "\",\"payload\":" + payload + "}";
         try
         {
-            final Path file = webDataDirectory().resolve("events.jsonl");
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, line + System.lineSeparator(), StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            appendBoundedJournal(webDataDirectory().resolve("events.jsonl"),
+                webDataDirectory().resolve("events.archive.jsonl"), line);
         }
         catch (IOException e)
         {
@@ -781,7 +830,7 @@ public final class CompanionWebApi
             if (Files.isRegularFile(file))
             {
                 boolean first = true;
-                for (String line : Files.readAllLines(file, StandardCharsets.UTF_8))
+                for (String line : readRecentJournal(file, webDataDirectory().resolve("events.archive.jsonl")))
                 {
                     if (line.isBlank()) continue;
                     if (!first) out.append(',');
@@ -794,7 +843,6 @@ public final class CompanionWebApi
         {
             LOGGER.log(Level.WARNING, "Could not read companion web event journal.", e);
         }
-        for (String event : SERVER_ECONOMY_LOG_EVENTS) { if (out.charAt(out.length() - 1) != '[') out.append(','); out.append(event); }
         return out.append("]}").toString();
     }
 
@@ -807,7 +855,7 @@ public final class CompanionWebApi
             if (Files.isRegularFile(ledger))
             {
                 boolean first = true;
-                for (String line : Files.readAllLines(ledger, StandardCharsets.UTF_8))
+                for (String line : readRecentJournal(ledger, webDataDirectory().resolve("transactions.archive.jsonl")))
                 {
                     if (line.isBlank()) continue;
                     if (!first) out.append(',');
@@ -820,7 +868,6 @@ public final class CompanionWebApi
         {
             LOGGER.log(Level.WARNING, "Could not read companion web transaction ledger.", e);
         }
-        for (String event : SERVER_ECONOMY_LOG_EVENTS) { if (out.charAt(out.length() - 1) != '[') out.append(','); out.append(event); }
         return out.append("]}").toString();
     }
 
