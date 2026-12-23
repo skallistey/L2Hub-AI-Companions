@@ -534,7 +534,7 @@ jobs:
           destroy_call = "player.getInventory().destroyAllItems(ItemProcessType.DESTROY, player, null);"
           if source.count(destroy_call) != 1:
               raise SystemExit(f"Expected one full inventory reset call, found {source.count(destroy_call)}.")
-          source = source.replace(destroy_call, "if (!PersonalCompanions.personal(template))\\n\\t\\t\\t{\\n\\t\\t\\t\\tplayer.getInventory().destroyAllItems(ItemProcessType.DESTROY, player, null);\\n\\t\\t\\t}", 1)
+          source = source.replace(destroy_call, "if (!PersonalCompanions.personal(template))\n\t\t\t{\n\t\t\t\tplayer.getInventory().destroyAllItems(ItemProcessType.DESTROY, player, null);\n\t\t\t}", 1)
           dress_anchor = "dress(player, gear, saved);"
           if source.count(dress_anchor) != 1:
               raise SystemExit(f"Expected one personal build dress hook in L2Hub 1.5.14, found {source.count(dress_anchor)}.")
