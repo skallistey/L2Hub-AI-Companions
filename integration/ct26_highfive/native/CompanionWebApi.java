@@ -182,6 +182,10 @@ public final class CompanionWebApi
     /** Public bridge for lifecycle events emitted by the live phantom manager. */
     public static void publishGameEvent(String type, String name, String status)
     {
+        if ("phantom".equals(type) && (("dismissed".equals(status)) || ("released".equals(status))))
+        {
+            LAST_COMPANION_SNAPSHOTS.remove(name);
+        }
         publishEvent(type, "{\"name\":\"" + esc(name) + "\",\"status\":\"" + esc(status) + "\"}");
     }
 
