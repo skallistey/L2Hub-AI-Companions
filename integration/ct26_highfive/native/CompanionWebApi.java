@@ -163,6 +163,7 @@ public final class CompanionWebApi
     }
 
     /** Emits a push only when a live companion's health/mana bucket, level, Adena or death state changes. */
+    // Five-percent HP/MP buckets prevent one-second combat ticks from flooding SSE and the persistent event journal.
     public static void publishCompanionSnapshot(Player companion)
     {
         if (companion == null) return;
