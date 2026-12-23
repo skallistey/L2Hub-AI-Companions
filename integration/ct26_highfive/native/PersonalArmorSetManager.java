@@ -869,10 +869,14 @@ public final class PersonalArmorSetManager
                 final List<Preference> loaded = parsePreferencesJson(existingJson);
                 if (!loaded.isEmpty())
                 {
-                    final String readableJson = preferencesJson(loaded);
-                    if (!existingJson.equals(readableJson))
+                    // Version 2 is the user's live policy. Never regenerate it on startup:
+                    // doing so would overwrite manually edited profession/jewelry priorities.
+                    final boolean version2 = Pattern.compile("\\\"version\\\"\\s*:\\s*2").matcher(existingJson).find()
+                        && Pattern.compile("\\\"professions\\\"\\s*:\\s*\\[").matcher(existingJson).find()
+                        && Pattern.compile("\\\"jewelryPreferences\\\"\\s*:\\s*\\[").matcher(existingJson).find();
+                    if (!version2)
                     {
-                        Files.writeString(file, readableJson, StandardCharsets.UTF_8, StandardOpenOption.TRUNCATE_EXISTING);
+                        Files.writeString(file, preferencesJson(loaded), StandardCharsets.UTF_8, StandardOpenOption.TRUNCATE_EXISTING);
                     }
                     PREFERENCES_MODIFIED = Files.getLastModifiedTime(file).toMillis();
                     return loaded;
