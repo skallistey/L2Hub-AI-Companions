@@ -154,7 +154,27 @@ public final class CompanionWebApi
      */
     private static void serveStatic(HttpExchange x, String requestPath) throws IOException
     {
-        final Path root = Path.of("web", "companion-control").toAbsolutePath().normalize();
+        // GameServer is commonly launched with its working directory set to <server>/game,
+        // while the installer deliberately places the website beside game/ and login/.
+        // Resolve the website by walking upward from the actual process working directory.
+        Path root = null;
+        Path probe = Path.of("").toAbsolutePath().normalize();
+        for (int depth = 0; (probe != null) && (depth < 8); depth++, probe = probe.getParent())
+        {
+            final Path candidate = probe.resolve("web").resolve("companion-control").normalize();
+            if (Files.isRegularFile(candidate.resolve("index.html")))
+            {
+                root = candidate;
+                break;
+            }
+        }
+        if (root == null)
+        {
+            LOGGER.warning("Companion website not found. Working directory=" + Path.of("").toAbsolutePath()
+                + "; expected <server>/web/companion-control/index.html");
+            send(x, 404, "text/plain; charset=utf-8", "Companion website files not found. Check server/web/companion-control.");
+            return;
+        }
         final String relative = ("/".equals(requestPath) || "/index.html".equals(requestPath))
             ? "index.html" : requestPath.startsWith("/") ? requestPath.substring(1) : requestPath;
         final Path file = root.resolve(relative).normalize();
