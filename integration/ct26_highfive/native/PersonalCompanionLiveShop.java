@@ -68,6 +68,7 @@ final class PersonalCompanionLiveShop
      * A detached GameClient shim only supplies the native flood-protector context; it is never
      * attached to a real account or socket. All inventory and Adena changes happen inside runImpl().
      */
+    // Both the web console and periodic companion restock use this audited purchase entry point.
     static PurchaseResult buy(Player player, int itemId, long packs)
     {
         final PurchaseResult result = buyInternal(player, itemId, packs);
