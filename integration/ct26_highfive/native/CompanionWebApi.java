@@ -95,7 +95,7 @@ public final class CompanionWebApi
             x.getResponseHeaders().set("X-Accel-Buffering", "no");
             x.sendResponseHeaders(200, 0);
             final var output = x.getResponseBody();
-            output.write("retry: 3000\\n\\n".getBytes(StandardCharsets.UTF_8));
+            output.write("retry: 3000\n\n".getBytes(StandardCharsets.UTF_8));
             output.flush();
             while (server != null && !Thread.currentThread().isInterrupted())
             {
@@ -109,7 +109,7 @@ public final class CompanionWebApi
                     Thread.currentThread().interrupt();
                     break;
                 }
-                final String frame = event == null ? ": keepalive\\n\\n" : "data: " + event + "\\n\\n";
+                final String frame = event == null ? ": keepalive\n\n" : "data: " + event + "\n\n";
                 output.write(frame.getBytes(StandardCharsets.UTF_8));
                 output.flush();
             }
@@ -602,8 +602,8 @@ public final class CompanionWebApi
     private static String esc(String s)
     {
         if (s == null) return "";
-        return s.replace("\\", "\\\\").replace("\"", "\\\"")
-            .replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t");
+        return s.replace("\\", "\\").replace("\"", "\"")
+            .replace("\r", "\\r").replace("\n", "\n").replace("\t", "\\t");
     }
 
     private static String error(String message)
