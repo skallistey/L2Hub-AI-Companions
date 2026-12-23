@@ -107,6 +107,18 @@ public final class CompanionWebApi
                 send(x, 200, "application/json; charset=utf-8", json);
                 return;
             }
+            if ("GET".equalsIgnoreCase(x.getRequestMethod()) && "/api/phantoms".equals(path))
+            {
+                final String json = onGameThread(() -> phantomsJson());
+                send(x, 200, "application/json; charset=utf-8", json);
+                return;
+            }
+            if ("GET".equalsIgnoreCase(x.getRequestMethod()) && "/api/economy".equals(path))
+            {
+                final String json = onGameThread(() -> economyJson());
+                send(x, 200, "application/json; charset=utf-8", json);
+                return;
+            }
             final String[] parts = path.split("/");
             if (parts.length >= 5 && "companions".equals(parts[2]))
             {
@@ -241,6 +253,55 @@ public final class CompanionWebApi
             out.append('}');
         }
         return out.append("]}").toString();
+    }
+
+    /** All configured phantom templates, including non-personal companions and hunters. */
+    private static String phantomsJson()
+    {
+        final StringBuilder out = new StringBuilder("{\"phantoms\":[");
+        boolean first = true;
+        for (PhantomTemplate t : PhantomData.getInstance().getTemplates())
+        {
+            final Player p = PhantomManager.getInstance().getPhantom(t);
+            if (!first) out.append(',');
+            first = false;
+            out.append("{\"name\":\"").append(esc(t.getName())).append("\",")
+                .append("\"role\":\"").append(t.getRole().name()).append("\",")
+                .append("\"kind\":\"").append(t.isHunter() ? "hunter" : PersonalCompanions.personal(t) ? "personal" : "companion").append("\",")
+                .append("\"online\":").append(p != null);
+            if (p != null)
+            {
+                out.append(",\"level\":").append(p.getLevel())
+                    .append(",\"className\":\"").append(esc(p.getPlayerClass().name().replace('_', ' '))).append("\"")
+                    .append(",\"hp\":").append(percent(p.getCurrentHp(), p.getMaxHp()))
+                    .append(",\"mp\":").append(percent(p.getCurrentMp(), p.getMaxMp()))
+                    .append(",\"adena\":").append(p.getAdena());
+            }
+            out.append('}');
+        }
+        return out.append("]}").toString();
+    }
+
+    /** Read-only live Adena overview. This endpoint never changes balances or grants items. */
+    private static String economyJson()
+    {
+        final StringBuilder out = new StringBuilder("{\"accounts\":[");
+        boolean first = true;
+        long total = 0;
+        for (PhantomTemplate t : PhantomData.getInstance().getCompanions())
+        {
+            if (!PersonalCompanions.personal(t)) continue;
+            final Player p = PhantomManager.getInstance().getPhantom(t);
+            if (p == null) continue;
+            if (!first) out.append(',');
+            first = false;
+            final long adena = p.getAdena();
+            total += adena;
+            out.append("{\"name\":\"").append(esc(p.getName())).append("\",\"adena\":").append(adena)
+                .append(",\"level\":").append(p.getLevel()).append('}');
+        }
+        return out.append("],\"totalAdena\":").append(total)
+            .append(",\"ledgerAvailable\":false,\"purchasesAvailable\":false,\"salesAvailable\":false}").toString();
     }
 
     private static String saveCompanion(String name)
