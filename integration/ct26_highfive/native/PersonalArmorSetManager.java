@@ -915,7 +915,7 @@ public final class PersonalArmorSetManager
         return List.copyOf(result);
     }
 
-    private static Path preferencesFile()
+    static Path preferencesFile()
     {
         Path probe = Path.of("").toAbsolutePath().normalize();
         for (int depth = 0; (probe != null) && (depth < 8); depth++, probe = probe.getParent())
