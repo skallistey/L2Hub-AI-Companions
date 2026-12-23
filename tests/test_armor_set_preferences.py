@@ -17,6 +17,9 @@ class ArmorSetPreferenceTests(unittest.TestCase):
         config = json.loads((ROOT / "brains" / "highfive" / "src" / "main" / "resources" / "highfive-armor-set-preferences-v3.json").read_text(encoding="utf-8"))
         self.assertEqual(3, config["version"])
         self.assertEqual(36, len(config["professions"]))
+        expected_names = {100: "Sword Muse", 106: "Shillien Templar", 107: "Spectral Dancer", 112: "Shillien Saint", 116: "Doomcryer", 117: "Fortune Seeker", 118: "Maestro", 131: "Doombringer"}
+        for class_id, name in expected_names.items():
+            self.assertEqual(class_id, config["professions"][name]["classId"])
         for profession, data in config["professions"].items():
             self.assertEqual({"NG", "D", "C", "B", "A", "S", "S80", "S84"}, set(data["grades"]), profession)
             for grade, rules in data["grades"].items():
@@ -88,7 +91,7 @@ class ArmorSetPreferenceTests(unittest.TestCase):
         grades = {row[3] for row in rows}
         self.assertEqual({"NG", "D", "C", "B", "A", "S", "S80", "S84"}, grades)
 
-    def test_s80_has_moirai_preferences_and_s_grade_has_dynasty_preferences(self):
+    def test_s80_has_moirai_and_dynasty_preferences_from_mobius_armor_sets(self):
         rows = [
             line.split("|", 5)
             for line in TABLE.read_text(encoding="utf-8").splitlines()
@@ -102,23 +105,25 @@ class ArmorSetPreferenceTests(unittest.TestCase):
                 for alias in row[5].split(";")
             }
             self.assertTrue(any("Moirai" in alias for alias in aliases), f"missing S80 Moirai {armor} preference")
-            self.assertFalse(any("Dynasty" in alias for alias in aliases), f"Dynasty is S grade in Mobius ItemData, not S80: {armor}")
+            self.assertTrue(any("Dynasty" in alias for alias in aliases), f"missing S80 Dynasty {armor} preference")
         s_aliases = {
             alias.strip()
             for row in rows
             if row[2] in ("HEAVY", "LIGHT", "ROBE") and row[3] == "S"
             for alias in row[5].split(";")
         }
-        self.assertTrue(any("Dynasty" in alias for alias in s_aliases), "missing Mobius S-grade Dynasty preference")
+        self.assertFalse(any("Dynasty" in alias for alias in s_aliases), "Dynasty armor belongs to Mobius S80 ArmorSetData")
 
-    def test_dynasty_is_classified_as_s_grade_in_mobius_itemdata(self):
+    def test_dynasty_is_classified_as_s80_by_mobius_armor_set_data(self):
         rows = [
             line.split("|", 5)
             for line in TABLE.read_text(encoding="utf-8").splitlines()
             if line.strip() and not line.startswith("#")
         ]
-        self.assertTrue(any(row[3] == "S" and any("Dynasty" in alias for alias in row[5].split(";")) for row in rows))
-        self.assertFalse(any(row[3] == "S80" and any("Dynasty" in alias for alias in row[5].split(";")) for row in rows))
+        self.assertTrue(any(row[3] == "S80" and any("Dynasty" in alias for alias in row[5].split(";")) for row in rows))
+        self.assertFalse(any(row[3] == "S" and any("Dynasty" in alias for alias in row[5].split(";")) for row in rows))
+        tiers = (ROOT / "brains" / "highfive" / "src" / "main" / "resources" / "highfive-armor-set-tiers.tsv").read_text(encoding="utf-8")
+        self.assertIn("9417|S80|65|s80_dynasty", tiers)
 
     def test_current_companion_class_overrides_exist(self):
         rows = [
