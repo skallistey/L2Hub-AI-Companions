@@ -25,6 +25,8 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.data.xml.AdminData;
+import org.l2jmobius.gameserver.handler.AdminCommandHandler;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.commons.threads.ThreadPool;
@@ -221,6 +223,20 @@ public final class CompanionWebApi
                 send(x, 200, "application/json; charset=utf-8", eventsJson());
                 return;
             }
+            if ("GET".equalsIgnoreCase(x.getRequestMethod()) && "/api/gm/online".equals(path))
+            {
+                send(x, 200, "application/json; charset=utf-8", onGameThread(() -> onlineGmsJson()));
+                return;
+            }
+            if ("POST".equalsIgnoreCase(x.getRequestMethod()) && "/api/gm/execute".equals(path))
+            {
+                final String body = new String(x.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                final String gmName = formValue(body, "gmName");
+                final String command = formValue(body, "command");
+                final String result = onGameThread(() -> executeGmCommand(gmName, command));
+                send(x, 200, "application/json; charset=utf-8", result);
+                return;
+            }
             final String[] parts = path.split("/");
             if (parts.length >= 5 && "companions".equals(parts[2]))
             {
@@ -410,6 +426,65 @@ public final class CompanionWebApi
         }
         return out.append("],\"totalAdena\":").append(total)
             .append(",\"ledgerAvailable\":true,\"purchasesAvailable\":false,\"salesAvailable\":true}").toString();
+    }
+
+    private static String onlineGmsJson()
+    {
+        final StringBuilder out = new StringBuilder("{\"gms\":[");
+        boolean first = true;
+        for (Player gm : AdminData.getInstance().getAllGms(false))
+        {
+            if ((gm == null) || !gm.isOnline() || !gm.isGM()) continue;
+            if (!first) out.append(',');
+            first = false;
+            out.append('"').append(esc(gm.getName())).append('"');
+        }
+        return out.append("]}").toString();
+    }
+
+    /** Dispatch through Mobius' native AdminCommandHandler, which enforces GM and access-level rights. */
+    private static String executeGmCommand(String gmName, String command)
+    {
+        if ((gmName == null) || gmName.isBlank() || (command == null) || command.isBlank()
+            || (command.length() > 256) || command.contains("\n") || command.contains("\r"))
+        {
+            return error("GM character and one-line admin command are required");
+        }
+        final Player gm = AdminData.getInstance().getAllGms(false).stream()
+            .filter(p -> (p != null) && p.isOnline() && p.isGM() && p.getName().equalsIgnoreCase(gmName.trim()))
+            .findFirst().orElse(null);
+        if (gm == null) return error("Selected GM character is not online or has no GM status");
+        final String commandKey = command.trim().split("\\s+", 2)[0];
+        if (!commandKey.startsWith("admin_") || (commandKey.length() <= 6))
+        {
+            return error("Only native admin_* commands are accepted");
+        }
+        if (AdminCommandHandler.getInstance().getHandler(commandKey) == null)
+        {
+            return error("Unknown native GM command: " + commandKey);
+        }
+        if (!AdminData.getInstance().hasAccess(commandKey, gm.getAccessLevel()))
+        {
+            return error("This GM character does not have access to: " + commandKey);
+        }
+        AdminCommandHandler.getInstance().onCommand(gm, command.trim(), false);
+        appendTransaction("GM_COMMAND", gm.getName(), "", 0, 0, command.trim());
+        publishEvent("gm", "{\"gm\":\"" + esc(gm.getName()) + "\",\"command\":\"" + esc(command.trim()) + "\",\"status\":\"queued\"}");
+        return "{\"ok\":true,\"message\":\"Команда передана штатному AdminCommandHandler; права GM проверены сервером.\",\"gm\":\"" + esc(gm.getName()) + "\"}";
+    }
+
+    private static String formValue(String body, String key)
+    {
+        if (body == null) return "";
+        for (String pair : body.split("&"))
+        {
+            final int equals = pair.indexOf('=');
+            if ((equals > 0) && key.equals(decode(pair.substring(0, equals))))
+            {
+                return decode(pair.substring(equals + 1));
+            }
+        }
+        return "";
     }
 
     /** Executes the existing strict allow-list sale policy for the companion's real owner. */
