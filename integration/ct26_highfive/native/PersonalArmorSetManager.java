@@ -929,9 +929,17 @@ public final class PersonalArmorSetManager
 
     private static String preferencesJson(List<Preference> preferences)
     {
+        final List<JewelryPreference> jewelryDefaults = loadJewelryPreferences();
+        final Map<Integer, String> professionNames = new LinkedHashMap<>();
+        final Set<String> epicNames = new HashSet<>();
+        for (JewelryPreference jewelry : jewelryDefaults)
+        {
+            professionNames.putIfAbsent(jewelry.classId(), jewelry.profession());
+            epicNames.add(normalize(jewelry.item()));
+        }
+
         // Expand wildcard/role defaults into explicit profession rows. Profession-specific
         // overrides remain more specific and continue to win in preferenceRank().
-        final int[] classIds = { 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 131, 132, 133, 134, 136 };
         final List<Preference> expanded = new ArrayList<>();
         for (Preference preference : preferences)
         {
@@ -940,12 +948,12 @@ public final class PersonalArmorSetManager
                 expanded.add(preference);
                 continue;
             }
-            for (int classId : classIds)
+            for (Map.Entry<Integer, String> profession : professionNames.entrySet())
             {
-                final String role = professionRole(classId);
+                final String role = professionRole(profession.getKey());
                 if (preference.role().equals("*") || preference.role().equals(role))
                 {
-                    expanded.add(new Preference(classId, preference.role(), preference.armor(), preference.grade(), preference.rank(), preference.aliases()));
+                    expanded.add(new Preference(profession.getKey(), preference.role(), preference.armor(), preference.grade(), preference.rank(), preference.aliases()));
                 }
             }
         }
@@ -957,7 +965,7 @@ public final class PersonalArmorSetManager
             final Preference preference = expanded.get(i);
             out.append("    {\n")
                 .append("      \"classId\": ").append(preference.classId()).append(",\n")
-                .append("      \"profession\": ").append(jsonString(professionName(preference.classId()))).append(",\n")
+                .append("      \"profession\": ").append(jsonString(professionNames.getOrDefault(preference.classId(), "All professions"))).append(",\n")
                 .append("      \"role\": ").append(jsonString(preference.role())).append(",\n")
                 .append("      \"armor\": ").append(jsonString(preference.armor())).append(",\n")
                 .append("      \"grade\": ").append(jsonString(preference.grade())).append(",\n")
@@ -980,67 +988,39 @@ public final class PersonalArmorSetManager
         }
 
         out.append("  ],\n  \"professions\": [\n");
-        final String[][] professions = {
-            {"88","Duelist"},{"89","Dreadnought"},{"90","Phoenix Knight"},{"91","Hell Knight"},{"92","Sagittarius"},{"93","Adventurer"},
-            {"94","Archmage"},{"95","Soultaker"},{"96","Arcana Lord"},{"97","Cardinal"},{"98","Hierophant"},{"99","Eva Templar"},
-            {"100","Shillien Templar"},{"101","Moonlight Sentinel"},{"102","Ghost Sentinel"},{"103","Mystic Muse"},{"104","Storm Screamer"},
-            {"105","Eva Saint"},{"106","Shillien Saint"},{"107","Doomcryer"},{"108","Wind Rider"},{"109","Ghost Hunter"},
-            {"110","Elemental Master"},{"111","Spectral Master"},{"112","Shillien Elder"},{"113","Titan"},{"114","Grand Khavatari"},
-            {"115","Dominator"},{"116","Fortune Seeker"},{"117","Maestro"},{"118","Doombringer"},{"131","Inspector"},
-            {"132","Soul Hound (Male)"},{"133","Soul Hound (Female)"},{"134","Trickster"},{"136","Judicator"}
-        };
-        for (int i = 0; i < professions.length; i++)
+        int emitted = 0;
+        for (Map.Entry<Integer, String> profession : professionNames.entrySet())
         {
-            out.append("    { \"classId\": ").append(professions[i][0]).append(", \"name\": ").append(jsonString(professions[i][1])).append(" }");
-            if (i + 1 < professions.length) out.append(',');
-            out.append("\n");
+            out.append("    { \"classId\": ").append(profession.getKey())
+                .append(", \"name\": ").append(jsonString(profession.getValue())).append(" },\n");
+            emitted++;
+        }
+        if (emitted > 0)
+        {
+            final int last = out.lastIndexOf(",\n");
+            out.delete(last, last + 1);
         }
 
         out.append("  ],\n  \"jewelryPreferences\": [\n");
-        int emitted = 0;
-        for (String[] profession : professions)
+        emitted = 0;
+        for (JewelryPreference jewelry : jewelryDefaults)
         {
-            final int classId = Integer.parseInt(profession[0]);
-            final String role = professionRole(classId);
-            final boolean support = role.equals("HEALER") || role.equals("BUFFER");
-            final boolean mageOrTank = switch (classId)
-            {
-                case 90, 91, 94, 95, 96, 99, 100, 103, 104, 110, 111 -> true;
-                default -> false;
-            };
-            final String[] rings = support
-                ? new String[] { "Ring of Beleth", "Ring of Baium", "Ring of Queen Ant", "Ring of Core" }
-                : mageOrTank
-                    ? new String[] { "Ring of Baium", "Ring of Beleth", "Ring of Queen Ant", "Ring of Core" }
-                    : new String[] { "Ring of Baium", "Ring of Queen Ant", "Ring of Beleth", "Ring of Core" };
-            final String[] ears = role.equals("HEALER") || role.equals("BUFFER")
-                ? new String[] { "Zaken Earring", "Antharas Earring", "Orfen Earring" }
-                : new String[] { "Antharas Earring", "Zaken Earring", "Orfen Earring" };
-            final String[] necklaces = role.equals("HEALER") || role.equals("BUFFER")
-                ? new String[] { "Blessed Freya Necklace", "Valakas Necklace", "Freya Necklace", "Frintezza Necklace" }
-                : new String[] { "Valakas Necklace", "Blessed Freya Necklace", "Freya Necklace", "Frintezza Necklace" };
-            for (int groupIndex = 0; groupIndex < 3; groupIndex++)
-            {
-                final String slot = groupIndex == 0 ? "RING" : groupIndex == 1 ? "EARRING" : "NECKLACE";
-                final String[] names = groupIndex == 0 ? rings : groupIndex == 1 ? ears : necklaces;
-                for (int rank = 0; rank < names.length; rank++)
-                {
-                    out.append("    { \"classId\": ").append(classId)
-                        .append(", \"profession\": ").append(jsonString(profession[1]))
-                        .append(", \"slot\": ").append(jsonString(slot))
-                        .append(", \"rank\": ").append(rank + 1)
-                        .append(", \"item\": ").append(jsonString(names[rank])).append(" },\n");
-                    emitted++;
-                }
-            }
+            out.append("    { \"classId\": ").append(jewelry.classId())
+                .append(", \"profession\": ").append(jsonString(jewelry.profession()))
+                .append(", \"slot\": ").append(jsonString(jewelry.slot()))
+                .append(", \"rank\": ").append(jewelry.rank())
+                .append(", \"item\": ").append(jsonString(jewelry.item()))
+                .append(", \"epic\": true },\n");
+            emitted++;
         }
-        // Common ordinary jewelry defaults: highest grade first, then native reference price.
-        // These are explicit editable item IDs in the same JSON file; profession-specific epic
-        // priorities above always outrank every ordinary ring, earring or necklace.
+
+        // Common ordinary jewelry is written as explicit item IDs and names. Grade and
+        // native reference price provide its default order; every epic row above outranks it.
         final List<ItemTemplate> ordinaryJewelry = new ArrayList<>();
         for (ItemTemplate item : ItemData.getInstance().getAllItems())
         {
-            if ((item != null) && (jewelryCategory(item) != null) && !isEpicJewelryName(item.getName()) && !isExcludedJewelry(item.getName()))
+            if ((item != null) && (jewelryCategory(item) != null)
+                && !epicNames.contains(normalize(item.getName())) && !isExcludedJewelry(item.getName()))
             {
                 ordinaryJewelry.add(item);
             }
@@ -1062,16 +1042,47 @@ public final class PersonalArmorSetManager
                 out.append("    { \"classId\": 0, \"profession\": \"All professions\", \"slot\": ")
                     .append(jsonString(slot)).append(", \"rank\": ").append(rank++)
                     .append(", \"itemId\": ").append(item.getId())
-                    .append(", \"item\": ").append(jsonString(item.getName())).append(" },\n");
+                    .append(", \"item\": ").append(jsonString(item.getName()))
+                    .append(", \"epic\": false },\n");
                 emitted++;
             }
         }
         if (emitted > 0)
         {
             final int last = out.lastIndexOf(",\n");
-            if (last >= 0) out.delete(last, last + 1);
+            out.delete(last, last + 1);
         }
         return out.append("  ]\n}\n").toString();
+    }
+
+    private static List<JewelryPreference> loadJewelryPreferences()
+    {
+        final List<JewelryPreference> result = new ArrayList<>();
+        try (InputStream stream = PersonalArmorSetManager.class.getResourceAsStream("/highfive-jewelry-preferences.tsv"))
+        {
+            if (stream == null)
+            {
+                LOGGER.warning("High Five jewelry preference resource is missing.");
+                return List.of();
+            }
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8)))
+            {
+                String line;
+                while ((line = reader.readLine()) != null)
+                {
+                    if (line.isBlank() || line.startsWith("#")) continue;
+                    final String[] fields = line.split("\\|", 5);
+                    if (fields.length != 5) throw new IllegalArgumentException("Invalid jewelry preference row: " + line);
+                    result.add(new JewelryPreference(Integer.parseInt(fields[0]), fields[1], fields[2].toUpperCase(Locale.ROOT), Integer.parseInt(fields[3]), fields[4]));
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            LOGGER.log(Level.WARNING, "Could not load bundled High Five jewelry preferences.", e);
+            return List.of();
+        }
+        return List.copyOf(result);
     }
 
     private static String jewelryCategory(ItemTemplate item)
@@ -1082,15 +1093,6 @@ public final class PersonalArmorSetManager
         return part == BodyPart.NECK ? "NECKLACE" : null;
     }
 
-    private static boolean isEpicJewelryName(String value)
-    {
-        final String name = normalize(value);
-        return name.contains("ring of baium") || name.contains("ring of beleth") || name.contains("ring of queen ant")
-            || name.contains("ring of core") || name.contains("zaken earring") || name.contains("antharas earring")
-            || name.contains("orfen earring") || name.contains("valakas necklace") || name.contains("freya necklace")
-            || name.contains("frintezza necklace");
-    }
-
     private static boolean isExcludedJewelry(String value)
     {
         final String name = normalize(value);
@@ -1099,23 +1101,6 @@ public final class PersonalArmorSetManager
             || name.contains("olympiad") || name.contains("hero") || name.contains("lord")
             || name.contains("test") || name.contains("monster") || name.contains("pvp")
             || name.contains("retail") || name.contains("baguette");
-    }
-
-    private static String professionName(int classId)
-    {
-        return switch (classId)
-        {
-            case 88 -> "Duelist"; case 89 -> "Dreadnought"; case 90 -> "Phoenix Knight"; case 91 -> "Hell Knight";
-            case 92 -> "Sagittarius"; case 93 -> "Adventurer"; case 94 -> "Archmage"; case 95 -> "Soultaker";
-            case 96 -> "Arcana Lord"; case 97 -> "Cardinal"; case 98 -> "Hierophant"; case 99 -> "Eva Templar";
-            case 100 -> "Shillien Templar"; case 101 -> "Moonlight Sentinel"; case 102 -> "Ghost Sentinel";
-            case 103 -> "Mystic Muse"; case 104 -> "Storm Screamer"; case 105 -> "Eva Saint"; case 106 -> "Shillien Saint";
-            case 107 -> "Doomcryer"; case 108 -> "Wind Rider"; case 109 -> "Ghost Hunter"; case 110 -> "Elemental Master";
-            case 111 -> "Spectral Master"; case 112 -> "Shillien Elder"; case 113 -> "Titan"; case 114 -> "Grand Khavatari";
-            case 115 -> "Dominator"; case 116 -> "Fortune Seeker"; case 117 -> "Maestro"; case 118 -> "Doombringer";
-            case 131 -> "Inspector"; case 132 -> "Soul Hound (Male)"; case 133 -> "Soul Hound (Female)";
-            case 134 -> "Trickster"; case 136 -> "Judicator"; default -> "All professions";
-        };
     }
 
     private static String professionRole(int classId)
@@ -1190,6 +1175,10 @@ public final class PersonalArmorSetManager
     private static String normalize(String value)
     {
         return (value == null) ? "" : value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
+    }
+
+    private record JewelryPreference(int classId, String profession, String slot, int rank, String item)
+    {
     }
 
     private record Preference(int classId, String role, String armor, String grade, int rank, List<String> aliases)
