@@ -1016,20 +1016,6 @@ jobs:
             release/latest.json
             release/README-FIRST.txt
           if-no-files-found: error
-
-          if ($package.BaseName -notmatch $pattern) { throw "Cannot extract component version from package filename: $($package.Name)" }
-          $componentVersion = $Matches[1]
-          "COMPONENT_VERSION=$componentVersion" | Add-Content $env:GITHUB_ENV
-          "COMPONENT_PACKAGE_PATH=$($package.FullName)" | Add-Content $env:GITHUB_ENV
-          New-Item -ItemType Directory -Force incoming | Out-Null
-          gh release download latest --repo $env:GITHUB_REPOSITORY --pattern L2Hub-AI-Companions.exe --dir incoming
-          if ($LASTEXITCODE -ne 0 -or !(Test-Path 'incoming/L2Hub-AI-Companions.exe')) { throw 'Could not retrieve the current native C++ updater.' }
-          gh release download latest --repo $env:GITHUB_REPOSITORY --pattern latest.json --dir incoming
-          if ($LASTEXITCODE -ne 0 -or !(Test-Path 'incoming/latest.json')) { throw 'Could not retrieve the published latest.json manifest.' }
-          $published = Get-Content 'incoming/latest.json' -Raw | ConvertFrom-Json
-          if ([string]::IsNullOrWhiteSpace($published.app_version)) { throw 'Published updater version is missing from latest.json.' }
-          "APP_VERSION=$($published.app_version)" | Add-Content $env:GITHUB_ENV
-
       - name: Prepare version manifest and stable release assets
         if: github.event_name == 'push'
         shell: pwsh
@@ -1040,7 +1026,7 @@ jobs:
           if ([string]::IsNullOrWhiteSpace($appVersion)) { throw 'Updater version is missing.' }
           New-Item -ItemType Directory -Force release | Out-Null
           Copy-Item 'incoming/L2Hub-AI-Companions.exe' 'release/'
-          Copy-Item "incoming/L2Hub-AI-Companions-HighFive-$componentVersion.zip" 'release/L2Hub-AI-Companions-HighFive.zip'
+          Copy-Item $env:COMPONENT_PACKAGE_PATH 'release/L2Hub-AI-Companions-HighFive.zip'
           $appHash = (Get-FileHash 'release/L2Hub-AI-Companions.exe' -Algorithm SHA256).Hash.ToLower()
           $componentHash = (Get-FileHash 'release/L2Hub-AI-Companions-HighFive.zip' -Algorithm SHA256).Hash.ToLower()
           $manifest = @{
