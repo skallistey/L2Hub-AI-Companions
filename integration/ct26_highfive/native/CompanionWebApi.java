@@ -14,6 +14,8 @@ import java.util.Base64;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -46,6 +48,7 @@ public final class CompanionWebApi
     private static volatile HttpServer server;
     private static final String TOKEN = createToken();
     private static final CopyOnWriteArrayList<BlockingQueue<String>> EVENT_CLIENTS = new CopyOnWriteArrayList<>();
+    private static final ConcurrentMap<String, String> LAST_COMPANION_SNAPSHOTS = new ConcurrentHashMap<>();
 
     private CompanionWebApi() {}
 
@@ -156,6 +159,23 @@ public final class CompanionWebApi
                 queue.poll();
                 queue.offer(event);
             }
+        }
+    }
+
+    /** Emits a push only when a live companion's health/mana bucket, level, Adena or death state changes. */
+    public static void publishCompanionSnapshot(Player companion)
+    {
+        if (companion == null) return;
+        final int hp = (int) Math.round(100.0 * companion.getCurrentHp() / Math.max(1.0, companion.getMaxHp()));
+        final int mp = (int) Math.round(100.0 * companion.getCurrentMp() / Math.max(1.0, companion.getMaxMp()));
+        final boolean dead = companion.isDead();
+        final long adena = companion.getAdena();
+        final String snapshot = companion.getLevel() + "|" + (hp / 5) + "|" + (mp / 5) + "|" + adena + "|" + dead;
+        final String previous = LAST_COMPANION_SNAPSHOTS.put(companion.getName(), snapshot);
+        if (!snapshot.equals(previous))
+        {
+            publishEvent("phantom-status", "{\"name\":\"" + esc(companion.getName()) + "\",\"level\":" + companion.getLevel()
+                + ",\"hp\":" + hp + ",\"mp\":" + mp + ",\"adena\":" + adena + ",\"dead\":" + dead + "}");
         }
     }
 
