@@ -43,6 +43,8 @@ class CompanionWebConsoleTests(unittest.TestCase):
         self.assertIn("transactions.archive.jsonl", api)
         self.assertIn("events.archive.jsonl", api)
         self.assertIn("records.size() > 50", api)
+        self.assertIn("readRecentJournal", api)
+        self.assertIn("Files.writeString(archive", api)
 
     def test_gm_shop_purchase_uses_native_multisell_transaction(self):
         api = (ROOT / "integration/ct26_highfive/native/CompanionWebApi.java").read_text(encoding="utf-8")
