@@ -410,23 +410,20 @@ public final class CompanionWebApi
         for (PhantomTemplate t : PhantomData.getInstance().getCompanions())
         {
             if (!PersonalCompanions.personal(t)) continue;
+            final Player owner = PhantomCompanionManager.getInstance().ownerOf(t);
+            if ((owner == null) || !PhantomCompanionManager.getInstance().isPartiedWith(owner, t)) continue;
             final Player p = PhantomManager.getInstance().getPhantom(t);
+            if (p == null) continue;
             if (!first) out.append(',');
             first = false;
             out.append("{\"name\":\"").append(esc(t.getName())).append("\",")
                 .append("\"role\":\"").append(t.getRole().name()).append("\",")
-                .append("\"online\":").append(p != null);
-            if (p != null)
-            {
-                out.append(",\"charId\":").append(p.getId())
-                    .append(",\"level\":").append(p.getLevel())
-                    .append(",\"className\":\"").append(esc(p.getPlayerClass().name().replace('_', ' '))).append("\"")
-                    .append(",\"hp\":").append(percent(p.getCurrentHp(), p.getMaxHp()))
-                    .append(",\"mp\":").append(percent(p.getCurrentMp(), p.getMaxMp()))
-                    .append(",\"cp\":").append(percent(p.getCurrentCp(), p.getMaxCp()))
-                    .append(",\"adena\":").append(p.getAdena());
-            }
-            out.append('}');
+                .append("\"online\":true")
+                .append(",\"charId\":").append(p.getId())
+                .append(",\"level\":").append(p.getLevel())
+                .append(",\"className\":\"").append(esc(p.getPlayerClass().name().replace('_', ' '))).append("\"")
+                .append(",\"adena\":").append(p.getAdena())
+                .append('}');
         }
         return out.append("]}").toString();
     }
@@ -459,25 +456,43 @@ public final class CompanionWebApi
     }
 
     /** Read-only live Adena overview. This endpoint never changes balances or grants items. */
+    /** Current balances split between personal companions in the owner's active party and other phantoms. */
     private static String economyJson()
     {
-        final StringBuilder out = new StringBuilder("{\"accounts\":[");
-        boolean first = true;
-        long total = 0;
-        for (PhantomTemplate t : PhantomData.getInstance().getCompanions())
+        final StringBuilder personal = new StringBuilder("[");
+        final StringBuilder phantoms = new StringBuilder("[");
+        boolean firstPersonal = true;
+        boolean firstPhantom = true;
+        long personalTotal = 0;
+        long phantomTotal = 0;
+        for (PhantomTemplate t : PhantomData.getInstance().getTemplates())
         {
-            if (!PersonalCompanions.personal(t)) continue;
             final Player p = PhantomManager.getInstance().getPhantom(t);
             if (p == null) continue;
-            if (!first) out.append(',');
-            first = false;
             final long adena = p.getAdena();
-            total += adena;
-            out.append("{\"name\":\"").append(esc(p.getName())).append("\",\"adena\":").append(adena)
-                .append(",\"level\":").append(p.getLevel()).append('}');
+            if (PersonalCompanions.personal(t))
+            {
+                final Player owner = PhantomCompanionManager.getInstance().ownerOf(t);
+                if ((owner == null) || !PhantomCompanionManager.getInstance().isPartiedWith(owner, t)) continue;
+                if (!firstPersonal) personal.append(',');
+                firstPersonal = false;
+                personal.append("{\\\"name\\\":\\\"").append(esc(p.getName())).append("\\\",\\\"adena\\\":").append(adena)
+                    .append(",\\\"level\\\":").append(p.getLevel()).append('}');
+                personalTotal += adena;
+            }
+            else
+            {
+                if (!firstPhantom) phantoms.append(',');
+                firstPhantom = false;
+                phantoms.append("{\\\"name\\\":\\\"").append(esc(p.getName())).append("\\\",\\\"adena\\\":").append(adena)
+                    .append(",\\\"level\\\":").append(p.getLevel()).append('}');
+                phantomTotal += adena;
+            }
         }
-        return out.append("],\"totalAdena\":").append(total)
-            .append(",\"ledgerAvailable\":true,\"purchasesAvailable\":true,\"salesAvailable\":true}").toString();
+        return "{\\\"companions\\\":" + personal.append(']') + ",\\\"phantoms\\\":" + phantoms.append(']')
+            + ",\\\"totalAdena\\\":" + (personalTotal + phantomTotal)
+            + ",\\\"personalAdena\\\":" + personalTotal + ",\\\"phantomAdena\\\":" + phantomTotal
+            + ",\\\"ledgerAvailable\\\":true,\\\"purchasesAvailable\\\":true,\\\"salesAvailable\\\":true}";
     }
 
     private static String shopOffersJson()
