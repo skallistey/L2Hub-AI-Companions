@@ -17,7 +17,7 @@ CLASS_ARMOR = {
     106: {"HEAVY"}, 118: {"HEAVY"},
     100: {"HEAVY", "LIGHT"}, 107: {"HEAVY", "LIGHT"},
     92: {"LIGHT"}, 93: {"LIGHT"}, 101: {"LIGHT"}, 102: {"LIGHT"},
-    108: {"LIGHT"}, 109: {"LIGHT"}, 114: {"LIGHT"}, 117: {"LIGHT"},
+    108: {"LIGHT"}, 109: {"LIGHT"}, 114: {"LIGHT"}, 117: {"HEAVY", "LIGHT"},
     131: {"LIGHT"}, 132: {"LIGHT"}, 133: {"LIGHT"}, 134: {"LIGHT"}, 136: {"LIGHT"},
     94: {"ROBE"}, 95: {"ROBE"}, 103: {"ROBE"}, 110: {"ROBE"},
     96: {"LIGHT", "ROBE"}, 97: {"LIGHT", "ROBE"}, 104: {"LIGHT", "ROBE"},
