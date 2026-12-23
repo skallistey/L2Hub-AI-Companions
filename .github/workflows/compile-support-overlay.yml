@@ -86,10 +86,11 @@ jobs:
         run: |
           set -euo pipefail
           git clone --depth 1 --filter=blob:none --sparse https://github.com/skallistey/ct26_highfive.git build/ct26_highfive-source
-          git -C build/ct26_highfive-source sparse-checkout set game/data/stats/items
+          git -C build/ct26_highfive-source sparse-checkout set game/data/stats/items game/data/stats/armorsets
           python3 tests/validate_equipment_preferences.py \
             --preferences brains/highfive/src/main/resources/highfive-armor-set-preferences-v3.json \
             --items-root build/ct26_highfive-source/game/data/stats/items \
+            --armor-sets-root build/ct26_highfive-source/game/data/stats/armorsets \
             --report build/equipment-item-catalog-report.json
 
       - name: Verify uploaded High Five JARs
