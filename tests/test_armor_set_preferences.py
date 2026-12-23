@@ -27,10 +27,8 @@ class ArmorSetPreferenceTests(unittest.TestCase):
         hell_knight = config["professions"]["Hell Knight"]
         self.assertEqual(91, hell_knight["classId"])
         self.assertEqual("TANK", hell_knight["role"])
-        for grade, rules in hell_knight["grades"].items():
-            for name in sum((rules["ArmorSets"][key] for key in ("preferred", "alternative", "fallback")), []):
-                self.assertNotIn("Leather", name, f"Hell Knight light armor in {grade}: {name}")
-                self.assertNotIn("Tunic", name, f"Hell Knight robe armor in {grade}: {name}")
+        # Armor type is validated against Mobius ItemData by the dedicated CI validator;
+        # names alone are insufficient (e.g. Brigandine Tunic is Heavy armor).
         for class_id in expected_ids:
             self.assertIn(f"{class_id}|", defaults, f"missing profession jewelry defaults for {class_id}")
         rows = [line.split("|", 4) for line in defaults.splitlines() if line.strip() and not line.startswith("#")]
