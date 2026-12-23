@@ -73,7 +73,14 @@ final class PersonalCompanionLiveShop
         final PurchaseResult result = buyInternal(player, itemId, packs);
         if (player != null)
         {
-            CompanionWebApi.recordPurchase(player, itemId, result);
+            try
+            {
+                CompanionWebApi.recordPurchase(player, itemId, result);
+            }
+            catch (Exception e)
+            {
+                LOGGER.warning("Could not write companion purchase audit for " + player.getName() + ": " + e);
+            }
         }
         return result;
     }
@@ -147,7 +154,7 @@ final class PersonalCompanionLiveShop
             final long received = itemsAfter - itemsBefore;
             if ((spent != totalPrice) || (received != quantity))
             {
-                return new PurchaseResult(false, itemId, received, spent > 0 ? spent : 0, totalPrice, adenaBefore, adenaAfter,
+                return new PurchaseResult(false, itemId, received, (double) offer.adenaCount() / Math.max(1, offer.productCount()), totalPrice, adenaBefore, adenaAfter,
                     "Native MultiSellChoose did not complete the exact offer. Expected " + quantity + " items for " + totalPrice + " Adena; received " + received + ", spent " + spent);
             }
             player.storeMe();
