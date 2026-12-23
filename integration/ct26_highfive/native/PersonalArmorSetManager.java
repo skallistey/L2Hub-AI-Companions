@@ -997,9 +997,15 @@ public final class PersonalArmorSetManager
         {
             final int classId = Integer.parseInt(profession[0]);
             final String role = professionRole(classId);
-            final String[] rings = role.equals("HEALER") || role.equals("BUFFER")
+            final boolean support = role.equals("HEALER") || role.equals("BUFFER");
+            final boolean mageOrTank = switch (classId)
+            {
+                case 90, 91, 94, 95, 96, 99, 103, 104, 106, 110, 111 -> true;
+                default -> false;
+            };
+            final String[] rings = support
                 ? new String[] { "Ring of Beleth", "Ring of Baium", "Ring of Queen Ant", "Ring of Core" }
-                : role.equals("MAGE") || role.equals("TANK")
+                : mageOrTank
                     ? new String[] { "Ring of Baium", "Ring of Beleth", "Ring of Queen Ant", "Ring of Core" }
                     : new String[] { "Ring of Baium", "Ring of Queen Ant", "Ring of Beleth", "Ring of Core" };
             final String[] ears = role.equals("HEALER") || role.equals("BUFFER")
