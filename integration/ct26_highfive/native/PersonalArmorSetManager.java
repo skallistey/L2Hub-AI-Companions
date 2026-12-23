@@ -1393,7 +1393,7 @@ public final class PersonalArmorSetManager
                 while ((line = reader.readLine()) != null)
                 {
                     if (line.isBlank() || line.startsWith("#")) continue;
-                    final String[] fields = line.split("\\\\|", 4);
+                    final String[] fields = line.split("\\|", 4);
                     if (fields.length >= 2) tiers.put(Integer.parseInt(fields[0]), fields[1].toUpperCase(Locale.ROOT));
                 }
             }
