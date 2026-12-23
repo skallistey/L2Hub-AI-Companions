@@ -52,7 +52,7 @@ with zipfile.ZipFile(JAR) as archive:
 api_name = ("multisell", "MultiSell", "Multisell", "buylist", "BuyList",
             "AutoUseTaskManager", "RequestUseItem", "RequestMultiSell",
             "Player.class", "Inventory.class", "AdminCommandHandler", "AdminData",
-            "GameClient", "ClientPacket", "FloodProtectors", "Connection", "Client", "ReceivablePacket")
+            "GameClient", "ClientPacket", "FloodProtectors", "Connection", "Client", "ReadablePacket")
 full_api_classes = {
     "org/l2jmobius/gameserver/data/xml/MultisellData.class",
     "org/l2jmobius/gameserver/mechanics/multisell/ListContainer.class",
@@ -71,7 +71,7 @@ full_api_classes = {
     "org/l2jmobius/gameserver/util/FloodProtectors.class",
     "org/l2jmobius/commons/network/Connection.class",
     "org/l2jmobius/commons/network/Client.class",
-    "org/l2jmobius/commons/network/packet/ReceivablePacket.class",
+    "org/l2jmobius/commons/network/packet/ReadablePacket.class",
 }
 selected.update(full_api_classes)
 candidates = [name for name in sorted(selected) if any(token in name for token in api_name)]
