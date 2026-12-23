@@ -544,6 +544,7 @@ jobs:
             integration/ct26_highfive/native/PersonalCompanionConsumableEconomy.java \
             integration/ct26_highfive/native/PersonalCompanionLiveShop.java \
             integration/ct26_highfive/native/PersonalCompanionJunkSale.java \
+            integration/ct26_highfive/native/GmShopEnchantPolicy.java \
             integration/ct26_highfive/native/CompanionWebApi.java \
             "${SOURCE_ROOT}/PersonalCompanions.java" \
             "${SOURCE_ROOT}/HunterShopPrices.java" \
@@ -572,6 +573,7 @@ jobs:
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalCompanionInventoryUi.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalCompanionLiveShop.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalCompanionJunkSale.class
+          test -s build/classes/org/l2jmobius/gameserver/managers/GmShopEnchantPolicy.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalArmorSetManager.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalEpicJewelryManager.class
           test -s build/classes/org/l2jmobius/gameserver/managers/phantom/PersonalCompanionTrading.class
@@ -579,6 +581,7 @@ jobs:
           test -s build/classes/highfive-armor-set-preferences.tsv
           jar --create --file dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar \
             -C build/classes org/l2jmobius/gameserver/managers/phantom \
+            -C build/classes org/l2jmobius/gameserver/managers/GmShopEnchantPolicy.class \
             -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
             -C build/classes handlers/chat/commands/voiced/Buddy.class \
             -C build/classes highfive-class-skill-trees.tsv \
@@ -598,6 +601,7 @@ jobs:
           cp libs/GameServer.jar dist/GameServer-patched-experimental.jar
           jar --update --file dist/GameServer-patched-experimental.jar \
             -C build/classes org/l2jmobius/gameserver/managers/phantom \
+            -C build/classes org/l2jmobius/gameserver/managers/GmShopEnchantPolicy.class \
             -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
             -C build/classes highfive-class-skill-trees.tsv \
             -C build/classes highfive-armor-set-preferences.tsv
@@ -646,6 +650,7 @@ jobs:
           classes = []
           root = Path("build/classes/org/l2jmobius/gameserver/managers/phantom")
           classes.append("org.l2jmobius.gameserver.taskmanagers.AutoUseTaskManager$AutoUse")
+          classes.append("org.l2jmobius.gameserver.managers.GmShopEnchantPolicy")
           for path in sorted(root.glob("*.class")):
               classes.append("org.l2jmobius.gameserver.managers.phantom." + path.stem)
           source = """public final class VerifyOverlayClass
