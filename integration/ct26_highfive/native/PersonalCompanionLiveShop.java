@@ -1,8 +1,13 @@
 package org.l2jmobius.gameserver.managers.phantom;
 
 import java.io.File;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import java.util.logging.Logger;
 
 import org.l2jmobius.gameserver.config.ServerConfig;
@@ -11,6 +16,11 @@ import org.l2jmobius.gameserver.data.xml.MultisellData;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.ItemTemplate;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
+import org.l2jmobius.gameserver.managers.GmShopEnchantPolicy;
+import org.l2jmobius.gameserver.mechanics.multisell.PreparedListContainer;
+import org.l2jmobius.gameserver.network.GameClient;
+import org.l2jmobius.gameserver.network.clientpackets.MultiSellChoose;
+import org.l2jmobius.gameserver.util.FloodProtectors;
 import org.l2jmobius.gameserver.mechanics.multisell.Entry;
 import org.l2jmobius.gameserver.mechanics.multisell.Ingredient;
 import org.l2jmobius.gameserver.mechanics.multisell.ListContainer;
@@ -30,6 +40,14 @@ final class PersonalCompanionLiveShop
     }
 
     private static volatile Map<Integer, Offer> _offers;
+    private static final ConcurrentMap<Integer, Long> PURCHASE_COOLDOWNS = new ConcurrentHashMap<>();
+    private static final long PURCHASE_COOLDOWN_MS = 750;
+    private static final long MAX_PACKS_PER_PURCHASE = 1000;
+
+    record PurchaseResult(boolean success, int itemId, long quantity, long unitPrice, long totalPrice,
+        long adenaBefore, long adenaAfter, String message)
+    {
+    }
 
     private PersonalCompanionLiveShop()
     {
@@ -38,6 +56,153 @@ final class PersonalCompanionLiveShop
     static Offer find(int itemId)
     {
         return catalog().get(itemId);
+    }
+
+    static Map<Integer, Offer> allOffers()
+    {
+        return catalog();
+    }
+
+    /**
+     * Executes the exact Mobius MultiSellChoose packet handler against the companion's live Player.
+     * A detached GameClient shim only supplies the native flood-protector context; it is never
+     * attached to a real account or socket. All inventory and Adena changes happen inside runImpl().
+     */
+    static PurchaseResult buy(Player player, int itemId, long packs)
+    {
+        final Offer offer = find(itemId);
+        if ((player == null) || (offer == null) || (packs < 1) || (packs > MAX_PACKS_PER_PURCHASE))
+        {
+            return new PurchaseResult(false, itemId, 0, 0, 0, 0, 0, "Invalid Multisell offer or pack count");
+        }
+        final long quantity;
+        final long totalPrice;
+        try
+        {
+            quantity = Math.multiplyExact(offer.productCount(), packs);
+            totalPrice = Math.multiplyExact(offer.adenaCount(), packs);
+        }
+        catch (ArithmeticException e)
+        {
+            return new PurchaseResult(false, itemId, 0, 0, 0, player.getAdena(), player.getAdena(), "Purchase quantity overflow");
+        }
+        if ((quantity <= 0) || (totalPrice <= 0) || !canReceive(player, itemId, quantity))
+        {
+            return new PurchaseResult(false, itemId, quantity, 0, totalPrice, player.getAdena(), player.getAdena(), "Not enough inventory capacity or weight");
+        }
+        final long now = System.currentTimeMillis();
+        final Long previous = PURCHASE_COOLDOWNS.put(player.getObjectId(), now);
+        if ((previous != null) && ((now - previous) < PURCHASE_COOLDOWN_MS))
+        {
+            PURCHASE_COOLDOWNS.put(player.getObjectId(), previous);
+            return new PurchaseResult(false, itemId, quantity, 0, totalPrice, player.getAdena(), player.getAdena(), "Multisell purchase is rate limited");
+        }
+
+        final long adenaBefore = player.getAdena();
+        final long itemsBefore = player.getInventory().getInventoryItemCount(itemId, -1);
+        if (adenaBefore < totalPrice)
+        {
+            return new PurchaseResult(false, itemId, quantity, 0, totalPrice, adenaBefore, adenaBefore, "Недостаточно адены: требуется " + totalPrice + ", имеется " + adenaBefore);
+        }
+
+        try
+        {
+            final ListContainer list = MultisellData.getInstance().getList(offer.listId());
+            if (list == null)
+            {
+                return new PurchaseResult(false, itemId, quantity, 0, totalPrice, adenaBefore, adenaBefore, "Live GM Shop Multisell list is unavailable");
+            }
+            final PreparedListContainer prepared = new PreparedListContainer(list, false, player, null);
+            prepared.setFromBoard(true);
+            GmShopEnchantPolicy.filter(prepared, null);
+            if (prepared.getEntries().stream().noneMatch(entry -> entry.getEntryId() == offer.entryId()))
+            {
+                return new PurchaseResult(false, itemId, quantity, 0, totalPrice, adenaBefore, adenaBefore, "The live GM Shop offer was filtered by native policy");
+            }
+            player.setMultiSell(prepared);
+
+            final GameClient dummyClient = createDetachedClient(player);
+            final MultiSellChoose packet = new MultiSellChoose();
+            setField(packet, "_listId", offer.listId());
+            setField(packet, "_entryId", offer.entryId());
+            setField(packet, "_amount", packs);
+            attachPacketClient(packet, dummyClient);
+            final Method runImpl = MultiSellChoose.class.getDeclaredMethod("runImpl");
+            runImpl.setAccessible(true);
+            runImpl.invoke(packet);
+
+            final long adenaAfter = player.getAdena();
+            final long itemsAfter = player.getInventory().getInventoryItemCount(itemId, -1);
+            final long spent = adenaBefore - adenaAfter;
+            final long received = itemsAfter - itemsBefore;
+            if ((spent != totalPrice) || (received != quantity))
+            {
+                return new PurchaseResult(false, itemId, received, spent > 0 ? spent : 0, totalPrice, adenaBefore, adenaAfter,
+                    "Native MultiSellChoose did not complete the exact offer. Expected " + quantity + " items for " + totalPrice + " Adena; received " + received + ", spent " + spent);
+            }
+            player.storeMe();
+            return new PurchaseResult(true, itemId, received, offer.adenaCount() / Math.max(1, offer.productCount()), spent,
+                adenaBefore, adenaAfter, "Purchased through native GM Shop Multisell");
+        }
+        catch (Exception e)
+        {
+            LOGGER.warning("Native companion Multisell purchase failed for " + player.getName() + " item " + itemId + ": " + e);
+            return new PurchaseResult(false, itemId, 0, 0, totalPrice, adenaBefore, player.getAdena(), "Native Multisell execution failed: " + e.getMessage());
+        }
+        finally
+        {
+            player.setMultiSell(null);
+        }
+    }
+
+    private static GameClient createDetachedClient(Player player) throws ReflectiveOperationException
+    {
+        final Class<?> unsafeClass = Class.forName("sun.misc.Unsafe");
+        final Field unsafeField = unsafeClass.getDeclaredField("theUnsafe");
+        unsafeField.setAccessible(true);
+        final Object unsafe = unsafeField.get(null);
+        final GameClient client = (GameClient) unsafeClass.getMethod("allocateInstance", Class.class).invoke(unsafe, GameClient.class);
+        setField(client, "_ip", "127.0.0.1");
+        setField(client, "_player", player);
+        setField(client, "_floodProtectors", new FloodProtectors(client));
+        return client;
+    }
+
+    private static void attachPacketClient(MultiSellChoose packet, GameClient client) throws ReflectiveOperationException
+    {
+        for (Class<?> type = packet.getClass(); type != null; type = type.getSuperclass())
+        {
+            for (Field field : type.getDeclaredFields())
+            {
+                if (!Modifier.isStatic(field.getModifiers()) && field.getName().toLowerCase().contains("client")
+                    && field.getType().isAssignableFrom(GameClient.class))
+                {
+                    field.setAccessible(true);
+                    field.set(packet, client);
+                    return;
+                }
+            }
+        }
+        throw new NoSuchFieldException("Native ReadablePacket client field was not found");
+    }
+
+    private static void setField(Object target, String name, Object value) throws ReflectiveOperationException
+    {
+        for (Class<?> type = target.getClass(); type != null; type = type.getSuperclass())
+        {
+            try
+            {
+                final Field field = type.getDeclaredField(name);
+                field.setAccessible(true);
+                field.set(target, value);
+                return;
+            }
+            catch (NoSuchFieldException ignored)
+            {
+                // Continue through the native packet/client hierarchy.
+            }
+        }
+        throw new NoSuchFieldException(name);
     }
 
     static boolean canReceive(Player player, int itemId, long count)
