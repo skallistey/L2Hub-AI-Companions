@@ -606,8 +606,8 @@ public final class CompanionWebApi
     private static String esc(String s)
     {
         if (s == null) return "";
-        return s.replace("\", "\").replace("\"", "\"")
-            .replace("\r", "\\r").replace("\n", "\n").replace("\t", "\\t");
+        return s.replace("\\", "\\\\").replace("\"", "\\\"")
+            .replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t");
     }
 
     private static String error(String message)
