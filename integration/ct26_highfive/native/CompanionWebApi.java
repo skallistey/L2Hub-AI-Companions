@@ -485,23 +485,23 @@ public final class CompanionWebApi
                 if ((owner == null) || !PhantomCompanionManager.getInstance().isPartiedWith(owner, t)) continue;
                 if (!firstPersonal) personal.append(',');
                 firstPersonal = false;
-                personal.append("{\\"name\\":\\"").append(esc(p.getName())).append("\\",\\"adena\\":").append(adena)
-                    .append(",\\"level\\":").append(p.getLevel()).append('}');
+                personal.append("{\"name\":\"").append(esc(p.getName())).append("\",\"adena\":").append(adena)
+                    .append(",\"level\":").append(p.getLevel()).append('}');
                 personalTotal += adena;
             }
             else
             {
                 if (!firstPhantom) phantoms.append(',');
                 firstPhantom = false;
-                phantoms.append("{\\"name\\":\\"").append(esc(p.getName())).append("\\",\\"adena\\":").append(adena)
-                    .append(",\\"level\\":").append(p.getLevel()).append('}');
+                phantoms.append("{\"name\":\"").append(esc(p.getName())).append("\",\"adena\":").append(adena)
+                    .append(",\"level\":").append(p.getLevel()).append('}');
                 phantomTotal += adena;
             }
         }
-        return "{\\"companions\\":" + personal.append(']') + ",\\"phantoms\\":" + phantoms.append(']')
-            + ",\\"totalAdena\\":" + (personalTotal + phantomTotal)
-            + ",\\"personalAdena\\":" + personalTotal + ",\\"phantomAdena\\":" + phantomTotal
-            + ",\\"ledgerAvailable\\":true,\\"purchasesAvailable\\":true,\\"salesAvailable\\":true}";
+        return "{\"companions\":" + personal.append(']') + ",\"phantoms\":" + phantoms.append(']')
+            + ",\"totalAdena\":" + (personalTotal + phantomTotal)
+            + ",\"personalAdena\":" + personalTotal + ",\"phantomAdena\":" + phantomTotal
+            + ",\"ledgerAvailable\":true,\"purchasesAvailable\":true,\"salesAvailable\":true}";
     }
 
     private static String shopOffersJson()
@@ -904,7 +904,7 @@ public final class CompanionWebApi
     private static String esc(String s)
     {
         if (s == null) return "";
-        return s.replace("\", "\").replace("\"", "\\"")
+        return s.replace("\", "\").replace("\"", "\"")
             .replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t");
     }
 
