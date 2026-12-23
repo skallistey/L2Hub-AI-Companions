@@ -1151,8 +1151,8 @@ public final class PersonalArmorSetManager
     {
         return switch (classId)
         {
-            case 97, 105, 106, 112 -> "HEALER";
-            case 98, 107, 115, 136 -> "BUFFER";
+            case 97, 105 -> "HEALER";
+            case 98, 112, 115, 136 -> "BUFFER";
             case 90, 91, 99, 100 -> "TANK";
             default -> "DAMAGE";
         };
