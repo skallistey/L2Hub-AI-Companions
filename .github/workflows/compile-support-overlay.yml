@@ -92,6 +92,7 @@ jobs:
             --preferences brains/highfive/src/main/resources/highfive-armor-set-preferences-v3.json \
             --items-root build/ct26_highfive-source/game/data/stats/items \
             --armor-sets-root build/ct26_highfive-source/game/data/stats/armorsets \
+            --tier-map brains/highfive/src/main/resources/highfive-armor-set-tiers.tsv \
             --report build/equipment-item-catalog-report.json
 
       - name: Verify uploaded High Five JARs
