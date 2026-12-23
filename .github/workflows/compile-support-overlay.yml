@@ -294,7 +294,7 @@ jobs:
           path = Path(sys.argv[1])
           source = path.read_text(encoding="utf-8")
           anchor = "\tpublic boolean isOwner(Player player, PhantomTemplate template)\n"
-          method = "\t/** Returns the live player who currently owns this summoned personal companion. */\n\tpublic Player ownerOf(PhantomTemplate template)\n\t{\n\t\tif (template == null)\n\t\t{\n\t\t\treturn null;\n\t\t}\n\t\tfinal Companion companion = _companions.get(key(template.getName()));\n\t\treturn companion == null ? null : World.getPlayer(companion.ownerId);\n\t}\n\n"
+          method = "\t/** Returns the live player who currently owns this summoned personal companion. */\n\tpublic Player ownerOf(PhantomTemplate template)\n\t{\n\t\treturn template == null ? null : ownerOf(template.getName());\n\t}\n\n\t/** Returns the live owner by the summoned companion character name. */\n\tpublic Player ownerOf(String companionName)\n\t{\n\t\tif ((companionName == null) || companionName.isBlank())\n\t\t{\n\t\t\treturn null;\n\t\t}\n\t\tfinal Companion companion = _companions.get(key(companionName));\n\t\treturn companion == null ? null : World.getPlayer(companion.ownerId);\n\t}\n\n"
           if source.count(anchor) != 1:
               raise SystemExit(f"Expected one owner check insertion point, found {source.count(anchor)}.")
           source = source.replace(anchor, method + anchor, 1)
