@@ -932,7 +932,7 @@ public final class PersonalArmorSetManager
     private static List<Preference> parsePreferencesJson(String json)
     {
         final List<Preference> result = new ArrayList<>();
-        final Matcher objects = Pattern.compile("\\\\{([^{}]*)\\\\}").matcher(json);
+        final Matcher objects = Pattern.compile("\\{([^{}]*)\\}").matcher(json);
         while (objects.find())
         {
             final String object = objects.group(1);
