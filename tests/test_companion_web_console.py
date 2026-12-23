@@ -8,14 +8,19 @@ ROOT = Path(__file__).resolve().parents[1]
 class CompanionWebConsoleTests(unittest.TestCase):
     def test_console_has_navigation_for_all_major_sections(self):
         html = (ROOT / "integration/ct26_highfive/web/index.html").read_text(encoding="utf-8")
-        for section in ("dashboard", "companions", "phantoms", "economy", "gm"):
+        for section in ("dashboard", "companions", "economy", "gm"):
             self.assertIn(f'data-page="{section}"', html)
             self.assertIn(f'id="page-{section}"', html)
+        self.assertNotIn('data-page="phantoms"', html)
+        self.assertNotIn('id="page-phantoms"', html)
 
     def test_live_phantom_and_read_only_economy_views_use_server_api(self):
         html = (ROOT / "integration/ct26_highfive/web/index.html").read_text(encoding="utf-8")
         api = (ROOT / "integration/ct26_highfive/native/CompanionWebApi.java").read_text(encoding="utf-8")
-        self.assertIn("api('/api/phantoms')", html)
+        self.assertNotIn("api('/api/phantoms')", html)
+        self.assertIn('Только текущая группа', html)
+        self.assertIn('shopCompanion', html)
+        self.assertIn('transferTarget', html)
         self.assertIn("api('/api/economy')", html)
         self.assertIn('"/api/phantoms"', api)
         self.assertIn('"/api/economy"', api)
