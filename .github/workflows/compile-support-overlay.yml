@@ -397,8 +397,35 @@ jobs:
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0008-personal-companion-loot-pickup.patch
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0009-mark-template-issued-gear.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0009-mark-template-issued-gear.patch
-          git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0010-personal-companion-inventory-ui.patch
-          git apply --directory=build/source -p1 integration/ct26_highfive/patches/0010-personal-companion-inventory-ui.patch
+          python3 - "build/source/\${SOURCE_ROOT}/PhantomUi.java" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          handle = "\tpublic static String handle(Player player, String action, String key)\n\t{"
+          if source.count(handle) != 1:
+              raise SystemExit(f"Expected one PhantomUi.handle insertion point, found {source.count(handle)}.")
+          handle_hook = """\t\tif ("inventory".equalsIgnoreCase(action))
+          {
+              return PersonalCompanionInventoryUi.open(player, key);
+          }
+          if (action.toLowerCase().startsWith("inv"))
+          {
+              return PersonalCompanionInventoryUi.handle(player, action, key);
+          }"""
+          source = source.replace(handle, handle + "\n" + handle_hook, 1)
+          render = "\tpublic static String render(Player player, String bypass)\n\t{"
+          if source.count(render) != 1:
+              raise SystemExit(f"Expected one PhantomUi.render insertion point, found {source.count(render)}.")
+          render_hook = """\t\tfinal String inventory = PersonalCompanionInventoryUi.render(player, bypass);
+          if (inventory != null)
+          {
+              return inventory;
+          }"""
+          source = source.replace(render, render + "\n" + render_hook, 1)
+          path.write_text(source, encoding="utf-8")
+          print("Connected the native companion inventory UI to the L2Hub 1.5.14 Memo handler.")
+          PY
           python3 - "build/source/${SOURCE_ROOT}/PhantomOutfit.java" <<'PY'
           from pathlib import Path
           import sys
