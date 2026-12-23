@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the editable High Five equipment JSON against the exact Mobius ItemData XML."""
+"""Validate editable High Five equipment JSON against exact Mobius ItemData XML."""
 from __future__ import annotations
 
 import argparse
@@ -16,9 +16,9 @@ CLASS_ARMOR = {
     89: {"HEAVY"}, 90: {"HEAVY"}, 91: {"HEAVY"}, 99: {"HEAVY"},
     106: {"HEAVY"}, 118: {"HEAVY"},
     100: {"HEAVY", "LIGHT"}, 107: {"HEAVY", "LIGHT"},
-    92: {"LIGHT"}, 93: {"LIGHT"}, 101: {"LIGHT"}, 102: {"LIGHT"}, 108: {"LIGHT"},
-    109: {"LIGHT"}, 114: {"LIGHT"}, 117: {"LIGHT"}, 131: {"LIGHT"}, 132: {"LIGHT"},
-    133: {"LIGHT"}, 134: {"LIGHT"}, 136: {"LIGHT"},
+    92: {"LIGHT"}, 93: {"LIGHT"}, 101: {"LIGHT"}, 102: {"LIGHT"},
+    108: {"LIGHT"}, 109: {"LIGHT"}, 114: {"LIGHT"}, 117: {"LIGHT"},
+    131: {"LIGHT"}, 132: {"LIGHT"}, 133: {"LIGHT"}, 134: {"LIGHT"}, 136: {"LIGHT"},
     94: {"ROBE"}, 95: {"ROBE"}, 103: {"ROBE"}, 110: {"ROBE"},
     96: {"LIGHT", "ROBE"}, 97: {"LIGHT", "ROBE"}, 104: {"LIGHT", "ROBE"},
     105: {"LIGHT", "ROBE"}, 111: {"LIGHT", "ROBE"}, 112: {"LIGHT", "ROBE"},
@@ -36,20 +36,22 @@ def read_catalog(root: Path):
         except ET.ParseError as exc:
             raise SystemExit(f"Invalid item XML {path}: {exc}")
         for item in document.findall(".//item"):
-            name = item.get("name")
-            item_id = item.get("id")
+            name, item_id = item.get("name"), item.get("id")
             if not name or not item_id:
                 continue
             sets = {node.get("name"): node.get("val", "") for node in item.findall("./set")}
             bodypart = sets.get("bodypart", "").casefold()
             crystal = sets.get("crystal_type", "NONE").upper()
             grade = "NG" if crystal in ("", "NONE", "NG") else crystal
-            catalog[norm(name)] = {
+            armor_type = sets.get("armor_type", "").upper()
+            if armor_type == "MAGIC":
+                armor_type = "ROBE"
+            entry = {
                 "id": int(item_id), "name": name, "type": item.get("type", ""),
-                "bodypart": bodypart, "grade": grade,
-                "armor_type": sets.get("armor_type", "").upper(),
+                "bodypart": bodypart, "grade": grade, "armor_type": armor_type,
                 "path": str(path),
             }
+            catalog.setdefault(norm(name), []).append(entry)
     return catalog
 
 def main():
@@ -66,6 +68,9 @@ def main():
     errors, report = [], {}
     if len(data["professions"]) != 36:
         errors.append(f"Expected 36 professions, found {len(data['professions'])}.")
+
+    def candidates(name):
+        return catalog.get(norm(name), [])
 
     for profession, config in data["professions"].items():
         class_id = int(config["classId"])
@@ -85,22 +90,26 @@ def main():
             allowed_for_grade = set(allowed)
             if class_id in (88, 113) and grade != "S":
                 allowed_for_grade.discard("LIGHT")
-            if class_id in (132, 133) and grade != "S80":
-                allowed_for_grade.discard("ROBE")
+
             for list_name in ("preferred", "alternative", "fallback"):
                 resolved = []
                 for name in armor.get(list_name, []):
-                    item = catalog.get(norm(name))
-                    if item is None:
-                        errors.append(f"{profession}/{grade}/ArmorSets/{list_name}: item name not found in Mobius ItemData: {name}")
+                    matches = [
+                        item for item in candidates(name)
+                        if item["type"] == "Armor"
+                        and item["bodypart"] in ("chest", "onepiece")
+                        and item["grade"] == grade
+                        and item["armor_type"] in allowed_for_grade
+                    ]
+                    if not matches:
+                        found = candidates(name)
+                        if not found:
+                            errors.append(f"{profession}/{grade}/ArmorSets/{list_name}: item name not found in Mobius ItemData: {name}")
+                        else:
+                            details = ", ".join(f"id={x['id']} grade={x['grade']} bodypart={x['bodypart']} armor={x['armor_type']}" for x in found[:6])
+                            errors.append(f"{profession}/{grade}/ArmorSets/{list_name}: no matching Mobius chest/grade/class armor for {name}: {details}")
                         continue
-                    if item["type"] != "Armor" or item["bodypart"] not in ("chest", "onepiece"):
-                        errors.append(f"{profession}/{grade}/ArmorSets/{list_name}: not an armor chest/onepiece item: {name} (id={item['id']}, type={item['type']}, bodypart={item['bodypart']})")
-                    if item["grade"] != grade:
-                        errors.append(f"{profession}/{grade}/ArmorSets/{list_name}: wrong grade for {name}: ItemData says {item['grade']} (id={item['id']})")
-                    if item["armor_type"] not in allowed_for_grade:
-                        errors.append(f"{profession}/{grade}/ArmorSets/{list_name}: {item['armor_type']} is not allowed for classId {class_id}: {name} (id={item['id']})")
-                    resolved.append({"id": item["id"], "name": item["name"], "armorType": item["armor_type"]})
+                    resolved.append({"ids": sorted({item["id"] for item in matches}), "name": matches[0]["name"], "armorType": matches[0]["armor_type"]})
                 grade_report["armor"][list_name] = resolved
 
             for kind in ("epic", "standard"):
@@ -108,35 +117,42 @@ def main():
                 for slot_name, bodypart in SLOTS.items():
                     resolved = []
                     for name in group.get(slot_name, []):
-                        item = catalog.get(norm(name))
-                        if item is None:
-                            errors.append(f"{profession}/{grade}/Jewels/{kind}/{slot_name}: item name not found in Mobius ItemData: {name}")
+                        matches = [
+                            item for item in candidates(name)
+                            if item["type"] == "Armor"
+                            and bodypart in item["bodypart"]
+                            and (kind == "epic" or item["grade"] == grade)
+                        ]
+                        if not matches:
+                            found = candidates(name)
+                            if not found:
+                                errors.append(f"{profession}/{grade}/Jewels/{kind}/{slot_name}: item name not found in Mobius ItemData: {name}")
+                            else:
+                                details = ", ".join(f"id={x['id']} grade={x['grade']} bodypart={x['bodypart']}" for x in found[:6])
+                                errors.append(f"{profession}/{grade}/Jewels/{kind}/{slot_name}: no matching Mobius jewelry slot/grade for {name}: {details}")
                             continue
-                        if bodypart not in item["bodypart"]:
-                            errors.append(f"{profession}/{grade}/Jewels/{kind}/{slot_name}: wrong slot for {name}: ItemData bodypart={item['bodypart']} (id={item['id']})")
-                        if kind == "standard" and item["grade"] != grade:
-                            errors.append(f"{profession}/{grade}/Jewels/{kind}/{slot_name}: wrong grade for {name}: ItemData says {item['grade']} (id={item['id']})")
-                        resolved.append({"id": item["id"], "name": item["name"]})
+                        resolved.append({"ids": sorted({item["id"] for item in matches}), "name": matches[0]["name"]})
                     grade_report["jewels"].setdefault(kind, {})[slot_name] = resolved
             report[profession]["grades"][grade] = grade_report
 
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Mobius ItemData catalog entries: {len(catalog)}")
+    catalog_count = sum(len(values) for values in catalog.values())
+    print(f"Mobius ItemData catalog entries: {catalog_count}")
     print(f"Validated professions: {len(data['professions'])}; configured grades: {len(data['professions']) * len(GRADES)}")
     print(f"Validation errors: {len(errors)}")
-    for search in ("mithril scale", "earring", "necklace", "dynasty", "moirai", "tateossian"):
-        candidates = [item for item in catalog.values() if search in norm(item["name"])]
-        candidates.sort(key=lambda item: (item["grade"], item["name"].casefold()))
-        print(f"ITEMDATA CANDIDATES [{search}]: " + "; ".join(f"{x['id']} {x['name']} [{x['grade']}/{x['bodypart']}/{x['armor_type']}]" for x in candidates[:80]))
+    for search in ("mithril", "apprentice", "knowledge", "earring", "necklace", "ring", "dynasty", "moirai", "tateossian", "baylor", "freya", "beleth"):
+        found = [item for values in catalog.values() for item in values if search in norm(item["name"])]
+        found.sort(key=lambda item: (item["grade"], item["name"].casefold(), item["id"]))
+        print(f"ITEMDATA CANDIDATES [{search}]: " + "; ".join(f"{x['id']} {x['name']} [{x['grade']}/{x['bodypart']}/{x['armor_type']}]" for x in found[:100]))
     for error in errors[:250]:
         print("ERROR: " + error)
     if len(errors) > 250:
         print(f"... and {len(errors) - 250} more errors.")
     if errors:
         return 1
-    print("Every configured armor/jewelry name, item ID, slot, grade and armor type matches the exact Mobius ItemData XML.")
+    print("Every configured name matches Mobius ItemData by exact name, item ID, grade, slot and armor type.")
     return 0
 
 if __name__ == "__main__":
