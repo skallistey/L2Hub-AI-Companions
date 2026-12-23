@@ -1029,12 +1029,71 @@ public final class PersonalArmorSetManager
                 }
             }
         }
+        // Common ordinary jewelry defaults: highest grade first, then native reference price.
+        // These are explicit editable item IDs in the same JSON file; profession-specific epic
+        // priorities above always outrank every ordinary ring, earring or necklace.
+        final List<ItemTemplate> ordinaryJewelry = new ArrayList<>();
+        for (ItemTemplate item : ItemData.getInstance().getAllItems())
+        {
+            if ((item != null) && (jewelryCategory(item) != null) && !isEpicJewelryName(item.getName()) && !isExcludedJewelry(item.getName()))
+            {
+                ordinaryJewelry.add(item);
+            }
+        }
+        ordinaryJewelry.sort(Comparator
+            .comparing((ItemTemplate item) -> jewelryCategory(item))
+            .thenComparing(Comparator.comparingInt((ItemTemplate item) -> item.getCrystalType().getLevel()).reversed())
+            .thenComparing(Comparator.comparingLong((ItemTemplate item) -> item.getReferencePrice()).reversed())
+            .thenComparing(ItemTemplate::getName, String.CASE_INSENSITIVE_ORDER));
+        for (String slot : new String[] { "RING", "EARRING", "NECKLACE" })
+        {
+            int rank = 100;
+            for (ItemTemplate item : ordinaryJewelry)
+            {
+                if (!slot.equals(jewelryCategory(item)))
+                {
+                    continue;
+                }
+                out.append("    { \"classId\": 0, \"profession\": \"All professions\", \"slot\": ")
+                    .append(jsonString(slot)).append(", \"rank\": ").append(rank++)
+                    .append(", \"itemId\": ").append(item.getId())
+                    .append(", \"item\": ").append(jsonString(item.getName())).append(" },\\n");
+                emitted++;
+            }
+        }
         if (emitted > 0)
         {
-            final int last = out.lastIndexOf(",\n");
+            final int last = out.lastIndexOf(",\\n");
             if (last >= 0) out.delete(last, last + 1);
         }
-        return out.append("  ]\n}\n").toString();
+        return out.append("  ]\\n}\\n").toString();
+    }
+
+    private static String jewelryCategory(ItemTemplate item)
+    {
+        final BodyPart part = item.getBodyPart();
+        if ((part == BodyPart.R_FINGER) || (part == BodyPart.L_FINGER) || (part == BodyPart.LR_FINGER)) return "RING";
+        if ((part == BodyPart.R_EAR) || (part == BodyPart.L_EAR) || (part == BodyPart.LR_EAR)) return "EARRING";
+        return part == BodyPart.NECK ? "NECKLACE" : null;
+    }
+
+    private static boolean isEpicJewelryName(String value)
+    {
+        final String name = normalize(value);
+        return name.contains("ring of baium") || name.contains("ring of beleth") || name.contains("ring of queen ant")
+            || name.contains("ring of core") || name.contains("zaken earring") || name.contains("antharas earring")
+            || name.contains("orfen earring") || name.contains("valakas necklace") || name.contains("freya necklace")
+            || name.contains("frintezza necklace");
+    }
+
+    private static boolean isExcludedJewelry(String value)
+    {
+        final String name = normalize(value);
+        return name.contains("commendation") || name.contains("event") || name.contains("shadow")
+            || name.contains("common") || name.contains("limited") || name.contains("sealed")
+            || name.contains("olympiad") || name.contains("hero") || name.contains("lord")
+            || name.contains("test") || name.contains("monster") || name.contains("pvp")
+            || name.contains("retail") || name.contains("baguette");
     }
 
     private static String professionRole(int classId)
