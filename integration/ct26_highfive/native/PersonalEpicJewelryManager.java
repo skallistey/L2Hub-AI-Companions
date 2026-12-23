@@ -218,23 +218,15 @@ public final class PersonalEpicJewelryManager
         private static synchronized void reload()
         {
             final long now = System.currentTimeMillis();
-            if (now < CHECK_AT)
-            {
-                return;
-            }
+            if (now < CHECK_AT) return;
             CHECK_AT = now + 1000;
             try
             {
                 final java.nio.file.Path file = PersonalArmorSetManager.preferencesFile();
-                if (!java.nio.file.Files.isRegularFile(file))
-                {
-                    return;
-                }
+                if (!java.nio.file.Files.isRegularFile(file)) return;
                 final long modified = java.nio.file.Files.getLastModifiedTime(file).toMillis();
-                if (modified == MODIFIED)
-                {
-                    return;
-                }
+                if (modified == MODIFIED) return;
+
                 final String json = java.nio.file.Files.readString(file, java.nio.charset.StandardCharsets.UTF_8);
                 final Map<String, Integer> parsed = new java.util.HashMap<>();
                 final java.util.Set<String> epicKeys = new java.util.HashSet<>();
@@ -292,37 +284,33 @@ public final class PersonalEpicJewelryManager
                 else
                 {
                     final java.util.regex.Matcher array = java.util.regex.Pattern.compile("\"jewelryPreferences\"\\s*:\\s*\\[(.*?)]", java.util.regex.Pattern.DOTALL).matcher(json);
-                if (!java.util.regex.Pattern.compile("\"version\"\\s*:\\s*3").matcher(json).find())
-                {
-                    if (!array.find())
-                    {
-                        return;
-                    }
+                    if (!array.find()) return;
                     final java.util.regex.Matcher objects = java.util.regex.Pattern.compile("\\{([^{}]*)\\}").matcher(array.group(1));
-                while (objects.find())
-                {
-                    final String object = objects.group(1);
-                    final int id = integer(object, "classId");
-                    final int rank = integer(object, "rank");
-                    final int itemId = integer(object, "itemId");
-                    final String category = string(object, "slot");
-                    final String name = string(object, "item");
-                    final boolean epic = bool(object, "epic");
-                    if ((id >= 0) && (rank > 0) && (category != null) && ((itemId > 0) || (name != null)))
+                    while (objects.find())
                     {
-                        final String slot = category.toUpperCase(Locale.ROOT);
-                        final String keyPrefix = id + "|" + slot + "|";
-                        final int value = Math.max(1, 10000 - rank);
-                        if (itemId > 0)
+                        final String object = objects.group(1);
+                        final int id = integer(object, "classId");
+                        final int rank = integer(object, "rank");
+                        final int itemId = integer(object, "itemId");
+                        final String category = string(object, "slot");
+                        final String name = string(object, "item");
+                        final boolean epic = bool(object, "epic");
+                        if ((id >= 0) && (rank > 0) && (category != null) && ((itemId > 0) || (name != null)))
                         {
-                            parsed.put(keyPrefix + "id:" + itemId, value);
-                            if (epic) epicKeys.add("*|" + slot + "|id:" + itemId);
-                        }
-                        if (name != null)
-                        {
-                            final String normalized = normalize(name);
-                            parsed.put(keyPrefix + "name:" + normalized, value);
-                            if (epic) epicKeys.add("*|" + slot + "|name:" + normalized);
+                            final String slot = category.toUpperCase(Locale.ROOT);
+                            final String keyPrefix = id + "|" + slot + "|";
+                            final int value = Math.max(1, 10000 - rank);
+                            if (itemId > 0)
+                            {
+                                parsed.put(keyPrefix + "id:" + itemId, value);
+                                if (epic) epicKeys.add("*|" + slot + "|id:" + itemId);
+                            }
+                            if (name != null)
+                            {
+                                final String normalized = normalize(name);
+                                parsed.put(keyPrefix + "name:" + normalized, value);
+                                if (epic) epicKeys.add("*|" + slot + "|name:" + normalized);
+                            }
                         }
                     }
                 }
