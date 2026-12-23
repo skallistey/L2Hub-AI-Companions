@@ -174,7 +174,7 @@ public final class PersonalArmorSetManager
         {
             restorePaperdoll(companion, previous);
         }
-        return drops + equipBestCompleteSet(companion, template);
+        return drops + PersonalEpicJewelryManager.equipPreferred(companion, template) + equipBestCompleteSet(companion, template);
     }
 
 
