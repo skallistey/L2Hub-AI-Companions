@@ -16,6 +16,9 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.logging.Handler;
+import java.util.logging.LogRecord;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -49,6 +52,8 @@ public final class CompanionWebApi
     private static final String TOKEN = createToken();
     private static final CopyOnWriteArrayList<BlockingQueue<String>> EVENT_CLIENTS = new CopyOnWriteArrayList<>();
     private static final ConcurrentMap<String, String> LAST_COMPANION_SNAPSHOTS = new ConcurrentHashMap<>();
+    private static final ConcurrentLinkedDeque<String> SERVER_ECONOMY_LOG_EVENTS = new ConcurrentLinkedDeque<>();
+    private static volatile boolean _serverLogBridgeInstalled;
 
     private CompanionWebApi() {}
 
@@ -57,6 +62,7 @@ public final class CompanionWebApi
         if (server != null) return;
         try
         {
+            installServerLogBridge();
             final HttpServer http = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT), 0);
             http.createContext("/api/events", CompanionWebApi::handleEvents);
             http.createContext("/", CompanionWebApi::handle);
@@ -76,6 +82,34 @@ public final class CompanionWebApi
         }
     }
 
+    /** Mirrors selected existing PhantomHunterManager records into the web journal in memory only. */
+    private static synchronized void installServerLogBridge()
+    {
+        if (_serverLogBridgeInstalled) return;
+        Logger.getLogger(PhantomHunterManager.class.getName()).addHandler(new Handler()
+        {
+            @Override public void publish(LogRecord record)
+            {
+                if ((record == null) || (record.getMessage() == null)) return;
+                final String message = record.getMessage();
+                final String lower = message.toLowerCase(Locale.ROOT);
+                if (!lower.contains("сдал хлам") && !lower.contains("купил на призыв") && !lower.contains("junk sale") && !lower.contains("summon purchase")) return;
+                final java.util.regex.Matcher actor = java.util.regex.Pattern.compile(":\\s*([^ ]+)\\s*\\((\\d+)\\)").matcher(message);
+                String name = "UNKNOWN";
+                String level = "0";
+                if (actor.find()) { name = actor.group(1); level = actor.group(2); }
+                final String type = lower.contains("сдал хлам") || lower.contains("junk sale") ? "PHANTOM_JUNK_SALE" : "PHANTOM_SUMMON_PURCHASE";
+                final String json = "{\"time\":\"" + Instant.ofEpochMilli(record.getMillis()).toString() + "\",\"type\":\"" + type
+                    + "\",\"companion\":\"" + esc(name) + "\",\"level\":" + level + ",\"message\":\"" + esc(message) + "\",\"source\":\"GameServer logger\"}";
+                SERVER_ECONOMY_LOG_EVENTS.addLast(json);
+                while (SERVER_ECONOMY_LOG_EVENTS.size() > 500) SERVER_ECONOMY_LOG_EVENTS.pollFirst();
+                publishPushEvent("economy", "{\"companion\":\"" + esc(name) + "\",\"source\":\"GameServer\"}");
+            }
+            @Override public void flush() {}
+            @Override public void close() {}
+        });
+        _serverLogBridgeInstalled = true;
+    }
     private static String createToken()
     {
         final byte[] bytes = new byte[32];
@@ -760,6 +794,7 @@ public final class CompanionWebApi
         {
             LOGGER.log(Level.WARNING, "Could not read companion web event journal.", e);
         }
+        for (String event : SERVER_ECONOMY_LOG_EVENTS) { if (out.charAt(out.length() - 1) != '[') out.append(','); out.append(event); }
         return out.append("]}").toString();
     }
 
@@ -785,6 +820,7 @@ public final class CompanionWebApi
         {
             LOGGER.log(Level.WARNING, "Could not read companion web transaction ledger.", e);
         }
+        for (String event : SERVER_ECONOMY_LOG_EVENTS) { if (out.charAt(out.length() - 1) != '[') out.append(','); out.append(event); }
         return out.append("]}").toString();
     }
 
