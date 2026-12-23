@@ -15,6 +15,11 @@ class ArmorSetPreferenceTests(unittest.TestCase):
         self.assertEqual(36, len(expected_ids))
         for class_id in expected_ids:
             self.assertIn(f"{class_id}|", defaults, f"missing profession jewelry defaults for {class_id}")
+        rows = [line.split("|", 4) for line in defaults.splitlines() if line.strip() and not line.startswith("#")]
+        self.assertEqual(396, len(rows), "every profession needs 4 ring, 3 earring and 4 necklace epic priorities")
+        for class_id in expected_ids:
+            profession_rows = [row for row in rows if int(row[0]) == class_id]
+            self.assertEqual({"RING": 4, "EARRING": 3, "NECKLACE": 4}, {slot: sum(row[2] == slot for row in profession_rows) for slot in ("RING", "EARRING", "NECKLACE")})
         self.assertIn(r'\"version\": 2', manager)
         self.assertIn(r'\"jewelryPreferences\"', manager)
         self.assertIn(r'\"itemId\"', manager)
@@ -24,6 +29,8 @@ class ArmorSetPreferenceTests(unittest.TestCase):
         self.assertIn('"EARRING"', manager)
         self.assertIn('"NECKLACE"', manager)
         self.assertIn("loadJewelryPreferences", manager)
+        self.assertNotIn("Ring of Baium", manager)
+        self.assertNotIn("Ring of Baium", jewelry)
         self.assertIn('RANKS.getOrDefault("0|"', jewelry, "ordinary jewelry should use shared default rows")
         self.assertIn('isPriorityJewelry(candidate)', jewelry, "epic duplicate-slot protection must remain separate from ordinary jewelry")
 
