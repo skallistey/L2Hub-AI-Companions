@@ -162,7 +162,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          SOURCE_COMMIT="e33f9c344f148837b648244b137cbc610573bec2"
+          SOURCE_COMMIT="42d661ca38fad164ea999060b6babe5b5ea5dcac"
           SOURCE_ROOT="phantoms/core/java/org/l2jmobius/gameserver/managers/phantom"
           mkdir -p "build/source/${SOURCE_ROOT}" build/classes dist
           for SOURCE_FILE in PhantomManager.java PhantomSupport.java PhantomTactics.java PhantomCompanionManager.java PhantomClassCombos.java PhantomHunterOutfit.java PhantomOutfit.java PersonalBattleCatalog.java PhantomUi.java PhantomPartyRules.java PersonalCompanions.java HunterShopPrices.java; do
@@ -207,7 +207,7 @@ jobs:
           )
           personal = replace_once(
               personal,
-              '  static final int POTIONS=Math.max(0,Math.min(100,C.getInt("PersonalCompanionPotionStock",10)));\n',
+              '  static final int POTIONS=Math.max(ESSENCE_STOCK ? 10 : 0,Math.min(100,C.getInt("PersonalCompanionPotionStock",10)));\n',
               "",
               "free potion stock setting",
           )
@@ -428,8 +428,8 @@ jobs:
             --catalog "build/source/${SOURCE_ROOT}/PersonalBattleCatalog.java" \
             --xml build/source/data/L2HubPhantoms.xml \
             --output-xml dist/game/data/L2HubPhantoms.xml
-          echo "Source commit: ${SOURCE_COMMIT} (L2Hub 1.3.7 baseline)" > dist/BUILD-INFO.txt
-          echo "Target: L2J Mobius CT 2.6 High Five / L2Hub 1.3.7" >> dist/BUILD-INFO.txt
+          echo "Source commit: ${SOURCE_COMMIT} (L2Hub 1.5.14 baseline)" > dist/BUILD-INFO.txt
+          echo "Target: L2J Mobius CT 2.6 High Five / L2Hub 1.5.14" >> dist/BUILD-INFO.txt
           echo "Input: repository libs/GameServer.jar" >> dist/BUILD-INFO.txt
           echo "Changes: support danger correction; Dreadnought Provoke/Howl/Shock Stomp and polearm AoE; bounded mage threat handoff; weapon-aware warrior rotations; learned self-buffs and safe combat toggles; personal class combos and force-charge setup." >> dist/BUILD-INFO.txt
           echo "Template-issued equipment receives a persistent item_variables provenance marker keyed by item objectId and companion charId; only marked template gear may be retired by the managed progression policy." >> dist/BUILD-INFO.txt
