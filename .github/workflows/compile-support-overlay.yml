@@ -397,7 +397,7 @@ jobs:
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0008-personal-companion-loot-pickup.patch
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0009-mark-template-issued-gear.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0009-mark-template-issued-gear.patch
-          python3 - "build/source/\${SOURCE_ROOT}/PhantomUi.java" <<'PY'
+          python3 - "build/source/${SOURCE_ROOT}/PhantomUi.java" <<'PY'
           from pathlib import Path
           import sys
           path = Path(sys.argv[1])
