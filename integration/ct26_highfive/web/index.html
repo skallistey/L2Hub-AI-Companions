@@ -32,11 +32,48 @@ h1{font:600 22px Cinzel;letter-spacing:2px;margin:0}.sub{font-size:9px;letter-sp
 footer{text-align:center;color:#65717d;font-size:9px;letter-spacing:1px;padding:17px}.toast{position:fixed;right:20px;bottom:20px;background:#202a25;border:1px solid #4c7958;color:#b8e3c0;padding:12px 16px;border-radius:4px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:none}
 @media(max-width:1050px){.layout{grid-template-columns:240px 1fr}.inv-layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){.app{padding:11px}.layout{grid-template-columns:1fr}.list{max-height:240px}.banner{grid-template-columns:75px 1fr}.portrait{height:90px}.actions{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.grid{grid-template-columns:repeat(6,minmax(40px,1fr))}.header-right{flex-direction:column;align-items:flex-end}.doll{grid-template-columns:1fr 85px 1fr}}
+
+.nav{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 16px;padding:9px;background:#11171d;border:1px solid var(--line);border-radius:4px}
+.nav button{background:#1b232b;border:1px solid #39434e;color:#aeb8c2;padding:10px 15px;border-radius:3px;font:600 10px Inter;letter-spacing:.7px;cursor:pointer}
+.nav button.active{background:#332b20;border-color:var(--gold);color:var(--gold2)}
+.page{display:none}.page.active{display:block}.overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.data-table{width:100%;border-collapse:collapse;font-size:11px}.data-table th,.data-table td{padding:11px 12px;border-bottom:1px solid #303943;text-align:left}.data-table th{color:var(--gold2);font:600 10px Cinzel;letter-spacing:.8px;background:#171e25}.data-table td{color:#d6dce1}.pill{display:inline-block;padding:4px 7px;border:1px solid #45624b;background:#17251b;color:#9cdaa8;border-radius:3px;font-size:9px}.pill.off{border-color:#4a5058;background:#1c2228;color:#909ba5}
+.page-pad{padding:16px}.page-title{font:600 15px Cinzel;color:var(--gold2);letter-spacing:1.2px;margin:0 0 6px}.page-desc{color:var(--muted);font-size:10px;margin-bottom:15px;line-height:1.6}
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.feature{background:#151d24;border:1px solid #35404b;padding:14px;border-radius:4px}.feature h3{margin:0 0 7px;color:var(--gold2);font:600 11px Cinzel}.feature p{margin:0;color:var(--muted);font-size:10px;line-height:1.6}
+@media(max-width:850px){.overview-grid{grid-template-columns:repeat(2,1fr)}.feature-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="app">
 <header><div class="brand"><div class="crest">L</div><div><h1>L2HUB <span style="color:var(--gold)">COMPANION CONTROL</span></h1><div class="sub">CT2.6 HIGH FIVE · LOCAL WEB CONSOLE</div></div></div><div class="header-right"><div class="state" id="serverState">ПОДКЛЮЧЕНИЕ...</div><button class="btn secondary" id="refresh">⟳ ОБНОВИТЬ</button></div></header>
+<nav class="nav" id="mainNav">
+<button class="active" data-page="dashboard">ОБЗОР</button>
+<button data-page="companions">ЛИЧНЫЕ НАПАРНИКИ</button>
+<button data-page="phantoms">ВСЕ ФАНТОМЫ</button>
+<button data-page="economy">ЭКОНОМИКА</button>
+<button data-page="gm">GM-ПАНЕЛЬ</button>
+</nav>
+<section class="page active" id="page-dashboard">
+<div class="overview-grid">
+<div class="stat"><div class="stat-label">GAME SERVER</div><div class="stat-value" id="dashServer">—</div><div class="stat-note">Состояние локального API</div></div>
+<div class="stat"><div class="stat-label">ЛИЧНЫЕ НАПАРНИКИ</div><div class="stat-value" id="dashPersonal">—</div><div class="stat-note">Настроенные шаблоны</div></div>
+<div class="stat"><div class="stat-label">ФАНТОМЫ В МИРЕ</div><div class="stat-value" id="dashOnline">—</div><div class="stat-note">Все типы</div></div>
+<div class="stat"><div class="stat-label">АДЕНА ЛИЧНЫХ НАПАРНИКОВ</div><div class="stat-value" id="dashAdena">—</div><div class="stat-note">Только призванные</div></div>
+</div>
+<div class="panel page-pad"><h2 class="page-title">ОБЗОР СЕРВЕРА</h2><div class="page-desc">Сводка формируется из текущих объектов GameServer. Данные обновляются при ручном обновлении и периодическом обновлении списка.</div><div class="feature-grid">
+<div class="feature"><h3>УПРАВЛЕНИЕ ПЕРСОНАЖАМИ</h3><p>Просмотр и редактирование инвентаря личных напарников через штатные методы Mobius.</p></div>
+<div class="feature"><h3>КАТАЛОГ ФАНТОМОВ</h3><p>Общий список личных напарников, обычных фантомов и охотников с текущим статусом.</p></div>
+<div class="feature"><h3>ЭКОНОМИКА</h3><p>На этом этапе доступен только просмотр текущего баланса. Покупки и продажи не активируются без реальных транзакционных обработчиков.</p></div>
+</div></div>
+</section>
+<div class="page" id="page-phantoms"><div class="panel page-pad"><h2 class="page-title">ВСЕ ФАНТОМЫ</h2><div class="page-desc">Полный каталог шаблонов из L2HubPhantoms.xml, включая личных напарников и охотников.</div><div id="phantomTable" class="muted">Загрузка...</div></div></div>
+<div class="page" id="page-economy"><div class="panel page-pad"><h2 class="page-title">ЭКОНОМИКА НАПАРНИКОВ</h2><div class="page-desc">Текущие остатки адены призванных личных напарников. История операций пока не подключена; цифры не являются журналом покупок.</div><div class="overview-grid"><div class="stat"><div class="stat-label">ОБЩИЙ БАЛАНС</div><div class="stat-value" id="economyTotal">—</div><div class="stat-note">Сумма видимых остатков</div></div><div class="stat"><div class="stat-label">ЖУРНАЛ ТРАНЗАКЦИЙ</div><div class="stat-value">НЕ ПОДКЛЮЧЁН</div><div class="stat-note">Операции не выдумываются</div></div><div class="stat"><div class="stat-label">ПОКУПКИ</div><div class="stat-value">ОТКЛЮЧЕНЫ</div><div class="stat-note">До native Multisell</div></div><div class="stat"><div class="stat-label">ПРОДАЖА МУСОРА</div><div class="stat-value">НЕ ПОДКЛЮЧЕНА</div><div class="stat-note">Требуется владелец-сессия</div></div></div><div id="economyTable" class="muted">Загрузка...</div></div></div>
+<div class="page" id="page-gm"><div class="panel page-pad"><h2 class="page-title">GM-ПАНЕЛЬ</h2><div class="page-desc">Раздел интерфейса подготовлен. Исполнение команд намеренно закрыто: текущий API не имеет безопасного вызова штатного GM command handler и проверки прав GM-персонажа.</div><div class="feature-grid">
+<div class="feature"><h3>ШТАТНЫЕ GM-КОМАНДЫ</h3><p>Не подключены. Не отправляем произвольные команды напрямую в сервер.</p></div>
+<div class="feature"><h3>ПРАВА ДОСТУПА</h3><p>Текущий loopback bearer token защищает локальный API, но не подтверждает GM-права аккаунта.</p></div>
+<div class="feature"><h3>АККАУНТНЫЕ ОПЕРАЦИИ</h3><p>Отключены до отдельной аутентификации и аудита действий администратора.</p></div>
+</div></div></div>
+<div class="page" id="page-companions">
 <div class="layout">
 <aside class="panel"><div class="head"><h2>ЛИЧНЫЕ НАПАРНИКИ</h2><span class="muted" id="count">—</span></div><input class="search" id="search" placeholder="⌕  Поиск по имени..."><div class="filters"><button class="filter active" data-filter="all">Все</button><button class="filter" data-filter="online">В мире</button><button class="filter" data-filter="offline">Не призваны</button></div><div class="list" id="companions"><div class="muted" style="padding:18px">Загрузка напарников...</div></div></aside>
 <main class="main">
@@ -47,7 +84,8 @@ footer{text-align:center;color:#65717d;font-size:9px;letter-spacing:1px;padding:
 <div><div class="inv-toolbar"><div class="tabs"><button class="tab active" data-tab="all">Все</button><button class="tab" data-tab="equipment">Экипировка</button><button class="tab" data-tab="consumable">Расходники</button><button class="tab" data-tab="other">Прочее</button></div><div class="adena">АДЕНА <b id="adena">—</b></div></div><div class="grid" id="items"><div class="muted">Выбери призванного напарника</div></div><div class="detail" id="detail"><div class="detail-icon">?</div><div class="detail-body"><div class="detail-name">Предмет не выбран</div><div class="detail-meta">Выбери предмет, чтобы посмотреть свойства и доступные действия.</div></div></div></div>
 </div></section>
 <div class="notice"><b>Прямое подключение к Mobius.</b> Сайт работает только на 127.0.0.1. Изменения выполняются над живым объектом напарника через серверные методы, после чего персонаж сохраняется штатным механизмом GameServer в MySQL. Оффлайн-предметы пока не редактируются: сначала напарника нужно призвать в игре.</div>
-</main></div>
+</main></div></div>
+</div>
 <footer>L2HUB COMPANION CONTROL · LOCALHOST ONLY · LIVE GAME SERVER DATA</footer></div><div class="toast" id="toast"></div>
 <script>
 const API='__L2HUB_API__',TOKEN='__L2HUB_TOKEN__';
@@ -69,5 +107,11 @@ function choose(id){chosenItem=id;renderInventory()}
 function renderDetail(){const it=inventory?.items.find(x=>x.objectId===chosenItem);const box=document.getElementById('detail');if(!it){box.innerHTML='<div class="detail-icon">?</div><div class="detail-body"><div class="detail-name">Предмет не выбран</div><div class="detail-meta">Выбери предмет в сетке или слот экипировки.</div></div>';return}box.innerHTML='<div class="detail-icon">'+icon(it)+'</div><div class="detail-body"><div class="detail-name">'+esc(it.name)+(it.enchant?' +'+it.enchant:'')+'</div><div class="detail-meta">ID: '+it.itemId+' · Object ID: '+it.objectId+' · Количество: '+fmt(it.count)+'<br>'+esc(it.slot||'Предмет')+' · '+(it.equipable?'Можно экипировать':'Не экипируется')+'</div><div class="detail-actions">'+(it.equipable?'<button class="btn" data-action="'+(it.equipped?'unequip':'equip')+'">'+(it.equipped?'СНЯТЬ':'НАДЕТЬ')+'</button>':'')+'<button class="btn secondary" data-action="transfer">ПЕРЕДАТЬ</button><button class="btn danger" data-action="destroy">УДАЛИТЬ</button></div></div>';box.querySelectorAll('button').forEach(b=>b.onclick=()=>itemAction(it,b.dataset.action))}
 async function itemAction(it,action){let path='/api/companions/'+encodeURIComponent(selected)+'/items/'+it.objectId+'/'+action;if(action==='destroy'&&!confirm('Безвозвратно удалить '+it.name+' у напарника '+selected+'?'))return;if(action==='transfer'){const targets=companions.filter(c=>c.online&&c.name!==selected).map(c=>c.name);if(!targets.length){toast('Нет других призванных напарников');return}const target=prompt('Передать предмет напарнику. Введи имя:\n'+targets.join(', '),targets[0]);if(!target)return;if(!targets.some(n=>n.toLowerCase()===target.toLowerCase())){toast('Такого призванного напарника нет');return}path+='/'+encodeURIComponent(target)}try{const r=await api(path,'POST');toast(r.message||'Изменение сохранено');await loadInventory();await load()}catch(e){toast(e.message)}}
 document.getElementById('search').oninput=renderList;document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;renderList()});document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');tab=b.dataset.tab;renderInventory()});document.getElementById('refresh').onclick=load;document.getElementById('reloadInv').onclick=loadInventory;document.getElementById('save').onclick=async()=>{try{const r=await api('/api/companions/'+encodeURIComponent(selected)+'/save','POST');toast(r.message||'Сохранено');await loadInventory()}catch(e){toast(e.message)}};
-load();setInterval(load,15000);
+async function loadPhantoms(){try{const d=await api('/api/phantoms');const rows=d.phantoms||[];document.getElementById('dashOnline').textContent=rows.filter(x=>x.online).length;document.getElementById('phantomTable').innerHTML='<table class="data-table"><thead><tr><th>ИМЯ</th><th>ТИП</th><th>РОЛЬ</th><th>УРОВЕНЬ</th><th>СТАТУС</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.kind)+'</td><td>'+esc(x.role)+'</td><td>'+(x.level||'—')+'</td><td><span class="pill '+(x.online?'':'off')+'">'+(x.online?'В МИРЕ':'НЕ ПРИЗВАН')+'</span></td></tr>').join('')+'</tbody></table>'}catch(e){document.getElementById('phantomTable').textContent=e.message}}
+async function loadEconomy(){try{const d=await api('/api/economy');document.getElementById('economyTotal').textContent=fmt(d.totalAdena);document.getElementById('dashAdena').textContent=fmt(d.totalAdena);document.getElementById('economyTable').innerHTML='<table class="data-table"><thead><tr><th>НАПАРНИК</th><th>УРОВЕНЬ</th><th>АДЕНА</th></tr></thead><tbody>'+d.accounts.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.level+'</td><td>'+fmt(x.adena)+'</td></tr>').join('')+'</tbody></table>'}catch(e){document.getElementById('economyTable').textContent=e.message}}
+function showPage(name){document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));if(name==='phantoms')loadPhantoms();if(name==='economy')loadEconomy()}
+document.querySelectorAll('#mainNav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+const originalLoad=load;
+load=async function(){await originalLoad();try{const p=await api('/api/phantoms');document.getElementById('dashServer').textContent='ONLINE';document.getElementById('dashPersonal').textContent=companions.length;document.getElementById('dashOnline').textContent=(p.phantoms||[]).filter(x=>x.online).length;const e=await api('/api/economy');document.getElementById('dashAdena').textContent=fmt(e.totalAdena)}catch(e){document.getElementById('dashServer').textContent='OFFLINE'}};
+load();setInterval(load,30000);
 </script></body></html>
