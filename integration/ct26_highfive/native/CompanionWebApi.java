@@ -500,7 +500,7 @@ public final class CompanionWebApi
                 .append(",\"unitPrice\":").append((double) offer.adenaCount() / Math.max(1, offer.productCount()))
                 .append('}');
         }
-        return out.append("]}").toString();
+        return out.append("],\"maxPacks\":").append(PersonalCompanionLiveShop.maxPacks()).append('}').toString();
     }
 
     private static String buyCompanionItem(String name, int itemId, long packs)
