@@ -515,10 +515,15 @@ jobs:
           if source.count(condition) != 1:
               raise SystemExit(f"Expected one refresh gear guard in L2Hub 1.5.14, found {source.count(condition)}.")
           source = source.replace(condition, "if (!PersonalCompanions.personal(template) && player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_RHAND) == null)", 1)
+          dress_anchor = "dress(player, gear, saved);"
+          if source.count(dress_anchor) != 1:
+              raise SystemExit(f"Expected one personal build dress hook in L2Hub 1.5.14, found {source.count(dress_anchor)}.")
+          source = source.replace(dress_anchor, "if (!PersonalCompanions.personal(template))\n\t\t{\n\t\t\tdress(player, gear, saved);\n\t\t}", 1)
           refill_anchor = "refill(player, gear);"
           if source.count(refill_anchor) != 2:
               raise SystemExit(f"Expected build and refresh refill hooks in L2Hub 1.5.14, found {source.count(refill_anchor)}.")
-          source = source.replace(refill_anchor, "PersonalGearLifecycle.applyTemplateGear(player, template, gear);\n\t\t" + refill_anchor)
+          paid_hook = "if (PersonalCompanions.personal(template))\n\t\t{\n\t\t\tPersonalGearLifecycle.applyTemplateGear(player, template, gear);\n\t\t}\n\t\telse\n\t\t{\n\t\t\trefill(player, gear);\n\t\t}"
+          source = source.replace(refill_anchor, paid_hook)
           path.write_text(source, encoding="utf-8")
           print("Connected managed personal gear progression to build and refresh.")
           PY

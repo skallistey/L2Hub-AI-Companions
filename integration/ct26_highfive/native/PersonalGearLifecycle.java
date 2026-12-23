@@ -63,23 +63,19 @@ public final class PersonalGearLifecycle
             }
 
             Item candidate = findUnEquipped(companion, itemId);
-            final boolean created = candidate == null;
-            if (created)
+            if (candidate == null)
             {
-                candidate = companion.getInventory().addItem(ItemProcessType.REWARD, itemId, 1, companion, null);
+                final PersonalCompanionLiveShop.PurchaseResult purchase = PersonalCompanionLiveShop.buy(companion, itemId, 1);
+                if (!purchase.success())
+                {
+                    companion.sendMessage("Не удалось купить экипировку " + candidateTemplate.getName() + ": " + purchase.message());
+                    continue;
+                }
+                candidate = findUnEquipped(companion, itemId);
             }
             if ((candidate == null) || !candidate.isEquipable())
             {
-                if (created && (candidate != null))
-                {
-                    companion.getInventory().destroyItem(ItemProcessType.DESTROY, candidate, companion, null);
-                }
                 continue;
-            }
-
-            if (created)
-            {
-                PersonalGearRegistry.markTemplateIssued(candidate, companion);
             }
             if (choice.current() != null)
             {
@@ -92,11 +88,6 @@ public final class PersonalGearLifecycle
                 if (choice.current() != null)
                 {
                     companion.getInventory().equipItem(choice.current());
-                }
-                if (created)
-                {
-                    PersonalGearRegistry.clearTemplateMarker(candidate);
-                    companion.getInventory().destroyItem(ItemProcessType.DESTROY, candidate, companion, null);
                 }
                 continue;
             }
@@ -212,14 +203,10 @@ public final class PersonalGearLifecycle
             }
         }
 
-        final Item created = companion.getInventory().addItem(ItemProcessType.REWARD, itemId, 1, companion, null);
-        if ((created != null) && created.isEquipable())
+        final PersonalCompanionLiveShop.PurchaseResult purchase = PersonalCompanionLiveShop.buy(companion, itemId, 1);
+        if (!purchase.success())
         {
-            PersonalGearRegistry.markTemplateIssued(created, companion);
-        }
-        else if (created != null)
-        {
-            companion.getInventory().destroyItem(ItemProcessType.DESTROY, created, companion, null);
+            companion.sendMessage("Не удалось купить часть комплекта ID " + itemId + ": " + purchase.message());
         }
     }
 

@@ -61,6 +61,25 @@ final class PersonalCompanionLiveShop
         return catalog().get(itemId);
     }
 
+    /** Live GM Shop unit price; reference price is used only for companion-to-companion resale. */
+    static long unitPrice(int itemId)
+    {
+        final Offer offer = find(itemId);
+        if (offer != null)
+        {
+            try
+            {
+                return Math.max(1L, Math.floorDiv(Math.addExact(Math.multiplyExact(offer.adenaCount(), 1L), offer.productCount() - 1L), offer.productCount()));
+            }
+            catch (ArithmeticException e)
+            {
+                return 0;
+            }
+        }
+        final ItemTemplate template = ItemData.getInstance().getTemplate(itemId);
+        return template == null ? 0 : Math.max(0L, template.getReferencePrice());
+    }
+
     static long maxPacks()
     {
         return GeneralConfig.MULTISELL_AMOUNT_LIMIT;
@@ -407,7 +426,7 @@ final class PersonalCompanionLiveShop
 
                 for (Entry entry : list.getEntries())
                 {
-                    if ((entry.getIngredients().size() != 1) || (entry.getProducts().size() != 1) || !entry.isStackable())
+                    if ((entry.getIngredients().size() != 1) || (entry.getProducts().size() != 1))
                     {
                         continue;
                     }
@@ -417,7 +436,7 @@ final class PersonalCompanionLiveShop
                     final int productId = product.getItemId();
                     if ((cost.getItemId() != ADENA) || cost.isTaxIngredient() || cost.getMaintainIngredient()
                         || (cost.getEnchantLevel() != 0) || (product.getEnchantLevel() != 0)
-                        || !product.isStackable() || (cost.getItemCount() <= 0) || (product.getItemCount() <= 0)
+                        || (cost.getItemCount() <= 0) || (product.getItemCount() <= 0)
                         || !PhantomCompat.gmShopSells(listId, productId)
                         || (product.getTemplate() == null))
                     {

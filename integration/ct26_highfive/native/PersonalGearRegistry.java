@@ -47,7 +47,7 @@ public final class PersonalGearRegistry
         item.getVariables().storeMe();
     }
 
-    /** Sells only an exact template-issued item owned by this companion, for the native NPC half-price. */
+    /** Retires legacy template-issued gear without minting Adena from previously free items. */
     public static long sellTemplateIssued(Item item, Player companion)
     {
         if ((item == null) || (companion == null) || !isTemplateIssuedTo(item, companion) || (item.getOwnerId() != companion.getId()))
@@ -55,19 +55,15 @@ public final class PersonalGearRegistry
             return 0;
         }
 
-        final long price = (item.getTemplate().getReferencePrice() / 2L) * item.getCount();
+        final long count = item.getCount();
         if (item.isEquipped())
         {
             companion.getInventory().unEquipItemInSlot(item.getLocationSlot());
         }
-        if (!companion.destroyItem(ItemProcessType.SELL, item, companion, false))
+        if (!companion.destroyItem(ItemProcessType.DESTROY, item, companion, false))
         {
             return 0;
         }
-        if (price > 0)
-        {
-            PhantomCompat.addAdena(companion, ItemProcessType.SELL, price, companion, false);
-        }
-        return price;
+        return count;
     }
 }

@@ -147,7 +147,7 @@ public final class PersonalCompanionTrading
                     continue;
                 }
 
-                if (transfer(donor, recipient, item, count))
+                if (transferPaid(donor, recipient, item, count))
                 {
                     transferred++;
                     // Chat is summarized once per donor pass below; do not spam one line per item.
@@ -182,7 +182,7 @@ public final class PersonalCompanionTrading
         {
             return false;
         }
-        final boolean moved = transfer(donor, recipient, item, 1);
+        final boolean moved = transferPaid(donor, recipient, item, 1);
         if (moved)
         {
             PersonalGearRegistry.clearTemplateMarker(item);
@@ -197,7 +197,23 @@ public final class PersonalCompanionTrading
         {
             return false;
         }
-        return transfer(donor, recipient, item, 1);
+        if (!transfer(recipient, donor, item, 1))
+        {
+            return false;
+        }
+        final long price = tradePrice(item, 1);
+        if ((price > 0) && (recipient.getInventory().getItemByItemId(57) != null))
+        {
+            final Item refund = recipient.getInventory().getItemByItemId(57);
+            if (!transfer(recipient, donor, refund, price))
+            {
+                LOGGER.warning("Could not refund Adena after rolling back a companion armor-set transfer.");
+                recipient.sendMessage("Не удалось вернуть адену после отмены обмена предметами.");
+                donor.sendMessage("Не удалось вернуть адену после отмены обмена предметами.");
+                return false;
+            }
+        }
+        return true;
     }
 
     private static boolean eligibleDonorItem(Item item, Player donor)
@@ -375,6 +391,69 @@ public final class PersonalCompanionTrading
         final int rightGrade = right.getTemplate().getCrystalType().getLevel();
         return (leftGrade < rightGrade) || ((leftGrade == rightGrade)
             && (left.getTemplate().getReferencePrice() < right.getTemplate().getReferencePrice()));
+    }
+
+    private static boolean transferPaid(Player donor, Player recipient, Item item, long count)
+    {
+        if ((donor == null) || (recipient == null) || (item == null) || (count <= 0))
+        {
+            return false;
+        }
+        if (donor == recipient)
+        {
+            return transfer(donor, recipient, item, count);
+        }
+        final long price = tradePrice(item, count);
+        if (price <= 0)
+        {
+            donor.sendMessage("Обмен отменён: для предмета " + item.getName() + " не удалось определить цену.");
+            recipient.sendMessage("Обмен отменён: для предмета " + item.getName() + " не удалось определить цену.");
+            return false;
+        }
+        final Item adena = donor.getInventory().getItemByItemId(57);
+        if ((adena == null) || (adena.getCount() < price))
+        {
+            donor.sendMessage("Недостаточно адены для покупки " + item.getName() + ": требуется " + price + ".");
+            recipient.sendMessage(donor.getName() + " не может купить " + item.getName() + ": недостаточно адены.");
+            return false;
+        }
+        if (!transfer(donor, recipient, adena, price))
+        {
+            return false;
+        }
+        if (transfer(donor, recipient, item, count))
+        {
+            final String message = donor.getName() + " купил у " + recipient.getName() + " предмет " + item.getName() + " за " + price + " адены.";
+            donor.sendMessage(message);
+            recipient.sendMessage(message);
+            return true;
+        }
+
+        // Roll back the currency leg if the native item transfer did not complete.
+        final Item refund = recipient.getInventory().getItemByItemId(57);
+        if ((refund == null) || !transfer(recipient, donor, refund, price))
+        {
+            LOGGER.warning("Companion trade item transfer failed and Adena rollback also failed.");
+            donor.sendMessage("Ошибка обмена: предмет не передан, возврат адены не подтверждён.");
+            recipient.sendMessage("Ошибка обмена: предмет не передан, возврат адены не подтверждён.");
+        }
+        return false;
+    }
+
+    private static long tradePrice(Item item, long count)
+    {
+        if ((item == null) || (count <= 0))
+        {
+            return 0;
+        }
+        try
+        {
+            return Math.multiplyExact(PersonalCompanionLiveShop.unitPrice(item.getId()), count);
+        }
+        catch (ArithmeticException e)
+        {
+            return 0;
+        }
     }
 
     private static boolean transfer(Player donor, Player recipient, Item item, long count)
