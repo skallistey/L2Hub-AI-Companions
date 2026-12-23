@@ -289,7 +289,7 @@ public final class PersonalEpicJewelryManager
 
         private static boolean bool(String object, String key)
         {
-            final java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\"" + key + "\\"\\s*:\\s*(true|false)", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(object);
+            final java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"" + key + "\"\\s*:\\s*(true|false)", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(object);
             return m.find() && Boolean.parseBoolean(m.group(1));
         }
 
