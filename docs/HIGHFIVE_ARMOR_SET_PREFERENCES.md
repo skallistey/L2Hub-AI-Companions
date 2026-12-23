@@ -2,7 +2,7 @@
 
 Target: L2Hub 1.3.7 / L2J Mobius CT 2.6 High Five.
 
-The runtime policy is data-driven by `brains/highfive/src/main/resources/highfive-armor-set-preferences.tsv`. The server reads the file from the overlay JAR; no web request or remote dependency is used in-game.
+The bundled TSV is the migration/default source. On first companion equipment evaluation, the server creates or migrates `.l2hub-web-console/armor-set-preferences.json` to version 2. That live JSON is the editable runtime source and is hot-reloaded; no web request or remote dependency is used in-game.
 
 ## Non-negotiable switching rule
 
@@ -13,7 +13,7 @@ The runtime policy is data-driven by `brains/highfive/src/main/resources/highfiv
 - A partial set in the bag never causes a paperdoll change. The companion keeps its current set until every required piece of a better set is in its inventory.
 - Once complete, the whole set is equipped as one transaction. If any piece fails the native equip check, the previous paperdoll is restored.
 - Old pieces are sold only when they carry the persistent template-issued marker for that exact companion. Acquired or transferred equipment stays in the inventory.
-- Weapons and jewelry keep their existing independent upgrade path. Individual armor upgrades are disabled for personal companions; autonomous hunters retain the original behavior.
+- Weapons keep their native upgrade path. Personal companion rings, earrings and necklaces use the shared JSON preference table; ordinary jewelry defaults to grade then native reference price, while every configured epic item outranks ordinary jewelry regardless of grade. Autonomous hunters retain the original behavior.
 
 ## Preference table
 
@@ -61,3 +61,15 @@ The table currently includes explicit A-grade overrides for the four existing ph
 - [L2DB — High Five set item IDs and set bonuses](https://l2db.info/high-five/armorsets?grade=a_grade)
 
 The live server's `ArmorSetData` remains authoritative for which exact pieces form a set. The TSV controls preference only; it does not invent set membership.
+
+## Runtime JSON version 2
+
+The generated file contains three readable sections:
+
+- `professions`: all 36 High Five third-profession IDs and their names.
+- `preferences`: complete-set armor priorities expanded into explicit profession rows. Each row includes the profession name, armor family, grade, rank and chest-name aliases; lower rank wins within a grade.
+- `jewelryPreferences`: each profession has its own ordered ring, earring and necklace epic list. The common ordinary-jewelry catalogue is also written as explicit item IDs and names, ordered by grade and native reference price. The epic rows have higher priority than every ordinary item.
+
+The same JSON rules are used when a companion equips its own loot and when surplus gear is evaluated for another companion. A recipient first equips its own best compatible jewelry; only an item that improves a compatible slot under that recipient's profession rules is eligible for transfer. The same epic ring or earring template cannot occupy both matching slots, while two identical ordinary rings/earrings remain legal.
+
+Edit the JSON in the server's `.l2hub-web-console` directory. Changes are detected automatically (approximately once per second); invalid JSON keeps the last valid in-memory rules. The next server startup also migrates older version-1 files to version 2.
