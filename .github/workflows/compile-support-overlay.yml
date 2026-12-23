@@ -667,10 +667,7 @@ jobs:
             -C build/classes highfive-armor-set-preferences.tsv \
             -C build/classes highfive-jewelry-preferences.tsv \
             -C build/classes highfive-armor-set-preferences-v3.json \
-            -C build/classes highfive-armor-set-tiers.tsv \
-            -C build/classes highfive-armor-set-preferences-v3.json \
-            -C build/classes highfive-armor-set-tiers.tsv \
-            -C build/classes highfive-armor-set-preferences-v3.json
+            -C build/classes highfive-armor-set-tiers.tsv
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar | grep -Fq highfive-armor-set-preferences.tsv
           jar tf dist/L2Hub-AI-Companions-ct26_highfive-alpha-overlay.jar | grep -Fq highfive-jewelry-preferences.tsv
