@@ -16,7 +16,6 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 import java.util.List;
@@ -52,7 +51,6 @@ public final class CompanionWebApi
     private static final String TOKEN = createToken();
     private static final CopyOnWriteArrayList<BlockingQueue<String>> EVENT_CLIENTS = new CopyOnWriteArrayList<>();
     private static final ConcurrentMap<String, String> LAST_COMPANION_SNAPSHOTS = new ConcurrentHashMap<>();
-    private static final ConcurrentLinkedDeque<String> SERVER_ECONOMY_LOG_EVENTS = new ConcurrentLinkedDeque<>();
     private static volatile boolean _serverLogBridgeInstalled;
 
     private CompanionWebApi() {}
@@ -99,8 +97,6 @@ public final class CompanionWebApi
                 String level = "0";
                 if (actor.find()) { name = actor.group(1); level = actor.group(2); }
                 final String type = lower.contains("сдал хлам") || lower.contains("junk sale") ? "PHANTOM_JUNK_SALE" : "PHANTOM_SUMMON_PURCHASE";
-                final String json = "{\"time\":\"" + Instant.ofEpochMilli(record.getMillis()).toString() + "\",\"type\":\"" + type
-                    + "\",\"companion\":\"" + esc(name) + "\",\"level\":" + level + ",\"message\":\"" + esc(message) + "\",\"source\":\"GameServer logger\"}";
                 appendTransaction(type, "UNKNOWN", name, 0, 0, message);
                 appendEvent(type, "{\"companion\":\"" + esc(name) + "\",\"level\":" + level + ",\"message\":\"" + esc(message) + "\",\"source\":\"GameServer logger\"}");
                 publishPushEvent("economy", "{\"companion\":\"" + esc(name) + "\",\"source\":\"GameServer\"}");
