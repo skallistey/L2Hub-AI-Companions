@@ -467,10 +467,10 @@ public final class CompanionWebApi
         {
             return error("This GM character does not have access to: " + commandKey);
         }
-        AdminCommandHandler.getInstance().onCommand(gm, command.trim(), false);
+        AdminCommandHandler.getInstance().onCommand(gm, command.trim(), true);
         appendTransaction("GM_COMMAND", gm.getName(), "", 0, 0, command.trim());
         publishEvent("gm", "{\"gm\":\"" + esc(gm.getName()) + "\",\"command\":\"" + esc(command.trim()) + "\",\"status\":\"queued\"}");
-        return "{\"ok\":true,\"message\":\"Команда передана штатному AdminCommandHandler; права GM проверены сервером.\",\"gm\":\"" + esc(gm.getName()) + "\"}";
+        return "{\"ok\":true,\"message\":\"Команда передана штатному AdminCommandHandler; права проверены сервером. Если требуется подтверждение, подтверди его в игре.\",\"gm\":\"" + esc(gm.getName()) + "\"}";
     }
 
     private static String formValue(String body, String key)
