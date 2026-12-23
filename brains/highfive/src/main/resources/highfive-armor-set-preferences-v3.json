@@ -11512,12 +11512,8 @@
                         "preferred": [
                             "Moirai Leather Breastplate"
                         ],
-                        "alternative": [
-                            "Dynasty Leather Armor"
-                        ],
-                        "fallback": [
-                            "Dynasty Jeweled Leather Armor"
-                        ]
+                        "alternative": [],
+                        "fallback": []
                     },
                     "Jewels": {
                         "epic": {
