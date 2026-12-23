@@ -1,6 +1,6 @@
 --- a/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomOutfit.java
 +++ b/phantoms/core/java/org/l2jmobius/gameserver/managers/phantom/PhantomOutfit.java
-@@ -39,11 +39,14 @@
+@@ -39,7 +39,7 @@
  		final PhantomTemplate.Gear gear = template.getGear(level);
  		final IntFunction<Item> saved = profession ? PhantomCompat.resetProfessionGear(player, template, gear) : null;
 -		if (saved == null)
@@ -9,7 +9,7 @@
  			player.getInventory().destroyAllItems(ItemProcessType.DESTROY, player, null);
  		}
  		player.getAutoSoulShot().clear();
-@@ -57,7 +60,10 @@
+@@ -57,2 +57,5 @@
 -		dress(player, gear, saved);
 +		if (!PersonalCompanions.personal(template))
 +		{
