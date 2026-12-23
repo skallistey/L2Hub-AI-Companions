@@ -532,9 +532,10 @@ jobs:
               raise SystemExit(f"Expected one personal gear reset anchor, found {source.count(reset_anchor)}.")
           source = source.replace(reset_anchor, "final IntFunction<Item> saved = (profession && !PersonalCompanions.personal(template)) ? PhantomCompat.resetProfessionGear(player, template, gear) : null;", 1)
           destroy_call = "player.getInventory().destroyAllItems(ItemProcessType.DESTROY, player, null);"
-          if source.count(destroy_call) != 1:
-              raise SystemExit(f"Expected one full inventory reset call, found {source.count(destroy_call)}.")
-          source = source.replace(destroy_call, "if (!PersonalCompanions.personal(template))\n\t\t\t{\n\t\t\t\tplayer.getInventory().destroyAllItems(ItemProcessType.DESTROY, player, null);\n\t\t\t}", 1)
+          if source.count(destroy_call) < 1:
+              raise SystemExit("Could not locate the full inventory reset call in PhantomOutfit.build().")
+          # The first occurrence belongs to build(); later occurrences are unrelated reaper body builders.
+          source = source.replace(destroy_call, "if (!PersonalCompanions.personal(template))\\n\\t\\t\\t{\\n\\t\\t\\t\\tplayer.getInventory().destroyAllItems(ItemProcessType.DESTROY, player, null);\\n\\t\\t\\t}", 1)
           dress_anchor = "dress(player, gear, saved);"
           if source.count(dress_anchor) != 1:
               raise SystemExit(f"Expected one personal build dress hook in L2Hub 1.5.14, found {source.count(dress_anchor)}.")
