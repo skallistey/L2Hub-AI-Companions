@@ -915,18 +915,77 @@ public final class PersonalArmorSetManager
 
     private static String preferencesJson(List<Preference> preferences)
     {
-        final StringBuilder out = new StringBuilder("{\"version\":1,\"preferences\":[");
-        boolean first = true;
-        for (Preference p : preferences)
+        final StringBuilder out = new StringBuilder();
+        out.append("{\n")
+            .append("  \"version\": 1,\n")
+            .append("  \"preferences\": [\n");
+
+        for (int preferenceIndex = 0; preferenceIndex < preferences.size(); preferenceIndex++)
         {
-            if (!first) out.append(','); first = false;
-            out.append("{\"classId\":").append(p.classId()).append(",\"role\":\"").append(p.role())
-                .append("\",\"armor\":\"").append(p.armor()).append("\",\"grade\":\"").append(p.grade())
-                .append("\",\"rank\":").append(p.rank()).append(",\"aliases\":[");
-            for (int i = 0; i < p.aliases().size(); i++) { if (i > 0) out.append(','); out.append('\"').append(p.aliases().get(i).replace("\\\"", "\\\\\\\"")).append('\"'); }
-            out.append("]}");
+            final Preference preference = preferences.get(preferenceIndex);
+            out.append("    {\n")
+                .append("      \"classId\": ").append(preference.classId()).append(",\n")
+                .append("      \"role\": ").append(jsonString(preference.role())).append(",\n")
+                .append("      \"armor\": ").append(jsonString(preference.armor())).append(",\n")
+                .append("      \"grade\": ").append(jsonString(preference.grade())).append(",\n")
+                .append("      \"rank\": ").append(preference.rank()).append(",\n")
+                .append("      \"aliases\": [");
+
+            if (!preference.aliases().isEmpty())
+            {
+                out.append("\n");
+                for (int aliasIndex = 0; aliasIndex < preference.aliases().size(); aliasIndex++)
+                {
+                    out.append("        ").append(jsonString(preference.aliases().get(aliasIndex)));
+                    if (aliasIndex + 1 < preference.aliases().size())
+                    {
+                        out.append(',');
+                    }
+                    out.append("\n");
+                }
+                out.append("      ");
+            }
+
+            out.append("]\n    }");
+            if (preferenceIndex + 1 < preferences.size())
+            {
+                out.append(',');
+            }
+            out.append("\n");
         }
-        return out.append("]}").toString();
+
+        return out.append("  ]\n}\n").toString();
+    }
+
+    private static String jsonString(String value)
+    {
+        final StringBuilder out = new StringBuilder(value.length() + 2).append('"');
+        for (int index = 0; index < value.length(); index++)
+        {
+            final char character = value.charAt(index);
+            switch (character)
+            {
+                case '"' -> out.append("\\\"");
+                case '\\\\' -> out.append("\\\\\\\\");
+                case '\\b' -> out.append("\\\\b");
+                case '\\f' -> out.append("\\\\f");
+                case '\\n' -> out.append("\\\\n");
+                case '\\r' -> out.append("\\\\r");
+                case '\\t' -> out.append("\\\\t");
+                default ->
+                {
+                    if (character < 0x20)
+                    {
+                        out.append(String.format("\\\\u%04x", (int) character));
+                    }
+                    else
+                    {
+                        out.append(character);
+                    }
+                }
+            }
+        }
+        return out.append('"').toString();
     }
 
     private static List<Preference> parsePreferencesJson(String json)
