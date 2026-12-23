@@ -2,7 +2,7 @@
 
 Target: L2Hub 1.3.7 / L2J Mobius CT 2.6 High Five.
 
-The bundled TSV is the migration/default source. On first companion equipment evaluation, the server creates or migrates `.l2hub-web-console/armor-set-preferences.json` to version 2. That live JSON is the editable runtime source and is hot-reloaded; no web request or remote dependency is used in-game.
+The bundled armor TSV and `highfive-jewelry-preferences.tsv` are migration/default sources. On first companion equipment evaluation, the server creates or migrates `.l2hub-web-console/armor-set-preferences.json` to version 2. That live JSON is the editable runtime source and is hot-reloaded; valid version-2 edits are preserved across server restarts. No web request or remote dependency is used in-game.
 
 ## Non-negotiable switching rule
 
@@ -68,7 +68,7 @@ The generated file contains three readable sections:
 
 - `professions`: all 36 High Five third-profession IDs and their names.
 - `preferences`: complete-set armor priorities expanded into explicit profession rows. Each row includes the profession name, armor family, grade, rank and chest-name aliases; lower rank wins within a grade.
-- `jewelryPreferences`: each profession has its own ordered ring, earring and necklace epic list. The common ordinary-jewelry catalogue is also written as explicit item IDs and names, ordered by grade and native reference price. The epic rows have higher priority than every ordinary item.
+- `jewelryPreferences`: each profession has its own ordered ring, earring and necklace epic list. The common ordinary-jewelry catalogue is also written as explicit item IDs and names, ordered by grade and native reference price. Epic names, per-profession priorities and the epic/non-epic marker come from the bundled jewelry TSV rather than Java arrays. The epic rows have higher priority than every ordinary item.
 
 The same JSON rules are used when a companion equips its own loot and when surplus gear is evaluated for another companion. A recipient first equips its own best compatible jewelry; only an item that improves a compatible slot under that recipient's profession rules is eligible for transfer. The same epic ring or earring template cannot occupy both matching slots, while two identical ordinary rings/earrings remain legal.
 
