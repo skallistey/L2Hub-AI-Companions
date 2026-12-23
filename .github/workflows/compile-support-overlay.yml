@@ -693,7 +693,9 @@ jobs:
             -C build/classes org/l2jmobius/gameserver/ai/companions/brains \
             -C build/classes highfive-class-skill-trees.tsv \
             -C build/classes highfive-armor-set-preferences.tsv \
-            -C build/classes highfive-jewelry-preferences.tsv
+            -C build/classes highfive-jewelry-preferences.tsv \
+            -C build/classes highfive-armor-set-preferences-v3.json \
+            -C build/classes highfive-armor-set-tiers.tsv
           ASM_JAR="build/asm-9.11.1.jar"
           ASM_URLS=(
             "https://maven-central.storage-download.googleapis.com/maven2/org/ow2/asm/asm/9.11.1/asm-9.11.1.jar"
@@ -735,6 +737,8 @@ jobs:
           jar tf dist/GameServer-patched-experimental.jar >/dev/null
           jar tf dist/GameServer-patched-experimental.jar | grep -Fq highfive-armor-set-preferences.tsv
           jar tf dist/GameServer-patched-experimental.jar | grep -Fq highfive-jewelry-preferences.tsv
+          jar tf dist/GameServer-patched-experimental.jar | grep -Fq highfive-armor-set-preferences-v3.json
+          jar tf dist/GameServer-patched-experimental.jar | grep -Fq highfive-armor-set-tiers.tsv
           jar tf dist/GameServer-patched-experimental.jar | grep -Fq highfive-armor-set-preferences-v3.json
           jar tf dist/GameServer-patched-experimental.jar | grep -Fq highfive-armor-set-tiers.tsv
           python3 - <<'PY'
@@ -928,7 +932,11 @@ jobs:
         run: |
           $package = Get-ChildItem 'incoming' -Recurse -File -Filter 'L2Hub-AI-Companions-HighFive-*.zip' | Select-Object -First 1
           if (!$package) { throw 'Compiled High Five component ZIP was not downloaded.' }
-          $pattern = '^L2Hub-AI-Companions-HighFive-([0-9]+[.][0-9]+[.][0-9]+([-+][A-Za-z0-9.-]+)?)
+          $pattern = '^L2Hub-AI-Companions-HighFive-([0-9]+[.][0-9]+[.][0-9]+([-+][A-Za-z0-9.-]+)?)$'
+          if ($package.BaseName -notmatch $pattern) { throw "Cannot extract component version from package filename: $($package.Name)" }
+          $componentVersion = $Matches[1]
+          "COMPONENT_VERSION=$componentVersion" | Add-Content $env:GITHUB_ENV
+          "COMPONENT_PACKAGE_PATH=$($package.FullName)" | Add-Content $env:GITHUB_ENV
           New-Item -ItemType Directory -Force incoming | Out-Null
           gh release download latest --repo $env:GITHUB_REPOSITORY --pattern L2Hub-AI-Companions.exe --dir incoming
           if ($LASTEXITCODE -ne 0 -or !(Test-Path 'incoming/L2Hub-AI-Companions.exe')) { throw 'Could not retrieve the current native C++ updater.' }
