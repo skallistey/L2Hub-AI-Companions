@@ -297,8 +297,29 @@ jobs:
           method = "\t/** Returns the live player who currently owns this summoned personal companion. */\n\tpublic Player ownerOf(PhantomTemplate template)\n\t{\n\t\tif (template == null)\n\t\t{\n\t\t\treturn null;\n\t\t}\n\t\tfinal Companion companion = _companions.get(key(template.getName()));\n\t\treturn companion == null ? null : World.getPlayer(companion.ownerId);\n\t}\n\n"
           if source.count(anchor) != 1:
               raise SystemExit(f"Expected one owner check insertion point, found {source.count(anchor)}.")
-          path.write_text(source.replace(anchor, method + anchor, 1), encoding="utf-8")
-          print("Exposed the authoritative live companion owner lookup for the local web API.")
+          source = source.replace(anchor, method + anchor, 1)
+
+          summon_anchor = '\t\tLOGGER.info(getClass().getSimpleName() + ": " + owner.getName() + " summoned " + template.getName() + ".");'
+          if source.count(summon_anchor) != 1:
+              raise SystemExit("Could not locate the successful summon event hook.")
+          source = source.replace(summon_anchor, summon_anchor + '\n\t\tCompanionWebApi.publishGameEvent("phantom", template.getName(), "summoned");', 1)
+
+          dismiss_anchor = '\t\tPhantomManager.getInstance().despawn(template);'
+          if source.count(dismiss_anchor) != 1:
+              raise SystemExit("Could not locate the successful dismiss event hook.")
+          source = source.replace(dismiss_anchor, dismiss_anchor + '\n\t\tCompanionWebApi.publishGameEvent("phantom", template.getName(), "dismissed");', 1)
+
+          release_start = source.index('public synchronized void release(PhantomTemplate template, boolean quiet)')
+          release_end = source.index('\n\t}', release_start) + 3
+          release_block = source[release_start:release_end]
+          release_remove = '\t\t_companions.remove(key(template.getName()));'
+          if release_block.count(release_remove) != 1:
+              raise SystemExit("Could not locate the release event hook.")
+          release_block = release_block.replace(release_remove, release_remove + '\n\t\tCompanionWebApi.publishGameEvent("phantom", template.getName(), "released");', 1)
+          source = source[:release_start] + release_block + source[release_end:]
+
+          path.write_text(source, encoding="utf-8")
+          print("Exposed the authoritative live companion owner lookup and wired summon/dismiss lifecycle events.")
           PY
           git apply --check --directory=build/source -p1 integration/ct26_highfive/patches/0011-native-companion-inventory-window.patch
           git apply --directory=build/source -p1 integration/ct26_highfive/patches/0011-native-companion-inventory-window.patch
