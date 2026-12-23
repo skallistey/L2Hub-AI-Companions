@@ -23,12 +23,25 @@ class CompanionWebConsoleTests(unittest.TestCase):
         self.assertIn("purchasesAvailable", api)
         self.assertIn("p.getAdena()", api)
 
-    def test_unimplemented_privileged_actions_are_not_faked_in_web_ui(self):
+    def test_junk_sale_uses_live_owner_and_persists_a_transaction(self):
         html = (ROOT / "integration/ct26_highfive/web/index.html").read_text(encoding="utf-8")
-        self.assertIn("Штатные GM-команды", html)
-        self.assertIn("не имеет безопасного вызова штатного GM command handler", html)
-        self.assertIn("Покупки", html)
-        self.assertIn("не подключена", html.lower())
+        api = (ROOT / "integration/ct26_highfive/native/CompanionWebApi.java").read_text(encoding="utf-8")
+        self.assertIn("/sell-junk", html)
+        self.assertIn("api('/api/transactions')", html)
+        self.assertIn('"/api/transactions"', api)
+        self.assertIn('PersonalCompanionJunkSale.sell(owner, name)', api)
+        self.assertIn("ownerOf(template)", api)
+        self.assertIn("companion-web-ledger.jsonl", api)
+        self.assertIn("adenaBefore", api)
+        self.assertIn("adenaAfter", api)
+
+    def test_sse_push_is_used_instead_of_browser_polling(self):
+        html = (ROOT / "integration/ct26_highfive/web/index.html").read_text(encoding="utf-8")
+        api = (ROOT / "integration/ct26_highfive/native/CompanionWebApi.java").read_text(encoding="utf-8")
+        self.assertIn("new EventSource", html)
+        self.assertIn('http.createContext("/api/events"', api)
+        self.assertIn("publishEvent", api)
+        self.assertNotIn("setInterval(load,30000)", html)
 
 
 if __name__ == "__main__":
