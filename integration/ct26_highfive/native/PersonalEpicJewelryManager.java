@@ -222,7 +222,7 @@ public final class PersonalEpicJewelryManager
                 }
                 final String json = java.nio.file.Files.readString(file, java.nio.charset.StandardCharsets.UTF_8);
                 final Map<String, Integer> parsed = new java.util.HashMap<>();
-                final java.util.regex.Matcher array = java.util.regex.Pattern.compile("\\"jewelryPreferences\\"\\s*:\\s*\\[(.*?)]", java.util.regex.Pattern.DOTALL).matcher(json);
+                final java.util.regex.Matcher array = java.util.regex.Pattern.compile("\"jewelryPreferences\"\\s*:\\s*\\[(.*?)]", java.util.regex.Pattern.DOTALL).matcher(json);
                 if (!array.find())
                 {
                     return;
@@ -254,13 +254,13 @@ public final class PersonalEpicJewelryManager
 
         private static int integer(String object, String key)
         {
-            final java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\"" + key + "\\"\\s*:\\s*(\\d+)").matcher(object);
+            final java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"" + key + "\"\\s*:\\s*(\\d+)").matcher(object);
             return m.find() ? Integer.parseInt(m.group(1)) : 0;
         }
 
         private static String string(String object, String key)
         {
-            final java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\"" + key + "\\"\\s*:\\s*\\"([^\\"]*)\\"").matcher(object);
+            final java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"" + key + "\"\\s*:\\s*\"([^\"]*)\"").matcher(object);
             return m.find() ? m.group(1) : null;
         }
     }
