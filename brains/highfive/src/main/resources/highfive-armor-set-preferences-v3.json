@@ -5169,7 +5169,7 @@
         },
         "Shillien Templar": {
             "classId": 100,
-            "role": "BUFFER",
+            "role": "TANK",
             "grades": {
                 "NG": {
                     "ArmorSets": {
