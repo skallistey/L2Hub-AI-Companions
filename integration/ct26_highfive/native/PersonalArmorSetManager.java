@@ -1008,11 +1008,10 @@ public final class PersonalArmorSetManager
             final String[] necklaces = role.equals("HEALER") || role.equals("BUFFER")
                 ? new String[] { "Blessed Freya Necklace", "Valakas Necklace", "Freya Necklace", "Frintezza Necklace" }
                 : new String[] { "Valakas Necklace", "Blessed Freya Necklace", "Freya Necklace", "Frintezza Necklace" };
-            final String[][] groups = { { "RING", rings }, { "EARRING", ears }, { "NECKLACE", necklaces } };
-            for (String[] group : groups)
+            for (int groupIndex = 0; groupIndex < 3; groupIndex++)
             {
-                final String slot = group[0];
-                final String[] names = group[1];
+                final String slot = groupIndex == 0 ? "RING" : groupIndex == 1 ? "EARRING" : "NECKLACE";
+                final String[] names = groupIndex == 0 ? rings : groupIndex == 1 ? ears : necklaces;
                 for (int rank = 0; rank < names.length; rank++)
                 {
                     out.append("    { \"classId\": ").append(classId)
@@ -1036,9 +1035,9 @@ public final class PersonalArmorSetManager
     {
         return switch (classId)
         {
-            case 97, 98, 100, 105, 107, 112, 115, 116, 136 -> "SUPPORT";
+            case 97, 105, 112 -> "HEALER";
+            case 98, 100, 107, 115, 116, 136 -> "BUFFER";
             case 90, 91, 99, 106 -> "TANK";
-            case 94, 95, 96, 103, 104, 110, 111 -> "MAGE";
             default -> "DAMAGE";
         };
     }
