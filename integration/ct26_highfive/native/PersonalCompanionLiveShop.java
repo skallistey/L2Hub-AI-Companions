@@ -156,7 +156,7 @@ final class PersonalCompanionLiveShop
             // the source catalog's entryId is still the prepared packet's entryId: resolve the
             // exact live offer by product ID/count and Adena cost instead.
             GmShopEnchantPolicy.filter(prepared, null);
-            final Entry preparedOffer = findPreparedOffer(prepared, itemId, offer);
+            final Entry preparedOffer = resolvePreparedOffer(prepared, list, player, itemId, offer);
             if (preparedOffer == null)
             {
                 final String reason = "The live GM Shop offer is unavailable after native policy (itemId=" + itemId
@@ -223,9 +223,41 @@ final class PersonalCompanionLiveShop
         }
     }
 
-    private static Entry findPreparedOffer(PreparedListContainer prepared, int itemId, Offer offer)
+    private static Entry resolvePreparedOffer(PreparedListContainer prepared, ListContainer source, Player player, int itemId, Offer offer)
     {
-        for (Entry entry : prepared.getEntries())
+        Entry found = findOffer(prepared.getEntries(), itemId, offer);
+        if (found != null)
+        {
+            return found;
+        }
+
+        // If the native prepared view omitted this non-scroll consumable for a
+        // player-specific presentation reason, re-add only the exact source offer
+        // after rechecking its item condition and the native GM-shop policy.
+        final Entry sourceOffer = findOffer(source.getEntries(), itemId, offer);
+        if ((sourceOffer == null) || !GmShopEnchantPolicy.canExchange(prepared, null, sourceOffer))
+        {
+            return null;
+        }
+        final Ingredient product = sourceOffer.getProducts().get(0);
+        if ((product.getTemplate() == null) || !product.getTemplate().checkCondition(player, player, true))
+        {
+            return null;
+        }
+
+        final int nextEntryId = prepared.getEntries().stream().mapToInt(Entry::getEntryId).max().orElse(0) + 1;
+        final Entry restored = new Entry(nextEntryId);
+        sourceOffer.getProducts().forEach(restored::addProduct);
+        sourceOffer.getIngredients().forEach(restored::addIngredient);
+        prepared.getEntries().add(restored);
+        LOGGER.info("Restored exact live companion shop offer after prepared-view filtering: itemId=" + itemId
+            + ", listId=" + offer.listId() + ", sourceEntryId=" + offer.entryId() + ", preparedEntryId=" + nextEntryId);
+        return restored;
+    }
+
+    private static Entry findOffer(List<Entry> entries, int itemId, Offer offer)
+    {
+        for (Entry entry : entries)
         {
             if ((entry.getProducts().size() != 1) || (entry.getIngredients().size() != 1))
             {
