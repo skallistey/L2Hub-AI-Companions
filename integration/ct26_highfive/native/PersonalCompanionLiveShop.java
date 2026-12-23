@@ -152,7 +152,9 @@ final class PersonalCompanionLiveShop
             }
             final PreparedListContainer prepared = new PreparedListContainer(list, false, player, null);
             prepared.setFromBoard(true);
-            GmShopEnchantPolicy.filter(prepared, player);
+            // Mobius' native GM Shop policy accepts an NPC context, not a Player. The stock
+            // Multisell loader applies this same policy with a null NPC for board-based lists.
+            GmShopEnchantPolicy.filter(prepared, null);
             if (prepared.getEntries().stream().noneMatch(entry -> entry.getEntryId() == offer.entryId()))
             {
                 final String reason = "The live GM Shop offer was filtered by native policy (itemId=" + itemId
