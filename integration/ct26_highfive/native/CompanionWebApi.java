@@ -744,6 +744,27 @@ public final class CompanionWebApi
      * to a separate archive file and are never loaded by the web panel.
      * The active file is therefore bounded, even when migrating an older unbounded journal.
      */
+    /** Migrates any legacy oversized journal on first read and returns only its newest 50 rows. */
+    private static synchronized List<String> readRecentJournal(Path active, Path archive) throws IOException
+    {
+        if (!Files.isRegularFile(active))
+        {
+            return List.of();
+        }
+        final List<String> records = new ArrayList<>(Files.readAllLines(active, StandardCharsets.UTF_8));
+        if (records.size() > 50)
+        {
+            final List<String> older = new ArrayList<>(records.subList(0, records.size() - 50));
+            final List<String> recent = new ArrayList<>(records.subList(records.size() - 50, records.size()));
+            Files.writeString(archive, String.join(System.lineSeparator(), older) + System.lineSeparator(),
+                StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            Files.writeString(active, String.join(System.lineSeparator(), recent) + System.lineSeparator(),
+                StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+            return recent;
+        }
+        return records;
+    }
+
     private static synchronized void appendBoundedJournal(Path active, Path archive, String line) throws IOException
     {
         Files.createDirectories(active.getParent());
@@ -810,7 +831,7 @@ public final class CompanionWebApi
             if (Files.isRegularFile(file))
             {
                 boolean first = true;
-                for (String line : Files.readAllLines(file, StandardCharsets.UTF_8))
+                for (String line : readRecentJournal(file, webDataDirectory().resolve("events.archive.jsonl")))
                 {
                     if (line.isBlank()) continue;
                     if (!first) out.append(',');
@@ -835,7 +856,7 @@ public final class CompanionWebApi
             if (Files.isRegularFile(ledger))
             {
                 boolean first = true;
-                for (String line : Files.readAllLines(ledger, StandardCharsets.UTF_8))
+                for (String line : readRecentJournal(ledger, webDataDirectory().resolve("transactions.archive.jsonl")))
                 {
                     if (line.isBlank()) continue;
                     if (!first) out.append(',');
