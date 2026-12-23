@@ -36,6 +36,23 @@ class CompanionWebConsoleTests(unittest.TestCase):
         self.assertIn("adenaBefore", api)
         self.assertIn("adenaAfter", api)
 
+    def test_gm_shop_purchase_uses_native_multisell_transaction(self):
+        api = (ROOT / "integration/ct26_highfive/native/CompanionWebApi.java").read_text(encoding="utf-8")
+        shop = (ROOT / "integration/ct26_highfive/native/PersonalCompanionLiveShop.java").read_text(encoding="utf-8")
+        economy = (ROOT / "integration/ct26_highfive/native/PersonalCompanionConsumableEconomy.java").read_text(encoding="utf-8")
+        html = (ROOT / "integration/ct26_highfive/web/index.html").read_text(encoding="utf-8")
+        self.assertIn("/api/shop/offers", api)
+        self.assertIn("/buy", html)
+        self.assertIn("new MultiSellChoose()", shop)
+        self.assertIn("runImpl.invoke(packet)", shop)
+        self.assertIn("new PreparedListContainer(list, false, player, null)", shop)
+        self.assertIn("GmShopEnchantPolicy.filter(prepared, null)", shop)
+        self.assertIn("PersonalCompanionLiveShop.buy(player, itemId, packs)", economy)
+        self.assertIn("totalAdenaSpent", api)
+        self.assertIn("unitPrice", api)
+        self.assertIn("adenaBefore", api)
+        self.assertIn("adenaAfter", api)
+
     def test_gm_console_uses_native_handler_and_server_access_checks(self):
         html = (ROOT / "integration/ct26_highfive/web/index.html").read_text(encoding="utf-8")
         api = (ROOT / "integration/ct26_highfive/native/CompanionWebApi.java").read_text(encoding="utf-8")
