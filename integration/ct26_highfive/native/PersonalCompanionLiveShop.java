@@ -152,15 +152,18 @@ final class PersonalCompanionLiveShop
             }
             final PreparedListContainer prepared = new PreparedListContainer(list, false, player, null);
             prepared.setFromBoard(true);
-            // Mobius' native GM Shop policy accepts an NPC context, not a Player. The stock
-            // Multisell loader applies this same policy with a null NPC for board-based lists.
+            // PreparedListContainer may normalize/re-index its copied entries. Never assume
+            // the source catalog's entryId is still the prepared packet's entryId: resolve the
+            // exact live offer by product ID/count and Adena cost instead.
             GmShopEnchantPolicy.filter(prepared, null);
-            if (prepared.getEntries().stream().noneMatch(entry -> entry.getEntryId() == offer.entryId()))
+            final Entry preparedOffer = findPreparedOffer(prepared, itemId, offer);
+            if (preparedOffer == null)
             {
-                final String reason = "The live GM Shop offer was filtered by native policy (itemId=" + itemId
-                    + ", listId=" + offer.listId() + ", entryId=" + offer.entryId()
-                    + ", remainingEntries=" + prepared.getEntries().size() + ")";
-                LOGGER.warning("Companion GM Shop policy rejected " + player.getName() + ": " + reason);
+                final String reason = "The live GM Shop offer is unavailable after native policy (itemId=" + itemId
+                    + ", listId=" + offer.listId() + ", sourceEntryId=" + offer.entryId()
+                    + ", preparedEntries=" + prepared.getEntries().size()
+                    + ", nativePolicyEnabled=" + GmShopEnchantPolicy.isEnabled() + ")";
+                LOGGER.warning("Companion GM Shop offer resolution failed for " + player.getName() + ": " + reason);
                 return new PurchaseResult(false, itemId, quantity, 0, totalPrice, adenaBefore, adenaBefore, reason);
             }
             player.setMultiSell(prepared);
@@ -168,7 +171,7 @@ final class PersonalCompanionLiveShop
             final GameClient dummyClient = createDetachedClient(player, itemId);
             final MultiSellChoose packet = new MultiSellChoose();
             setField(packet, "_listId", offer.listId());
-            setField(packet, "_entryId", offer.entryId());
+            setField(packet, "_entryId", preparedOffer.getEntryId());
             setField(packet, "_amount", packs);
             attachPacketClient(packet, dummyClient);
             final Method runImpl = MultiSellChoose.class.getDeclaredMethod("runImpl");
@@ -218,6 +221,27 @@ final class PersonalCompanionLiveShop
         {
             player.setMultiSell(null);
         }
+    }
+
+    private static Entry findPreparedOffer(PreparedListContainer prepared, int itemId, Offer offer)
+    {
+        for (Entry entry : prepared.getEntries())
+        {
+            if ((entry.getProducts().size() != 1) || (entry.getIngredients().size() != 1))
+            {
+                continue;
+            }
+            final Ingredient product = entry.getProducts().get(0);
+            final Ingredient cost = entry.getIngredients().get(0);
+            if ((product.getItemId() == itemId) && (product.getItemCount() == offer.productCount())
+                && (cost.getItemId() == ADENA) && (cost.getItemCount() == offer.adenaCount())
+                && !cost.isTaxIngredient() && !cost.getMaintainIngredient() && (cost.getEnchantLevel() == 0)
+                && (product.getEnchantLevel() == 0))
+            {
+                return entry;
+            }
+        }
+        return null;
     }
 
     private static GameClient createDetachedClient(Player player, int itemId) throws ReflectiveOperationException
