@@ -433,7 +433,7 @@ public final class PersonalArmorSetManager
                 }
 
                 final String armorType = armorType(chest.getTemplate());
-                final String grade = grade(chest.getTemplate().getCrystalType().getLevel());
+                final String grade = gradeFor(chest.getTemplate());
                 if (!allowedArmorType(classId, armorType, grade))
                 {
                     continue;
