@@ -103,6 +103,11 @@ public final class GmShopEnchantPolicy
 		return scroll.isBlessed() ? Kind.BLESSED : Kind.NORMAL;
 	}
 
+	public static boolean isEnabled()
+	{
+		return Settings.ENABLED;
+	}
+
 	public static boolean allows(int itemId)
 	{
 		if (!Settings.ENABLED)
