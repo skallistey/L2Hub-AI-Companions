@@ -6,13 +6,18 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PersonalConsumableEconomyTests(unittest.TestCase):
-    def test_automatic_companion_item_grants_are_disabled_until_native_multisell_purchase(self):
+    def test_automatic_companion_consumables_use_native_multisell_without_free_grants(self):
         economy = (ROOT / "integration/ct26_highfive/native/PersonalCompanionConsumableEconomy.java").read_text(encoding="utf-8")
+        shop = (ROOT / "integration/ct26_highfive/native/PersonalCompanionLiveShop.java").read_text(encoding="utf-8")
 
-        self.assertIn("Automatic companion consumable purchases are paused", economy)
-        self.assertIn("native High Five multisell transaction", economy)
         self.assertIn("static boolean replenish(Player player, int shotItemId, long now)", economy)
-        self.assertIn("return false;", economy)
+        self.assertIn("SHOT_LOW = 300", economy)
+        self.assertIn("SHOT_TARGET = 3000", economy)
+        self.assertIn("POTION_LOW = 10", economy)
+        self.assertIn("POTION_TARGET = 100", economy)
+        self.assertIn("PersonalCompanionLiveShop.buy(player, itemId, packs)", economy)
+        self.assertIn("new MultiSellChoose()", shop)
+        self.assertIn("runImpl.invoke(packet)", shop)
         self.assertNotIn("PhantomCompat.addItem", economy)
         self.assertNotIn("PhantomCompat.reduceAdena", economy)
 
