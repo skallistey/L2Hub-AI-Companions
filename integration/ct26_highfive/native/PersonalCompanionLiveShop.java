@@ -41,7 +41,7 @@ final class PersonalCompanionLiveShop
     }
 
     private static volatile Map<Integer, Offer> _offers;
-    private static final ConcurrentMap<Integer, Long> PURCHASE_COOLDOWNS = new ConcurrentHashMap<>();
+    private static final ConcurrentMap<Long, Long> PURCHASE_COOLDOWNS = new ConcurrentHashMap<>();
     private static final long PURCHASE_COOLDOWN_MS = 750;
 
     record PurchaseResult(boolean success, int itemId, long quantity, double unitPrice, long totalPrice,
@@ -114,10 +114,11 @@ final class PersonalCompanionLiveShop
             return new PurchaseResult(false, itemId, quantity, 0, totalPrice, player.getAdena(), player.getAdena(), "Not enough inventory capacity or weight");
         }
         final long now = System.currentTimeMillis();
-        final Long previous = PURCHASE_COOLDOWNS.put(player.getObjectId(), now);
+        final long cooldownKey = (((long) player.getObjectId()) << 32) ^ (itemId & 0xFFFFFFFFL);
+        final Long previous = PURCHASE_COOLDOWNS.put(cooldownKey, now);
         if ((previous != null) && ((now - previous) < PURCHASE_COOLDOWN_MS))
         {
-            PURCHASE_COOLDOWNS.put(player.getObjectId(), previous);
+            PURCHASE_COOLDOWNS.put(cooldownKey, previous);
             return new PurchaseResult(false, itemId, quantity, 0, totalPrice, player.getAdena(), player.getAdena(), "Multisell purchase is rate limited");
         }
 
@@ -144,7 +145,7 @@ final class PersonalCompanionLiveShop
             }
             player.setMultiSell(prepared);
 
-            final GameClient dummyClient = createDetachedClient(player);
+            final GameClient dummyClient = createDetachedClient(player, itemId);
             final MultiSellChoose packet = new MultiSellChoose();
             setField(packet, "_listId", offer.listId());
             setField(packet, "_entryId", offer.entryId());
@@ -197,14 +198,14 @@ final class PersonalCompanionLiveShop
         }
     }
 
-    private static GameClient createDetachedClient(Player player) throws ReflectiveOperationException
+    private static GameClient createDetachedClient(Player player, int itemId) throws ReflectiveOperationException
     {
         final Class<?> unsafeClass = Class.forName("sun.misc.Unsafe");
         final Field unsafeField = unsafeClass.getDeclaredField("theUnsafe");
         unsafeField.setAccessible(true);
         final Object unsafe = unsafeField.get(null);
         final GameClient client = (GameClient) unsafeClass.getMethod("allocateInstance", Class.class).invoke(unsafe, GameClient.class);
-        setField(client, "_ip", "127.0.0." + (1 + Math.floorMod(player.getObjectId(), 254)));
+        setField(client, "_ip", "127.0.0." + (1 + Math.floorMod(player.getObjectId() * 31 + itemId, 254)));
         setField(client, "_player", player);
         setField(client, "_floodProtectors", new FloodProtectors(client));
         return client;
