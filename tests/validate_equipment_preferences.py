@@ -80,11 +80,23 @@ def read_armor_set_tiers(root: Path):
         tiers.pop(item_id, None)
     return tiers
 
+def read_runtime_tier_map(path: Path):
+    tiers = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        fields = line.split("|", 3)
+        if len(fields) < 2:
+            raise SystemExit(f"Invalid bundled armor tier row: {line}")
+        tiers[int(fields[0])] = fields[1].upper()
+    return tiers
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--preferences", required=True, type=Path)
     parser.add_argument("--items-root", required=True, type=Path)
     parser.add_argument("--armor-sets-root", required=True, type=Path)
+    parser.add_argument("--tier-map", required=True, type=Path)
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
 
@@ -93,7 +105,14 @@ def main():
         raise SystemExit("Expected version 3 and a keyed professions object.")
     catalog = read_catalog(args.items_root)
     armor_set_tiers = read_armor_set_tiers(args.armor_sets_root)
+    runtime_tiers = read_runtime_tier_map(args.tier_map)
     errors, report = [], {}
+    for item_id, grade in armor_set_tiers.items():
+        if runtime_tiers.get(item_id) != grade:
+            errors.append(f"Bundled armor tier map mismatch for itemId={item_id}: expected {grade}, found {runtime_tiers.get(item_id)}")
+    for item_id, grade in runtime_tiers.items():
+        if armor_set_tiers.get(item_id) != grade:
+            errors.append(f"Bundled armor tier map has unknown or incorrect itemId={item_id}: {grade}")
     if len(data["professions"]) != 36:
         errors.append(f"Expected 36 professions, found {len(data['professions'])}.")
 
@@ -172,6 +191,7 @@ def main():
     catalog_count = sum(len(values) for values in catalog.values())
     print(f"Mobius ItemData catalog entries: {catalog_count}")
     print(f"Mobius ArmorSetData chest mappings: {len(armor_set_tiers)}")
+    print(f"Bundled armor tier map entries: {len(runtime_tiers)}")
     print(f"Validated professions: {len(data['professions'])}; configured grades: {len(data['professions']) * len(GRADES)}")
     print(f"Validation errors: {len(errors)}")
     for search in ("mithril", "apprentice", "knowledge", "earring", "necklace", "ring", "dynasty", "moirai", "tateossian", "baylor", "freya", "beleth"):
