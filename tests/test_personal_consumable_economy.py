@@ -36,7 +36,6 @@ class PersonalConsumableEconomyTests(unittest.TestCase):
         self.assertIn("denyNameContains", sale)
         self.assertIn("recipe", sale)
         self.assertIn("кристалл", sale)
-            self.assertIn(forbidden, sale)
 
     def test_high_five_build_compiles_live_shop_helper_and_personal_economy(self):
         workflow = (ROOT / ".github/workflows/compile-support-overlay.yml").read_text(encoding="utf-8")
